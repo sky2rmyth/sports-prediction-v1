@@ -84,7 +84,7 @@ class NBAPregameModel:
 
     def predict(self, home_team: str, away_team: str, *, home_spread: float | None = None,
                 total_line: float | None = None, simulations: int = 20000,
-                seed: int = 20261220) -> dict:
+                seed: int = 20261220, exact_probabilities: bool = False) -> dict:
         if simulations < 1000:
             raise ValueError("simulations must be at least 1000")
         if home_team == away_team:
@@ -93,18 +93,30 @@ class NBAPregameModel:
         home_mean, away_mean = self._means(home_team, away_team)
         margin_mean = home_mean - away_mean
         total_mean = home_mean + away_mean
-        rng = random.Random(seed)
-        home_wins = away_wins = ties = home_covers = overs = 0
-        rho = 0.12
-        for _ in range(simulations):
-            z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
-            margin = margin_mean + self.margin_sigma * z1
-            total = total_mean + self.total_sigma * (rho*z1 + sqrt(1-rho*rho)*z2)
-            if margin > 0: home_wins += 1
-            elif margin < 0: away_wins += 1
-            else: ties += 1
-            if home_spread is not None and margin + home_spread > 0: home_covers += 1
-            if total_line is not None and total > total_line: overs += 1
+        if exact_probabilities:
+            home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
+            home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
+                               if home_spread is not None else None)
+            over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
+                         if total_line is not None else None)
+            simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
+        else:
+            rng = random.Random(seed)
+            home_wins = away_wins = ties = home_covers = overs = 0
+            rho = 0.12
+            for _ in range(simulations):
+                z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
+                margin = margin_mean + self.margin_sigma * z1
+                total = total_mean + self.total_sigma * (rho*z1 + sqrt(1-rho*rho)*z2)
+                if margin > 0: home_wins += 1
+                elif margin < 0: away_wins += 1
+                else: ties += 1
+                if home_spread is not None and margin + home_spread > 0: home_covers += 1
+                if total_line is not None and total > total_line: overs += 1
+            home_win_prob = home_wins/simulations
+            home_cover_prob = home_covers/simulations if home_spread is not None else None
+            over_prob = overs/simulations if total_line is not None else None
+            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo"}
 
         result = {
             "sport": "NBA", "model": "nba-rolling-elo-score-v1",
@@ -116,23 +128,23 @@ class NBAPregameModel:
             "projected_total": round(total_mean, 2),
             "projected_home_margin": round(margin_mean, 2),
             "probabilities": {
-                "home_win": home_wins/simulations,
-                "away_win": away_wins/simulations,
-                "tie": ties/simulations
+                "home_win": home_win_prob,
+                "away_win": 1.0-home_win_prob,
+                "tie": 0.0
             },
             "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
-            "simulation": {"iterations": simulations, "seed": seed}
+            "simulation": simulation_info
         }
         if home_spread is not None:
             result["markets"] = result.get("markets", {})
             result["markets"]["home_handicap"] = {
                 "home_line": home_spread,
-                "home_cover": home_covers/simulations,
-                "away_cover": 1-home_covers/simulations
+                "home_cover": home_cover_prob,
+                "away_cover": 1.0-home_cover_prob
             }
         if total_line is not None:
             result["markets"] = result.get("markets", {})
             result["markets"]["total"] = {
-                "line": total_line, "over": overs/simulations, "under": 1-overs/simulations
+                "line": total_line, "over": over_prob, "under": 1.0-over_prob
             }
         return result
