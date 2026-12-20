@@ -30,8 +30,6 @@ def load_games(path):
         with gzip.open(excluded_path, "rt", newline="", encoding="utf-8-sig") as f:
             archived_ties = list(csv.DictReader(f))
         excluded_ties.extend(archived_ties)
-    if len(rows) < 500:
-        raise ValueError("too few valid non-tied CBA results")
     return rows, excluded_ties
 
 def _actual(g):
@@ -97,6 +95,8 @@ def _best_elo_factor(fit_rows, calibration_rows):
 def run(input_path, report_path, model_path, warmup_fraction=.70,
         calibration_fraction=.20, seed=20261220):
     rows, excluded_ties=load_games(input_path)
+    if len(rows) < 500:
+        raise ValueError("too few valid non-tied CBA results for chronological backtest")
     warm_idx=max(100,int(len(rows)*warmup_fraction))
     if warm_idx>=len(rows)-50: raise ValueError("insufficient chronological holdout")
     test_date=rows[warm_idx]["date"]
