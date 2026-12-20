@@ -6,12 +6,14 @@ from CBA.data_source import CBABallDontLieClient
 from FOOTBALL.data_source import FootballDataOrgClient
 
 
-def test_cba_requires_key_without_network():
+def test_cba_requires_key_without_network(monkeypatch):
+    monkeypatch.delenv("BALLDONTLIE_CBA_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="BALLDONTLIE_CBA_API_KEY"):
         CBABallDontLieClient(api_key="").teams(per_page=1)
 
 
-def test_football_requires_token_without_network():
+def test_football_requires_token_without_network(monkeypatch):
+    monkeypatch.delenv("FOOTBALL_DATA_TOKEN", raising=False)
     with pytest.raises(RuntimeError, match="FOOTBALL_DATA_TOKEN"):
         FootballDataOrgClient(token="").competitions()
 
