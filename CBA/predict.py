@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from CBA.model import CBAPregameModel
+from CBA.team_aliases import resolve_team
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "CBA" / "model.json"
 
@@ -47,7 +48,9 @@ def main() -> None:
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     a = p.parse_args()
     model = load_model(a.model)
-    result = model.predict(a.home_team, a.away_team,
+    home_team = resolve_team(model, a.home_team)
+    away_team = resolve_team(model, a.away_team)
+    result = model.predict(home_team, away_team,
                            home_spread=a.home_spread,
                            total_line=a.total_line,
                            simulations=a.simulations, seed=a.seed)
