@@ -99,6 +99,10 @@ def next_match_id(root: str | Path, sport: str) -> str:
     directory = Path(root) / sport / "records"
     pattern = re.compile(rf"^{re.escape(sport)}-(\d+)\.json$")
     highest = 0
+    sequence_file = Path(root) / "ID_SEQUENCE.json"
+    if sequence_file.exists():
+        sequence = json.loads(sequence_file.read_text(encoding="utf-8"))
+        highest = int(sequence.get(sport, 0))
     if directory.exists():
         for path in directory.glob("*.json"):
             match = pattern.match(path.name)
