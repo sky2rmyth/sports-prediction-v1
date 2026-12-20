@@ -1,14 +1,8 @@
 name: bulk-source-audit
 
+# One-off/manual only. External sources are not polled on a schedule.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "SHARED/bulk_source_audit.py"
-      - ".github/workflows/bulk-source-audit.yml"
   workflow_dispatch:
-  schedule:
-    - cron: "41 3 * * 2"
 
 permissions:
   contents: read
