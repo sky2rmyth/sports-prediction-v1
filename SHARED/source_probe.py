@@ -1,0 +1,60 @@
+"""Opt-in, low-volume provider connectivity/schema probes for CI or operators."""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from typing import Any
+
+import requests
+
+from CBA.data_source import CBABallDontLieClient
+from FOOTBALL.data_source import FootballDataOrgClient
+from NBA.data_source import NBAStatsClient
+
+
+def probe_call(name: str, fn) -> dict[str, Any]:
+    checked_at = datetime.now(timezone.utc).isoformat()
+    try:
+        payload = fn()
+        if isinstance(payload, dict):
+            keys = sorted(payload.keys())
+            rows = payload.get("data") or payload.get("resultSets") or payload.get("matches") or []
+            count = len(rows) if isinstance(rows, list) else None
+        else:
+            keys, count = [], None
+        return {"source": name, "status": "ok", "checked_at_utc": checked_at,
+                "top_level_fields": keys, "sample_count": count}
+    except RuntimeError as exc:
+        return {"source": name, "status": "skipped_missing_credentials",
+                "checked_at_utc": checked_at, "detail": str(exc)}
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else None
+        return {"source": name, "status": "http_error", "http_status": status,
+                "checked_at_utc": checked_at}
+    except requests.RequestException as exc:
+        return {"source": name, "status": "network_error",
+                "checked_at_utc": checked_at, "detail": type(exc).__name__}
+    except (ValueError, KeyError, TypeError) as exc:
+        return {"source": name, "status": "schema_error",
+                "checked_at_utc": checked_at, "detail": str(exc)[:240]}
+
+
+def main() -> None:
+    # One small request per configured provider. No bulk history downloads.
+    results = [
+        probe_call("NBA_STATS", lambda: NBAStatsClient().scoreboard(
+            datetime.now(timezone.utc).date())),
+        probe_call("BDL_CBA", lambda: CBABallDontLieClient().teams(per_page=1)),
+        probe_call("FOOTBALL_DATA_ORG", lambda: FootballDataOrgClient().competitions()),
+    ]
+    report = {"generated_at_utc": datetime.now(timezone.utc).isoformat(),
+              "probes": results}
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    with open(os.getenv("SOURCE_PROBE_OUTPUT", "source-probe-report.json"),
+              "w", encoding="utf-8") as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    main()
