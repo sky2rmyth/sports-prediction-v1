@@ -133,15 +133,17 @@ class FootballPregameModel:
             if total_line is not None:
                 ou[_settlement_bucket(hg+ag, -total_line)] += 1
         exact_probs = {"home_win": home_prob, "draw": draw_prob, "away_win": away_prob}
-        raw_probs = [max(1e-12, one_x_two_counts[k] / simulations)
-                     for k in ("home_win", "draw", "away_win")]
+        raw_mc_probs = [one_x_two_counts[k] / simulations
+                        for k in ("home_win", "draw", "away_win")]
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
-        logits = [log(p) / self.probability_temperature for p in raw_probs]
+        logits = [log(max(1e-12, p)) / self.probability_temperature for p in raw_mc_probs]
         peak = max(logits)
         scaled = [exp(x - peak) for x in logits]
         z = sum(scaled)
-        home_prob, draw_prob, away_prob = [x / z for x in scaled]
+        calibrated_probs = [x / z for x in scaled]
+        # The primary market probabilities remain the observed Monte Carlo frequencies.
+        home_prob, draw_prob, away_prob = raw_mc_probs
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
@@ -151,6 +153,8 @@ class FootballPregameModel:
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
                               "away_win": away_prob},
             "probabilities_exact_score_matrix": exact_probs,
+            "probabilities_calibrated": {"home_win": calibrated_probs[0], "draw": calibrated_probs[1],
+                                         "away_win": calibrated_probs[2]},
             "simulation": {"iterations": simulations, "seed": seed,
                            "method": "monte_carlo_scoreline_sampling",
                            "one_x_two_counts": one_x_two_counts},
