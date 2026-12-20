@@ -39,6 +39,9 @@ def test_nba_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_path):
     assert out["trained_games"] >= 100
     assert 0 <= out["markets"]["home_handicap"]["home_cover"] <= 1
     assert 0 <= out["markets"]["total"]["over"] <= 1
+    assert out["recommendations"]["winner"] in ("HOME", "AWAY")
+    assert out["recommendations"]["handicap"] in ("HOME", "AWAY")
+    assert out["recommendations"]["total"] in ("OVER", "UNDER")
 
 
 def test_football_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_path):
@@ -53,3 +56,6 @@ def test_football_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_pat
     assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
     assert abs(sum(out["markets"]["asian_handicap_home"][k] for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
     assert abs(sum(out["markets"]["total"][k] for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
+    assert out["recommendations"]["1X2"] in ("HOME_WIN", "DRAW", "AWAY_WIN")
+    assert out["recommendations"]["asian_handicap"] in ("HOME", "AWAY")
+    assert out["recommendations"]["total_goals"] in ("OVER", "UNDER")
