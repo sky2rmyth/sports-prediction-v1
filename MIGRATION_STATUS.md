@@ -48,3 +48,8 @@ Principal V7/V9/V10/V11/maintenance branch data paths were compared by the legac
 6. Read back and verify every committed destination artifact.
 
 Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_2026-12-20.md).
+
+
+## Latest payload migration checkpoint (2026-12-20)
+- Football single prediction files 足球-0005 through 足球-0016: 12 files copied into immutable legacy payload storage and verified by exact source/destination Git blob SHA match.
+- This is a partial payload migration only; it does not imply all football history or any sport's full archive is complete.
