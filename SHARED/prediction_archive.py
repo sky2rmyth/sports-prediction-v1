@@ -59,6 +59,10 @@ def archive_forecast(
         missing.append("exact_market_lines")
     if not source_captured_at:
         missing.append("original_page_capture_timestamp")
+    page_snapshot = result.get("page_snapshot")
+    if not page_snapshot:
+        missing.append("immutable_page_snapshot")
+    missing.append("opening_lines_and_market_odds")
     record = {
         "canonical_id": canonical_id,
         "sport": sport,
@@ -76,8 +80,9 @@ def archive_forecast(
             "kickoff": kickoff,
         },
         "page_extraction": {
-            "extraction_status": "VERIFIED_PAGE_INPUT" if source_url and not missing else "PARTIAL_MODEL_INPUT",
+            "extraction_status": "VERIFIED_PAGE_INPUT" if page_snapshot and source_url and not missing else "PARTIAL_MODEL_INPUT",
             "source_url": source_url,
+            "page_snapshot": page_snapshot,
             "missing_fields": missing,
             "conflicts": [],
         },
