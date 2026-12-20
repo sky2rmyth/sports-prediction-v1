@@ -126,7 +126,10 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     final_model=CBAPregameModel().fit(rows)
     final_model.elo_margin_factor=best_factor["factor"]
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
-    with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
+    if str(model_path).lower().endswith(".json"):
+        Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
     report={
       "sport":"CBA",
       "validation":"date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; no same-date result leakage",
@@ -165,7 +168,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--input",default="historical_archive/CBA/normalized/completed_games.csv.gz")
     p.add_argument("--report",default="reports/backtest/CBA.json")
-    p.add_argument("--model",default="artifacts/CBA/model.pkl")
+    p.add_argument("--model",default="artifacts/CBA/model.json")
     p.add_argument("--simulations",type=int,default=1000)
     p.add_argument("--warmup-fraction",type=float,default=.70)
     p.add_argument("--calibration-fraction",type=float,default=.20)
