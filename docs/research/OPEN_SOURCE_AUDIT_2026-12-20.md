@@ -211,3 +211,33 @@ For every sport and market:
 - https://github.com/Reymes/football-match-prediction
 - https://github.com/callumfm/dixon-coles
 - https://github.com/mehmet-can-yilmaz/nba-predictions
+
+
+### Additional NBA candidate: mehmet-can-yilmaz/nba-predictions
+
+Repository: https://github.com/mehmet-can-yilmaz/nba-predictions
+
+Files inspected:
+- `src/nba_predictions/features.py`
+- `src/nba_predictions/calibration.py`
+- `src/nba_predictions/metrics.py`
+- `src/nba_predictions/market.py`
+- `scripts/train_baseline.py`
+- README and repository tree
+
+Findings:
+- A chronological 20% holdout is reported for 2,640 NBA games from 2023-24 and 2024-25. The README reports logistic regression Brier 0.205 / log-loss 0.595 versus Elo Brier 0.212 / log-loss 0.616. These are project-reported, not independently reproduced.
+- Features include prior-game offensive/defensive rating, net rating, pace, margin/form, rest and back-to-back; possessions use FGA + 0.44*FTA - OREB + TOV.
+- Rolling features use shift(1), and the feature builder explicitly uses a chronological date split.
+- The training script fits Platt calibration on in-sample training predictions rather than a dedicated earlier validation/OOF prediction set. That can make calibration optimistic; our implementation must fit calibration on strictly out-of-time validation predictions.
+- Market comparison and proper probability metrics are present. The README reports a chronological holdout, but the full pipeline, data source reproducibility, and robustness across more seasons still need independent replication.
+- No LICENSE file was visible in the repository tree; do not copy source code absent permission.
+
+Adopt as design principles:
+1. possessions-normalized offense/defense and pace features;
+2. shift(1) rolling features and chronological split;
+3. logistic regression as a strong, interpretable basketball baseline;
+4. Brier, log-loss, ECE and de-vigged market comparison.
+
+Reject:
+- fitting probability calibration on the same in-sample predictions used to train the classifier.
