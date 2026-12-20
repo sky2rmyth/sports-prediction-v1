@@ -53,3 +53,5 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 ## Latest payload migration checkpoint (2026-12-20)
 - Football single prediction files 足球-0005 through 足球-0016: 12 files copied into immutable legacy payload storage and verified by exact source/destination Git blob SHA match.
 - This is a partial payload migration only; it does not imply all football history or any sport's full archive is complete.
+
+- Additional checkpoint: football single prediction files 足球-0017 through 足球-0019 copied and exact-SHA verified; cumulative football single files migrated: 15/370.
