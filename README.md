@@ -53,3 +53,10 @@ All archive writes must be append-only, committed, and read back for verificatio
 ## Single-file match records
 
 Every new match is stored in one canonical sport-specific JSON file containing page extraction, opening/current odds and lines, context, model output, analysis, simulations, decisions, archive metadata and later settlement/review. See [Single Match File Standard](docs/SINGLE_MATCH_FILE_STANDARD.md). JSONL is only a derived search index, never the canonical record.
+
+
+## Chat-assisted execution
+
+For a page that has been extracted and checked, submit its structured snapshot and exact market inputs as one JSON file under `requests/predictions/<fixture>.json`. Pushing that file to `main` triggers [the prediction runner](.github/workflows/predict-request.yml): it executes only the matching sport model, emits explicit directional outputs, and commits the prediction report and append-only match record. Request fields and examples are documented in [Prediction Request Schema](docs/PREDICTION_REQUEST_SCHEMA.md).
+
+The prediction workflow is separate from historical retraining. Archiving a new match does not retrain the models or trigger a full historical backtest. Repeated event IDs append a revision while preserving the original forecast.
