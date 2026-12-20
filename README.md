@@ -38,3 +38,8 @@ Canonical IDs are sport-scoped and monotonic: NBA-0001, CBA-0001, and FOOTBALL-0
 ## Change control
 
 All archive writes must be append-only, committed, and read back for verification. Model releases require a validation report and a tagged immutable model version.
+
+
+## Single-file match records
+
+Every new match is stored in one canonical sport-specific JSON file containing page extraction, opening/current odds and lines, context, model output, analysis, simulations, decisions, archive metadata and later settlement/review. See [Single Match File Standard](docs/SINGLE_MATCH_FILE_STANDARD.md). JSONL is only a derived search index, never the canonical record.
