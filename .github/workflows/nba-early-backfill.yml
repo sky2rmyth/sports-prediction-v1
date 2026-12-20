@@ -1,11 +1,8 @@
 name: nba-early-historical-backfill
 
-# One-time targeted gap fill only; manual after the initial backfill.
+# Manual only after the one-time targeted import has succeeded.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "SHARED/nba_early_backfill.py"
 
 permissions:
   contents: write
