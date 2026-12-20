@@ -96,3 +96,30 @@ def test_archive_forecast_continues_legacy_sport_sequences(tmp_path):
     assert record["model"]["trained_games"] == 1000
     assert record["decision"]["winner"] == "HOME"
     assert record["page_extraction"]["extraction_status"] == "PARTIAL_MODEL_INPUT"
+
+
+def test_second_forecast_for_same_event_is_appended_as_revision(tmp_path):
+    from SHARED.prediction_archive import archive_forecast
+
+    result = {
+        "model": "football-candidate", "trained_games": 5000,
+        "probabilities": {"home_win": 0.4, "draw": 0.3, "away_win": 0.3},
+        "simulation": {"iterations": 20000},
+        "recommendations": {"1X2": "HOME_WIN"},
+    }
+    first = archive_forecast(
+        tmp_path, sport="FOOTBALL", competition="Premier League",
+        home_team="Arsenal", away_team="Chelsea", event_id="event-123",
+        result=result,
+    )
+    result2 = {**result, "recommendations": {"1X2": "DRAW"}}
+    second = archive_forecast(
+        tmp_path, sport="FOOTBALL", competition="Premier League",
+        home_team="Arsenal", away_team="Chelsea", event_id="event-123",
+        result=result2,
+    )
+    assert first["canonical_id"] == second["canonical_id"]
+    assert second["revision_id"] == "forecast-001"
+    record = json.loads((tmp_path / "FOOTBALL" / "records" / f'{first["canonical_id"]}.json').read_text())
+    assert record["decision"]["1X2"] == "HOME_WIN"
+    assert record["revisions"][0]["forecast"]["recommendations"]["1X2"] == "DRAW"
