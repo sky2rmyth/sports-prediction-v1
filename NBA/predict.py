@@ -5,6 +5,7 @@ import json
 import pickle
 from pathlib import Path
 from NBA.model import NBAPregameModel
+from NBA.team_aliases import resolve_team
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "NBA" / "model.pkl"
 
@@ -47,8 +48,11 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=20261220)
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     a = p.parse_args()
-    result = load_model(a.model).predict(
-        a.home_team, a.away_team, home_spread=a.home_spread,
+    model = load_model(a.model)
+    home_team = resolve_team(model, a.home_team)
+    away_team = resolve_team(model, a.away_team)
+    result = model.predict(
+        home_team, away_team, home_spread=a.home_spread,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
     result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
