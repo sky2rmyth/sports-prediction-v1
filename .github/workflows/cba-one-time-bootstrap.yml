@@ -2,10 +2,6 @@ name: cba-one-time-csv-bootstrap-and-validation
 # One-time import; no API key, token, or scheduled polling.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "CBA/bootstrap.py"
-      - ".github/workflows/cba-one-time-bootstrap.yml"
 permissions:
   contents: read
 jobs:
@@ -38,8 +34,7 @@ jobs:
         with:
           name: cba-no-api-historical-bootstrap-validation
           path: |
-            historical_archive/CBA/
+            historical_archive/CBA/bootstrap_manifest.json
             reports/backtest/CBA.json
-            artifacts/CBA/model.pkl
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 1
