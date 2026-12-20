@@ -1,1 +1,47 @@
-<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="18" time="0.145" timestamp="2026-12-20T07:52:24.088028+00:00" hostname="runnervmee2he"><testcase classname="tests.test_archive" name="test_canonical_ids_are_sport_scoped" time="0.000" /><testcase classname="tests.test_archive" name="test_append_and_readback" time="0.003" /><testcase classname="tests.test_archive" name="test_rejects_cross_sport_id" time="0.000" /><testcase classname="tests.test_archive" name="test_rejects_decision_before_capture" time="0.000" /><testcase classname="tests.test_archive" name="test_detects_tampering" time="0.001" /><testcase classname="tests.test_data_adapters" name="test_cba_requires_key_without_network" time="0.001" /><testcase classname="tests.test_data_adapters" name="test_football_requires_token_without_network" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_cba_page_size_is_bounded" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_football_adapter_is_explicitly_not_an_odds_provider" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_public_nba_mirrors_are_marked_as_cross_checks_not_history" time="0.000" /><testcase classname="tests.test_evaluation" name="test_multiclass_metrics" time="0.000" /><testcase classname="tests.test_evaluation" name="test_binary_brier_and_validation" time="0.000" /><testcase classname="tests.test_evaluation" name="test_walk_forward_never_trains_on_future_rows" time="0.000" /><testcase classname="tests.test_models" name="test_nba_probabilities_and_markets_are_bounded" time="0.004" /><testcase classname="tests.test_models" name="test_cba_engine_is_separately_initialized_and_predicts" time="0.004" /><testcase classname="tests.test_models" name="test_football_score_matrix_and_1x2_sum_to_one" time="0.009" /><testcase classname="tests.test_models" name="test_asian_quarter_line_settlement" time="0.000" /><testcase classname="tests.test_models" name="test_predictions_are_deterministic_for_fixed_seed" time="0.007" /></testsuite></testsuites>
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="22" time="0.220" timestamp="2026-12-20T08:48:43.247436+00:00" hostname="runnervmee2he"><testcase classname="tests.test_archive" name="test_canonical_ids_are_sport_scoped" time="0.000" /><testcase classname="tests.test_archive" name="test_append_and_readback" time="0.003" /><testcase classname="tests.test_archive" name="test_rejects_cross_sport_id" time="0.000" /><testcase classname="tests.test_archive" name="test_rejects_decision_before_capture" time="0.000" /><testcase classname="tests.test_archive" name="test_detects_tampering" time="0.001" /><testcase classname="tests.test_cba_bootstrap" name="test_parse_cba_csv_with_separate_score_columns" time="0.028" /><testcase classname="tests.test_cba_bootstrap" name="test_parse_cba_csv_with_match_and_combined_score" time="0.001" /><testcase classname="tests.test_cba_bootstrap" name="test_parse_real_source_header_shape" time="0.001"><failure message="ValueError: 2015: no completed games parsed">def test_parse_real_source_header_shape():
+        raw = ("Event date,Event time (UTC),Country,Tournament,Home team,Away team,"
+               "Home win (1) opening odds,Home win (1) closing odds,"
+               "Away win (2) opening odds,Away win (2) closing odds,Final score,"
+               "Period 1,Period 2,Period 3,Period 4,Period 5\\n"
+               "2015-10-31,11:35,China,CBA,Team A,Team B,1.7,1.8,2.0,2.1,101:98,25:20,24:25,26:24,26:29,\\n").encode()
+&gt;       rows = parse_csv_bytes(raw, 2015, "https://example.test/2015.csv")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cba_bootstrap.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'Event date,Event time (UTC),Country,Tournament,Home team,Away team,Home win (1) opening odds,Home win (1) closing od...riod 3,Period 4,Period 5\\n2015-10-31,11:35,China,CBA,Team A,Team B,1.7,1.8,2.0,2.1,101:98,25:20,24:25,26:24,26:29,\\n'
+year = 2015, url = 'https://example.test/2015.csv'
+
+    def parse_csv_bytes(data,year,url):
+     text=None
+     for enc in ("utf-8-sig","cp1251","latin-1"):
+      try:text=data.decode(enc);break
+      except UnicodeDecodeError:pass
+     dialect=csv.Sniffer().sniff(text[:8192],delimiters=",;\t|")
+     reader=csv.DictReader(io.StringIO(text),dialect=dialect)
+     if not reader.fieldnames:raise ValueError(f"{year}: missing CSV header")
+     mapped={}
+     for raw in reader.fieldnames:
+      k=norm(raw)
+      for target,names in ALIASES.items():
+       if k in names or k.replace("_","") in {x.replace("_","") for x in names}:mapped[target]=raw;break
+     rows=[]
+     for line,raw in enumerate(reader,2):
+      v=lambda key:(raw.get(mapped[key]) or "").strip() if key in mapped else ""
+      home,away=v("home_team"),v("away_team")
+      if (not home or not away) and v("match"):home,away=split_pair(v("match"))
+      hs,aws=v("home_score"),v("away_score")
+      if (not hs or not aws) and v("score"):hs,aws=split_pair(v("score"),True)
+      if not all((v("date"),home,away,hs,aws)):
+       if not any(str(x or "").strip() for x in raw.values()):continue
+       raise ValueError(f"{year} row {line}: unsupported schema; headers={reader.fieldnames}")
+      try:hs,aws=int(float(hs)),int(float(aws))
+      except ValueError as e:raise ValueError(f"{year} row {line}: invalid score") from e
+      if hs&lt;0 or aws&lt;0 or home.casefold()==away.casefold():raise ValueError(f"{year} row {line}: invalid game")
+      rows.append({"source":"Bet-Done CBA season CSV","source_url":url,"season_year":year,"date":parse_date(v("date")),"home_team":home,"away_team":away,"home_score":hs,"away_score":aws,"home_odds_close":v("home_odds"),"away_odds_close":v("away_odds")})
+&gt;    if not rows:raise ValueError(f"{year}: no completed games parsed")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E    ValueError: 2015: no completed games parsed
+
+CBA/bootstrap.py:63: ValueError</failure></testcase><testcase classname="tests.test_data_adapters" name="test_cba_requires_key_without_network" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_football_requires_token_without_network" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_cba_page_size_is_bounded" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_football_adapter_is_explicitly_not_an_odds_provider" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_public_nba_mirrors_are_marked_as_cross_checks_not_history" time="0.000" /><testcase classname="tests.test_data_adapters" name="test_espn_football_uses_explicit_league_code" time="0.000" /><testcase classname="tests.test_evaluation" name="test_multiclass_metrics" time="0.000" /><testcase classname="tests.test_evaluation" name="test_binary_brier_and_validation" time="0.000" /><testcase classname="tests.test_evaluation" name="test_walk_forward_never_trains_on_future_rows" time="0.000" /><testcase classname="tests.test_models" name="test_nba_probabilities_and_markets_are_bounded" time="0.004" /><testcase classname="tests.test_models" name="test_cba_engine_is_separately_initialized_and_predicts" time="0.004" /><testcase classname="tests.test_models" name="test_football_score_matrix_and_1x2_sum_to_one" time="0.008" /><testcase classname="tests.test_models" name="test_asian_quarter_line_settlement" time="0.000" /><testcase classname="tests.test_models" name="test_predictions_are_deterministic_for_fixed_seed" time="0.006" /></testsuite></testsuites>
