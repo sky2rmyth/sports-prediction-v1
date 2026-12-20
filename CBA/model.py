@@ -35,6 +35,7 @@ class CBAPregameModel:
     residual_alpha: float = 0.10
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
+    probability_calibration: dict | None = None
 
     def _team(self, name: str) -> TeamState:
         if name not in self.teams:
@@ -110,6 +111,14 @@ class CBAPregameModel:
             over_prob = overs/simulations if total_line is not None else None
             simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo"}
 
+        raw_home_win_prob = home_win_prob
+        if self.probability_calibration is not None:
+            from math import exp, log
+            eps = 1e-9
+            raw_logit = log(min(1-eps, max(eps, raw_home_win_prob)) / (1-min(1-eps, max(eps, raw_home_win_prob)))
+            z = self.probability_calibration["intercept"] + self.probability_calibration["slope"] * raw_logit
+            home_win_prob = 1.0 / (1.0 + exp(-max(-35.0, min(35.0, z))))
+
         out = {
             "sport": "CBA", "model": "cba-ewma-elo-score-v1",
             "trained_games": self.trained_games,
@@ -123,6 +132,9 @@ class CBAPregameModel:
             "probabilities": {"home_win": home_win_prob,
                               "away_win": 1.0-home_win_prob,
                               "tie": 0.0},
+            "raw_probabilities": {"home_win": raw_home_win_prob,
+                                  "away_win": 1.0-raw_home_win_prob,
+                                  "tie": 0.0},
             "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
             "simulation": simulation_info
         }
