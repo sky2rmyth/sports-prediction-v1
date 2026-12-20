@@ -27,3 +27,18 @@ def test_elo_rating_changes_cba_projected_margin():
     model.elo_margin_factor = 0.03
     after = model.predict("A","B",exact_probabilities=True)["projected_home_margin"]
     assert after > before
+
+def test_backtest_excludes_regulation_tie_without_overtime(tmp_path):
+    import csv, gzip
+    from CBA.backtest import load_games
+    p = tmp_path / "cba.csv.gz"
+    fields = ["date","home_team","away_team","home_score","away_score"]
+    rows = [
+        {"date":"2025-01-01","home_team":"A","away_team":"B","home_score":"101","away_score":"99"},
+        {"date":"2025-01-02","home_team":"C","away_team":"D","home_score":"100","away_score":"100"},
+    ]
+    with gzip.open(p,"wt",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+    valid, excluded = load_games(str(p))
+    assert len(valid) == 1
+    assert len(excluded) == 1
