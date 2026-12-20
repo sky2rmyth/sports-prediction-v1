@@ -31,4 +31,4 @@ def test_football_adapter_is_explicitly_not_an_odds_provider():
 
 def test_public_nba_mirrors_are_marked_as_cross_checks_not_history():
     assert NBACDNClient.SUPPORTS_HISTORICAL is False
-    assert "scoreboard" in ESPNNBAClient.BASE_URL
+    assert ESPNNBAClient.SCOREBOARD_PATH == "/scoreboard"
