@@ -1,12 +1,11 @@
 name: source-probes
 
+# Manual diagnostic only; no recurring third-party data polling.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "23 2 * * 1"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   probe:
@@ -23,15 +22,10 @@ jobs:
           BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY }}
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
         run: python -m SHARED.source_probe
-      - name: Commit redacted probe report
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/source-probe/latest.json
-          if git diff --cached --quiet; then
-            echo "Probe report unchanged"
-          else
-            git commit -m "Update source connectivity probe report"
-            git pull --rebase origin main
-            git push
-          fi
+      - name: Upload redacted probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-probe-report
+          path: reports/source-probe/latest.json
+          if-no-files-found: error
+          retention-days: 30
