@@ -11,6 +11,7 @@ import requests
 from CBA.data_source import CBABallDontLieClient
 from FOOTBALL.data_source import FootballDataOrgClient
 from NBA.data_source import NBAStatsClient
+from NBA.secondary_sources import ESPNNBAClient, NBACDNClient
 
 
 def probe_call(name: str, fn) -> dict[str, Any]:
@@ -19,7 +20,10 @@ def probe_call(name: str, fn) -> dict[str, Any]:
         payload = fn()
         if isinstance(payload, dict):
             keys = sorted(payload.keys())
-            rows = payload.get("data") or payload.get("resultSets") or payload.get("matches") or []
+            rows = payload.get("data") or payload.get("resultSets") or payload.get("matches") or payload.get("events")
+            if rows is None and isinstance(payload.get("scoreboard"), dict):
+                games = payload["scoreboard"].get("games", {})
+                rows = games.get("game", []) if isinstance(games, dict) else []
             count = len(rows) if isinstance(rows, list) else None
         else:
             keys, count = [], None
@@ -42,9 +46,11 @@ def probe_call(name: str, fn) -> dict[str, Any]:
 
 def main() -> None:
     # One small request per configured provider. No bulk history downloads.
+    today = datetime.now(timezone.utc).date()
     results = [
-        probe_call("NBA_STATS", lambda: NBAStatsClient().scoreboard(
-            datetime.now(timezone.utc).date())),
+        probe_call("NBA_STATS", lambda: NBAStatsClient(timeout=10).scoreboard(today)),
+        probe_call("NBA_CDN", lambda: NBACDNClient().scoreboard_today()),
+        probe_call("ESPN_NBA", lambda: ESPNNBAClient().scoreboard(today)),
         probe_call("BDL_CBA", lambda: CBABallDontLieClient().teams(per_page=1)),
         probe_call("FOOTBALL_DATA_ORG", lambda: FootballDataOrgClient().competitions()),
     ]
