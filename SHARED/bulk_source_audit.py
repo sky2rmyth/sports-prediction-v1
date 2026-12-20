@@ -28,9 +28,15 @@ def audit_nba() -> dict:
         con.execute("INSTALL httpfs")
         con.execute("LOAD httpfs")
         con.execute("ATTACH 'https://basketball-data.billmill.org/nba/nba.duckdb' AS nba (READ_ONLY)")
-        metadata = con.execute("SELECT * FROM nba.metadata").fetchdf()
-        result["metadata_columns"] = list(metadata.columns)
-        result["datasets"] = metadata.to_dict(orient="records")
+        metadata_cursor = con.execute("SELECT * FROM nba.metadata")
+        metadata_columns = [item[0] for item in metadata_cursor.description]
+        metadata_rows = metadata_cursor.fetchall()
+        result["metadata_columns"] = metadata_columns
+        result["datasets"] = [
+            {key: (value.isoformat() if hasattr(value, "isoformat") else value)
+             for key, value in zip(metadata_columns, row)}
+            for row in metadata_rows
+        ]
         counts = {}
         for table in ("games", "team_game_logs", "player_game_logs", "player_season_stats",
                       "player_season_stats_per_game", "game_events", "player_game_status"):
