@@ -37,12 +37,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add artifacts/CBA/model.json reports/backtest/CBA.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh CBA-V1 trained candidate artifact"
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase origin main && git push; then
+                break
+              fi
               sleep 3
             done
           fi
