@@ -1,12 +1,50 @@
 # Historical migration status
 
-Status: NOT STARTED in this repository.
+Status: IN PROGRESS — source catalog and audit evidence preserved; payload migration not yet complete.
 
-Known source repository to audit: sky2rmyth/nba999. The prior audit was partial: some main and major version branches were inspected, but Copilot/development branches and legacy NBA Supabase records were not fully reconciled. Existing file counts are not unique event counts and are not proof of complete migration.
+## Canonical repositories
+- Destination: `sky2rmyth/sports-prediction-v1`, branch `main`.
+- Read-only source: `sky2rmyth/nba999`, branch `main`.
+- Source repository and all its branches remain unchanged.
 
-Rules:
-- keep nba999 and scoreboard unchanged;
-- preserve all old branch refs and source blobs;
-- do not claim full migration until all sources are inventoried and reconciled;
-- do not overwrite or renumber old IDs;
-- report per-sport source counts, canonical event counts, prediction-run counts, settlement counts, duplicates, unresolved conflicts, and missing source material.
+## Confirmed source catalog
+The legacy source has a prediction-library manifest containing 585 indexed source entries:
+- NBA: 199 entries (`nba-0001` to `nba-0199`)
+- CBA: 6 entries (`cba-0001` to `cba-0006`)
+- Football: 380 entries (`足球-0001` to `足球-0380`)
+
+These are source entries, not unique matches. The manifest has 186 NBA standalone event files + 13 NBA stream rows; 6 CBA stream rows; 370 football standalone event files + 10 football stream rows. The index's `source_files` summary conflicts with its per-sport counts; preserve it unchanged and resolve the discrepancy in a new migration mapping.
+
+The destination now preserves copies of the original index, manifest, source audit, daily inventory and recovered-sample review under `historical_archive/LEGACY_MIGRATION/`. These are audit/catalog artifacts only; the referenced prediction payloads have not yet all been copied.
+
+## Source census (legacy main)
+| Sport | Data files | Prediction event JSON | Settlement feedback JSON | Page captures |
+|---|---:|---:|---:|---:|
+| NBA | 229 | 186 | 8 | 11 |
+| CBA | 23 | 0 (3 rows in prediction JSONL) | 4 | 2 |
+| Football | 433 | 370 | 25 | 13 |
+
+Known ledger details:
+- NBA prediction ledger: 6 source rows, 4 unique ledger event IDs, 2 identical duplicates; 8 settlement rows.
+- CBA: 4 settlement rows, 10 historical-result rows, 9 recent-games feedback rows, 9 two-day feedback rows.
+- Football: 6 prediction-ledger rows and 25 settlement-ledger rows.
+
+Principal V7/V9/V10/V11/maintenance branch data paths were compared by the legacy audit; no missing principal-branch data paths were found. Remaining Copilot/development branches and legacy NBA Supabase-era records still require dedicated recovery. Branch file counts are not additive.
+
+## Rules
+- Keep `nba999` and its branches unchanged.
+- Preserve every original ID, path, timestamp, line, odds, model version, decision, snapshot and revision.
+- Do not count provider/market rows as separate matches.
+- Separate production, PASS diagnostics, manual, shadow, research and conflicting records.
+- Do not train on unverified or post-event-derived features.
+- Do not mark migration complete until payload hashes, source counts, duplicate handling, fixture links, settlements and unresolved exceptions are reconciled.
+
+## Next steps
+1. Scan remaining development/Copilot branches for unique data blobs.
+2. Audit legacy NBA Supabase export availability and schemas; recover only authorized actual rows.
+3. Fetch and hash-verify all 585 indexed source entries.
+4. Reconcile prediction payloads, page captures, result/settlement/review records and revisions.
+5. Create sport-isolated canonical migration projections and ID mappings.
+6. Read back and verify every committed destination artifact.
+
+Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_2026-12-20.md).
