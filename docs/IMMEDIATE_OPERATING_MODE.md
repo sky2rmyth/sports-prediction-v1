@@ -1,0 +1,37 @@
+# Immediate operating mode (2026-12-20)
+
+Status: ACTIVE FOR ASSISTED PRE-GAME ANALYSIS; NOT A CLAIM OF PRODUCTION VALIDATION.
+
+## Purpose
+Start collecting first-party prediction evidence immediately. Do not block individual match analysis on completion of the legacy migration or long-horizon validation.
+
+## Isolation
+- NBA: use only NBA data, NBA model code, NBA features, NBA probability calculations and NBA ledger.
+- CBA: use only CBA data, CBA model code, CBA features, CBA probability calculations and CBA ledger.
+- FOOTBALL: use only football data, football model code, football features, football probability calculations and football ledger.
+- SHARED is limited to schemas, hashing, ID generation and generic archive utilities.
+
+## Per-match workflow
+1. Capture the user-provided current pre-game page and preserve its source URL/capture time when available.
+2. Verify event identity, competition, home/away orientation, kickoff/tipoff, initial and current lines, odds and bookmaker. Never infer a missing line.
+3. Record missing or conflicting fields explicitly; do not silently repair them.
+4. Run only the matching sport's candidate model and its market calculations. Clearly distinguish model-derived probabilities from market-implied probabilities.
+5. Produce all required market diagnostics:
+   - NBA/CBA: winner, exact home/away spread direction and total over/under.
+   - Football: 1X2, exact Asian handicap side and total goals over/under.
+6. For every market provide a direction or PASS, probability/uncertainty, key evidence and reason. PASS does not erase the diagnostic direction.
+7. Record model/version, input snapshot hash, market lines/odds, decision timestamp, simulation settings and output.
+8. Assign the next sport-scoped ID. Never reuse an ID or overwrite a prior prediction. Corrections are appended as superseding records.
+9. After the event, append verified final score, exact-line settlement and a separate review.
+
+## Immediate-mode limitations
+- Existing NBA/CBA/football candidate algorithm modules are present in the repository, but candidate code is not the same as a validated trained model artifact.
+- Until a sport-specific trained artifact and chronological validation report are available, label outputs CANDIDATE / ASSISTED, not PRODUCTION-VALIDATED.
+- If a requested sport's verified training data, current page data or exact market line is unavailable, say so and mark that market provisional/PASS rather than fabricate.
+- No guaranteed accuracy, profitability or stable hit-rate claim.
+- Continue legacy migration in parallel; it must not block first-party sample capture.
+
+## Activation phrase
+"激活即时预测流程，提取页面并分析"
+
+This activates the above per-match workflow. It does not imply that the long-term production validation gates have passed.
