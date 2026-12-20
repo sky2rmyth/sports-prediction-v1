@@ -13,7 +13,7 @@ A one-time, no-API-key public CSV import from [Bet-Done China CBA](https://bet-d
 - Per-season raw checksums, normalized-data checksum, retrieval time, and source URLs are recorded in the bootstrap manifest.
 - No sports API, API key, token, or paid endpoint was used.
 
-**The trained candidate is now installed in the model repository:** `artifacts/CBA/model.pkl`. Its training provenance and validation limits are in `artifacts/CBA/model_metadata.json`. The binary is loaded by `CBA/predict.py`; the API-key CBA adapter has been removed.
+**The trained candidate is now installed in the model repository:** `artifacts/CBA/model.json`. Its training provenance and validation limits are in `artifacts/CBA/model_metadata.json`. The JSON model is loaded by `CBA/predict.py`; the API-key CBA adapter has been removed.
 
 Run a forecast from the repository root:
 
