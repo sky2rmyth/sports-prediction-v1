@@ -1,0 +1,1 @@
+"""Football-only prediction package."""
