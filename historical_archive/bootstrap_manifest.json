@@ -358,8 +358,8 @@
     },
     {
       "path": "historical_archive/NBA/normalized/completed_games.csv.gz",
-      "bytes": 309010,
-      "sha256": "1a8f118397e5aac59ff171178d753a7a0a38b1e33e7a6d184553e71fe8b15cfa"
+      "bytes": 508119,
+      "sha256": "f692ff7e99b4d0783560bb12d797422eabcc0b877bec37f4fdaf4a54f3af668b"
     },
     {
       "path": "historical_archive/NBA/source_snapshot/games.parquet",
@@ -380,10 +380,29 @@
       "path": "historical_archive/README.md",
       "bytes": 737,
       "sha256": "a3a9019c4a48bb1c0fd1c698dbb87bac0369bb58765a985aaeaac8696bc6e9a3"
+    },
+    {
+      "path": "historical_archive/NBA/source_snapshot/games_seasons_1997_2009.parquet",
+      "bytes": 62998,
+      "sha256": "bafe84b49c6f50829742950da8b5fafce8ee515e015178a6f9d443f8f9f10567"
+    },
+    {
+      "path": "historical_archive/NBA/source_snapshot/team_game_logs_seasons_1997_2009.parquet",
+      "bytes": 1386030,
+      "sha256": "67517e5c03a83f27b57a8dc04a2d3d2fbba6c69603e86cc77cbc6d7a37286890"
     }
   ],
   "CBA": {
     "status": "blocked_pending_verified_structured_source",
     "note": "Official site reachability is not proof of bulk historical data access; no invented rows."
+  },
+  "NBA_early_backfill": {
+    "source": "https://basketball-data.billmill.org/nba/nba.duckdb",
+    "seasons": "1996-97 through 2008-09 (season keys 1997-2009)",
+    "source_schedule_rows": 16700,
+    "normalized_new_rows": 16694,
+    "duplicate_game_ids_in_source": 0,
+    "merged_total_normalized_rows": 40482,
+    "retrieved_at_utc": "2026-12-20T08:35:31.790759+00:00"
   }
 }
