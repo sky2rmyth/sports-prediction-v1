@@ -25,4 +25,4 @@ def test_cba_page_size_is_bounded():
 
 
 def test_football_adapter_is_explicitly_not_an_odds_provider():
-    assert "not odds" in FootballDataOrgClient.__doc__.lower()
+    assert FootballDataOrgClient.SUPPORTS_ODDS is False
