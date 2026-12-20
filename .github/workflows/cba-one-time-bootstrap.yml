@@ -20,7 +20,7 @@ jobs:
         run: python -m pip install requests
       - name: Verify API credential exists
         env:
-          BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY }}
+          BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY || secrets.BALLDONTLIE_API_KEY }}
         run: |
           if [ -z "$BALLDONTLIE_CBA_API_KEY" ]; then
             echo "::error::Add BALLDONTLIE_CBA_API_KEY in repository Actions secrets before running."
@@ -28,7 +28,7 @@ jobs:
           fi
       - name: One-time import completed CBA games
         env:
-          BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY }}
+          BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY || secrets.BALLDONTLIE_API_KEY }}
         run: python -m CBA.bootstrap --start-season 2015 --end-season 2026
       - name: CBA chronological walk-forward validation
         run: python -m CBA.backtest --simulations 1000
