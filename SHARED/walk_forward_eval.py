@@ -89,7 +89,8 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
                      report_path: str, model_path: str,
                      warmup_fraction: float = 0.70,
                      simulations: int = 1000,
-                     seed: int = 20261220) -> dict:
+                     seed: int = 20261220,
+                     model_kwargs: dict | None = None) -> dict:
     if not 0.5 <= warmup_fraction < 0.95:
         raise ValueError("warmup_fraction must be between 0.5 and 0.95")
     rows = load_games(input_path)
@@ -103,7 +104,8 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
     if len(train_rows) < 100 or len(test_rows) < 50:
         raise ValueError("insufficient train/test games after date-grouped split")
 
-    model = model_class().fit(train_rows)
+    model_kwargs = dict(model_kwargs or {})
+    model = model_class(**model_kwargs).fit(train_rows)
     model_probs_and_labels = []
     score_abs_errors = []
     # A whole date is forecast from the same pre-date state, then that date is added to training.
@@ -156,7 +158,7 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
             for g in test_rows) / (2 * len(test_rows))
     )
 
-    final_model = model_class().fit(rows)
+    final_model = model_class(**model_kwargs).fit(rows)
     Path(model_path).parent.mkdir(parents=True, exist_ok=True)
     with open(model_path, "wb") as stream:
         pickle.dump(final_model, stream, protocol=pickle.HIGHEST_PROTOCOL)
@@ -178,6 +180,7 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         "model_metrics": model_metrics,
         "fixed_training_prior_baseline": baseline_metrics,
         "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
+        "model_parameters": model_kwargs,
         "final_model_games": final_model.trained_games,
         "final_model_path": model_path,
     }
