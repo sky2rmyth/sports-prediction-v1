@@ -90,13 +90,18 @@ def main():
   k=(r["date"],r["home_team"].casefold(),r["away_team"].casefold())
   if k in seen:raise ValueError(f"duplicate game: {k}")
   seen.add(k)
- rows=sorted(all_rows,key=lambda x:(x["date"],x["home_team"],x["away_team"]))
+ source_rows=sorted(all_rows,key=lambda x:(x["date"],x["home_team"],x["away_team"]))
+ excluded_ties=[r for r in source_rows if r["home_score"]==r["away_score"]]
+ rows=[r for r in source_rows if r["home_score"]!=r["away_score"]]
  csvpath=out/"completed_games.csv.gz";fields=["source","source_url","season_year","date","home_team","away_team","home_score","away_score","home_odds_close","away_odds_close"]
  with gzip.open(csvpath,"wt",encoding="utf-8",newline="") as f:
   w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
+ excluded_path=out/"excluded_regulation_ties.csv.gz"
+ with gzip.open(excluded_path,"wt",encoding="utf-8",newline="") as f:
+  w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(excluded_ties)
  tarpath=raw/"betdone-cba-season-csvs.tar.gz"
  with tarfile.open(tarpath,"w:gz") as t:
   for rp in sorted(raw.glob("cba_*.csv")):t.add(rp,arcname=rp.name)
- manifest={"source_page":SOURCE_PAGE,"coverage":"2015-2025","retrieved_at_utc":datetime.utcnow().isoformat(timespec="seconds")+"Z","authentication":"none; direct public CSV downloads; no API key","license_note":"Downloadable files are not stated to have an open redistribution license; keep data in private/internal artifacts pending terms review.","season_counts":counts,"completed_games":len(rows),"normalized_file":{"path":str(csvpath),"bytes":csvpath.stat().st_size,"sha256":digest(csvpath)},"raw_archive":{"path":str(tarpath),"bytes":tarpath.stat().st_size,"sha256":digest(tarpath)}}
+ manifest={"source_page":SOURCE_PAGE,"coverage":"2015-2025","retrieved_at_utc":datetime.utcnow().isoformat(timespec="seconds")+"Z","authentication":"none; direct public CSV downloads; no API key","license_note":"Downloadable files are not stated to have an open redistribution license; keep data in private/internal artifacts pending terms review.","season_counts":counts,"source_rows":len(source_rows),"completed_games":len(rows),"excluded_regulation_ties_without_overtime_final":len(excluded_ties),"excluded_file":{"path":str(excluded_path),"bytes":excluded_path.stat().st_size,"sha256":digest(excluded_path)},"normalized_file":{"path":str(csvpath),"bytes":csvpath.stat().st_size,"sha256":digest(csvpath)},"raw_archive":{"path":str(tarpath),"bytes":tarpath.stat().st_size,"sha256":digest(tarpath)}}
  (root/"bootstrap_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");print(json.dumps(manifest,ensure_ascii=False,indent=2))
 if __name__=="__main__":main()
