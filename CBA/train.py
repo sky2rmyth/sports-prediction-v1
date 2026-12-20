@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 import pickle
+import json
 from pathlib import Path
 
 from CBA.model import CBAPregameModel
@@ -45,8 +46,11 @@ def main() -> None:
     model = CBAPregameModel().fit(games)
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("wb") as stream:
-        pickle.dump(model, stream, protocol=pickle.HIGHEST_PROTOCOL)
+    if target.suffix.lower() == ".json":
+        target.write_text(json.dumps(model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        with target.open("wb") as stream:
+            pickle.dump(model, stream, protocol=pickle.HIGHEST_PROTOCOL)
     print(json.dumps({"sport": "CBA", "trained_games": model.trained_games,
                       "artifact": str(target)}, ensure_ascii=False))
 
