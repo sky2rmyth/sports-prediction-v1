@@ -97,7 +97,7 @@ def next_match_id(root: str | Path, sport: str) -> str:
     if sport not in ALLOWED_SPORTS:
         raise ValueError(f"unsupported sport: {sport!r}")
     directory = Path(root) / sport / "records"
-    pattern = re.compile(rf"^{re.escape(sport)}-(\\d+)\\.json$")
+    pattern = re.compile(rf"^{re.escape(sport)}-(\d+)\.json$")
     highest = 0
     if directory.exists():
         for path in directory.glob("*.json"):
