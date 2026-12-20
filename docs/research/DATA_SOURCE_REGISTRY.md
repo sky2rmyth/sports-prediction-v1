@@ -24,7 +24,7 @@ Status definitions:
 | UNDERSTAT | FOOTBALL | Understat | xG, shots, player/team performance | xG challenger feature | TERMS_REVIEW_REQUIRED; unofficial extraction/coverage | P1 |
 | STATSBOMB_OPEN | FOOTBALL | StatsBomb Open Data | event-level data for selected competitions | event-feature research | RESEARCHED; limited competition coverage and dataset licence applies | P2 |
 | FPL_DATA | FOOTBALL | FPL API / vaastav mirror | EPL fixtures, player stats, selected xG | EPL enrichment | RESEARCHED; source definitions/coverage transitions | P1 |
-| ESPN_FOOTBALL | FOOTBALL | ESPN / official league feeds | fixtures, results, lineups/news | independent validation | RESEARCHED; bulk rights/coverage to verify | P1 |
+| ESPN_FOOTBALL | FOOTBALL | ESPN soccer scoreboard | fixtures and results for ESPN league codes | independent result cross-check | LIVE PROBE: 2026-12-19 returned EPL 5, Bundesliga 5, A-League 2 events; broader competition/season coverage and terms still require audit | P0 |
 | ODDS_FEED | ALL | Licensed odds provider / Pinnacle where available | opening/closing prices and lines | separate market benchmark | PLAN_LIMITS_REQUIRED / commercial terms | P0 |
 
 ## Adapter contract and safety
@@ -52,7 +52,8 @@ Never collapse competing provider observations during ingestion. Store raw obser
 ## Current implementation
 
 - `NBA/data_source.py`: NBA Stats scoreboard adapter. GitHub Actions live probe timed out after 10 seconds on 2026-12-20.
-- `NBA/secondary_sources.py`: NBA CDN returned HTTP 403; ESPN date-filtered scoreboard returned 10 events successfully on 2026-12-20. ESPN remains a cross-check candidate pending historical coverage/field validation.
+- `NBA/secondary_sources.py`: NBA CDN returned HTTP 403; ESPN date-filtered scoreboard returned 10 events for 2026-12-20, 10 for 2025-12-20, and 3 for 2024-12-20. This establishes basic historical endpoint reachability, not complete season coverage or box-score completeness.
+- `FOOTBALL/data_source.py`: ESPN soccer scoreboard returned EPL 5, Bundesliga 5, and A-League 2 events for 2026-12-19. This is a successful sample only; competition-wide coverage and terms remain open.
 - `CBA/data_source.py`: BALLDONTLIE CBA teams/games adapter; requires `BALLDONTLIE_CBA_API_KEY`. No key is configured in repo Actions secrets.
 - `FOOTBALL/data_source.py`: football-data.org fixtures/results adapter; requires `FOOTBALL_DATA_TOKEN`; it is not an odds provider. No token is configured in repo Actions secrets.
 - `SHARED/source_probe.py`: one low-volume probe per configured provider; missing credentials are reported as skipped, not passed.
