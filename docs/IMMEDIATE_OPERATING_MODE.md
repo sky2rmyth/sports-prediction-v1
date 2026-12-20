@@ -16,10 +16,10 @@ Start collecting first-party prediction evidence immediately. Do not block indiv
 2. Verify event identity, competition, home/away orientation, kickoff/tipoff, initial and current lines, odds and bookmaker. Never infer a missing line.
 3. Record missing or conflicting fields explicitly; do not silently repair them.
 4. Run only the matching sport's candidate model and its market calculations. Clearly distinguish model-derived probabilities from market-implied probabilities.
-5. Produce all required market diagnostics:
-   - NBA/CBA: winner, exact home/away spread direction and total over/under.
-   - Football: 1X2, exact Asian handicap side and total goals over/under.
-6. For every market provide a direction or PASS, probability/uncertainty, key evidence and reason. PASS does not erase the diagnostic direction.
+5. Every match must output a directional forecast for every available market; do not suppress a market direction because confidence is low:
+   - NBA/CBA: home/away winner, exact home/away spread side, and over/under.
+   - Football: home/draw/away 1X2, exact home/away Asian handicap side, and over/under goals.
+6. For every market provide the selected direction, probability/uncertainty, key evidence and reason. A betting PASS may be added as a separate risk decision, but must never replace or hide the model's directional forecast.
 7. Record model/version, input snapshot hash, market lines/odds, decision timestamp, simulation settings and output.
 8. Assign the next sport-scoped ID. Never reuse an ID or overwrite a prior prediction. Corrections are appended as superseding records.
 9. After the event, append verified final score, exact-line settlement and a separate review.
