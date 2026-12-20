@@ -1,14 +1,14 @@
-from CBA.predict import DEFAULT_MODEL, load_model
+from CBA.predict import DEFAULT_MODEL, load_model, add_recommendations as cba_recommendations
 
 def test_trained_cba_v1_artifact_loads_and_predicts():
     model = load_model(DEFAULT_MODEL)
     assert model.trained_games == 4347
     assert model.elo_margin_factor == 0.024
-    result = model.predict(
+    result = cba_recommendations(model.predict(
         "Beijing Ducks", "Guangdong Southern Tigers",
         home_spread=-3.5, total_line=201.5,
         simulations=1000, seed=20261220,
-    )
+    ))
     assert result["sport"] == "CBA"
     assert result["simulation"]["iterations"] == 1000
     assert 0.0 <= result["probabilities"]["home_win"] <= 1.0
