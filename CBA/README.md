@@ -21,7 +21,7 @@ Run a forecast from the repository root:
 python -m CBA.predict --home-team "Beijing Ducks" --away-team "Guangdong Southern Tigers" --home-spread -3.5 --total-line 201.5 --simulations 20000
 ```
 
-The handicap must be the home team's signed line; total line and spread must come from the actual match page. Do not use the example lines as live odds.
+The entrypoint accepts the 21 historical English team labels and mapped Chinese aliases. The handicap must be the home team's signed line; total line and spread must come from the actual match page. Do not use the example lines as live odds.
 
 ## Rights limitation
 
