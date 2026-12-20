@@ -51,5 +51,5 @@ def test_football_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_pat
     assert out["sport"] == "FOOTBALL"
     assert out["trained_games"] >= 100
     assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
-    assert abs(sum(out["markets"]["asian_handicap_home"].values()) - 1) < 1e-9
-    assert abs(sum(out["markets"]["total"].values()) - 1) < 1e-9
+    assert abs(sum(out["markets"]["asian_handicap_home"][k] for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
+    assert abs(sum(out["markets"]["total"][k] for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
