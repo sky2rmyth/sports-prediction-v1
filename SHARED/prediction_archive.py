@@ -57,12 +57,17 @@ def archive_forecast(
         missing.append("kickoff_or_tipoff")
     if not markets:
         missing.append("exact_market_lines")
+    page_markets = result.get("page_markets", {})
+    if not page_markets.get("opening"):
+        missing.append("opening_lines")
+    if not page_markets.get("odds"):
+        missing.append("market_odds")
     if not source_captured_at:
         missing.append("original_page_capture_timestamp")
     page_snapshot = result.get("page_snapshot")
     if not page_snapshot:
         missing.append("immutable_page_snapshot")
-    missing.append("opening_lines_and_market_odds")
+
     record = {
         "canonical_id": canonical_id,
         "sport": sport,
@@ -86,7 +91,7 @@ def archive_forecast(
             "missing_fields": missing,
             "conflicts": [],
         },
-        "markets": markets,
+        "markets": {"page": page_markets, "model": markets},
         "context": {},
         "model": {
             "model_name": result.get("model"),
