@@ -53,7 +53,7 @@ def test_football_score_matrix_and_1x2_sum_to_one():
 
 
 def test_asian_quarter_line_settlement():
-    assert _settlement_bucket(1, -0.75) == "full_win"
+    assert _settlement_bucket(1, -0.75) == "half_win"
     assert _settlement_bucket(0, -0.25) == "half_loss"
     assert _settlement_bucket(0, 0.0) == "push"
     assert _settlement_bucket(1, 0.0) == "full_win"
