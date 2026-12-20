@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   validate:
@@ -28,6 +29,41 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restore verified CBA historical dataset from prior no-API bootstrap
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50609544919
+          path: /tmp/cba-bootstrap
+      - name: Install CBA private research dataset and verify checksums
+        run: |
+          set -euo pipefail
+          src=/tmp/cba-bootstrap/historical_archive/CBA
+          test -s "$src/normalized/completed_games.csv.gz"
+          test -s "$src/normalized/excluded_regulation_ties.csv.gz"
+          test -s "$src/bootstrap_manifest.json"
+          mkdir -p historical_archive/CBA/normalized
+          cp "$src/normalized/completed_games.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/normalized/excluded_regulation_ties.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/bootstrap_manifest.json" historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root=Path('historical_archive/CBA')
+          manifest=json.loads((root/'bootstrap_manifest.json').read_text())
+          target=root/'normalized/completed_games.csv.gz'
+          expected=manifest['normalized_file']['sha256']
+          actual=hashlib.sha256(target.read_bytes()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f'CBA normalized SHA256 mismatch: {actual} != {expected}')
+          with gzip.open(target,'rt',encoding='utf-8',newline='') as f:
+              rows=list(csv.DictReader(f))
+          if len(rows) < 4000:
+              raise SystemExit(f'CBA row-count gate failed: {len(rows)}')
+          print(f'CBA restored and checksum verified: {len(rows)} completed games; source rows={manifest["source_rows"]}')
+          PY
       - name: Verify imported historical data
         run: |
           test -s historical_archive/NBA/normalized/completed_games.csv.gz
@@ -60,13 +96,13 @@ jobs:
       - name: CBA chronological walk-forward validation when data exists
         if: hashFiles('historical_archive/CBA/normalized/completed_games.csv.gz') != ''
         run: python -m CBA.backtest
-      - name: Persist trained NBA and football artifacts and reports
+      - name: Persist trained NBA, CBA and football artifacts and reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/NBA/model.pkl artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/FOOTBALL.json
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json
           if ! git diff --cached --quiet; then
-            git commit -m "Persist trained NBA and football candidate models"
+            git commit -m "Persist trained NBA CBA and football candidate models"
             pushed=false
             for attempt in 1 2 3; do
               if git pull --rebase origin main && git push; then
@@ -88,6 +124,7 @@ jobs:
             reports/backtest/*.json
             artifacts/NBA/model.pkl
             artifacts/FOOTBALL/model.pkl
+            artifacts/CBA/model.json
             reports/backtest/CBA_STATUS.json
             reports/backtest/CBA.json
           if-no-files-found: error
