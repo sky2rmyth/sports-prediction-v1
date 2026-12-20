@@ -34,7 +34,7 @@ def sync_id_sequence(root: str | Path, sport: str, canonical_id: str | None = No
         sequence = {key: 0 for key in ALLOWED_SPORTS}
 
     records_dir = root_path / sport / "records"
-    pattern = re.compile(rf"^{re.escape(sport)}-(\\d+)\\.json$")
+    pattern = re.compile(rf"^{re.escape(sport)}-(\d+)\.json$")
     highest = sequence[sport]
     if records_dir.exists():
         for path in records_dir.glob("*.json"):
@@ -50,7 +50,7 @@ def sync_id_sequence(root: str | Path, sport: str, canonical_id: str | None = No
 
     sequence_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = sequence_path.with_suffix(sequence_path.suffix + ".tmp")
-    serialized = json.dumps(sequence, ensure_ascii=False, indent=2) + "\\n"
+    serialized = json.dumps(sequence, ensure_ascii=False, indent=2) + "\n"
     with temporary.open("w", encoding="utf-8") as stream:
         stream.write(serialized)
         stream.flush()
