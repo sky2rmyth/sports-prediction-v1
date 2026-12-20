@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from SHARED.archive import append_match_revision, parse_timestamp, validate_record, write_match_record
+from SHARED.archive import append_match_revision, next_match_id, parse_timestamp, validate_record, write_match_record
 
 
 def sample_record():
@@ -14,6 +14,16 @@ def sample_record():
         "source_captured_at": "2026-12-20T08:00:00Z",
         "decision_at": "2026-12-20T08:05:00Z",
         "model_version": "nba-candidate-0.1.0",
+        "identity": {"canonical_id": "NBA-0001", "sport": "NBA"},
+        "page_extraction": {"extraction_status": "PARTIAL_EXTRACTION", "missing_fields": [], "conflicts": []},
+        "markets": {},
+        "context": {},
+        "model": {},
+        "analysis": {},
+        "simulation": {},
+        "decision": {},
+        "archive": {},
+        "post_match": None,
     }
 
 
@@ -51,3 +61,11 @@ def test_revision_preserves_original_decision(tmp_path):
     updated = json.loads(path.read_text())
     assert updated["decision_at"] == record["decision_at"]
     assert updated["revisions"][0]["revision_id"] == "rev-1"
+
+
+def test_next_match_id_is_independent_per_sport(tmp_path):
+    assert next_match_id(tmp_path, "NBA") == "NBA-0001"
+    assert next_match_id(tmp_path, "CBA") == "CBA-0001"
+    record = sample_record()
+    write_match_record(tmp_path, record)
+    assert next_match_id(tmp_path, "NBA") == "NBA-0002"
