@@ -120,18 +120,21 @@ class FootballPregameModel:
         away_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
         ah = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
         ou = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
-        # Monte Carlo is only needed when a specific Asian handicap or total line is requested.
-        if asian_handicap_home is not None or total_line is not None:
-            rng = Random(seed)
-            flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
-            weights = [x[2] for x in flat]
-            samples = rng.choices(flat, weights=weights, k=simulations)
-            for hg, ag, _ in samples:
-                if asian_handicap_home is not None:
-                    ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
-                if total_line is not None:
-                    ou[_settlement_bucket(hg+ag, -total_line)] += 1
-        raw_probs = [max(1e-12, home_prob), max(1e-12, draw_prob), max(1e-12, away_prob)]
+        one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
+        # One reproducible Monte Carlo sample drives 1X2, Asian handicap and totals.
+        rng = Random(seed)
+        flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
+        weights = [x[2] for x in flat]
+        samples = rng.choices(flat, weights=weights, k=simulations)
+        for hg, ag, _ in samples:
+            one_x_two_counts["home_win" if hg > ag else "away_win" if hg < ag else "draw"] += 1
+            if asian_handicap_home is not None:
+                ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
+            if total_line is not None:
+                ou[_settlement_bucket(hg+ag, -total_line)] += 1
+        exact_probs = {"home_win": home_prob, "draw": draw_prob, "away_win": away_prob}
+        raw_probs = [max(1e-12, one_x_two_counts[k] / simulations)
+                     for k in ("home_win", "draw", "away_win")]
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
         logits = [log(p) / self.probability_temperature for p in raw_probs]
@@ -147,8 +150,10 @@ class FootballPregameModel:
             "expected_total_goals": round(lh+la, 3),
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
                               "away_win": away_prob},
+            "probabilities_exact_score_matrix": exact_probs,
             "simulation": {"iterations": simulations, "seed": seed,
-                           "method": "exact_score_matrix_for_1x2"},
+                           "method": "monte_carlo_scoreline_sampling",
+                           "one_x_two_counts": one_x_two_counts},
             "score_matrix": [[round(v, 7) for v in row] for row in matrix],
         }
         if asian_handicap_home is not None:
