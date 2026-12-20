@@ -1,10 +1,6 @@
 name: source-probes
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "reports/source-probe/**"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * 1"
@@ -36,5 +32,6 @@ jobs:
             echo "Probe report unchanged"
           else
             git commit -m "Update source connectivity probe report"
+            git pull --rebase origin main
             git push
           fi
