@@ -13,6 +13,11 @@ def load_model(path: Path) -> CBAPregameModel:
         raise ValueError(f"model has insufficient training history: {model.trained_games}")
     return model
 
+def add_recommendations(result: dict) -> dict:
+    result = add_recommendations(result)
+    return result
+
+
 def main():
     p = argparse.ArgumentParser(description="CBA-V1 pregame prediction")
     p.add_argument("--home-team", required=True)
