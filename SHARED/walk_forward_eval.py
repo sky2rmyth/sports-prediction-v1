@@ -6,6 +6,7 @@ import gzip
 import json
 import math
 import pickle
+from itertools import groupby
 from pathlib import Path
 from typing import Type
 
@@ -17,7 +18,7 @@ def load_games(path: str) -> list[dict]:
         required = {"date", "home_team", "away_team", "home_score", "away_score"}
         fields = set(reader.fieldnames or [])
         rows = list(reader)
-    # NBA archive uses stable league team IDs; football/CBA archives use display names.
+    # NBA archive uses stable league team IDs; football/CBA archives use display names or IDs.
     for row in rows:
         if "home_team" not in row and "home_team_id" in row:
             row["home_team"] = row["home_team_id"]
@@ -92,48 +93,69 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
     if not 0.5 <= warmup_fraction < 0.95:
         raise ValueError("warmup_fraction must be between 0.5 and 0.95")
     rows = load_games(input_path)
-    warmup = max(100, int(len(rows) * warmup_fraction))
-    if len(rows) - warmup < 50:
+    warmup_index = max(100, int(len(rows) * warmup_fraction))
+    if warmup_index >= len(rows) - 50:
         raise ValueError("need at least 50 chronological holdout games")
-    train_rows, test_rows = rows[:warmup], rows[warmup:]
+    # Split only on whole calendar dates; no match on a date can train another match on that same date.
+    cutoff_date = rows[warmup_index]["date"]
+    train_rows = [g for g in rows if g["date"] < cutoff_date]
+    test_rows = [g for g in rows if g["date"] >= cutoff_date]
+    if len(train_rows) < 100 or len(test_rows) < 50:
+        raise ValueError("insufficient train/test games after date-grouped split")
+
     model = model_class().fit(train_rows)
-
-    probs_and_labels = []
+    model_probs_and_labels = []
     score_abs_errors = []
-    for i, game in enumerate(test_rows):
-        prediction = model.predict(
-            str(game["home_team"]), str(game["away_team"]),
-            simulations=simulations, seed=seed + i,
-        )
-        probs = prediction["probabilities"]
-        # Tie is not a final NBA/CBA result under normal overtime rules; retain it only if model emits it.
-        actual = _class(game, sport)
-        if actual not in probs:
-            probs = dict(probs)
-            probs[actual] = 0.0
-        if sport in ("NBA", "CBA"):
-            score_abs_errors.extend([
-                abs(float(prediction["projected_home_score"]) - game["home_score"]),
-                abs(float(prediction["projected_away_score"]) - game["away_score"]),
-            ])
-        else:
-            score_abs_errors.extend([
-                abs(float(prediction["expected_home_goals"]) - game["home_score"]),
-                abs(float(prediction["expected_away_goals"]) - game["away_score"]),
-            ])
-        probs_and_labels.append((probs, actual))
-        # Only after the forecast is scored is this completed game allowed to update the model.
-        model.fit([game])
+    # A whole date is forecast from the same pre-date state, then that date is added to training.
+    for date, day_iter in groupby(test_rows, key=lambda x: x["date"]):
+        day_games = list(day_iter)
+        day_updates = []
+        for game in day_games:
+            prediction = model.predict(
+                str(game["home_team"]), str(game["away_team"]),
+                simulations=simulations, seed=seed + len(model_probs_and_labels),
+            )
+            probs = dict(prediction["probabilities"])
+            actual = _class(game, sport)
+            if actual not in probs:
+                probs[actual] = 0.0
+            if sport in ("NBA", "CBA"):
+                score_abs_errors.extend([
+                    abs(float(prediction["projected_home_score"]) - game["home_score"]),
+                    abs(float(prediction["projected_away_score"]) - game["away_score"]),
+                ])
+            else:
+                score_abs_errors.extend([
+                    abs(float(prediction["expected_home_goals"]) - game["home_score"]),
+                    abs(float(prediction["expected_away_goals"]) - game["away_score"]),
+                ])
+            model_probs_and_labels.append((probs, actual))
+            day_updates.append(game)
+        model.fit(day_updates)
 
-    metrics = _metrics(probs_and_labels)
-    metrics["score_mae_per_team"] = sum(score_abs_errors) / len(score_abs_errors)
+    model_metrics = _metrics(model_probs_and_labels)
+    model_metrics["score_mae_per_team"] = sum(score_abs_errors) / len(score_abs_errors)
+
+    # Fixed prior baseline from the training period, not a market benchmark.
+    classes = sorted({k for probs, _ in model_probs_and_labels for k in probs})
+    train_counts = {k: sum(1 for g in train_rows if _class(g, sport) == k) for k in classes}
+    base_probs = {k: train_counts[k] / len(train_rows) for k in classes}
+    base_rows = [(base_probs, actual) for _, actual in model_probs_and_labels]
+    baseline_metrics = _metrics(base_rows)
+    baseline_metrics["majority_class"] = max(classes, key=lambda k: base_probs[k])
+    baseline_metrics["score_mae_per_team"] = (
+        sum(abs((sum(g["home_score"] for g in train_rows) / len(train_rows)) - g["home_score"])
+            + abs((sum(g["away_score"] for g in train_rows) / len(train_rows)) - g["away_score"])
+            for g in test_rows) / (2 * len(test_rows))
+    )
+
     final_model = model_class().fit(rows)
     Path(model_path).parent.mkdir(parents=True, exist_ok=True)
     with open(model_path, "wb") as stream:
         pickle.dump(final_model, stream, protocol=pickle.HIGHEST_PROTOCOL)
     report = {
         "sport": sport,
-        "validation": "chronological expanding walk-forward; each test prediction precedes that game's update",
+        "validation": "date-grouped expanding walk-forward; all matches on a date are forecast before any same-date result updates the model",
         "input": input_path,
         "total_completed_games": len(rows),
         "initial_training_games": len(train_rows),
@@ -141,7 +163,8 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         "training_date_range": [train_rows[0]["date"], train_rows[-1]["date"]],
         "test_date_range": [test_rows[0]["date"], test_rows[-1]["date"]],
         "simulation_iterations_per_game": simulations,
-        "metrics": metrics,
+        "model_metrics": model_metrics,
+        "fixed_training_prior_baseline": baseline_metrics,
         "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
         "final_model_games": final_model.trained_games,
         "final_model_path": model_path,
