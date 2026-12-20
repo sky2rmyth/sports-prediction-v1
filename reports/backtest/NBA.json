@@ -1,0 +1,38 @@
+{
+  "sport": "NBA",
+  "validation": "date-grouped expanding walk-forward; all matches on a date are forecast before any same-date result updates the model",
+  "input": "historical_archive/NBA/normalized/completed_games.csv.gz",
+  "total_completed_games": 40482,
+  "initial_training_games": 28327,
+  "out_of_sample_games": 12155,
+  "training_date_range": [
+    "1996-11-01",
+    "2017-12-19"
+  ],
+  "test_date_range": [
+    "2017-12-20",
+    "2026-12-19"
+  ],
+  "monte_carlo_iterations_per_game": 0,
+  "probability_method": "analytic_normal_marginals",
+  "model_metrics": {
+    "games": 12155,
+    "accuracy": 0.6262443438914027,
+    "multiclass_brier": 0.4531330609483945,
+    "multiclass_log_loss": 0.6441989363989236,
+    "expected_calibration_error_10_bins": 0.012143645466264742,
+    "score_mae_per_team": 9.553288770053552
+  },
+  "fixed_training_prior_baseline": {
+    "games": 12155,
+    "accuracy": 0.5589469354175236,
+    "multiclass_brier": 0.496481201460262,
+    "multiclass_log_loss": 0.6897556487213686,
+    "expected_calibration_error_10_bins": 0.04139902426749287,
+    "majority_class": "home_win",
+    "score_mae_per_team": 15.825160769716668
+  },
+  "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
+  "final_model_games": 40482,
+  "final_model_path": "artifacts/NBA/model.pkl"
+}

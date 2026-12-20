@@ -1,0 +1,38 @@
+{
+  "sport": "FOOTBALL",
+  "validation": "date-grouped expanding walk-forward; all matches on a date are forecast before any same-date result updates the model",
+  "input": "historical_archive/FOOTBALL/normalized/completed_matches.csv.gz",
+  "total_completed_games": 90046,
+  "initial_training_games": 62976,
+  "out_of_sample_games": 27070,
+  "training_date_range": [
+    "2010-07-12",
+    "2021-04-20"
+  ],
+  "test_date_range": [
+    "2021-04-21",
+    "2026-09-20"
+  ],
+  "monte_carlo_iterations_per_game": 0,
+  "probability_method": "exact_poisson_score_matrix",
+  "model_metrics": {
+    "games": 27070,
+    "accuracy": 0.45145917990395273,
+    "multiclass_brier": 0.6446219062738457,
+    "multiclass_log_loss": 1.0725995248289701,
+    "expected_calibration_error_10_bins": 0.0349134418416412,
+    "score_mae_per_team": 0.9485845770225287
+  },
+  "fixed_training_prior_baseline": {
+    "games": 27070,
+    "accuracy": 0.44296268932397487,
+    "multiclass_brier": 0.6471215812071014,
+    "multiclass_log_loss": 1.0699992626049313,
+    "expected_calibration_error_10_bins": 0.007288781803519329,
+    "majority_class": "home_win",
+    "score_mae_per_team": 0.954785788890198
+  },
+  "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
+  "final_model_games": 90046,
+  "final_model_path": "artifacts/FOOTBALL/model.pkl"
+}
