@@ -47,6 +47,7 @@ class FootballPregameModel:
     home_advantage_log: float = 0.08
     ewma_alpha: float = 0.16
     dc_rho: float = -0.06
+    probability_temperature: float = 1.0
     max_goals: int = 10
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
@@ -130,6 +131,14 @@ class FootballPregameModel:
                     ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
                 if total_line is not None:
                     ou[_settlement_bucket(hg+ag, -total_line)] += 1
+        raw_probs = [max(1e-12, home_prob), max(1e-12, draw_prob), max(1e-12, away_prob)]
+        if self.probability_temperature <= 0:
+            raise ValueError("probability_temperature must be positive")
+        logits = [log(p) / self.probability_temperature for p in raw_probs]
+        peak = max(logits)
+        scaled = [exp(x - peak) for x in logits]
+        z = sum(scaled)
+        home_prob, draw_prob, away_prob = [x / z for x in scaled]
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
