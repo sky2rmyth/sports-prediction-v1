@@ -109,30 +109,33 @@ class FootballPregameModel:
             raise ValueError("simulations must be at least 1000")
         lh, la = self._lambdas(home_team, away_team)
         matrix = self._score_matrix(lh, la)
-        rng = Random(seed)
-        flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
-        weights = [x[2] for x in flat]
-        samples = rng.choices(flat, weights=weights, k=simulations)
-        home_w = draw = away_w = 0
+        # Exact 1X2 probabilities from the normalized score matrix avoid Monte Carlo noise.
+        home_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i > j)
+        draw_prob = sum(matrix[i][i] for i in range(len(matrix)))
+        away_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
         ah = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
         ou = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
-        for hg, ag, _ in samples:
-            if hg > ag: home_w += 1
-            elif hg == ag: draw += 1
-            else: away_w += 1
-            if asian_handicap_home is not None:
-                ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
-            if total_line is not None:
-                ou[_settlement_bucket(hg+ag, -total_line)] += 1
+        # Monte Carlo is only needed when a specific Asian handicap or total line is requested.
+        if asian_handicap_home is not None or total_line is not None:
+            rng = Random(seed)
+            flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
+            weights = [x[2] for x in flat]
+            samples = rng.choices(flat, weights=weights, k=simulations)
+            for hg, ag, _ in samples:
+                if asian_handicap_home is not None:
+                    ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
+                if total_line is not None:
+                    ou[_settlement_bucket(hg+ag, -total_line)] += 1
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
             "home_team": home_team, "away_team": away_team,
             "expected_home_goals": round(lh, 3), "expected_away_goals": round(la, 3),
             "expected_total_goals": round(lh+la, 3),
-            "probabilities": {"home_win": home_w/simulations, "draw": draw/simulations,
-                              "away_win": away_w/simulations},
-            "simulation": {"iterations": simulations, "seed": seed},
+            "probabilities": {"home_win": home_prob, "draw": draw_prob,
+                              "away_win": away_prob},
+            "simulation": {"iterations": simulations, "seed": seed,
+                           "method": "exact_score_matrix_for_1x2"},
             "score_matrix": [[round(v, 7) for v in row] for row in matrix],
         }
         if asian_handicap_home is not None:
