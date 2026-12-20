@@ -1,0 +1,39 @@
+name: bulk-source-audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SHARED/bulk_source_audit.py"
+      - ".github/workflows/bulk-source-audit.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audit dependencies
+        run: python -m pip install "duckdb>=1.1,<2"
+      - name: Probe bulk historical sources
+        env:
+          BALLDONTLIE_CBA_API_KEY: ${{ secrets.BALLDONTLIE_CBA_API_KEY }}
+          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
+          HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+        run: python -m SHARED.bulk_source_audit
+      - name: Upload source audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bulk-source-audit
+          path: reports/bulk-source-audit/latest.json
+          if-no-files-found: error
+          retention-days: 30
