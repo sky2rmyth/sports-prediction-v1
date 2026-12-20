@@ -262,7 +262,17 @@
           }
         }
       ],
-      "spread_interpretation": "Titan007 analysis table displays handicap 3.5 without explicit sign; request interprets as home Nets -3.5. Verify sign against AsianOdds detail before treating spread probability as final."
+      "spread_interpretation": "Titan007 analysis table displays handicap 3.5 without explicit sign; request interprets as home Nets -3.5. Verify sign against AsianOdds detail before treating spread probability as final.",
+      "opening": {
+        "home_spread": 3.5,
+        "total": 223.5,
+        "consensus_note": "11-company table: home handicap mostly 3.5 (some 2.5); total mostly 223.5 (some 222.5/224.5)."
+      },
+      "current": {
+        "home_spread": 3.5,
+        "total": 223.5,
+        "consensus_note": "11-company table: current home handicap mostly 3.5, minority 2.5/3.0; total converged to 223.5."
+      }
     }
   },
   "model": {
@@ -270,7 +280,7 @@
     "probabilities": {
       "away_win": 0.36048,
       "home_win": 0.63952,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -281,11 +291,8 @@
   "model_version": "nba-rolling-elo-score-v1",
   "page_extraction": {
     "conflicts": [],
-    "extraction_status": "PARTIAL_MODEL_INPUT",
-    "missing_fields": [
-      "opening_lines",
-      "current_lines"
-    ],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
     "page_snapshot": {
       "external_injury_report": "NBA official injury report 2026-12-20 00:30 ET: Anthony Davis questionable (back), Tre Johnson questionable (knee); Wizards also list Vukcevic, Champagnie, Watkins out; Nets list Nolan Traore out.",
       "injuries_page": {
@@ -340,7 +347,19 @@
       },
       "verified_fixture": "NBA: Brooklyn Nets (home) vs Washington Wizards (away)"
     },
-    "source_url": "https://nba.titan007.com/analysis/728440.htm"
+    "source_url": "https://nba.titan007.com/analysis/728440.htm",
+    "page_markets": {
+      "opening": {
+        "home_spread": 3.5,
+        "total": 223.5,
+        "consensus_note": "11-company table: home handicap mostly 3.5 (some 2.5); total mostly 223.5 (some 222.5/224.5)."
+      },
+      "current": {
+        "home_spread": 3.5,
+        "total": 223.5,
+        "consensus_note": "11-company table: current home handicap mostly 3.5, minority 2.5/3.0; total converged to 223.5."
+      }
+    }
   },
   "post_match": null,
   "revisions": [
@@ -646,7 +665,7 @@
         "probabilities": {
           "away_win": 0.36048,
           "home_win": 0.63952,
-          "tie": 0.0
+          "tie": 0
         },
         "projected_away_score": 109.53,
         "projected_home_margin": 4.62,
@@ -675,6 +694,11 @@
       "reason": "new pregame forecast for an already archived fixture",
       "revision_id": "forecast-001",
       "source_url": "https://nba.titan007.com/analysis/728440.htm"
+    },
+    {
+      "revision_id": "page-extraction-verified-001",
+      "created_at": "2026-12-20T13:24:00+00:00",
+      "reason": "Complete structured opening/current market fields and reconcile page extraction status against stored 11-company odds table."
     }
   ],
   "simulation": {
