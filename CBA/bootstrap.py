@@ -7,7 +7,7 @@ from urllib.request import Request,urlopen
 
 SOURCE_PAGE="https://bet-done.com/en/knowledge/databases/basketball/china-china-cba"
 CSV_URL=SOURCE_PAGE+"/{year}.csv"
-UA="Mozilla/5.0 (compatible; sports-prediction-v1/1.0)"
+UA="Mozilla/5.0 (compatible; sports-prediction-v1/1.1; one-time-historical-training)"
 EXPECTED_MIN={2015:236,2016:391,2017:396,2018:358,2019:457,2020:462,2021:452,2022:424,2023:468,2024:558,2025:330}
 ALIASES={
 "date":{"date","match_date","datetime","game_date","event_date","日期","比赛日期"},
