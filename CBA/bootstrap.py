@@ -10,15 +10,15 @@ CSV_URL=SOURCE_PAGE+"/{year}.csv"
 UA="Mozilla/5.0 (compatible; sports-prediction-v1/1.0)"
 EXPECTED_MIN={2015:236,2016:391,2017:396,2018:358,2019:457,2020:462,2021:452,2022:424,2023:468,2024:558,2025:330}
 ALIASES={
-"date":{"date","match_date","datetime","game_date","日期","比赛日期"},
+"date":{"date","match_date","datetime","game_date","event_date","日期","比赛日期"},
 "home_team":{"home","home_team","hometeam","team_home","team1","host","主队"},
 "away_team":{"away","away_team","awayteam","team_away","team2","visitor","客队"},
 "home_score":{"home_score","homescore","score_home","score1","team1_score","主队得分"},
 "away_score":{"away_score","awayscore","score_away","score2","team2_score","客队得分"},
-"score":{"score","result","final_score","比分"},
+"score":{"score","result","final_score","final_result","比分"},
 "match":{"match","fixture","game","teams","比赛","对阵"},
-"home_odds":{"odds_home","home_odds","odds1","1","home_win_odds"},
-"away_odds":{"odds_away","away_odds","odds2","2","away_win_odds"}}
+"home_odds":{"odds_home","home_odds","odds1","1","home_win_odds","home_win_1_closing_odds"},
+"away_odds":{"odds_away","away_odds","odds2","2","away_win_odds","away_win_2_closing_odds"}}
 
 def norm(s): return re.sub(r"[^a-z0-9\u4e00-\u9fff]+","_",(s or "").strip().lower()).strip("_")
 def parse_date(s):
