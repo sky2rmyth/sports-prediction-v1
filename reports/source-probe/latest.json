@@ -1,0 +1,43 @@
+{
+  "generated_at_utc": "2026-12-20T07:51:36.861479+00:00",
+  "run_commit": "c7feb87e51a1594da758e076cf9da08ddabb8e3b",
+  "probes": [
+    {
+      "source": "NBA_STATS",
+      "status": "network_error",
+      "checked_at_utc": "2026-12-20T07:51:26.330057+00:00",
+      "detail": "ReadTimeout",
+      "timeout_seconds": 10
+    },
+    {
+      "source": "NBA_CDN",
+      "status": "http_error",
+      "http_status": 403,
+      "checked_at_utc": "2026-12-20T07:51:36.570898+00:00"
+    },
+    {
+      "source": "ESPN_NBA",
+      "status": "ok",
+      "checked_at_utc": "2026-12-20T07:51:36.662908+00:00",
+      "top_level_fields": [
+        "events",
+        "leagues",
+        "provider"
+      ],
+      "sample_count": 10
+    },
+    {
+      "source": "BDL_CBA",
+      "status": "skipped_missing_credentials",
+      "checked_at_utc": "2026-12-20T07:51:36.861314+00:00",
+      "detail": "BALLDONTLIE_CBA_API_KEY is not configured"
+    },
+    {
+      "source": "FOOTBALL_DATA_ORG",
+      "status": "skipped_missing_credentials",
+      "checked_at_utc": "2026-12-20T07:51:36.861445+00:00",
+      "detail": "FOOTBALL_DATA_TOKEN is not configured"
+    }
+  ],
+  "note": "Single-request low-volume connectivity probe only. No historical coverage, schema completeness, licensing, or production readiness is established."
+}
