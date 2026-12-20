@@ -10,7 +10,7 @@ From the repository root, after the historical validation workflow has persisted
 python -m FOOTBALL.predict --home-team "Arsenal" --away-team "Chelsea" --asian-handicap-home -0.5 --total-line 2.5 --simulations 20000
 ```
 
-Use exact team labels found in the football training dataset. The Asian handicap is signed from the home team's perspective; total goals and market lines must be copied from the actual pre-game page. The example values are placeholders, not live lines.
+Use the canonical team labels present in the football training corpus (case and punctuation are normalized). Unknown labels are rejected with close corpus-name suggestions instead of silently receiving league-average priors. The Asian handicap is signed from the home team's perspective; total goals and market lines must be copied from the actual pre-game page. The example values are placeholders, not live lines.
 
 The command returns exact score-matrix 1X2 probabilities and simulated Asian handicap / totals settlement probabilities, including half-win, push and half-loss. It currently prints a forecast; it does not itself extract a browser page or commit a match archive record.
 
