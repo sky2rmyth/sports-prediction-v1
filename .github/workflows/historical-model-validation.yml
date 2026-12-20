@@ -40,10 +40,22 @@ jobs:
               if n < 100:
                   raise SystemExit(f"too few rows: {path}")
           PY
+      - name: CBA data availability gate
+        run: |
+          mkdir -p reports/backtest
+          if [ -s historical_archive/CBA/normalized/completed_games.csv.gz ]; then
+            echo "CBA normalized dataset found; running chronological CBA validation."
+          else
+            printf '{\n  "sport": "CBA",\n  "status": "BLOCKED_MISSING_VERIFIED_DATASET",\n  "reason": "No authorized, verified CBA normalized historical dataset is present in the repository.",\n  "production_ready": false\n}\n' > reports/backtest/CBA_STATUS.json
+            echo "CBA validation blocked: dataset absent; no synthetic or unauthorized substitute will be used."
+          fi
       - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
         run: python -m FOOTBALL.backtest --simulations 1000
+      - name: CBA chronological walk-forward validation when data exists
+        if: hashFiles('historical_archive/CBA/normalized/completed_games.csv.gz') != ''
+        run: python -m CBA.backtest
       - name: Upload validation reports and model artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -52,5 +64,7 @@ jobs:
             reports/backtest/*.json
             artifacts/NBA/model.pkl
             artifacts/FOOTBALL/model.pkl
+            reports/backtest/CBA_STATUS.json
+            reports/backtest/CBA.json
           if-no-files-found: error
           retention-days: 30
