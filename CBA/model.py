@@ -6,9 +6,13 @@ It does not load NBA ratings, weights, samples, or calibration objects.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from math import sqrt
+from math import erf, sqrt
 import random
 from typing import Iterable
+
+
+def _normal_cdf(x: float, mean: float, sd: float) -> float:
+    return 0.5 * (1.0 + erf((x - mean) / (sd * sqrt(2.0))))
 
 
 @dataclass
@@ -75,24 +79,36 @@ class CBAPregameModel:
 
     def predict(self, home_team: str, away_team: str, *, home_spread: float | None = None,
                 total_line: float | None = None, simulations: int = 20000,
-                seed: int = 20261220) -> dict:
+                seed: int = 20261220, exact_probabilities: bool = False) -> dict:
         if simulations < 1000:
             raise ValueError("simulations must be at least 1000")
         if home_team == away_team:
             raise ValueError("home_team and away_team must differ")
         ph, pa = self._means(home_team, away_team)
-        rng = random.Random(seed)
-        wins_h = wins_a = covers = overs = 0
-        rho = 0.10
         margin_mean, total_mean = ph-pa, ph+pa
-        for _ in range(simulations):
-            z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
-            margin = margin_mean+self.margin_sigma*z1
-            total = total_mean+self.total_sigma*(rho*z1+sqrt(1-rho*rho)*z2)
-            if margin > 0: wins_h += 1
-            elif margin < 0: wins_a += 1
-            if home_spread is not None and margin+home_spread > 0: covers += 1
-            if total_line is not None and total > total_line: overs += 1
+        if exact_probabilities:
+            home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
+            home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
+                               if home_spread is not None else None)
+            over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
+                         if total_line is not None else None)
+            simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
+        else:
+            rng = random.Random(seed)
+            wins_h = wins_a = covers = overs = 0
+            rho = 0.10
+            for _ in range(simulations):
+                z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
+                margin = margin_mean+self.margin_sigma*z1
+                total = total_mean+self.total_sigma*(rho*z1+sqrt(1-rho*rho)*z2)
+                if margin > 0: wins_h += 1
+                elif margin < 0: wins_a += 1
+                if home_spread is not None and margin+home_spread > 0: covers += 1
+                if total_line is not None and total > total_line: overs += 1
+            home_win_prob = wins_h/simulations
+            home_cover_prob = covers/simulations if home_spread is not None else None
+            over_prob = overs/simulations if total_line is not None else None
+            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo"}
 
         out = {
             "sport": "CBA", "model": "cba-ewma-elo-score-v1",
@@ -104,16 +120,16 @@ class CBAPregameModel:
             "projected_away_score": round(pa, 2),
             "projected_total": round(total_mean, 2),
             "projected_home_margin": round(margin_mean, 2),
-            "probabilities": {"home_win": wins_h/simulations,
-                              "away_win": wins_a/simulations,
+            "probabilities": {"home_win": home_win_prob,
+                              "away_win": 1.0-home_win_prob,
                               "tie": 0.0},
             "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
-            "simulation": {"iterations": simulations, "seed": seed}
+            "simulation": simulation_info
         }
         if home_spread is not None:
             out["markets"] = {"home_handicap": {"home_line": home_spread,
-                            "home_cover": covers/simulations, "away_cover": 1-covers/simulations}}
+                            "home_cover": home_cover_prob, "away_cover": 1.0-home_cover_prob}}
         if total_line is not None:
             out.setdefault("markets", {})["total"] = {"line": total_line,
-                            "over": overs/simulations, "under": 1-overs/simulations}
+                            "over": over_prob, "under": 1.0-over_prob}
         return out
