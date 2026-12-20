@@ -1,0 +1,54 @@
+name: historical-model-validation
+
+# Manual validation only; uses already archived data and never polls external sources.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "SHARED/walk_forward_eval.py"
+      - "NBA/backtest.py"
+      - "FOOTBALL/backtest.py"
+      - ".github/workflows/historical-model-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify imported historical data
+        run: |
+          test -s historical_archive/NBA/normalized/completed_games.csv.gz
+          test -s historical_archive/FOOTBALL/normalized/completed_matches.csv.gz
+          python - <<'PY'
+          import csv, gzip
+          for path in (
+              "historical_archive/NBA/normalized/completed_games.csv.gz",
+              "historical_archive/FOOTBALL/normalized/completed_matches.csv.gz",
+          ):
+              with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
+                  n = sum(1 for _ in csv.DictReader(f))
+              print(f"{path}: {n} rows")
+              if n < 100:
+                  raise SystemExit(f"too few rows: {path}")
+          PY
+      - name: NBA chronological walk-forward validation
+        run: python -m NBA.backtest --simulations 1000
+      - name: Football chronological walk-forward validation
+        run: python -m FOOTBALL.backtest --simulations 1000
+      - name: Upload validation reports and model artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-model-validation
+          path: |
+            reports/backtest/*.json
+            artifacts/NBA/model.pkl
+            artifacts/FOOTBALL/model.pkl
+          if-no-files-found: error
+          retention-days: 30
