@@ -24,8 +24,8 @@ jobs:
         run: |
           mkdir -p reports/ci
           python -m pytest -q --junitxml=reports/ci/model-tests.xml
-      - name: Commit test diagnostics
-        if: always()
+      - name: Commit test diagnostics only when tests fail
+        if: failure()
         run: |
           if [ -f reports/ci/model-tests.xml ]; then
             git config user.name "github-actions[bot]"
@@ -33,6 +33,7 @@ jobs:
             git add reports/ci/model-tests.xml
             if ! git diff --cached --quiet; then
               git commit -m "Record CI test diagnostics"
+              git pull --rebase origin main
               git push
             fi
           fi
