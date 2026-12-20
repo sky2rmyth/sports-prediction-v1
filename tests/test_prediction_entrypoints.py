@@ -2,9 +2,9 @@ from __future__ import annotations
 import pickle
 
 from NBA.model import NBAPregameModel
-from NBA.predict import load_model as load_nba
+from NBA.predict import load_model as load_nba, add_recommendations as nba_recommendations
 from FOOTBALL.model import FootballPregameModel
-from FOOTBALL.predict import load_model as load_football
+from FOOTBALL.predict import load_model as load_football, add_recommendations as football_recommendations
 
 
 def basketball_rows():
@@ -33,8 +33,8 @@ def test_nba_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_path):
     path = tmp_path / "nba.pkl"
     path.write_bytes(pickle.dumps(model))
     loaded = load_nba(path)
-    out = loaded.predict("NBA-1", "NBA-2", home_spread=-2.5,
-                         total_line=220.5, simulations=1000, seed=7)
+    out = nba_recommendations(loaded.predict("NBA-1", "NBA-2", home_spread=-2.5,
+                         total_line=220.5, simulations=1000, seed=7))
     assert out["sport"] == "NBA"
     assert out["trained_games"] >= 100
     assert 0 <= out["markets"]["home_handicap"]["home_cover"] <= 1
@@ -49,8 +49,8 @@ def test_football_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_pat
     path = tmp_path / "football.pkl"
     path.write_bytes(pickle.dumps(model))
     loaded = load_football(path)
-    out = loaded.predict("FB-1", "FB-2", asian_handicap_home=-0.25,
-                         total_line=2.5, simulations=1000, seed=7)
+    out = football_recommendations(loaded.predict("FB-1", "FB-2", asian_handicap_home=-0.25,
+                         total_line=2.5, simulations=1000, seed=7))
     assert out["sport"] == "FOOTBALL"
     assert out["trained_games"] >= 100
     assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
