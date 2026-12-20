@@ -3,10 +3,60 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from hashlib import sha256
+import json
+import os
 from pathlib import Path
+import re
 from typing import Any
 
 from SHARED.archive import append_match_revision, next_match_id, write_match_record
+
+ALLOWED_SPORTS = {"NBA", "CBA", "FOOTBALL"}
+
+
+def sync_id_sequence(root: str | Path, sport: str, canonical_id: str | None = None) -> dict[str, int]:
+    """Reconcile the persisted sequence with every canonical record before returning."""
+    if sport not in ALLOWED_SPORTS:
+        raise ValueError(f"unsupported sport: {sport!r}")
+    root_path = Path(root)
+    sequence_path = root_path / "ID_SEQUENCE.json"
+    if sequence_path.exists():
+        raw = json.loads(sequence_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("ID_SEQUENCE.json must contain a JSON object")
+        sequence = {}
+        for key in ALLOWED_SPORTS:
+            value = raw.get(key, 0)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"ID_SEQUENCE.json field {key} must be a non-negative integer")
+            sequence[key] = value
+    else:
+        sequence = {key: 0 for key in ALLOWED_SPORTS}
+
+    records_dir = root_path / sport / "records"
+    pattern = re.compile(rf"^{re.escape(sport)}-(\\d+)\\.json$")
+    highest = sequence[sport]
+    if records_dir.exists():
+        for path in records_dir.glob("*.json"):
+            match = pattern.fullmatch(path.name)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    if canonical_id is not None:
+        match = pattern.fullmatch(f"{canonical_id}.json")
+        if not match:
+            raise ValueError("canonical_id does not match sport sequence")
+        highest = max(highest, int(match.group(1)))
+    sequence[sport] = highest
+
+    sequence_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = sequence_path.with_suffix(sequence_path.suffix + ".tmp")
+    serialized = json.dumps(sequence, ensure_ascii=False, indent=2) + "\\n"
+    with temporary.open("w", encoding="utf-8") as stream:
+        stream.write(serialized)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, sequence_path)
+    return sequence
 
 
 def archive_forecast(
@@ -23,6 +73,8 @@ def archive_forecast(
     source_captured_at: str | None = None,
 ) -> dict[str, str]:
     """Append one complete prediction envelope; never overwrite an existing ID."""
+    if sport not in ALLOWED_SPORTS:
+        raise ValueError(f"unsupported sport: {sport!r}")
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     captured = source_captured_at or now
     decision_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -33,7 +85,6 @@ def archive_forecast(
     records_dir = root_path / sport / "records"
     if records_dir.exists():
         for existing_path in records_dir.glob(f"{sport}-*.json"):
-            import json
             existing = json.loads(existing_path.read_text(encoding="utf-8"))
             if str(existing.get("event_id")) == str(event_id):
                 revisions = existing.get("revisions", [])
@@ -46,9 +97,13 @@ def archive_forecast(
                     "source_url": source_url,
                 }
                 path, digest = append_match_revision(root_path, sport, existing["canonical_id"], revision)
+                sync_id_sequence(root_path, sport, existing["canonical_id"])
                 return {"canonical_id": existing["canonical_id"], "revision_id": revision_id,
                         "path": str(path), "sha256": digest}
-    canonical_id = next_match_id(root, sport)
+
+    # Reconcile first; record creation uses exclusive mode and therefore refuses ID reuse.
+    sync_id_sequence(root_path, sport)
+    canonical_id = next_match_id(root_path, sport)
     markets = result.get("markets", {})
     missing = []
     if not source_url:
@@ -115,5 +170,7 @@ def archive_forecast(
         },
         "post_match": None,
     }
-    path, digest = write_match_record(root, record)
+    path, digest = write_match_record(root_path, record)
+    # Update the persistent counter only after the immutable record exists.
+    sync_id_sequence(root_path, sport, canonical_id)
     return {"canonical_id": canonical_id, "path": str(path), "sha256": digest}
