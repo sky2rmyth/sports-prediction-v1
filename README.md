@@ -34,7 +34,7 @@ All three sport-isolated trained artifacts are now committed and their real-arti
 | Model | Trained games | Chronological OOS | Accuracy | Baseline accuracy | Current limitation |
 |---|---:|---:|---:|---:|---|
 | NBA | 40,482 | 12,155 | 62.62% | 55.89% | Historical spread/totals lines not joined; those markets are not validated. |
-| CBA | 4,347 | 1,307 | 74.22% | See [CBA report](reports/backtest/CBA.json) | Matched closing 1X2 market outperformed the model; spread/totals not validated. |
+| CBA | 4,347 | 1,307 | 74.22% | 61.13% | Matched closing 1X2 market reached 74.74% accuracy and better Brier/log loss than the model; spread/totals not validated. |
 | Football | 90,046 | 27,070 | 45.15% | 44.30% | Brier is slightly better but log loss slightly worse than baseline; handicap/totals not validated. |
 
 NBA and football metrics are in [NBA backtest](reports/backtest/NBA.json) and [football backtest](reports/backtest/FOOTBALL.json). All three outputs remain CANDIDATE, not proven betting edges. This is not a reason to suppress forecasts: every available market must receive a directional lean and be archived for settlement and review.
