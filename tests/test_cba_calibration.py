@@ -1,9 +1,29 @@
-from CBA.backtest import fit_platt, _apply, _metrics
+from CBA.backtest import _metrics, _odds
+from CBA.model import CBAPregameModel
 
-def test_platt_calibration_reduces_overconfidence():
-    raw = [0.95,0.90,0.85,0.80,0.75,0.25,0.20,0.15,0.10,0.05]*20
-    labels = [1,0,1,0,1,0,1,0,1,0]*20
-    cal = fit_platt(raw, labels)
-    assert cal["slope"] > 0
-    assert 0 < _apply(0.8, cal) < 1
-    assert _metrics([_apply(p,cal) for p in raw],labels)["log_loss"] < _metrics(raw,labels)["log_loss"]
+def test_closing_odds_decimal_comma_parser():
+    assert _odds("1,667") == 1.667
+    assert _odds("2.10") == 2.10
+    assert _odds("1,0") is None
+
+def test_binary_metrics_are_finite_and_correct():
+    m = _metrics([0.8, 0.2, 0.7, 0.3], [1, 0, 0, 1])
+    assert m["games"] == 4
+    assert m["accuracy"] == 0.5
+    assert m["brier"] > 0
+    assert m["log_loss"] > 0
+
+def test_elo_rating_changes_cba_projected_margin():
+    games = [
+        {"date":"2025-01-01","home_team":"A","away_team":"B","home_score":110,"away_score":80},
+        {"date":"2025-01-02","home_team":"A","away_team":"B","home_score":108,"away_score":82},
+        {"date":"2025-01-03","home_team":"A","away_team":"B","home_score":112,"away_score":85},
+        {"date":"2025-01-04","home_team":"A","away_team":"B","home_score":111,"away_score":84},
+        {"date":"2025-01-05","home_team":"A","away_team":"B","home_score":109,"away_score":81},
+        {"date":"2025-01-06","home_team":"A","away_team":"B","home_score":113,"away_score":86},
+    ]
+    model = CBAPregameModel().fit(games)
+    before = model.predict("A","B",exact_probabilities=True)["projected_home_margin"]
+    model.elo_margin_factor = 0.03
+    after = model.predict("A","B",exact_probabilities=True)["projected_home_margin"]
+    assert after > before
