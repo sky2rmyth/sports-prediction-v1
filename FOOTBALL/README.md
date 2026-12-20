@@ -17,3 +17,10 @@ The command returns exact score-matrix 1X2 probabilities and simulated Asian han
 ## Validation status
 
 Football chronological walk-forward validation is run by `.github/workflows/historical-model-validation.yml`. Treat the artifact as CANDIDATE until the run completes, its trained model/report are committed, and the forecast is captured with its exact market lines. Validate 1X2, Asian handicap and totals independently against settled results.
+
+
+## Automatic prediction archive
+
+Each prediction command writes one append-only match JSON record by default under `historical_archive/predictions/FOOTBALL/records/`. The sequence continues after imported records: NBA-0200, CBA-0007, FOOTBALL-0381. A repeated event ID is appended as a revision rather than creating a duplicate fixture ID. Use `--event-id`, `--competition`, `--source-url`, `--kickoff`, and `--source-captured-at` to preserve page provenance. Use `--no-archive` only when a forecast should not be recorded.
+
+The CLI does not scrape or store a full browser-page snapshot; such records are explicitly marked partial until that snapshot and opening/current odds are preserved. Do not treat a partial CLI record as a fully verified page capture.
