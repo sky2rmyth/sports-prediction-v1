@@ -54,7 +54,7 @@ def audit_football() -> dict:
         tree = get_json("https://api.github.com/repos/openfootball/football.json/git/trees/master?recursive=1")
         paths = [x["path"] for x in tree.get("tree", []) if x.get("type") == "blob" and x["path"].endswith(".json")]
         result["json_file_count"] = len(paths)
-        result["season_paths"] = len([p for p in paths if re.match(r"^\\d{4}-\\d{2}/", p)])
+        result["season_paths"] = len([p for p in paths if re.match(r"^\d{4}-\d{2}/", p)])
         wanted = []
         for season in ("2025-26", "2024-25", "2018-19"):
             for code in ("en.1.json", "de.1.json", "es.1.json", "it.1.json", "fr.1.json"):
