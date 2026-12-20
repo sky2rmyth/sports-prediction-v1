@@ -1,0 +1,16 @@
+from CBA.predict import DEFAULT_MODEL, load_model
+
+def test_trained_cba_v1_artifact_loads_and_predicts():
+    model = load_model(DEFAULT_MODEL)
+    assert model.trained_games == 4347
+    assert model.elo_margin_factor == 0.024
+    result = model.predict(
+        "Beijing Ducks", "Guangdong Southern Tigers",
+        home_spread=-3.5, total_line=201.5,
+        simulations=1000, seed=20261220,
+    )
+    assert result["sport"] == "CBA"
+    assert result["simulation"]["iterations"] == 1000
+    assert 0.0 <= result["probabilities"]["home_win"] <= 1.0
+    assert 0.0 <= result["markets"]["home_handicap"]["home_cover"] <= 1.0
+    assert 0.0 <= result["markets"]["total"]["over"] <= 1.0
