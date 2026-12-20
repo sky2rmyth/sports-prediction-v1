@@ -115,7 +115,8 @@ class CBAPregameModel:
         if self.probability_calibration is not None:
             from math import exp, log
             eps = 1e-9
-            raw_logit = log(min(1-eps, max(eps, raw_home_win_prob)) / (1-min(1-eps, max(eps, raw_home_win_prob)))
+            raw_p = min(1-eps, max(eps, raw_home_win_prob))
+            raw_logit = log(raw_p / (1-raw_p))
             z = self.probability_calibration["intercept"] + self.probability_calibration["slope"] * raw_logit
             home_win_prob = 1.0 / (1.0 + exp(-max(-35.0, min(35.0, z))))
 
