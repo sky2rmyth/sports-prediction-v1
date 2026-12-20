@@ -5,10 +5,12 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
 ALLOWED_SPORTS = {"NBA", "CBA", "FOOTBALL"}
+MATCH_REQUIRED_SECTIONS = ("identity", "page_extraction", "markets", "context", "model", "analysis", "simulation", "decision", "archive")
 REQUIRED_FIELDS = {
     "canonical_id", "sport", "competition", "event_id",
     "source_captured_at", "decision_at", "model_version",
@@ -73,9 +75,41 @@ def append_record(root: str | Path, record: dict[str, Any]) -> str:
     return digest
 
 
+def validate_match_record(record: dict[str, Any]) -> None:
+    """Validate the single-file match envelope while allowing explicit partial data."""
+    validate_record(record)
+    for section in MATCH_REQUIRED_SECTIONS:
+        if not isinstance(record.get(section), dict):
+            raise ValueError(f"match record section {section!r} must be an object")
+    identity = record["identity"]
+    if identity.get("canonical_id") != record["canonical_id"] or identity.get("sport") != record["sport"]:
+        raise ValueError("identity section must match top-level canonical_id and sport")
+    page = record["page_extraction"]
+    for key in ("extraction_status", "missing_fields", "conflicts"):
+        if key not in page:
+            raise ValueError(f"page_extraction.{key} is required; use an empty list when none")
+    if record.get("post_match", None) is not None and not isinstance(record["post_match"], dict):
+        raise ValueError("post_match must be an object or null")
+
+
+def next_match_id(root: str | Path, sport: str) -> str:
+    """Return the next sport-scoped ID based on existing canonical record files."""
+    if sport not in ALLOWED_SPORTS:
+        raise ValueError(f"unsupported sport: {sport!r}")
+    directory = Path(root) / sport / "records"
+    pattern = re.compile(rf"^{re.escape(sport)}-(\\d+)\\.json$")
+    highest = 0
+    if directory.exists():
+        for path in directory.glob("*.json"):
+            match = pattern.match(path.name)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    return f"{sport}-{highest + 1:04d}"
+
+
 def write_match_record(root: str | Path, record: dict[str, Any]) -> tuple[Path, str]:
     """Create exactly one canonical JSON file per match; refuse to overwrite it."""
-    validate_record(record)
+    validate_match_record(record)
     path = Path(root) / record["sport"] / "records" / f'{record["canonical_id"]}.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = canonical_json(record) + "\n"
