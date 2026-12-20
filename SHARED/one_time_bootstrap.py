@@ -1,4 +1,4 @@
-"""One-time historical bootstrap for NBA and football; no scheduled polling.
+"""One-time historical bootstrap for NBA and football; no scheduled polling.\nBootstrap revision: 2026-12-20 initial execution.
 
 Outputs are immutable source snapshots plus normalized game-level training candidates.
 CBA is deliberately not fabricated: its bulk structured source is not yet verified.
