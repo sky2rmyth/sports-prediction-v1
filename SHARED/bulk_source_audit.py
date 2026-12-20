@@ -35,7 +35,7 @@ def audit_nba() -> dict:
         for table in ("games", "team_game_logs", "player_game_logs", "player_season_stats",
                       "player_season_stats_per_game", "game_events", "player_game_status"):
             try:
-                counts[table] = int(con.execute(f"SELECT COUNT(*) FROM nba.{table}").fetchone()[0])
+                counts[table] = int(con.execute(f"SELECT COUNT(*) FROM nba.{table} WHERE season >= 2024").fetchone()[0])
             except Exception as exc:
                 counts[table] = {"error": str(exc)[:240]}
         result["row_counts"] = counts
