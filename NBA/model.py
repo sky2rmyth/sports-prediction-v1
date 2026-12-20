@@ -1,0 +1,138 @@
+"""NBA-only pregame rating, score projection and market simulation engine.
+
+Training consumes completed historical games in chronological order. Each game's
+prediction is generated from state before that game is incorporated.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from math import erf, exp, sqrt
+import random
+from typing import Iterable
+
+
+def _normal_cdf(x: float, mean: float, sd: float) -> float:
+    return 0.5 * (1.0 + erf((x - mean) / (sd * sqrt(2.0))))
+
+
+@dataclass
+class TeamState:
+    attack: float = 0.0
+    defense_allowed: float = 0.0
+    elo: float = 1500.0
+    games: int = 0
+
+
+@dataclass
+class NBAPregameModel:
+    """Independent NBA model; no CBA or football artifacts are imported."""
+    league_points: float = 113.0
+    home_advantage: float = 2.2
+    ewma_alpha: float = 0.18
+    elo_k: float = 18.0
+    margin_sigma: float = 12.5
+    total_sigma: float = 18.0
+    residual_alpha: float = 0.08
+    teams: dict[str, TeamState] = field(default_factory=dict)
+    trained_games: int = 0
+
+    def _team(self, name: str) -> TeamState:
+        if name not in self.teams:
+            self.teams[name] = TeamState()
+        return self.teams[name]
+
+    def _means(self, home: str, away: str) -> tuple[float, float]:
+        h, a = self._team(home), self._team(away)
+        shrink_h = min(1.0, h.games / 8.0)
+        shrink_a = min(1.0, a.games / 8.0)
+        home_pts = self.league_points + 0.5 * h.attack * shrink_h
+        home_pts += 0.5 * a.defense_allowed * shrink_a + self.home_advantage
+        away_pts = self.league_points + 0.5 * a.attack * shrink_a
+        away_pts += 0.5 * h.defense_allowed * shrink_h
+        return max(70.0, home_pts), max(70.0, away_pts)
+
+    def fit(self, games: Iterable[dict]) -> "NBAPregameModel":
+        rows = sorted(games, key=lambda x: x["date"])
+        for g in rows:
+            home, away = str(g["home_team"]), str(g["away_team"])
+            hs, aws = float(g["home_score"]), float(g["away_score"])
+            pred_h, pred_a = self._means(home, away)
+            err_margin = (hs - aws) - (pred_h - pred_a)
+            err_total = (hs + aws) - (pred_h + pred_a)
+            a = self.residual_alpha
+            self.margin_sigma = sqrt(max(25.0, (1-a)*self.margin_sigma**2 + a*err_margin**2))
+            self.total_sigma = sqrt(max(49.0, (1-a)*self.total_sigma**2 + a*err_total**2))
+
+            h, aw = self._team(home), self._team(away)
+            expected_home_win = 1.0 / (1.0 + 10.0 ** ((aw.elo - h.elo) / 400.0))
+            actual_home_win = 1.0 if hs > aws else 0.0 if hs < aws else 0.5
+            mov = abs(hs - aws)
+            mov_mult = ((mov + 3.0) ** 0.8) / (7.5 + 0.006 * abs(h.elo - aw.elo))
+            change = self.elo_k * mov_mult * (actual_home_win - expected_home_win)
+            h.elo += change
+            aw.elo -= change
+
+            alpha = self.ewma_alpha
+            h.attack = (1-alpha)*h.attack + alpha*(hs-self.league_points)
+            h.defense_allowed = (1-alpha)*h.defense_allowed + alpha*(aws-self.league_points)
+            aw.attack = (1-alpha)*aw.attack + alpha*(aws-self.league_points)
+            aw.defense_allowed = (1-alpha)*aw.defense_allowed + alpha*(hs-self.league_points)
+            h.games += 1
+            aw.games += 1
+            self.trained_games += 1
+        return self
+
+    def predict(self, home_team: str, away_team: str, *, home_spread: float | None = None,
+                total_line: float | None = None, simulations: int = 20000,
+                seed: int = 20261220) -> dict:
+        if simulations < 1000:
+            raise ValueError("simulations must be at least 1000")
+        if home_team == away_team:
+            raise ValueError("home_team and away_team must differ")
+        h, a = self._team(home_team), self._team(away_team)
+        home_mean, away_mean = self._means(home_team, away_team)
+        margin_mean = home_mean - away_mean
+        total_mean = home_mean + away_mean
+        rng = random.Random(seed)
+        home_wins = away_wins = ties = home_covers = overs = 0
+        rho = 0.12
+        for _ in range(simulations):
+            z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
+            margin = margin_mean + self.margin_sigma * z1
+            total = total_mean + self.total_sigma * (rho*z1 + sqrt(1-rho*rho)*z2)
+            if margin > 0: home_wins += 1
+            elif margin < 0: away_wins += 1
+            else: ties += 1
+            if home_spread is not None and margin + home_spread > 0: home_covers += 1
+            if total_line is not None and total > total_line: overs += 1
+
+        result = {
+            "sport": "NBA", "model": "nba-rolling-elo-score-v1",
+            "trained_games": self.trained_games,
+            "home_team": home_team, "away_team": away_team,
+            "home_elo": round(h.elo, 2), "away_elo": round(a.elo, 2),
+            "projected_home_score": round(home_mean, 2),
+            "projected_away_score": round(away_mean, 2),
+            "projected_total": round(total_mean, 2),
+            "projected_home_margin": round(margin_mean, 2),
+            "probabilities": {
+                "home_win": home_wins/simulations,
+                "away_win": away_wins/simulations,
+                "tie": ties/simulations
+            },
+            "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
+            "simulation": {"iterations": simulations, "seed": seed}
+        }
+        if home_spread is not None:
+            result["markets"] = result.get("markets", {})
+            result["markets"]["home_handicap"] = {
+                "home_line": home_spread,
+                "home_cover": home_covers/simulations,
+                "away_cover": 1-home_covers/simulations
+            }
+        if total_line is not None:
+            result["markets"] = result.get("markets", {})
+            result["markets"]["total"] = {
+                "line": total_line, "over": overs/simulations, "under": 1-overs/simulations
+            }
+        return result
