@@ -8,6 +8,7 @@ from NBA.model import NBAPregameModel
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "NBA" / "model.pkl"
 
+
 def load_model(path: Path) -> NBAPregameModel:
     with path.open("rb") as stream:
         model = pickle.load(stream)
@@ -15,8 +16,23 @@ def load_model(path: Path) -> NBAPregameModel:
         raise ValueError("NBA model artifact is missing, invalid, or insufficiently trained")
     return model
 
+
 def add_recommendations(result: dict) -> dict:
-    result = add_recommendations(result)
+    probs = result["probabilities"]
+    recommendations = {
+        "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
+        "winner_probability": max(probs["home_win"], probs["away_win"]),
+    }
+    markets = result.get("markets", {})
+    if "home_handicap" in markets:
+        p_home = markets["home_handicap"]["home_cover"]
+        recommendations["handicap"] = "HOME" if p_home >= 0.5 else "AWAY"
+        recommendations["handicap_probability"] = max(p_home, 1.0-p_home)
+    if "total" in markets:
+        p_over = markets["total"]["over"]
+        recommendations["total"] = "OVER" if p_over >= 0.5 else "UNDER"
+        recommendations["total_probability"] = max(p_over, 1.0-p_over)
+    result["recommendations"] = recommendations
     return result
 
 
@@ -34,24 +50,11 @@ def main() -> None:
     result = load_model(a.model).predict(
         a.home_team, a.away_team, home_spread=a.home_spread,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
-    probs = result["probabilities"]
-    recommendations = {
-        "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
-        "winner_probability": max(probs["home_win"], probs["away_win"]),
-    }
-    markets = result.get("markets", {})
-    if "home_handicap" in markets:
-        p_home = markets["home_handicap"]["home_cover"]
-        recommendations["handicap"] = "HOME" if p_home >= 0.5 else "AWAY"
-        recommendations["handicap_probability"] = max(p_home, 1.0-p_home)
-    if "total" in markets:
-        p_over = markets["total"]["over"]
-        recommendations["total"] = "OVER" if p_over >= 0.5 else "UNDER"
-        recommendations["total_probability"] = max(p_over, 1.0-p_over)
-    result["recommendations"] = recommendations
+    result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
 
 if __name__ == "__main__":
     main()
