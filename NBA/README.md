@@ -10,7 +10,7 @@ From the repository root, after the historical validation workflow has persisted
 python -m NBA.predict --home-team "Boston Celtics" --away-team "New York Knicks" --home-spread -4.5 --total-line 220.5 --simulations 20000
 ```
 
-Use the exact team labels found in the NBA training dataset. The home spread is signed from the home team's perspective; market lines must be copied from the actual pre-game page. The example values are placeholders, not live lines.
+The entrypoint resolves NBA full English names, Chinese names, standard abbreviations, and historical team IDs to the training dataset's team IDs; unknown labels are rejected instead of silently receiving league-average priors. The home spread is signed from the home team's perspective; market lines must be copied from the actual pre-game page. The example values are placeholders, not live lines.
 
 The command returns projected scores, win probability, Monte Carlo home/away spread cover probabilities, and over/under probabilities. It currently prints a forecast; it does not itself extract a browser page or commit a match archive record.
 
