@@ -15,7 +15,7 @@ The legacy source has a prediction-library manifest containing 585 indexed sourc
 
 These are source entries, not unique matches. The manifest has 186 NBA standalone event files + 13 NBA stream rows; 6 CBA stream rows; 370 football standalone event files + 10 football stream rows. The index's `source_files` summary conflicts with its per-sport counts; preserve it unchanged and resolve the discrepancy in a new migration mapping.
 
-The destination now preserves copies of the original index, manifest, source audit, daily inventory and recovered-sample review under `historical_archive/LEGACY_MIGRATION/`. These are audit/catalog artifacts only; the referenced prediction payloads have not yet all been copied.
+The destination preserves the original index, manifest, source audit, daily inventory and recovered-sample review. In addition, the first 9 football prediction payloads (`足球-0005`–`足球-0013`) have been copied under `historical_archive/LEGACY_MIGRATION/payloads/` and verified byte-for-byte by matching Git blob SHA. The append-only migration ledger is `historical_archive/LEGACY_MIGRATION/PAYLOAD_MIGRATION_MANIFEST.jsonl`.
 
 ## Source census (legacy main)
 | Sport | Data files | Prediction event JSON | Settlement feedback JSON | Page captures |
