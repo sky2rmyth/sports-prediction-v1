@@ -9,11 +9,12 @@ on:
       - "NBA/backtest.py"
       - "FOOTBALL/backtest.py"
       - "FOOTBALL/model.py"
+      - ".github/workflows/historical-model-validation.yml"
       - "historical_archive/**"
       - ".github/workflows/historical-model-validation.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -56,6 +57,26 @@ jobs:
       - name: CBA chronological walk-forward validation when data exists
         if: hashFiles('historical_archive/CBA/normalized/completed_games.csv.gz') != ''
         run: python -m CBA.backtest
+      - name: Persist trained NBA and football artifacts and reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/NBA/model.pkl artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/FOOTBALL.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Persist trained NBA and football candidate models"
+            pushed=false
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                pushed=true
+                break
+              fi
+              sleep 3
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Failed to persist NBA/football training outputs"
+              exit 1
+            fi
+          fi
       - name: Upload validation reports and model artifacts
         uses: actions/upload-artifact@v4
         with:
