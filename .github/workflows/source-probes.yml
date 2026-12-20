@@ -1,6 +1,10 @@
 name: source-probes
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "reports/source-probe/**"
   workflow_dispatch:
   schedule:
     - cron: "23 2 * * 1"
