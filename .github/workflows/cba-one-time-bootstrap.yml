@@ -7,7 +7,7 @@ on:
       - "CBA/bootstrap.py"
       - ".github/workflows/cba-one-time-bootstrap.yml"
 permissions:
-  contents: read
+  contents: write
 jobs:
   cba-bootstrap-validate:
     runs-on: ubuntu-latest
@@ -33,6 +33,15 @@ jobs:
           PY
       - name: CBA chronological walk-forward validation
         run: python -m CBA.backtest --simulations 1000
+      - name: Persist the newly trained candidate model and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/CBA/model.pkl reports/backtest/CBA.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh CBA-V1 trained candidate artifact"
+            git push
+          fi
       - name: Upload one-time source data, normalized corpus, manifest, metrics and model
         uses: actions/upload-artifact@v4
         with:
