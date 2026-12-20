@@ -51,8 +51,8 @@ Never collapse competing provider observations during ingestion. Store raw obser
 
 ## Current implementation
 
-- `NBA/data_source.py`: NBA Stats scoreboard adapter. GitHub Actions live probe timed out after 25 seconds on 2026-12-20.
-- `NBA/secondary_sources.py`: public NBA CDN current-day scoreboard and ESPN date-filtered scoreboard adapters; cross-check only, live probes pending.
+- `NBA/data_source.py`: NBA Stats scoreboard adapter. GitHub Actions live probe timed out after 10 seconds on 2026-12-20.
+- `NBA/secondary_sources.py`: NBA CDN returned HTTP 403; ESPN date-filtered scoreboard returned 10 events successfully on 2026-12-20. ESPN remains a cross-check candidate pending historical coverage/field validation.
 - `CBA/data_source.py`: BALLDONTLIE CBA teams/games adapter; requires `BALLDONTLIE_CBA_API_KEY`. No key is configured in repo Actions secrets.
 - `FOOTBALL/data_source.py`: football-data.org fixtures/results adapter; requires `FOOTBALL_DATA_TOKEN`; it is not an odds provider. No token is configured in repo Actions secrets.
 - `SHARED/source_probe.py`: one low-volume probe per configured provider; missing credentials are reported as skipped, not passed.
