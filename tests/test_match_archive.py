@@ -3,7 +3,18 @@ import json
 import pytest
 
 from SHARED.archive import append_match_revision, parse_timestamp, validate_record, write_match_record
-from tests.test_archive import sample_record
+
+
+def sample_record():
+    return {
+        "canonical_id": "NBA-0001",
+        "sport": "NBA",
+        "competition": "NBA",
+        "event_id": "event-1",
+        "source_captured_at": "2026-12-20T08:00:00Z",
+        "decision_at": "2026-12-20T08:05:00Z",
+        "model_version": "nba-candidate-0.1.0",
+    }
 
 
 def test_timestamp_comparison_uses_instants_not_strings():
