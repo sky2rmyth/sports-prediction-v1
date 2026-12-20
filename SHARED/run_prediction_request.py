@@ -12,8 +12,9 @@ from SHARED.prediction_archive import archive_forecast
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_request(request_path: str | Path) -> dict:
+def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
+    root = Path(root)
     request = json.loads(request_path.read_text(encoding="utf-8"))
     sport = str(request.get("sport", "")).upper()
     home_label = str(request["home_team"]).strip()
@@ -66,7 +67,7 @@ def run_request(request_path: str | Path) -> dict:
     result["page_snapshot"] = request.get("page_snapshot")
     result["page_markets"] = request.get("markets", {})
     archive = archive_forecast(
-        ROOT / "historical_archive" / "predictions",
+        root / "historical_archive" / "predictions",
         sport=sport,
         competition=str(request.get("competition", "UNSPECIFIED")),
         home_team=home_label,
@@ -81,7 +82,7 @@ def run_request(request_path: str | Path) -> dict:
     result["request_file"] = str(request_path)
     result["prediction_generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    output_dir = ROOT / "reports" / "predictions"
+    output_dir = root / "reports" / "predictions"
     output_dir.mkdir(parents=True, exist_ok=True)
     key = str(request.get("event_id") or archive["canonical_id"])
     safe_key = re.sub(r"[^A-Za-z0-9_-]+", "-", key).strip("-")[:80] or archive["canonical_id"]
