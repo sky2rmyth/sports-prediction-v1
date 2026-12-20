@@ -38,3 +38,27 @@ class FootballDataOrgClient:
     def matches(self, competition_code: str, season: int | None = None) -> dict[str, Any]:
         params = {"season": season} if season is not None else {}
         return self._get(f"competitions/{competition_code}/matches", params)
+
+
+class ESPNFootballClient:
+    """Public ESPN soccer scoreboard adapter; use as a secondary result cross-check."""
+
+    BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+
+    def __init__(self, timeout: int = 12, session: requests.Session | None = None):
+        self.session = session or requests.Session()
+        self.timeout = timeout
+
+    def scoreboard(self, league_code: str, game_date) -> dict[str, Any]:
+        if not league_code or "/" in league_code:
+            raise ValueError("league_code must be a non-empty ESPN competition code")
+        response = self.session.get(
+            f"{self.BASE_URL}/{league_code}/scoreboard",
+            params={"dates": game_date.strftime("%Y%m%d")},
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not isinstance(payload, dict) or not isinstance(payload.get("events"), list):
+            raise ValueError("ESPN football scoreboard schema mismatch")
+        return payload
