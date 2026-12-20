@@ -88,7 +88,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     safe_key = re.sub(r"[^A-Za-z0-9_-]+", "-", key).strip("-")[:80] or archive["canonical_id"]
     output_path = output_dir / f"{archive['canonical_id']}-{safe_key}.json"
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    result["output_file"] = str(output_path.relative_to(ROOT))
+    result["output_file"] = str(output_path.relative_to(root))
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return result
 
