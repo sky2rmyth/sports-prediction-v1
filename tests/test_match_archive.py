@@ -1,0 +1,42 @@
+import json
+
+import pytest
+
+from SHARED.archive import append_match_revision, parse_timestamp, validate_record, write_match_record
+from tests.test_archive import sample_record
+
+
+def test_timestamp_comparison_uses_instants_not_strings():
+    record = sample_record()
+    record["source_captured_at"] = "2026-12-20T16:00:00+08:00"
+    record["decision_at"] = "2026-12-20T08:01:00Z"
+    validate_record(record)
+
+
+def test_naive_timestamp_is_rejected():
+    with pytest.raises(ValueError, match="timezone"):
+        parse_timestamp("2026-12-20T08:00:00", "decision_at")
+
+
+def test_one_canonical_file_and_no_overwrite(tmp_path):
+    record = sample_record()
+    path, digest = write_match_record(tmp_path, record)
+    assert path.as_posix().endswith("NBA/records/NBA-0001.json")
+    assert len(digest) == 64
+    assert json.loads(path.read_text())["canonical_id"] == "NBA-0001"
+    with pytest.raises(FileExistsError):
+        write_match_record(tmp_path, record)
+
+
+def test_revision_preserves_original_decision(tmp_path):
+    record = sample_record()
+    path, _ = write_match_record(tmp_path, record)
+    append_match_revision(tmp_path, "NBA", "NBA-0001", {
+        "revision_id": "rev-1",
+        "created_at": "2026-12-20T09:00:00Z",
+        "reason": "post-match review appended",
+        "post_match": {"score": "100-95"},
+    })
+    updated = json.loads(path.read_text())
+    assert updated["decision_at"] == record["decision_at"]
+    assert updated["revisions"][0]["revision_id"] == "rev-1"
