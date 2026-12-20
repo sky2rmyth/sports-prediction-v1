@@ -35,7 +35,7 @@ class CBAPregameModel:
     residual_alpha: float = 0.10
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
-    probability_calibration: dict | None = None
+    elo_margin_factor: float = 0.0
 
     def _team(self, name: str) -> TeamState:
         if name not in self.teams:
@@ -86,6 +86,9 @@ class CBAPregameModel:
         if home_team == away_team:
             raise ValueError("home_team and away_team must differ")
         ph, pa = self._means(home_team, away_team)
+        elo_adjustment = self.elo_margin_factor * (self._team(home_team).elo - self._team(away_team).elo)
+        ph = max(65.0, ph + elo_adjustment/2.0)
+        pa = max(65.0, pa - elo_adjustment/2.0)
         margin_mean, total_mean = ph-pa, ph+pa
         if exact_probabilities:
             home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
@@ -112,13 +115,6 @@ class CBAPregameModel:
             simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo"}
 
         raw_home_win_prob = home_win_prob
-        if self.probability_calibration is not None:
-            from math import exp, log
-            eps = 1e-9
-            raw_p = min(1-eps, max(eps, raw_home_win_prob))
-            raw_logit = log(raw_p / (1-raw_p))
-            z = self.probability_calibration["intercept"] + self.probability_calibration["slope"] * raw_logit
-            home_win_prob = 1.0 / (1.0 + exp(-max(-35.0, min(35.0, z))))
 
         out = {
             "sport": "CBA", "model": "cba-ewma-elo-score-v1",
