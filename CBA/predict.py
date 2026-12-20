@@ -29,6 +29,21 @@ def main():
                            home_spread=a.home_spread,
                            total_line=a.total_line,
                            simulations=a.simulations, seed=a.seed)
+    probs = result["probabilities"]
+    recommendations = {
+        "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
+        "winner_probability": max(probs["home_win"], probs["away_win"]),
+    }
+    markets = result.get("markets", {})
+    if "home_handicap" in markets:
+        p_home = markets["home_handicap"]["home_cover"]
+        recommendations["handicap"] = "HOME" if p_home >= 0.5 else "AWAY"
+        recommendations["handicap_probability"] = max(p_home, 1.0-p_home)
+    if "total" in markets:
+        p_over = markets["total"]["over"]
+        recommendations["total"] = "OVER" if p_over >= 0.5 else "UNDER"
+        recommendations["total_probability"] = max(p_over, 1.0-p_over)
+    result["recommendations"] = recommendations
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     print(json.dumps(result, ensure_ascii=False, indent=2))
