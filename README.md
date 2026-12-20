@@ -27,9 +27,19 @@ historical_archive/ — Audited historical records, preserving original IDs and 
 tests/ — Isolation, leakage, schema, reproducibility and end-to-end tests  
 docs/ — Architecture, data policy, validation and operations
 
-## Status
+## Status — trained candidate models available (2026-12-20)
 
-Immediate assisted pre-game analysis is active under [Immediate Operating Mode](docs/IMMEDIATE_OPERATING_MODE.md). NBA, CBA and football candidate algorithm modules are available for sport-isolated analysis and first-party sample capture; outputs remain CANDIDATE / ASSISTED until sport-specific trained artifacts, chronological validation, calibration and end-to-end archive verification pass. Historical migration continues in parallel and does not block per-match analysis.
+All three sport-isolated trained artifacts are now committed and their real-artifact smoke tests pass. Forecasting is active now; do not wait for market validation before generating predictions and collecting first-party samples.
+
+| Model | Trained games | Chronological OOS | Accuracy | Baseline accuracy | Current limitation |
+|---|---:|---:|---:|---:|---|
+| NBA | 40,482 | 12,155 | 62.62% | 55.89% | Historical spread/totals lines not joined; those markets are not validated. |
+| CBA | 4,347 | 1,307 | 74.22% | See [CBA report](reports/backtest/CBA.json) | Matched closing 1X2 market outperformed the model; spread/totals not validated. |
+| Football | 90,046 | 27,070 | 45.15% | 44.30% | Brier is slightly better but log loss slightly worse than baseline; handicap/totals not validated. |
+
+NBA and football metrics are in [NBA backtest](reports/backtest/NBA.json) and [football backtest](reports/backtest/FOOTBALL.json). All three outputs remain CANDIDATE, not proven betting edges. This is not a reason to suppress forecasts: every available market must receive a directional lean and be archived for settlement and review.
+
+All three prediction entrypoints load the persisted artifacts, normalize/reject team labels, output explicit directions, and append match records by default. The CLI archive marks records partial when it lacks an immutable source-page snapshot or complete opening/current odds. Historical migration continues in parallel and does not block per-match prediction.
 
 ## Record identity
 
