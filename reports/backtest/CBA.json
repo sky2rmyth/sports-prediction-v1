@@ -1,0 +1,81 @@
+{
+  "sport": "CBA",
+  "validation": "date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; no same-date result leakage",
+  "source_rows_including_incomplete_regulation_ties": 4532,
+  "valid_completed_games_used": 4347,
+  "excluded_regulation_ties_without_overtime_final": 185,
+  "initial_training_games": 3040,
+  "parameter_tuning_games": 608,
+  "out_of_sample_games": 1307,
+  "training_date_range": [
+    "2015-10-31",
+    "2022-12-29"
+  ],
+  "tuning_date_range": [
+    "2021-04-03",
+    "2022-12-29"
+  ],
+  "test_date_range": [
+    "2022-12-30",
+    "2025-12-31"
+  ],
+  "selected_elo_margin_factor": {
+    "factor": 0.024,
+    "log_loss": 0.5293096454074218,
+    "brier": 0.17431508377083463,
+    "accuracy": 0.75
+  },
+  "parameter_grid_size": 51,
+  "out_of_sample_metrics": {
+    "CBA_model": {
+      "games": 1307,
+      "accuracy": 0.7421576128538638,
+      "brier": 0.17396178808375065,
+      "log_loss": 0.5207906048564791,
+      "ece_10_bins": 0.06030205756158708,
+      "mean_home_probability": 0.5510215843662803
+    },
+    "fixed_training_prior": {
+      "games": 1307,
+      "accuracy": 0.6113236419280795,
+      "brier": 0.23819039431759548,
+      "log_loss": 0.6693631124781149,
+      "ece_10_bins": 0.024152589296510985,
+      "mean_home_probability": 0.5871710526315685
+    },
+    "score_mae_per_team": 9.544456771231829
+  },
+  "market_matched_games": 1227,
+  "market_comparison_on_matched_games": {
+    "CBA_model": {
+      "games": 1227,
+      "accuracy": 0.726161369193154,
+      "brier": 0.18383604226445793,
+      "log_loss": 0.5467712422910287,
+      "ece_10_bins": 0.06372307750158708,
+      "mean_home_probability": 0.5361337039421107
+    },
+    "closing_odds_no_vig": {
+      "games": 1227,
+      "accuracy": 0.7473512632436837,
+      "brier": 0.17153863521358464,
+      "log_loss": 0.5149599905252183,
+      "ece_10_bins": 0.04619873207826363,
+      "mean_home_probability": 0.5580565144689961
+    }
+  },
+  "closing_odds_coverage_in_test": 0.9387911247130833,
+  "market_note": "Decimal closing 1X2 odds with both sides >1.01 and <100; implied probabilities normalized to remove overround. Spread and total markets remain unvalidated.",
+  "final_model_games": 4347,
+  "final_model_elo_margin_factor": 0.024,
+  "final_model_path": "artifacts/CBA/model.pkl",
+  "source": {
+    "url": "https://bet-done.com/en/knowledge/databases/basketball/china-china-cba",
+    "coverage": "2015-2025",
+    "authentication": "No API key or authenticated API",
+    "source_rows": 4532,
+    "valid_completed_games": 4347,
+    "excluded_regulation_ties_without_overtime_final": 185,
+    "license_note": "No open redistribution licence stated; raw/normalized data restricted to internal research pending terms review."
+  }
+}
