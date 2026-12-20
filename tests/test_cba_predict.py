@@ -1,4 +1,5 @@
 from CBA.predict import DEFAULT_MODEL, load_model, add_recommendations as cba_recommendations
+from CBA.team_aliases import resolve_team as resolve_cba_team
 
 def test_trained_cba_v1_artifact_loads_and_predicts():
     model = load_model(DEFAULT_MODEL)
@@ -17,3 +18,9 @@ def test_trained_cba_v1_artifact_loads_and_predicts():
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
     assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
     assert result["recommendations"]["total"] in ("OVER", "UNDER")
+
+
+
+def test_chinese_cba_team_alias_resolves_against_trained_artifact():
+    model = load_model(DEFAULT_MODEL)
+    assert resolve_cba_team(model, "广东宏远") == "Guangdong Southern Tigers"
