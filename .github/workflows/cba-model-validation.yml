@@ -1,0 +1,57 @@
+name: cba-calibration-market-validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "CBA/model.py"
+      - "CBA/backtest.py"
+      - "tests/test_cba_calibration.py"
+      - ".github/workflows/cba-model-validation.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore previously captured CBA bootstrap artifact (no external refetch)
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          repository: sky2rmyth/sports-prediction-v1
+          run-id: 50603815417
+          github-token: \${{ github.token }}
+          path: bootstrap-artifact
+      - name: Restore CBA data and validate checksum-bearing manifest
+        run: |
+          test -s bootstrap-artifact/historical_archive/CBA/normalized/completed_games.csv.gz
+          mkdir -p historical_archive/CBA
+          cp -a bootstrap-artifact/historical_archive/CBA/. historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, json
+          p = "historical_archive/CBA/normalized/completed_games.csv.gz"
+          with gzip.open(p, "rt", encoding="utf-8", newline="") as f:
+              rows = list(csv.DictReader(f))
+          manifest = json.load(open("historical_archive/CBA/bootstrap_manifest.json", encoding="utf-8"))
+          assert len(rows) == manifest["completed_games"] == 4532
+          print(f"Restored {len(rows)} CBA games from the immutable one-time bootstrap artifact.")
+          PY
+      - name: Run CBA unit tests
+        run: python -m pytest -q tests/test_cba_bootstrap.py tests/test_cba_calibration.py tests/test_models.py
+      - name: Run chronological calibration and closing-odds benchmark
+        run: python -m CBA.backtest
+      - name: Upload report and calibrated model only
+        uses: actions/upload-artifact@v4
+        with:
+          name: cba-calibration-market-validation
+          path: |
+            reports/backtest/CBA.json
+            artifacts/CBA/model.pkl
+          if-no-files-found: error
+          retention-days: 30
