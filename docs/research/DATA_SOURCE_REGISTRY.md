@@ -1,75 +1,69 @@
 # Data Source Registry — 2026-12-20
 
-Status definitions:
+## Operating rule
+
+External sources are for a **one-time historical bootstrap only**. A successful fetch is preserved, cleaned, quality-checked, and frozen as a dataset version. Do not schedule recurring polling or daily/weekly provider refreshes. Re-fetch only to repair a documented failed range, corruption, missing historical segment, or explicit data correction.
+
+Odds are not a bootstrap dependency. During regular prediction, odds/lines are taken from the user's captured match page snapshot and stored with the prediction.
+
+The continuing training corpus is our own first-party archive: pre-match page snapshots + model predictions + verified results + exact-line settlements + reviews. See [DATA_LIFECYCLE_POLICY.md](../DATA_LIFECYCLE_POLICY.md).
+
+## Source status definitions
+
 - `RESEARCHED`: source/docs located; not connected.
-- `ADAPTER_WRITTEN`: isolated adapter exists; provider access still needs live validation.
-- `PROBED`: low-volume live probe completed; result and timestamp must be retained.
-- `TERMS_REVIEW_REQUIRED`: do not bulk-ingest or redistribute until terms are reviewed.
-- `PLAN_LIMITS_REQUIRED`: verify free-tier quotas and endpoint availability.
-- `NOT_APPROVED`: do not use in production yet.
+- `ADAPTER_WRITTEN`: adapter exists; provider access still needs live validation.
+- `ONE_TIME_PROBED`: one-off low-volume availability/schema test completed.
+- `BOOTSTRAP_IMPORTED`: permitted historical files fetched, preserved, cleaned, and manifested.
+- `TERMS_REVIEW_REQUIRED`: do not import until terms are reviewed.
+- `NOT_APPROVED`: do not use.
 
-| ID | Sport | Provider | Data | Initial role | Status | Priority |
+| ID | Sport | Provider | Data | Bootstrap role | Status | Priority |
 |---|---|---|---|---|---|---|
-| NBA_STATS | NBA | NBA Stats via stats.nba.com | scoreboard, schedules, boxscores, player/team logs, advanced stats, PBP, shots | primary stats history | ADAPTER_WRITTEN; rate limits/cloud blocks must be measured | P0 |
-| NBA_CDN | NBA | NBA CDN live feeds | scoreboard, boxscore, PBP | live reconciliation | RESEARCHED; schema monitoring required | P1 |
-| NBA_INJURY | NBA | Official NBA injury reports | timestamped player status snapshots | availability | TERMS/automation review; archive exact PDF and release time | P0 |
-| ESPN_NBA | NBA | ESPN endpoints | fixtures, scores, injury/news cross-check | independent validation | RESEARCHED; unofficial interface | P1 |
-| BDL_NBA | NBA | BALLDONTLIE | games, player/team stats, odds by plan | alternate stats / reconciliation | PLAN_LIMITS_REQUIRED; key and paid endpoint gates | P1 |
-| CBA_OFFICIAL_API | CBA | CBA data API via SportsDataverse/hoopR | schedules, finished results, player/team boxes, four factors, rosters, period scores, partial PBP | CBA-specific historical candidate | TERMS_REVIEW_REQUIRED; unofficial wrapper, encrypted bodies, datacenter blocks, uneven historical coverage | P0 research only |
-| BDL_CBA | CBA | BALLDONTLIE CBA | teams/games (free); rosters/standings/lineups/scoring (paid); player/team stats (higher tier) | CBA fixture/results primary candidate | ADAPTER_WRITTEN; live probe skipped because `BALLDONTLIE_CBA_API_KEY` is not configured in repo Actions secrets (2026-12-20) | P0 |
-| CBA_WEB | CBA | Official CBA stats site | leaders, official tables, identity/stat checks | spot validation | TERMS_REVIEW_REQUIRED for bulk use | P1 |
-| FD_UK | FOOTBALL | football-data.co.uk | results, fixtures, bookmaker odds | historical odds research only | NOT_APPROVED for automated ingestion/model training: site states data is for private individuals, not commercial/data-training products using automated bots/scrapers/AI | HOLD |
-| FDATA_ORG | FOOTBALL | football-data.org | fixtures, results, standings, competition metadata | fixture/result cross-check | ADAPTER_WRITTEN; live probe skipped because `FOOTBALL_DATA_TOKEN` is not configured in repo Actions secrets (2026-12-20); free tier 12 competitions, delayed scores/schedules, 10 calls/min; no odds | P0 |
-| CLUB_ELO | FOOTBALL | ClubElo | historical club ratings | dated prior strength feature | RESEARCHED; terms and automated access to verify | P1 |
-| UNDERSTAT | FOOTBALL | Understat | xG, shots, player/team performance | xG challenger feature | TERMS_REVIEW_REQUIRED; unofficial extraction/coverage | P1 |
-| STATSBOMB_OPEN | FOOTBALL | StatsBomb Open Data | event-level data for selected competitions | event-feature research | RESEARCHED; limited competition coverage and dataset licence applies | P2 |
-| FPL_DATA | FOOTBALL | FPL API / vaastav mirror | EPL fixtures, player stats, selected xG | EPL enrichment | RESEARCHED; source definitions/coverage transitions | P1 |
-| ESPN_FOOTBALL | FOOTBALL | ESPN soccer scoreboard | fixtures and results for ESPN league codes | independent result cross-check | LIVE PROBE: 2026-12-19 returned EPL 5, Bundesliga 5, A-League 2 events; broader competition/season coverage and terms still require audit | P0 |
-| ODDS_FEED | ALL | Licensed odds provider / Pinnacle where available | opening/closing prices and lines | separate market benchmark | PLAN_LIMITS_REQUIRED / commercial terms | P0 |
+| NBA_BULK | NBA | llimllib/nba_data DuckDB / Parquet | games, team/player logs, season stats, selected play-by-play | one-time historical bootstrap | ONE_TIME_PROBED; full table/season coverage audit pending | P0 |
+| NBA_STATSDV | NBA | SportsDataverse releases | player/team logs, schedule, boxscore, PBP | one-time historical backfill candidate | RESEARCHED; licence and release-level audit pending | P1 |
+| NBA_STATS | NBA | NBA Stats via stats.nba.com | boxscores, player/team logs, advanced stats, PBP, shots | one-time gap fill only | ADAPTER_WRITTEN; cloud access/timeouts unresolved | P2 |
+| NBA_CDN | NBA | NBA CDN live feeds | live scoreboard/boxscore/PBP | not part of recurring pipeline | ONE_TIME_PROBED; HTTP 403 in cloud | HOLD |
+| ESPN_NBA | NBA | ESPN endpoints | historical date scoreboard | one-off cross-check only | ONE_TIME_PROBED; sampled dates reachable, not completeness proof | P2 |
+| CBA_OFFICIAL | CBA | Official CBA data center / official data endpoints | player/team technical stats, season tables, game data | one-time CBA historical bootstrap | ONE_TIME_PROBED page reachable; structured bulk endpoint and terms unresolved | P0 |
+| CBA_BDL | CBA | BALLDONTLIE CBA | teams/games; player/team stats vary by plan | one-time gap-fill candidate | ADAPTER_WRITTEN; credentialed endpoint not tested | P1 |
+| CBA_APISPORTS | CBA | API-Sports / API-Basketball | fixtures, results, stats where covered | one-time gap-fill candidate | RESEARCHED; free quota/season coverage must be tested | P1 |
+| CBA_HIGHLIGHTLY | CBA | Highlightly | fixtures/results/team data; stats endpoint access varies | one-time gap-fill candidate | RESEARCHED; free endpoint access must be tested | P1 |
+| FOOTBALL_OPENFOOTBALL | FOOTBALL | OpenFootball football.json | fixtures and full-time scores | one-time historical bootstrap | ONE_TIME_PROBED; CC0; sampled league/season completeness looks useful | P0 |
+| FOOTBALL_CSV | FOOTBALL | footballcsv | historical results and fixtures | one-time historical bootstrap | RESEARCHED; CC0; season/competition audit pending | P1 |
+| FOOTBALL_CHARTS | FOOTBALL | Football Charts | historical results and selected match stats | one-time historical bootstrap | RESEARCHED; CC BY 4.0; attribution and reuse restrictions apply | P1 |
+| FOOTBALL_OPEN_MATCHDAY | FOOTBALL | open-matchday | current-season fixtures/results and selected stats | one-time bootstrap snapshot only | RESEARCHED; non-commercial use conditions require review | P2 |
+| STATSBOMB_OPEN | FOOTBALL | StatsBomb Open Data | selected competition event data | one-time feature research | RESEARCHED; limited competitions; licence/attribution applies | P2 |
+| UNDERSTAT | FOOTBALL | Understat | xG and shot-level features | one-time feature research | TERMS_REVIEW_REQUIRED; unofficial extraction | HOLD |
+| FD_UK | FOOTBALL | football-data.co.uk | results, fixtures, bookmaker odds | excluded | NOT_APPROVED for automated AI/model-training ingestion under published restriction | HOLD |
+| FDATA_ORG | FOOTBALL | football-data.org | fixtures/results/standings | one-time cross-check only | ADAPTER_WRITTEN; token missing in repo secrets | P2 |
+| ESPN_FOOTBALL | FOOTBALL | ESPN soccer scoreboard | date-based fixtures/results | one-off cross-check only | ONE_TIME_PROBED; sample only, terms/coverage not fully audited | P2 |
 
-## Adapter contract and safety
+## One-time import contract
 
-Each adapter must preserve raw provider observations and emit canonical records containing:
-- `sport`, `competition_id`, `season_id`, `event_id`, `home_entity_id`, `away_entity_id`
-- `event_start_utc`, `source_event_time`, `published_at_utc`, `fetched_at_utc`
-- `source_id`, `source_record_id`, `source_url`, `request_params`, `raw_sha256`
-- `field_name`, `field_value`, `unit`, `period`, `market`, `line`, `bookmaker` where applicable
-- `quality_status`, `validation_errors`, `supersedes_observation_id`
+For each selected source:
+1. Record provider, exact URL/release/version, licence/terms, retrieval timestamp, and checksum.
+2. Save original bytes unchanged in a raw immutable location.
+3. Parse to sport-specific staging tables; preserve original provider IDs and source fields.
+4. Normalize team/player/competition aliases and event identities with explicit mapping tables.
+5. Audit coverage, missingness, duplicates, score validity, date/time zones, and conflicts.
+6. Compare against an independent permitted source where practical.
+7. Build a cleaned canonical dataset with reproducible transformation code and manifest.
+8. Freeze the dataset version. Do not keep polling the source.
 
-Never collapse competing provider observations during ingestion. Store raw observations first; resolve them in a separate, auditable canonicalisation layer. Do not convert nulls into zero.
+## First-party data (continuous; not a third-party feed)
 
-## Admission gates
+Every prediction cycle creates a new first-party sample:
+- pre-match page snapshot with exact capture timestamp and source URL;
+- parsed teams, home/away orientation, markets, lines, prices, and bookmaker labels;
+- immutable model outputs: model version, feature cutoff, probabilities, simulation metadata, recommendation/PASS and reason codes;
+- verified final score and result-source timestamp;
+- settlement for each exact captured line, including quarter-line split outcomes;
+- post-match review and error attribution.
 
-1. Confirm terms/licence and automated-ingestion/training permissions.
-2. Confirm free/paid tier, rate limits, authentication, and cloud-host access.
-3. Probe representative seasons, competitions, teams, and fields; measure missingness and duplicates.
-4. Verify stable event IDs and team/player identity mapping.
-5. Validate against a genuinely independent source.
-6. Preserve exact retrieval and publication timestamps.
-7. Add contract tests, retry/backoff, pacing, caching, and outage handling.
-8. Only then enable scheduled production ingestion.
+The sample is training-eligible only after event identity, result, and settlement checks pass. Reconstruct features as-of the original capture timestamp. Review labels and post-match fields must never enter pre-match features. Each sport has its own ledger and model pipeline.
 
-## Current implementation
+## Live probes and scheduled jobs
 
-- `NBA/data_source.py`: NBA Stats scoreboard adapter. GitHub Actions live probe timed out after 10 seconds on 2026-12-20.
-- `NBA/secondary_sources.py`: NBA CDN returned HTTP 403; ESPN date-filtered scoreboard returned 10 events for 2026-12-20, 10 for 2025-12-20, and 3 for 2024-12-20. This establishes basic historical endpoint reachability, not complete season coverage or box-score completeness.
-- `FOOTBALL/data_source.py`: ESPN soccer scoreboard returned EPL 5, Bundesliga 5, and A-League 2 events for 2026-12-19. This is a successful sample only; competition-wide coverage and terms remain open.
-- `CBA/data_source.py`: BALLDONTLIE CBA teams/games adapter; requires `BALLDONTLIE_CBA_API_KEY`. No key is configured in repo Actions secrets.
-- `FOOTBALL/data_source.py`: football-data.org fixtures/results adapter; requires `FOOTBALL_DATA_TOKEN`; it is not an odds provider. No token is configured in repo Actions secrets.
-- `SHARED/source_probe.py`: one low-volume probe per configured provider; missing credentials are reported as skipped, not passed.
-- `.github/workflows/source-probes.yml`: manual and weekly probes; redacted reports are committed to `reports/source-probe/latest.json`.
-- `football-data.co.uk` is explicitly held out of automated model-training ingestion pending a permission route compatible with its published restriction.
+Live provider probes are manual and exceptional. They exist only to establish whether a one-time historical import can be performed. They are not a daily/weekly data-refresh mechanism. Normal prediction operation must not depend on provider API uptime.
 
-This registry is an implementation and audit record, not proof that providers are already connected, credentials exist, historical coverage is sufficient, or terms have been approved.
-
-
-## Expanded source landscape
-
-The wider global audit is recorded in [FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md](./FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md). It adds candidates that are more suitable for bulk backfill than the first API-only pass:
-
-- NBA bulk: llimllib/nba_data remote DuckDB, SportsDataverse releases, ramirobentes PBP/possessions/lineups, shufinskiy PBP/shot details, and CC0 Hugging Face game logs.
-- CBA alternatives: API-Sports CBA league coverage, Highlightly CBA, official CBA data centre, BALLDONTLIE free fixture-only layer, and apizero date-query endpoint. None is admitted until CBA season/field coverage and terms are checked.
-- Football bulk: OpenFootball CC0, footballcsv CC0, open-matchday 75-competition current-season CSV, Football Charts 98-league free API plus CC BY 4.0 2023-26 dataset, OpenLigaDB ODbL, StatsBomb and Wyscout event datasets.
-- Odds candidates: OddsPapi free 250 requests/month with historical odds advertised; TheRundown free delayed main lines from three US books but no history; The Odds API free only 25 requests/day NBA/MLB moneyline; API-Sports/API-Football free quota 100 requests/day with coverage/season limits. The full rights and limitations are documented in the expanded report.
-
-Priority is now bulk datasets first, daily API delta second, odds feed separately. The previous ESPN probes are only a small connectivity check and do not establish historical completeness or reuse rights.
+The source landscape and legal/technical caveats are documented in [FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md](./FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md).
