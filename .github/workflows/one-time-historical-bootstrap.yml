@@ -1,12 +1,8 @@
 name: one-time-historical-bootstrap
 
-# This workflow is intentionally manual and push-triggered only for the bootstrap script.
-# Remove the push trigger after the first successful archive commit.
+# Manual only after the initial import; no scheduled or push-triggered source downloads.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "SHARED/one_time_bootstrap.py"
 
 permissions:
   contents: write
