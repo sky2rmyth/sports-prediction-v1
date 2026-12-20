@@ -15,6 +15,11 @@ def load_model(path: Path) -> NBAPregameModel:
         raise ValueError("NBA model artifact is missing, invalid, or insufficiently trained")
     return model
 
+def add_recommendations(result: dict) -> dict:
+    result = add_recommendations(result)
+    return result
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="NBA pregame prediction")
     p.add_argument("--home-team", required=True)
