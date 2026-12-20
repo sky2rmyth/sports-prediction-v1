@@ -16,10 +16,10 @@ Status definitions:
 | ESPN_NBA | NBA | ESPN endpoints | fixtures, scores, injury/news cross-check | independent validation | RESEARCHED; unofficial interface | P1 |
 | BDL_NBA | NBA | BALLDONTLIE | games, player/team stats, odds by plan | alternate stats / reconciliation | PLAN_LIMITS_REQUIRED; key and paid endpoint gates | P1 |
 | CBA_OFFICIAL_API | CBA | CBA data API via SportsDataverse/hoopR | schedules, finished results, player/team boxes, four factors, rosters, period scores, partial PBP | CBA-specific historical candidate | TERMS_REVIEW_REQUIRED; unofficial wrapper, encrypted bodies, datacenter blocks, uneven historical coverage | P0 research only |
-| BDL_CBA | CBA | BALLDONTLIE CBA | teams/games (free); rosters/standings/lineups/scoring (paid); player/team stats (higher tier) | CBA fixture/results primary candidate | ADAPTER_WRITTEN; key required; free tier 5 req/min and games/teams/players only; live probe pending | P0 |
+| BDL_CBA | CBA | BALLDONTLIE CBA | teams/games (free); rosters/standings/lineups/scoring (paid); player/team stats (higher tier) | CBA fixture/results primary candidate | ADAPTER_WRITTEN; live probe skipped because `BALLDONTLIE_CBA_API_KEY` is not configured in repo Actions secrets (2026-12-20) | P0 |
 | CBA_WEB | CBA | Official CBA stats site | leaders, official tables, identity/stat checks | spot validation | TERMS_REVIEW_REQUIRED for bulk use | P1 |
 | FD_UK | FOOTBALL | football-data.co.uk | results, fixtures, bookmaker odds | historical odds research only | NOT_APPROVED for automated ingestion/model training: site states data is for private individuals, not commercial/data-training products using automated bots/scrapers/AI | HOLD |
-| FDATA_ORG | FOOTBALL | football-data.org | fixtures, results, standings, competition metadata | fixture/result cross-check | ADAPTER_WRITTEN; free tier 12 competitions, delayed scores/schedules, 10 calls/min; token required; no odds | P0 |
+| FDATA_ORG | FOOTBALL | football-data.org | fixtures, results, standings, competition metadata | fixture/result cross-check | ADAPTER_WRITTEN; live probe skipped because `FOOTBALL_DATA_TOKEN` is not configured in repo Actions secrets (2026-12-20); free tier 12 competitions, delayed scores/schedules, 10 calls/min; no odds | P0 |
 | CLUB_ELO | FOOTBALL | ClubElo | historical club ratings | dated prior strength feature | RESEARCHED; terms and automated access to verify | P1 |
 | UNDERSTAT | FOOTBALL | Understat | xG, shots, player/team performance | xG challenger feature | TERMS_REVIEW_REQUIRED; unofficial extraction/coverage | P1 |
 | STATSBOMB_OPEN | FOOTBALL | StatsBomb Open Data | event-level data for selected competitions | event-feature research | RESEARCHED; limited competition coverage and dataset licence applies | P2 |
@@ -51,11 +51,12 @@ Never collapse competing provider observations during ingestion. Store raw obser
 
 ## Current implementation
 
-- `NBA/data_source.py`: one-request NBA Stats scoreboard adapter; live network accessibility remains unverified.
-- `CBA/data_source.py`: BALLDONTLIE CBA teams/games adapter; requires `BALLDONTLIE_CBA_API_KEY`.
-- `FOOTBALL/data_source.py`: football-data.org fixtures/results adapter; requires `FOOTBALL_DATA_TOKEN`; it is not an odds provider.
+- `NBA/data_source.py`: NBA Stats scoreboard adapter. GitHub Actions live probe timed out after 25 seconds on 2026-12-20.
+- `NBA/secondary_sources.py`: public NBA CDN current-day scoreboard and ESPN date-filtered scoreboard adapters; cross-check only, live probes pending.
+- `CBA/data_source.py`: BALLDONTLIE CBA teams/games adapter; requires `BALLDONTLIE_CBA_API_KEY`. No key is configured in repo Actions secrets.
+- `FOOTBALL/data_source.py`: football-data.org fixtures/results adapter; requires `FOOTBALL_DATA_TOKEN`; it is not an odds provider. No token is configured in repo Actions secrets.
 - `SHARED/source_probe.py`: one low-volume probe per configured provider; missing credentials are reported as skipped, not passed.
-- `.github/workflows/source-probes.yml`: manual and weekly probes; reports are stored as Actions artifacts, not committed into training data.
+- `.github/workflows/source-probes.yml`: manual and weekly probes; redacted reports are committed to `reports/source-probe/latest.json`.
 - `football-data.co.uk` is explicitly held out of automated model-training ingestion pending a permission route compatible with its published restriction.
 
 This registry is an implementation and audit record, not proof that providers are already connected, credentials exist, historical coverage is sufficient, or terms have been approved.
