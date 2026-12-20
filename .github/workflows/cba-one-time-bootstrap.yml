@@ -32,15 +32,19 @@ jobs:
               raise SystemExit(f"unexpectedly small CBA archive: {len(rows)}")
           PY
       - name: CBA chronological walk-forward validation
-        run: python -m CBA.backtest --simulations 1000
+        run: python -m CBA.backtest --simulations 1000 --model artifacts/CBA/model.json
       - name: Persist the newly trained candidate model and report
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/CBA/model.pkl reports/backtest/CBA.json
+          git pull --rebase origin main
+          git add artifacts/CBA/model.json reports/backtest/CBA.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh CBA-V1 trained candidate artifact"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 3
+            done
           fi
       - name: Upload one-time source data, normalized corpus, manifest, metrics and model
         uses: actions/upload-artifact@v4
@@ -52,6 +56,6 @@ jobs:
             historical_archive/CBA/normalized/*.csv.gz
             historical_archive/CBA/bootstrap_manifest.json
             reports/backtest/CBA.json
-            artifacts/CBA/model.pkl
+            artifacts/CBA/model.json
           if-no-files-found: error
           retention-days: 30
