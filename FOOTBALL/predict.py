@@ -8,6 +8,7 @@ from FOOTBALL.model import FootballPregameModel
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "FOOTBALL" / "model.pkl"
 
+
 def load_model(path: Path) -> FootballPregameModel:
     with path.open("rb") as stream:
         model = pickle.load(stream)
@@ -15,26 +16,8 @@ def load_model(path: Path) -> FootballPregameModel:
         raise ValueError("football model artifact is missing, invalid, or insufficiently trained")
     return model
 
+
 def add_recommendations(result: dict) -> dict:
-    result = add_recommendations(result)
-    return result
-
-
-def main() -> None:
-    p = argparse.ArgumentParser(description="Football pregame prediction")
-    p.add_argument("--home-team", required=True)
-    p.add_argument("--away-team", required=True)
-    p.add_argument("--asian-handicap-home", type=float, default=None,
-                   help="Home team's signed Asian handicap, e.g. -0.75")
-    p.add_argument("--total-line", type=float, default=None,
-                   help="Actual match total-goals line")
-    p.add_argument("--simulations", type=int, default=20000)
-    p.add_argument("--seed", type=int, default=20261220)
-    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    a = p.parse_args()
-    result = load_model(a.model).predict(
-        a.home_team, a.away_team, asian_handicap_home=a.asian_handicap_home,
-        total_line=a.total_line, simulations=a.simulations, seed=a.seed)
     probs = result["probabilities"]
     recommendations = {
         "1X2": max(probs, key=probs.get).upper(),
@@ -54,9 +37,29 @@ def main() -> None:
         recommendations["total_goals"] = "OVER" if over_positive >= under_positive else "UNDER"
         recommendations["total_positive_settlement_probability"] = max(over_positive, under_positive)
     result["recommendations"] = recommendations
+    return result
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="Football pregame prediction")
+    p.add_argument("--home-team", required=True)
+    p.add_argument("--away-team", required=True)
+    p.add_argument("--asian-handicap-home", type=float, default=None,
+                   help="Home team's signed Asian handicap, e.g. -0.75")
+    p.add_argument("--total-line", type=float, default=None,
+                   help="Actual match total-goals line")
+    p.add_argument("--simulations", type=int, default=20000)
+    p.add_argument("--seed", type=int, default=20261220)
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    a = p.parse_args()
+    result = load_model(a.model).predict(
+        a.home_team, a.away_team, asian_handicap_home=a.asian_handicap_home,
+        total_line=a.total_line, simulations=a.simulations, seed=a.seed)
+    result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
 
 if __name__ == "__main__":
     main()
