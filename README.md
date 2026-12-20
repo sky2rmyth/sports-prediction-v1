@@ -29,7 +29,7 @@ docs/ — Architecture, data policy, validation and operations
 
 ## Status
 
-Repository bootstrap and baseline algorithms exist. No model is declared production-ready. Historical imports must be audited and frozen, and first-party prediction capture/settlement/review pipelines must be completed before a production release.
+Immediate assisted pre-game analysis is active under [Immediate Operating Mode](docs/IMMEDIATE_OPERATING_MODE.md). NBA, CBA and football candidate algorithm modules are available for sport-isolated analysis and first-party sample capture; outputs remain CANDIDATE / ASSISTED until sport-specific trained artifacts, chronological validation, calibration and end-to-end archive verification pass. Historical migration continues in parallel and does not block per-match analysis.
 
 ## Record identity
 
