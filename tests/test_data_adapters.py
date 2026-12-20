@@ -4,6 +4,7 @@ import pytest
 
 from CBA.data_source import CBABallDontLieClient
 from FOOTBALL.data_source import FootballDataOrgClient
+from NBA.secondary_sources import ESPNNBAClient, NBACDNClient
 
 
 def test_cba_requires_key_without_network(monkeypatch):
@@ -26,3 +27,8 @@ def test_cba_page_size_is_bounded():
 
 def test_football_adapter_is_explicitly_not_an_odds_provider():
     assert FootballDataOrgClient.SUPPORTS_ODDS is False
+
+
+def test_public_nba_mirrors_are_marked_as_cross_checks_not_history():
+    assert NBACDNClient.SUPPORTS_HISTORICAL is False
+    assert "scoreboard" in ESPNNBAClient.BASE_URL
