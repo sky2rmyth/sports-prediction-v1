@@ -1,0 +1,70 @@
+from NBA.model import NBAPregameModel
+from CBA.model import CBAPregameModel
+from FOOTBALL.model import FootballPregameModel, _settlement_bucket
+
+
+def basketball_games():
+    return [
+        {"date": f"2026-01-{day:02d}", "home_team": "A", "away_team": "B",
+         "home_score": 110 + day % 3, "away_score": 101 + day % 2}
+        for day in range(1, 16)
+    ]
+
+
+def football_games():
+    scores = [(2, 0), (1, 1), (0, 1), (3, 1), (1, 0), (0, 0),
+              (2, 2), (1, 2), (2, 1), (0, 0), (1, 0), (2, 0)]
+    return [
+        {"date": f"2026-02-{i:02d}", "home_team": "Home", "away_team": "Away",
+         "home_score": score[0], "away_score": score[1]}
+        for i, score in enumerate(scores, 1)
+    ]
+
+
+def test_nba_probabilities_and_markets_are_bounded():
+    model = NBAPregameModel().fit(basketball_games())
+    out = model.predict("A", "B", home_spread=-3.5, total_line=220.5, simulations=3000)
+    assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
+    assert 0 <= out["markets"]["home_handicap"]["home_cover"] <= 1
+    assert 0 <= out["markets"]["total"]["over"] <= 1
+    assert out["sport"] == "NBA"
+
+
+def test_cba_engine_is_separately_initialized_and_predicts():
+    nba = NBAPregameModel().fit(basketball_games())
+    cba = CBAPregameModel().fit(basketball_games())
+    assert nba.teams is not cba.teams
+    assert cba.league_points != nba.league_points
+    out = cba.predict("A", "B", home_spread=2.5, total_line=200.5, simulations=3000)
+    assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
+    assert out["sport"] == "CBA"
+
+
+def test_football_score_matrix_and_1x2_sum_to_one():
+    model = FootballPregameModel().fit(football_games())
+    out = model.predict("Home", "Away", asian_handicap_home=-0.25,
+                        total_line=2.25, simulations=5000)
+    assert abs(sum(out["probabilities"].values()) - 1) < 1e-9
+    assert abs(sum(map(sum, out["score_matrix"])) - 1) < 1e-5
+    assert abs(sum(out["markets"]["asian_handicap_home"][k]
+                   for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
+    assert abs(sum(out["markets"]["total"][k]
+                   for k in ("full_win", "half_win", "push", "half_loss", "full_loss")) - 1) < 1e-9
+
+
+def test_asian_quarter_line_settlement():
+    assert _settlement_bucket(1, -0.75) == "full_win"
+    assert _settlement_bucket(0, -0.25) == "half_loss"
+    assert _settlement_bucket(0, 0.0) == "push"
+    assert _settlement_bucket(1, 0.0) == "full_win"
+    # Over 2.25: exactly two goals loses half and pushes half.
+    assert _settlement_bucket(2, -2.25) == "half_loss"
+    # Over 2.75: exactly three goals wins half and pushes half.
+    assert _settlement_bucket(3, -2.75) == "half_win"
+
+
+def test_predictions_are_deterministic_for_fixed_seed():
+    model = NBAPregameModel().fit(basketball_games())
+    a = model.predict("A", "B", simulations=3000, seed=77)
+    b = model.predict("A", "B", simulations=3000, seed=77)
+    assert a == b
