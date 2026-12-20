@@ -1,0 +1,36 @@
+{
+  "title": "三大赛事统一预测档案库",
+  "version": "1.0",
+  "generated_at": "2026-12-20",
+  "repository": "sky2rmyth/nba999",
+  "branch": "main",
+  "numbering": {
+    "nba": "nba-0001",
+    "cba": "cba-0001",
+    "football": "足球-0001",
+    "scope": "每条预测源文件或 JSONL 预测行一个连续编号，按赛事独立编号"
+  },
+  "source_manifest": "data/prediction-library/manifest.jsonl",
+  "source_manifest_url": "https://github.com/sky2rmyth/nba999/blob/main/data/prediction-library/manifest.jsonl",
+  "source_files": {
+    "nba_event_prediction_files": 186,
+    "cba_event_prediction_files": 0,
+    "football_event_prediction_files": 370,
+    "additional_prediction_streams": 8
+  },
+  "total_indexed_sources": 585,
+  "notes": [
+    "清单覆盖 main 分支中可识别的 NBA、CBA、足球预测事件文件及现有预测流水文件。",
+    "每条保留原始 source_path、Git blob SHA 和 GitHub 直达地址；原始预测内容未移动、未覆盖、未改写。",
+    "同一场比赛的多家博彩公司/不同盘口独立源记录会分别列出；不能把它们误算成多场比赛。",
+    "JSONL 流水文件作为完整源流登记，未在本次索引中逐行拆分编号。",
+    "原始来源可能包含 PASS、SHADOW、探索性、未校准及非生产输出；编号不代表生产模型认证。",
+    "本次建立的是集中索引层，原始内容仍保存在各系统原路径，避免迁移时丢失页面快照、模拟及赛后结算关联。",
+    "JSONL 预测流已按行拆分并分配独立编号；同一预测流中每行可通过 source_path + source_line 定位。"
+  ],
+  "counts": {
+    "cba": 6,
+    "football": 380,
+    "nba": 199
+  }
+}
