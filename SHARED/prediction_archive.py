@@ -60,6 +60,8 @@ def archive_forecast(
     page_markets = result.get("page_markets", {})
     if not page_markets.get("opening"):
         missing.append("opening_lines")
+    if not page_markets.get("current"):
+        missing.append("current_lines")
     if not page_markets.get("odds"):
         missing.append("market_odds")
     if not source_captured_at:
