@@ -123,7 +123,7 @@ class FootballPregameModel:
             if asian_handicap_home is not None:
                 ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
             if total_line is not None:
-                ou[_settlement_bucket(hg+ag-total_line, 0.0)] += 1
+                ou[_settlement_bucket(hg+ag, -total_line)] += 1
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
