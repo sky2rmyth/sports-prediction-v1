@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from SHARED.prediction_archive import archive_forecast
 from CBA.model import CBAPregameModel
 from CBA.team_aliases import resolve_team
 
@@ -46,6 +47,12 @@ def main() -> None:
     p.add_argument("--simulations", type=int, default=20000)
     p.add_argument("--seed", type=int, default=20261220)
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    p.add_argument("--competition", default="UNSPECIFIED")
+    p.add_argument("--event-id", default=None)
+    p.add_argument("--source-url", default=None)
+    p.add_argument("--kickoff", default=None)
+    p.add_argument("--source-captured-at", default=None)
+    p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
     a = p.parse_args()
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
@@ -57,6 +64,14 @@ def main() -> None:
     result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
+    if not a.no_archive:
+        archive_root = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions"
+        result["archive"] = archive_forecast(
+            archive_root, sport="CBA", competition=a.competition,
+            home_team=a.home_team, away_team=a.away_team, result=result,
+            event_id=a.event_id, source_url=a.source_url, kickoff=a.kickoff,
+            source_captured_at=a.source_captured_at,
+        )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
