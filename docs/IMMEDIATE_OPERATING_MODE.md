@@ -32,6 +32,6 @@ Start collecting first-party prediction evidence immediately. Do not block indiv
 - Continue legacy migration in parallel; it must not block first-party sample capture.
 
 ## Activation phrase
-"激活即时预测流程，提取页面并分析"
+"激活 V11，提取页面并分析"（沿用用户原有口令；实际执行新库即时流程，不调用旧 V11.1）
 
 This activates the above per-match workflow. It does not imply that the long-term production validation gates have passed.
