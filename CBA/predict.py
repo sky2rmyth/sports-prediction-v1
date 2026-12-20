@@ -1,10 +1,12 @@
 """Load the trained CBA-V1 candidate and produce a pregame forecast."""
 from __future__ import annotations
-import argparse, json
+import argparse
+import json
 from pathlib import Path
 from CBA.model import CBAPregameModel
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "CBA" / "model.json"
+
 
 def load_model(path: Path) -> CBAPregameModel:
     payload = json.loads(path.read_text(encoding="utf-8"))
@@ -13,27 +15,8 @@ def load_model(path: Path) -> CBAPregameModel:
         raise ValueError(f"model has insufficient training history: {model.trained_games}")
     return model
 
+
 def add_recommendations(result: dict) -> dict:
-    result = add_recommendations(result)
-    return result
-
-
-def main():
-    p = argparse.ArgumentParser(description="CBA-V1 pregame prediction")
-    p.add_argument("--home-team", required=True)
-    p.add_argument("--away-team", required=True)
-    p.add_argument("--home-spread", type=float, default=None,
-                   help="Home team signed handicap line, e.g. -4.5")
-    p.add_argument("--total-line", type=float, default=None)
-    p.add_argument("--simulations", type=int, default=20000)
-    p.add_argument("--seed", type=int, default=20261220)
-    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    a = p.parse_args()
-    model = load_model(a.model)
-    result = model.predict(a.home_team, a.away_team,
-                           home_spread=a.home_spread,
-                           total_line=a.total_line,
-                           simulations=a.simulations, seed=a.seed)
     probs = result["probabilities"]
     recommendations = {
         "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
@@ -49,9 +32,30 @@ def main():
         recommendations["total"] = "OVER" if p_over >= 0.5 else "UNDER"
         recommendations["total_probability"] = max(p_over, 1.0-p_over)
     result["recommendations"] = recommendations
+    return result
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="CBA-V1 pregame prediction")
+    p.add_argument("--home-team", required=True)
+    p.add_argument("--away-team", required=True)
+    p.add_argument("--home-spread", type=float, default=None,
+                   help="Home team signed handicap line, e.g. -4.5")
+    p.add_argument("--total-line", type=float, default=None)
+    p.add_argument("--simulations", type=int, default=20000)
+    p.add_argument("--seed", type=int, default=20261220)
+    p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    a = p.parse_args()
+    model = load_model(a.model)
+    result = model.predict(a.home_team, a.away_team,
+                           home_spread=a.home_spread,
+                           total_line=a.total_line,
+                           simulations=a.simulations, seed=a.seed)
+    result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
 
 if __name__ == "__main__":
     main()
