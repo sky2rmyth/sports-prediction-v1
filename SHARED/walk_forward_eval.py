@@ -15,10 +15,17 @@ def load_games(path: str) -> list[dict]:
     with opener(path, "rt", newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
         required = {"date", "home_team", "away_team", "home_score", "away_score"}
-        missing = required.difference(reader.fieldnames or [])
-        if missing:
-            raise ValueError(f"dataset missing columns: {sorted(missing)}")
+        fields = set(reader.fieldnames or [])
         rows = list(reader)
+    # NBA archive uses stable league team IDs; football/CBA archives use display names.
+    for row in rows:
+        if "home_team" not in row and "home_team_id" in row:
+            row["home_team"] = row["home_team_id"]
+        if "away_team" not in row and "away_team_id" in row:
+            row["away_team"] = row["away_team_id"]
+    missing = required.difference(set(rows[0].keys()) if rows else fields)
+    if missing:
+        raise ValueError(f"dataset missing columns: {sorted(missing)}")
     for n, row in enumerate(rows, start=2):
         if not all(row.get(k) for k in ("date", "home_team", "away_team")):
             raise ValueError(f"row {n}: missing date or team")
