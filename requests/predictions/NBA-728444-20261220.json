@@ -12,19 +12,20 @@
   "home_spread": 1.5,
   "total_line": 224.5,
   "markets": {
-    "raw_handicap_convention": "Titan007 NBA/CBA: raw negative handicap means home receives points; raw positive handicap means home gives points. Normalize model home_spread = -raw.",
-    "consensus": {
-      "opening_raw_home_handicap": -2.5,
-      "opening_model_home_spread": 2.5,
-      "opening_meaning": "HOME_RECEIVES_2.5; AWAY_GIVES_2.5",
-      "current_raw_home_handicap": -1.5,
-      "current_model_home_spread": 1.5,
-      "current_meaning": "HOME_RECEIVES_1.5; AWAY_GIVES_1.5",
-      "opening_total": 224.5,
-      "current_total": 224.5,
-      "notes": "Most companies opened raw -2.5 and current -1.5. Two current outliers show raw +1.5 and +1.0; these are preserved as opposite-side quote discrepancies, not averaged into the consensus line."
+    "opening": {
+      "raw_home_handicap": -2.5,
+      "home_spread": 2.5,
+      "normalized_meaning": "HOME_RECEIVES_2.5; AWAY_GIVES_2.5",
+      "total": 224.5
     },
-    "companies": [
+    "current": {
+      "raw_home_handicap": -1.5,
+      "home_spread": 1.5,
+      "normalized_meaning": "HOME_RECEIVES_1.5; AWAY_GIVES_1.5",
+      "total": 224.5,
+      "line_disagreement": "Two current quotes have opposite raw handicap signs (+1.5 and +1.0); majority consensus remains raw -1.5."
+    },
+    "odds": [
       {
         "company": "Crow",
         "initial": {
@@ -234,7 +235,19 @@
           "under_odds": 0.93
         }
       }
-    ]
+    ],
+    "consensus": {
+      "opening_raw_home_handicap": -2.5,
+      "opening_model_home_spread": 2.5,
+      "opening_meaning": "HOME_RECEIVES_2.5; AWAY_GIVES_2.5",
+      "current_raw_home_handicap": -1.5,
+      "current_model_home_spread": 1.5,
+      "current_meaning": "HOME_RECEIVES_1.5; AWAY_GIVES_1.5",
+      "opening_total": 224.5,
+      "current_total": 224.5,
+      "notes": "Most companies opened raw -2.5 and current -1.5. Two current outliers show raw +1.5 and +1.0; these are preserved as opposite-side quote discrepancies, not averaged into the consensus line."
+    },
+    "raw_handicap_convention": "Titan007 NBA/CBA: raw negative handicap means home receives points; raw positive handicap means home gives points. Normalize model home_spread = -raw."
   },
   "page_snapshot": {
     "page_id": "728444",
