@@ -5,7 +5,6 @@ import argparse
 import csv
 import json
 import pickle
-import json
 from pathlib import Path
 
 from CBA.model import CBAPregameModel
