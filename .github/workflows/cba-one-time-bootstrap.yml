@@ -40,12 +40,18 @@ jobs:
           git add artifacts/CBA/model.json reports/backtest/CBA.json
           if ! git diff --cached --quiet; then
             git commit -m "Refresh CBA-V1 trained candidate artifact"
+            pushed=false
             for attempt in 1 2 3; do
               if git pull --rebase origin main && git push; then
+                pushed=true
                 break
               fi
               sleep 3
             done
+            if [ "$pushed" != "true" ]; then
+              echo "Failed to persist trained CBA artifact after three attempts"
+              exit 1
+            fi
           fi
       - name: Upload one-time source data, normalized corpus, manifest, metrics and model
         uses: actions/upload-artifact@v4
