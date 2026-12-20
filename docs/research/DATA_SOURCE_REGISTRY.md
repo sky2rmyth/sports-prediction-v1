@@ -61,3 +61,15 @@ Never collapse competing provider observations during ingestion. Store raw obser
 - `football-data.co.uk` is explicitly held out of automated model-training ingestion pending a permission route compatible with its published restriction.
 
 This registry is an implementation and audit record, not proof that providers are already connected, credentials exist, historical coverage is sufficient, or terms have been approved.
+
+
+## Expanded source landscape
+
+The wider global audit is recorded in [FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md](./FREE_DATA_SOURCE_LANDSCAPE_2026-12-20.md). It adds candidates that are more suitable for bulk backfill than the first API-only pass:
+
+- NBA bulk: llimllib/nba_data remote DuckDB, SportsDataverse releases, ramirobentes PBP/possessions/lineups, shufinskiy PBP/shot details, and CC0 Hugging Face game logs.
+- CBA alternatives: API-Sports CBA league coverage, Highlightly CBA, official CBA data centre, BALLDONTLIE free fixture-only layer, and apizero date-query endpoint. None is admitted until CBA season/field coverage and terms are checked.
+- Football bulk: OpenFootball CC0, footballcsv CC0, open-matchday 75-competition current-season CSV, Football Charts 98-league free API plus CC BY 4.0 2023-26 dataset, OpenLigaDB ODbL, StatsBomb and Wyscout event datasets.
+- Odds candidates: OddsPapi free 250 requests/month with historical odds advertised; TheRundown free delayed main lines from three US books but no history; The Odds API free only 25 requests/day NBA/MLB moneyline; API-Sports/API-Football free quota 100 requests/day with coverage/season limits. The full rights and limitations are documented in the expanded report.
+
+Priority is now bulk datasets first, daily API delta second, odds feed separately. The previous ESPN probes are only a small connectivity check and do not establish historical completeness or reuse rights.
