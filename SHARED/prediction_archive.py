@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
-from SHARED.archive import next_match_id, write_match_record
+from SHARED.archive import append_match_revision, next_match_id, write_match_record
 
 
 def archive_forecast(
@@ -29,6 +29,25 @@ def archive_forecast(
     event_id = event_id or "generated-" + sha256(
         f"{sport}|{competition}|{captured[:10]}|{home_team}|{away_team}".encode("utf-8")
     ).hexdigest()[:16]
+    root_path = Path(root)
+    records_dir = root_path / sport / "records"
+    if records_dir.exists():
+        for existing_path in records_dir.glob(f"{sport}-*.json"):
+            import json
+            existing = json.loads(existing_path.read_text(encoding="utf-8"))
+            if str(existing.get("event_id")) == str(event_id):
+                revisions = existing.get("revisions", [])
+                revision_id = f"forecast-{len(revisions) + 1:03d}"
+                revision = {
+                    "revision_id": revision_id,
+                    "created_at": decision_at,
+                    "reason": "new pregame forecast for an already archived fixture",
+                    "forecast": result,
+                    "source_url": source_url,
+                }
+                path, digest = append_match_revision(root_path, sport, existing["canonical_id"], revision)
+                return {"canonical_id": existing["canonical_id"], "revision_id": revision_id,
+                        "path": str(path), "sha256": digest}
     canonical_id = next_match_id(root, sport)
     markets = result.get("markets", {})
     missing = []
