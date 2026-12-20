@@ -25,9 +25,9 @@ Start collecting first-party prediction evidence immediately. Do not block indiv
 9. After the event, append verified final score, exact-line settlement and a separate review.
 
 ## Immediate-mode limitations
-- Existing NBA/CBA/football candidate algorithm modules are present in the repository, but candidate code is not the same as a validated trained model artifact.
-- Until a sport-specific trained artifact and chronological validation report are available, label outputs CANDIDATE / ASSISTED, not PRODUCTION-VALIDATED.
-- If a requested sport's verified training data, current page data or exact market line is unavailable, say so and mark that market provisional/PASS rather than fabricate.
+- NBA, CBA and football each have a separately trained candidate artifact and chronological out-of-sample report committed in the repository. Real-artifact loading and prediction smoke tests pass.
+- Label outputs CANDIDATE / ASSISTED, not PRODUCTION-VALIDATED. This status does not block predictions; it means the market edge is still being measured through live first-party forecast records.
+- If current page data or an exact market line is unavailable, still output the model's available directional forecast, clearly mark the missing market input, and do not invent odds or lines.
 - No guaranteed accuracy, profitability or stable hit-rate claim.
 - Continue legacy migration in parallel; it must not block first-party sample capture.
 
