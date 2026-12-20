@@ -9,6 +9,7 @@ import requests
 
 class FootballDataOrgClient:
     BASE_URL = "https://api.football-data.org/v4"
+    SUPPORTS_ODDS = False
 
     def __init__(self, token: str | None = None, timeout: int = 20,
                  session: requests.Session | None = None):
