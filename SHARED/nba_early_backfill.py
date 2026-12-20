@@ -1,4 +1,4 @@
-"""Targeted one-time NBA historical backfill for the 1996-97 through 2008-09 seasons."""
+"""Targeted one-time NBA historical backfill for the 1996-97 through 2008-09 seasons.\nThis is a gap-only import; it does not re-fetch 2010 onward or any football data."""
 from __future__ import annotations
 
 import csv
