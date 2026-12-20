@@ -26,6 +26,7 @@ class NBACDNClient:
 
 class ESPNNBAClient:
     BASE_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+    SCOREBOARD_PATH = "/scoreboard"
     SUPPORTS_HISTORICAL = "date-filtered scoreboard; coverage must be measured"
 
     def __init__(self, timeout: int = 12, session: requests.Session | None = None):
@@ -34,7 +35,7 @@ class ESPNNBAClient:
 
     def scoreboard(self, game_date: date) -> dict[str, Any]:
         response = self.session.get(
-            f"{self.BASE_URL}/scoreboard",
+            f"{self.BASE_URL}{self.SCOREBOARD_PATH}",
             params={"dates": game_date.strftime("%Y%m%d")},
             timeout=self.timeout,
         )
