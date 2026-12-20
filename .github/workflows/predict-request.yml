@@ -1,0 +1,60 @@
+name: run-pregame-prediction-request
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "requests/predictions/*.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pregame-prediction-requests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  predict-and-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run every request JSON changed in this push
+        run: |
+          mapfile -t requests < <(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" -- 'requests/predictions/*.json')
+          if [ "${#requests[@]}" -eq 0 ]; then
+            echo "No prediction request JSON found in this push."
+            exit 1
+          fi
+          for request in "${requests[@]}"; do
+            echo "Executing $request"
+            python -m SHARED.run_prediction_request "$request"
+          done
+      - name: Persist prediction outputs and immutable match records
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historical_archive/predictions reports/predictions
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive pregame prediction outputs"
+            pushed=false
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                pushed=true
+                break
+              fi
+              sleep 3
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Failed to persist prediction records and outputs."
+              exit 1
+            fi
+          else
+            echo "Prediction runner produced no changed archive/output files."
+            exit 1
+          fi
