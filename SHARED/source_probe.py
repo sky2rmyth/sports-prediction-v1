@@ -51,8 +51,11 @@ def main() -> None:
     report = {"generated_at_utc": datetime.now(timezone.utc).isoformat(),
               "probes": results}
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    with open(os.getenv("SOURCE_PROBE_OUTPUT", "source-probe-report.json"),
-              "w", encoding="utf-8") as stream:
+    output_path = os.getenv("SOURCE_PROBE_OUTPUT", "reports/source-probe/latest.json")
+    from pathlib import Path
+    target = Path(output_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8") as stream:
         json.dump(report, stream, ensure_ascii=False, indent=2)
 
 
