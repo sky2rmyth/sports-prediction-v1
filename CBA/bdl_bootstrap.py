@@ -154,6 +154,8 @@ def main() -> None:
     counts: dict[str, dict[str, int]] = {}
     total_requests = 0
     for season in range(args.start_season, args.end_season + 1):
+        if season > args.start_season:
+            time.sleep(args.request_interval)
         rows, requests_made = collect_season(
             client, season, request_interval=args.request_interval
         )
