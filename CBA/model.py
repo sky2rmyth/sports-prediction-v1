@@ -42,6 +42,57 @@ class CBAPregameModel:
             self.teams[name] = TeamState()
         return self.teams[name]
 
+
+    def to_dict(self) -> dict:
+        """Portable, auditable JSON representation of the fitted CBA state."""
+        return {
+            "model_class": "CBAPregameModel",
+            "league_points": self.league_points,
+            "home_advantage": self.home_advantage,
+            "ewma_alpha": self.ewma_alpha,
+            "elo_k": self.elo_k,
+            "margin_sigma": self.margin_sigma,
+            "total_sigma": self.total_sigma,
+            "residual_alpha": self.residual_alpha,
+            "trained_games": self.trained_games,
+            "elo_margin_factor": self.elo_margin_factor,
+            "teams": {
+                name: {
+                    "attack": state.attack,
+                    "defense_allowed": state.defense_allowed,
+                    "elo": state.elo,
+                    "games": state.games,
+                }
+                for name, state in self.teams.items()
+            },
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict) -> "CBAPregameModel":
+        if payload.get("model_class") != "CBAPregameModel":
+            raise ValueError("artifact is not a CBAPregameModel JSON artifact")
+        model = cls(
+            league_points=float(payload["league_points"]),
+            home_advantage=float(payload["home_advantage"]),
+            ewma_alpha=float(payload["ewma_alpha"]),
+            elo_k=float(payload["elo_k"]),
+            margin_sigma=float(payload["margin_sigma"]),
+            total_sigma=float(payload["total_sigma"]),
+            residual_alpha=float(payload["residual_alpha"]),
+            trained_games=int(payload["trained_games"]),
+            elo_margin_factor=float(payload["elo_margin_factor"]),
+        )
+        model.teams = {
+            name: TeamState(
+                attack=float(state["attack"]),
+                defense_allowed=float(state["defense_allowed"]),
+                elo=float(state["elo"]),
+                games=int(state["games"]),
+            )
+            for name, state in payload["teams"].items()
+        }
+        return model
+
     def _means(self, home: str, away: str) -> tuple[float, float]:
         h, a = self._team(home), self._team(away)
         sh, sa = min(1.0, h.games/6.0), min(1.0, a.games/6.0)
