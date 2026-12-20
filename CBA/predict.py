@@ -1,16 +1,14 @@
 """Load the trained CBA-V1 candidate and produce a pregame forecast."""
 from __future__ import annotations
-import argparse, json, pickle
+import argparse, json
 from pathlib import Path
+from CBA.model import CBAPregameModel
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "CBA" / "model.pkl"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "CBA" / "model.json"
 
-def load_model(path: Path):
-    with path.open("rb") as stream:
-        model = pickle.load(stream)
-    from CBA.model import CBAPregameModel
-    if not isinstance(model, CBAPregameModel):
-        raise TypeError("artifact is not a CBA-V1 model")
+def load_model(path: Path) -> CBAPregameModel:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    model = CBAPregameModel.from_dict(payload)
     if model.trained_games < 4000:
         raise ValueError(f"model has insufficient training history: {model.trained_games}")
     return model
@@ -20,7 +18,7 @@ def main():
     p.add_argument("--home-team", required=True)
     p.add_argument("--away-team", required=True)
     p.add_argument("--home-spread", type=float, default=None,
-                   help="Home team handicap line, e.g. -4.5")
+                   help="Home team signed handicap line, e.g. -4.5")
     p.add_argument("--total-line", type=float, default=None)
     p.add_argument("--simulations", type=int, default=20000)
     p.add_argument("--seed", type=int, default=20261220)
