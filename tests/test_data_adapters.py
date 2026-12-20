@@ -22,5 +22,5 @@ def test_cba_page_size_is_bounded():
     assert client.BASE_URL.endswith("/cba/v1")
 
 
-def test_football_adapter_is_not_an_odds_provider():
-    assert "odds" not in FootballDataOrgClient.__doc__.lower()
+def test_football_adapter_is_explicitly_not_an_odds_provider():
+    assert "not odds" in FootballDataOrgClient.__doc__.lower()
