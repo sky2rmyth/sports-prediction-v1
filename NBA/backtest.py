@@ -1,3 +1,4 @@
+"""NBA chronological walk-forward training and validation entrypoint."""
 from __future__ import annotations
 import argparse, json
 from NBA.model import NBAPregameModel
