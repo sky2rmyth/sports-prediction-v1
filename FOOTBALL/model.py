@@ -50,6 +50,7 @@ class FootballPregameModel:
     max_goals: int = 10
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
+    baseline_games: int = 100  # pseudo-count anchoring the initial scoring prior
 
     def _team(self, name: str) -> TeamState:
         if name not in self.teams:
@@ -94,9 +95,12 @@ class FootballPregameModel:
             a.defense = (1-alpha)*a.defense+alpha*max(-1.8, min(1.8, log((hg+0.20)/(lh+0.20))))
             h.games += 1
             a.games += 1
-            # Slowly adapt competition scoring baselines after using the old values.
-            self.league_home_goals = (1-alpha)*self.league_home_goals+alpha*hg
-            self.league_away_goals = (1-alpha)*self.league_away_goals+alpha*ag
+            # Update scoring baselines as smoothed cumulative means, not a volatile
+            # per-match EWMA. The old EWMA rapidly chased each individual scoreline.
+            n = self.baseline_games
+            self.league_home_goals = (self.league_home_goals*n + hg)/(n+1)
+            self.league_away_goals = (self.league_away_goals*n + ag)/(n+1)
+            self.baseline_games = n + 1
             self.trained_games += 1
         return self
 
