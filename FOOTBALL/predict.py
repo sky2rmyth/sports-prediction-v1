@@ -30,6 +30,25 @@ def main() -> None:
     result = load_model(a.model).predict(
         a.home_team, a.away_team, asian_handicap_home=a.asian_handicap_home,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
+    probs = result["probabilities"]
+    recommendations = {
+        "1X2": max(probs, key=probs.get).upper(),
+        "1X2_probability": max(probs.values()),
+    }
+    markets = result.get("markets", {})
+    if "asian_handicap_home" in markets:
+        ah = markets["asian_handicap_home"]
+        home_positive = ah["full_win"] + ah["half_win"]
+        away_positive = ah["full_loss"] + ah["half_loss"]
+        recommendations["asian_handicap"] = "HOME" if home_positive >= away_positive else "AWAY"
+        recommendations["asian_handicap_positive_settlement_probability"] = max(home_positive, away_positive)
+    if "total" in markets:
+        total = markets["total"]
+        over_positive = total["full_win"] + total["half_win"]
+        under_positive = total["full_loss"] + total["half_loss"]
+        recommendations["total_goals"] = "OVER" if over_positive >= under_positive else "UNDER"
+        recommendations["total_positive_settlement_probability"] = max(over_positive, under_positive)
+    result["recommendations"] = recommendations
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     print(json.dumps(result, ensure_ascii=False, indent=2))
