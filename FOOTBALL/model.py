@@ -1,0 +1,148 @@
+"""Football-only goal model with Poisson score matrix and Asian-line settlement."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from math import exp, lgamma, log
+from random import Random
+from typing import Iterable
+
+
+def _poisson_pmf(k: int, lam: float) -> float:
+    return exp(k*log(lam)-lam-lgamma(k+1)) if lam > 0 else (1.0 if k == 0 else 0.0)
+
+
+def _split_asian_line(line: float) -> list[float]:
+    quarter = round(line*4)
+    if abs(quarter) % 2 == 1:
+        low = (quarter//2)/2
+        return [low, low+0.5]
+    return [round(line*2)/2]
+
+
+def _settlement_bucket(diff: float, line: float) -> str:
+    returns = []
+    for part in _split_asian_line(line):
+        value = diff+part
+        returns.append(1 if value > 1e-9 else -1 if value < -1e-9 else 0)
+    total = sum(returns)
+    if total == len(returns): return "full_win"
+    if total > 0: return "half_win"
+    if total == 0: return "push"
+    if total == -len(returns): return "full_loss"
+    return "half_loss"
+
+
+@dataclass
+class TeamState:
+    attack: float = 0.0
+    defense: float = 0.0
+    games: int = 0
+
+
+@dataclass
+class FootballPregameModel:
+    """Independent football attack/defence Poisson model."""
+    league_home_goals: float = 1.42
+    league_away_goals: float = 1.16
+    home_advantage_log: float = 0.08
+    ewma_alpha: float = 0.16
+    dc_rho: float = -0.06
+    max_goals: int = 10
+    teams: dict[str, TeamState] = field(default_factory=dict)
+    trained_games: int = 0
+
+    def _team(self, name: str) -> TeamState:
+        if name not in self.teams:
+            self.teams[name] = TeamState()
+        return self.teams[name]
+
+    def _lambdas(self, home: str, away: str) -> tuple[float, float]:
+        h, a = self._team(home), self._team(away)
+        sh, sa = min(1.0, h.games/6.0), min(1.0, a.games/6.0)
+        lh = self.league_home_goals*exp(0.5*(h.attack*sh+a.defense*sa)+self.home_advantage_log)
+        la = self.league_away_goals*exp(0.5*(a.attack*sa+h.defense*sh))
+        return max(0.08, min(4.5, lh)), max(0.08, min(4.5, la))
+
+    def _score_matrix(self, lh: float, la: float) -> list[list[float]]:
+        hp = [_poisson_pmf(i, lh) for i in range(self.max_goals+1)]
+        ap = [_poisson_pmf(i, la) for i in range(self.max_goals+1)]
+        matrix = [[hp[i]*ap[j] for j in range(self.max_goals+1)]
+                  for i in range(self.max_goals+1)]
+        # Dixon-Coles low-score dependence correction.
+        for i, j, tau in (
+            (0, 0, 1-lh*la*self.dc_rho),
+            (0, 1, 1+lh*self.dc_rho),
+            (1, 0, 1+la*self.dc_rho),
+            (1, 1, 1-self.dc_rho),
+        ):
+            if i <= self.max_goals and j <= self.max_goals:
+                matrix[i][j] *= max(0.01, tau)
+        total = sum(map(sum, matrix))
+        return [[v/total for v in row] for row in matrix]
+
+    def fit(self, games: Iterable[dict]) -> "FootballPregameModel":
+        for g in sorted(games, key=lambda x: x["date"]):
+            home, away = str(g["home_team"]), str(g["away_team"])
+            hg, ag = int(g["home_score"]), int(g["away_score"])
+            lh, la = self._lambdas(home, away)
+            h, a = self._team(home), self._team(away)
+            alpha = self.ewma_alpha
+            # Log-ratio residuals are updated only after the pregame forecast.
+            h.attack = (1-alpha)*h.attack+alpha*max(-1.8, min(1.8, log((hg+0.20)/(lh+0.20))))
+            h.defense = (1-alpha)*h.defense+alpha*max(-1.8, min(1.8, log((ag+0.20)/(la+0.20))))
+            a.attack = (1-alpha)*a.attack+alpha*max(-1.8, min(1.8, log((ag+0.20)/(la+0.20))))
+            a.defense = (1-alpha)*a.defense+alpha*max(-1.8, min(1.8, log((hg+0.20)/(lh+0.20))))
+            h.games += 1
+            a.games += 1
+            # Slowly adapt competition scoring baselines after using the old values.
+            self.league_home_goals = (1-alpha)*self.league_home_goals+alpha*hg
+            self.league_away_goals = (1-alpha)*self.league_away_goals+alpha*ag
+            self.trained_games += 1
+        return self
+
+    def predict(self, home_team: str, away_team: str, *, asian_handicap_home: float | None = None,
+                total_line: float | None = None, simulations: int = 20000,
+                seed: int = 20261220) -> dict:
+        if home_team == away_team:
+            raise ValueError("home_team and away_team must differ")
+        if simulations < 1000:
+            raise ValueError("simulations must be at least 1000")
+        lh, la = self._lambdas(home_team, away_team)
+        matrix = self._score_matrix(lh, la)
+        rng = Random(seed)
+        flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
+        weights = [x[2] for x in flat]
+        samples = rng.choices(flat, weights=weights, k=simulations)
+        home_w = draw = away_w = 0
+        ah = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
+        ou = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
+        for hg, ag, _ in samples:
+            if hg > ag: home_w += 1
+            elif hg == ag: draw += 1
+            else: away_w += 1
+            if asian_handicap_home is not None:
+                ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
+            if total_line is not None:
+                ou[_settlement_bucket(hg+ag-total_line, 0.0)] += 1
+        out = {
+            "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
+            "trained_games": self.trained_games,
+            "home_team": home_team, "away_team": away_team,
+            "expected_home_goals": round(lh, 3), "expected_away_goals": round(la, 3),
+            "expected_total_goals": round(lh+la, 3),
+            "probabilities": {"home_win": home_w/simulations, "draw": draw/simulations,
+                              "away_win": away_w/simulations},
+            "simulation": {"iterations": simulations, "seed": seed},
+            "score_matrix": [[round(v, 7) for v in row] for row in matrix],
+        }
+        if asian_handicap_home is not None:
+            out["markets"] = {"asian_handicap_home": {
+                "home_line": asian_handicap_home,
+                **{k: v/simulations for k, v in ah.items()}
+            }}
+        if total_line is not None:
+            out.setdefault("markets", {})["total"] = {
+                "line": total_line,
+                **{k: v/simulations for k, v in ou.items()}
+            }
+        return out
