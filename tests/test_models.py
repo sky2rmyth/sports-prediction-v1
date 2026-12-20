@@ -68,3 +68,14 @@ def test_predictions_are_deterministic_for_fixed_seed():
     a = model.predict("A", "B", simulations=3000, seed=77)
     b = model.predict("A", "B", simulations=3000, seed=77)
     assert a == b
+
+
+def test_football_league_goal_baseline_does_not_chase_single_match_score():
+    model = FootballPregameModel()
+    model.fit([{
+        "date": "2026-03-01", "home_team": "A", "away_team": "B",
+        "home_score": 4, "away_score": 3,
+    }])
+    assert 1.4 < model.league_home_goals < 1.5
+    assert 1.1 < model.league_away_goals < 1.2
+    assert model.baseline_games == 101
