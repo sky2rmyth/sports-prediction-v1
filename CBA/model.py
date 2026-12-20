@@ -117,8 +117,9 @@ class CBAPregameModel:
         raw_home_win_prob = home_win_prob
 
         out = {
-            "sport": "CBA", "model": "cba-ewma-elo-score-v1",
+            "sport": "CBA", "model": "cba-ewma-elo-score-v2",
             "trained_games": self.trained_games,
+            "elo_margin_factor": self.elo_margin_factor,
             "home_team": home_team, "away_team": away_team,
             "home_elo": round(self._team(home_team).elo, 2),
             "away_elo": round(self._team(away_team).elo, 2),
