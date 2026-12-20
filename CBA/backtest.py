@@ -25,6 +25,11 @@ def load_games(path):
             continue
         rows.append(g)
     rows.sort(key=lambda x: (x["date"], x["home_team"], x["away_team"]))
+    excluded_path = str(Path(path).parent / "excluded_regulation_ties.csv.gz")
+    if Path(excluded_path).exists():
+        with gzip.open(excluded_path, "rt", newline="", encoding="utf-8-sig") as f:
+            archived_ties = list(csv.DictReader(f))
+        excluded_ties.extend(archived_ties)
     if len(rows) < 500:
         raise ValueError("too few valid non-tied CBA results")
     return rows, excluded_ties
