@@ -3,8 +3,10 @@ import pickle
 
 from NBA.model import NBAPregameModel
 from NBA.predict import load_model as load_nba, add_recommendations as nba_recommendations
+from NBA.team_aliases import resolve_team as resolve_nba_team
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.predict import load_model as load_football, add_recommendations as football_recommendations
+from FOOTBALL.team_aliases import resolve_team as resolve_football_team
 
 
 def basketball_rows():
@@ -59,3 +61,29 @@ def test_football_predict_entrypoint_loads_fitted_artifact_and_simulates(tmp_pat
     assert out["recommendations"]["1X2"] in ("HOME_WIN", "DRAW", "AWAY_WIN")
     assert out["recommendations"]["asian_handicap"] in ("HOME", "AWAY")
     assert out["recommendations"]["total_goals"] in ("OVER", "UNDER")
+
+
+
+def test_nba_team_aliases_resolve_to_trained_team_ids_and_reject_unknown():
+    model = NBAPregameModel()
+    model._team("1610612738")
+    assert resolve_nba_team(model, "Boston Celtics") == "1610612738"
+    assert resolve_nba_team(model, "BOS") == "1610612738"
+    assert resolve_nba_team(model, "波士顿凯尔特人") == "1610612738"
+    try:
+        resolve_nba_team(model, "Unknown Team")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown NBA team must not silently create a neutral team state")
+
+
+def test_football_team_resolution_rejects_unknown_labels():
+    model = FootballPregameModel().fit(football_rows())
+    assert resolve_football_team(model, "fb-1") == "FB-1"
+    try:
+        resolve_football_team(model, "not a team in this corpus")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown football team must be rejected")
