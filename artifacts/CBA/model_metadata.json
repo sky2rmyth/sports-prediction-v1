@@ -1,0 +1,33 @@
+{
+  "sport": "CBA",
+  "model_id": "CBA-V1",
+  "status": "CANDIDATE",
+  "artifact": "artifacts/CBA/model.pkl",
+  "training_source": "Bet-Done public annual CBA CSV downloads; no API key or authenticated sports API",
+  "source_coverage": "2015-2025",
+  "source_rows": 4532,
+  "trained_games": 4347,
+  "excluded_regulation_ties_without_overtime_final": 185,
+  "selected_elo_margin_factor": 0.024,
+  "out_of_sample": {
+    "games": 1307,
+    "accuracy": 0.7421576128538638,
+    "brier": 0.17396178808375065,
+    "log_loss": 0.5207906048564791,
+    "ece_10_bins": 0.06030205756179914
+  },
+  "market_benchmark": {
+    "matched_games": 1227,
+    "model_brier": 0.18383604226445793,
+    "market_brier": 0.17153863521358464,
+    "model_accuracy": 0.726161369193154,
+    "market_accuracy": 0.7473512632436837
+  },
+  "limitations": [
+    "spread and totals are not historically validated",
+    "probability calibration requires further review",
+    "market benchmark outperformed the model on matched games",
+    "source data redistribution terms remain unverified; raw source data is not committed"
+  ],
+  "training_run": "https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/50609544919"
+}
