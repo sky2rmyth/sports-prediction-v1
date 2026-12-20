@@ -1,7 +1,11 @@
 name: cba-one-time-csv-bootstrap-and-validation
-# One-time import; no API key, token, or scheduled polling.
+# One-time no-key public CSV import. No scheduled polling.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "CBA/bootstrap.py"
+      - ".github/workflows/cba-one-time-bootstrap.yml"
 permissions:
   contents: read
 jobs:
@@ -29,12 +33,16 @@ jobs:
           PY
       - name: CBA chronological walk-forward validation
         run: python -m CBA.backtest --simulations 1000
-      - name: Upload raw CSVs, normalized data, manifest, metrics and model
+      - name: Upload one-time source data, normalized corpus, manifest, metrics and model
         uses: actions/upload-artifact@v4
         with:
           name: cba-no-api-historical-bootstrap-validation
           path: |
+            historical_archive/CBA/raw/*.csv
+            historical_archive/CBA/raw/*.tar.gz
+            historical_archive/CBA/normalized/*.csv.gz
             historical_archive/CBA/bootstrap_manifest.json
             reports/backtest/CBA.json
+            artifacts/CBA/model.pkl
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 30
