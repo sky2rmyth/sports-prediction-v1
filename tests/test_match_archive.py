@@ -69,3 +69,30 @@ def test_next_match_id_is_independent_per_sport(tmp_path):
     record = sample_record()
     write_match_record(tmp_path, record)
     assert next_match_id(tmp_path, "NBA") == "NBA-0002"
+
+
+
+def test_archive_forecast_continues_legacy_sport_sequences(tmp_path):
+    from SHARED.prediction_archive import archive_forecast
+
+    (tmp_path / "ID_SEQUENCE.json").write_text(
+        json.dumps({"NBA": 199, "CBA": 6, "FOOTBALL": 380}), encoding="utf-8"
+    )
+    result = {
+        "model": "nba-candidate",
+        "trained_games": 1000,
+        "probabilities": {"home_win": 0.6, "away_win": 0.4},
+        "simulation": {"iterations": 20000, "seed": 1},
+        "recommendations": {"winner": "HOME"},
+        "markets": {"home_handicap": {"home_line": -2.5, "home_cover": 0.55}},
+    }
+    saved = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Boston Celtics",
+        away_team="New York Knicks", result=result, source_url="https://example.com/match",
+        kickoff="2026-12-21T00:00:00Z",
+    )
+    assert saved["canonical_id"] == "NBA-0200"
+    record = json.loads((tmp_path / "NBA" / "records" / "NBA-0200.json").read_text())
+    assert record["model"]["trained_games"] == 1000
+    assert record["decision"]["winner"] == "HOME"
+    assert record["page_extraction"]["extraction_status"] == "PARTIAL_MODEL_INPUT"
