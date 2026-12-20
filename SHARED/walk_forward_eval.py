@@ -111,10 +111,17 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         day_games = list(day_iter)
         day_updates = []
         for game in day_games:
-            prediction = model.predict(
-                str(game["home_team"]), str(game["away_team"]),
-                simulations=simulations, seed=seed + len(model_probs_and_labels),
-            )
+            if sport in ("NBA", "CBA"):
+                prediction = model.predict(
+                    str(game["home_team"]), str(game["away_team"]),
+                    simulations=simulations, seed=seed + len(model_probs_and_labels),
+                    exact_probabilities=True,
+                )
+            else:
+                prediction = model.predict(
+                    str(game["home_team"]), str(game["away_team"]),
+                    simulations=simulations, seed=seed + len(model_probs_and_labels),
+                )
             probs = dict(prediction["probabilities"])
             actual = _class(game, sport)
             if actual not in probs:
@@ -162,7 +169,12 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         "out_of_sample_games": len(test_rows),
         "training_date_range": [train_rows[0]["date"], train_rows[-1]["date"]],
         "test_date_range": [test_rows[0]["date"], test_rows[-1]["date"]],
-        "simulation_iterations_per_game": simulations,
+        "monte_carlo_iterations_per_game": 0,
+        "probability_method": {
+            "NBA": "analytic_normal_marginals",
+            "CBA": "analytic_normal_marginals",
+            "FOOTBALL": "exact_poisson_score_matrix",
+        }[sport],
         "model_metrics": model_metrics,
         "fixed_training_prior_baseline": baseline_metrics,
         "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
