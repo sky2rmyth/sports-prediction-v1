@@ -1,7 +1,7 @@
-"""Append-only JSONL archive with deterministic serialization and readback checks."""
-
+"""Append-only archive helpers with strict UTC timestamp validation."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -19,17 +19,38 @@ def canonical_json(record: dict[str, Any]) -> str:
     return json.dumps(record, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def parse_timestamp(value: Any, field: str) -> datetime:
+    """Parse an ISO-8601 timestamp and require an explicit UTC offset."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty ISO-8601 timestamp")
+    normalized = value.strip()
+    if normalized.endswith(("Z", "z")):
+        normalized = normalized[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include an explicit timezone offset")
+    return parsed.astimezone(timezone.utc)
+
+
 def validate_record(record: dict[str, Any]) -> None:
     missing = REQUIRED_FIELDS.difference(record)
     if missing:
         raise ValueError(f"missing required fields: {sorted(missing)}")
+    for field in REQUIRED_FIELDS:
+        if record[field] is None or (isinstance(record[field], str) and not record[field].strip()):
+            raise ValueError(f"{field} cannot be empty")
     sport = record["sport"]
     if sport not in ALLOWED_SPORTS:
         raise ValueError(f"unsupported sport: {sport!r}")
     expected_prefix = f"{sport}-"
     if not str(record["canonical_id"]).startswith(expected_prefix):
         raise ValueError("canonical_id sport prefix does not match record sport")
-    if record.get("decision_at") < record.get("source_captured_at"):
+    captured = parse_timestamp(record["source_captured_at"], "source_captured_at")
+    decided = parse_timestamp(record["decision_at"], "decision_at")
+    if decided < captured:
         raise ValueError("decision_at cannot precede source_captured_at")
 
 
@@ -38,11 +59,7 @@ def record_sha256(record: dict[str, Any]) -> str:
 
 
 def append_record(root: str | Path, record: dict[str, Any]) -> str:
-    """Append one validated record to its sport ledger; return the record hash.
-
-    Existing records are never rewritten. The caller is responsible for committing
-    the resulting file to version control and performing an independent readback.
-    """
+    """Append one validated record to its sport ledger; return the record hash."""
     validate_record(record)
     digest = record_sha256(record)
     payload = {**record, "record_sha256": digest}
@@ -54,6 +71,49 @@ def append_record(root: str | Path, record: dict[str, Any]) -> str:
         stream.flush()
         os.fsync(stream.fileno())
     return digest
+
+
+def write_match_record(root: str | Path, record: dict[str, Any]) -> tuple[Path, str]:
+    """Create exactly one canonical JSON file per match; refuse to overwrite it."""
+    validate_record(record)
+    path = Path(root) / record["sport"] / "records" / f'{record["canonical_id"]}.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = canonical_json(record) + "\n"
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    with path.open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    return path, digest
+
+
+def append_match_revision(root: str | Path, sport: str, canonical_id: str,
+                          revision: dict[str, Any]) -> tuple[Path, str]:
+    """Append a revision while preserving the original prediction payload."""
+    if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
+        raise ValueError("sport and canonical_id do not match")
+    path = Path(root) / sport / "records" / f"{canonical_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("sport") != sport or record.get("canonical_id") != canonical_id:
+        raise ValueError("canonical match record identity mismatch")
+    required_revision = ("revision_id", "created_at", "reason")
+    if any(not revision.get(key) for key in required_revision):
+        raise ValueError(f"revision requires {required_revision}")
+    parse_timestamp(revision["created_at"], "revision.created_at")
+    revisions = record.setdefault("revisions", [])
+    if any(item.get("revision_id") == revision["revision_id"] for item in revisions):
+        raise ValueError("revision_id already exists")
+    revisions.append(revision)
+    serialized = json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("x", encoding="utf-8") as stream:
+        stream.write(serialized)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+    return path, hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
 def read_records(path: str | Path) -> list[dict[str, Any]]:
