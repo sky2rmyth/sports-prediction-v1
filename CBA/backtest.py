@@ -83,8 +83,7 @@ def _predict_period(model, rows, seed=20261220):
 def _best_elo_factor(fit_rows, calibration_rows):
     results=[]
     for factor in ELO_FACTOR_GRID:
-        model=CBAPregameModel().fit(fit_rows)
-        model.elo_margin_factor=factor
+        model=CBAPregameModel(elo_margin_factor=factor).fit(fit_rows)
         preds=_predict_period(model,calibration_rows)
         metrics=_metrics([r["model"] for r in preds],[r["actual"] for r in preds])
         results.append({"factor":factor,"log_loss":metrics["log_loss"],
@@ -109,8 +108,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     if len(fit_rows)<100 or len(cal_rows)<100: raise ValueError("insufficient tuning split")
 
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
-    test_model=CBAPregameModel().fit(train)
-    test_model.elo_margin_factor=best_factor["factor"]
+    test_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000)
     outcomes=[r["actual"] for r in test_predictions]
     model_probs=[r["model"] for r in test_predictions]
@@ -123,8 +121,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
                   +abs(r["away_score_pred"]-r["game"]["away_score"])
                   for r in test_predictions)/(2*len(test_predictions))
 
-    final_model=CBAPregameModel().fit(rows)
-    final_model.elo_margin_factor=best_factor["factor"]
+    final_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(rows)
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
     if str(model_path).lower().endswith(".json"):
         Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
