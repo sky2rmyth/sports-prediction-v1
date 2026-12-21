@@ -105,12 +105,14 @@ class CBAPregameModel:
             home, away = str(g["home_team"]), str(g["away_team"])
             hs, aws = float(g["home_score"]), float(g["away_score"])
             ph, pa = self._means(home, away)
+            h, aw = self._team(home), self._team(away)
+            elo_adjustment = self.elo_margin_factor * (h.elo - aw.elo)
+            ph = max(65.0, ph + elo_adjustment / 2.0)
+            pa = max(65.0, pa - elo_adjustment / 2.0)
             em, et = (hs-aws)-(ph-pa), (hs+aws)-(ph+pa)
             a = self.residual_alpha
             self.margin_sigma = sqrt(max(36.0, (1-a)*self.margin_sigma**2+a*em**2))
             self.total_sigma = sqrt(max(64.0, (1-a)*self.total_sigma**2+a*et**2))
-
-            h, aw = self._team(home), self._team(away)
             p = 1/(1+10**((aw.elo-h.elo)/400))
             y = 1.0 if hs > aws else 0.0 if hs < aws else 0.5
             mov = abs(hs-aws)
