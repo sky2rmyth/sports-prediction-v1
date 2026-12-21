@@ -71,18 +71,34 @@ def extract_decision(record: dict, sport: str) -> dict:
 def extract_model_markets(record: dict, sport: str) -> dict:
     markets = record.get("markets", {}).get("model", {})
     if markets:
-        return markets
-    # Early CBA archive schema stored selected lines inside the prediction object.
+        # CBA archive versions used both home_handicap.home_line and
+        # spread.line_home; normalize both to a signed home-team line.
+        handicap = markets.get("home_handicap") or markets.get("spread") or {}
+        home_line = handicap.get("home_line", handicap.get("line_home"))
+        total = markets.get("total", {})
+        return {
+            "home_handicap": {"home_line": home_line},
+            "total": {"line": total.get("line")}
+        }
+    # Older CBA captures stored market consensus and model line in separate
+    # top-level fields. Positive spread means the home team gives points.
     if sport == "CBA":
         pred = record.get("prediction", {})
         spread = pred.get("spread", {})
         total = pred.get("total", {})
         line = spread.get("reference_line")
         spread_text = str(spread.get("recommendation", ""))
-        signed_line = -abs(float(line)) if spread_text.startswith("让分") else abs(float(line)) if line is not None else None
+        signed_line = (-abs(float(line)) if spread_text.startswith("让分")
+                       else abs(float(line)) if spread_text.startswith("受让")
+                       else None)
+        legacy_market = record.get("market", {})
+        consensus = legacy_market.get("market_consensus", {})
+        if signed_line is None and consensus.get("current_spread_median") is not None:
+            signed_line = -abs(float(consensus["current_spread_median"]))
+        total_line = total.get("reference_line", consensus.get("current_total_median"))
         return {
             "home_handicap": {"home_line": signed_line},
-            "total": {"line": total.get("reference_line")}
+            "total": {"line": total_line}
         }
     return {}
 
@@ -134,8 +150,14 @@ def build_one(record: dict, result: dict) -> dict:
         total_pred = decision.get("total")
         if sport == "CBA":
             winner_pred = winner_pred if winner_pred in ("HOME", "AWAY") else direction_from_legacy_cba(winner_pred, "winner")
-            handicap_pred = handicap_pred if handicap_pred in ("HOME", "AWAY") else direction_from_legacy_cba(handicap_pred, "handicap")
-            total_pred = total_pred if total_pred in ("OVER", "UNDER") else direction_from_legacy_cba(total_pred, "total")
+            if handicap_pred not in ("HOME", "AWAY"):
+                handicap_pred = direction_from_legacy_cba(handicap_pred, "handicap")
+            if handicap_pred is None:
+                handicap_pred = direction_from_legacy_cba(decision.get("spread_label"), "handicap")
+            if total_pred not in ("OVER", "UNDER"):
+                total_pred = direction_from_legacy_cba(total_pred, "total")
+            if total_pred is None:
+                total_pred = direction_from_legacy_cba(decision.get("total_label"), "total")
         winner_correct = winner_pred == actual_winner
         spread_line = markets.get("home_handicap", {}).get("home_line")
         spread_result = asian_bucket(margin, float(spread_line)) if spread_line is not None else None
