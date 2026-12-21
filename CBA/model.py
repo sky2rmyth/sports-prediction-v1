@@ -151,11 +151,14 @@ class CBAPregameModel:
         else:
             rng = random.Random(seed)
             wins_h = wins_a = covers = overs = 0
+            simulated_home_sum = simulated_away_sum = 0.0
             rho = 0.10
             for _ in range(simulations):
                 z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
                 margin = margin_mean+self.margin_sigma*z1
                 total = total_mean+self.total_sigma*(rho*z1+sqrt(1-rho*rho)*z2)
+                simulated_home_sum += max(0.0, (total + margin) / 2.0)
+                simulated_away_sum += max(0.0, (total - margin) / 2.0)
                 if margin > 0: wins_h += 1
                 elif margin < 0: wins_a += 1
                 if home_spread is not None and margin+home_spread > 0: covers += 1
@@ -163,7 +166,9 @@ class CBAPregameModel:
             home_win_prob = wins_h/simulations
             home_cover_prob = covers/simulations if home_spread is not None else None
             over_prob = overs/simulations if total_line is not None else None
-            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo"}
+            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo",
+                                "mean_home_score": simulated_home_sum / simulations,
+                                "mean_away_score": simulated_away_sum / simulations}
 
         raw_home_win_prob = home_win_prob
 
