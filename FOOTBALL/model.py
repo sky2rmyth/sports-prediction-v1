@@ -118,15 +118,24 @@ class FootballPregameModel:
         home_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i > j)
         draw_prob = sum(matrix[i][i] for i in range(len(matrix)))
         away_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
-        ah = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
-        ou = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
-        one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
-        # Walk-forward tuning uses exact score-matrix probabilities to avoid
-        # wasting thousands of random draws per historical match. Production calls
-        # retain deterministic Monte Carlo sampling for market settlement.
+        buckets = ("full_win", "half_win", "push", "half_loss", "full_loss")
+        ah = {k: 0.0 for k in buckets}
+        ou = {k: 0.0 for k in buckets}
+        # Derive 1X2 and Asian-market settlement probabilities from the complete
+        # score matrix. This avoids Monte Carlo noise and also works in exact_only
+        # walk-forward tuning; production Monte Carlo remains a separate simulation.
         exact_probs = {"home_win": home_prob, "draw": draw_prob, "away_win": away_prob}
+        if asian_handicap_home is not None:
+            for hg, row in enumerate(matrix):
+                for ag, probability in enumerate(row):
+                    ah[_settlement_bucket(hg-ag, asian_handicap_home)] += probability
+        if total_line is not None:
+            for hg, row in enumerate(matrix):
+                for ag, probability in enumerate(row):
+                    ou[_settlement_bucket(hg+ag, -total_line)] += probability
+        one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
         if exact_only:
-            raw_mc_probs = [home_prob, draw_prob, away_prob]
+            raw_probs = [home_prob, draw_prob, away_prob]
             simulation_iterations = 0
             simulation_method = "exact_score_matrix_for_temporal_tuning"
         else:
@@ -136,17 +145,12 @@ class FootballPregameModel:
             samples = rng.choices(flat, weights=weights, k=simulations)
             for hg, ag, _ in samples:
                 one_x_two_counts["home_win" if hg > ag else "away_win" if hg < ag else "draw"] += 1
-                if asian_handicap_home is not None:
-                    ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
-                if total_line is not None:
-                    ou[_settlement_bucket(hg+ag, -total_line)] += 1
-            raw_mc_probs = [one_x_two_counts[k] / simulations
-                            for k in ("home_win", "draw", "away_win")]
+            raw_probs = [home_prob, draw_prob, away_prob]
             simulation_iterations = simulations
             simulation_method = "monte_carlo_scoreline_sampling"
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
-        logits = [log(max(1e-12, p)) / self.probability_temperature for p in raw_mc_probs]
+        logits = [log(max(1e-12, p)) / self.probability_temperature for p in raw_probs]
         peak = max(logits)
         scaled = [exp(x - peak) for x in logits]
         z = sum(scaled)
@@ -162,7 +166,7 @@ class FootballPregameModel:
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
                               "away_win": away_prob},
             "probabilities_exact_score_matrix": exact_probs,
-            "probabilities_raw_monte_carlo": {"home_win": raw_mc_probs[0], "draw": raw_mc_probs[1], "away_win": raw_mc_probs[2]},
+            "probabilities_raw_score_matrix": {"home_win": raw_probs[0], "draw": raw_probs[1], "away_win": raw_probs[2]},
             "probabilities_calibrated": {"home_win": calibrated_probs[0], "draw": calibrated_probs[1],
                                          "away_win": calibrated_probs[2]},
             "simulation": {"iterations": simulation_iterations, "seed": seed,
@@ -173,11 +177,11 @@ class FootballPregameModel:
         if asian_handicap_home is not None:
             out["markets"] = {"asian_handicap_home": {
                 "home_line": asian_handicap_home,
-                **{k: v/simulations for k, v in ah.items()}
+                **ah
             }}
         if total_line is not None:
             out.setdefault("markets", {})["total"] = {
                 "line": total_line,
-                **{k: v/simulations for k, v in ou.items()}
+                **ou
             }
         return out
