@@ -71,6 +71,22 @@ def extract_decision(record: dict, sport: str) -> dict:
 def extract_model_markets(record: dict, sport: str) -> dict:
     all_markets = record.get("markets", {})
     markets = all_markets.get("model", {})
+    if sport == "FOOTBALL":
+        page = all_markets.get("page", {})
+        current = page.get("current", {})
+        ah = markets.get("asian_handicap_home", {})
+        total = markets.get("total", {})
+        ah_line = ah.get("home_line")
+        if ah_line is None:
+            ah_line = current.get("actual_asian_handicap_home_consensus",
+                                  current.get("asian_handicap_home_consensus"))
+        total_line = total.get("line")
+        if total_line is None:
+            total_line = current.get("main_total", current.get("total_goals"))
+        return {
+            "asian_handicap_home": {"home_line": ah_line},
+            "total": {"line": total_line}
+        }
     if markets or all_markets.get("page"):
         # CBA archive versions used both home_handicap.home_line and
         # spread.line_home. If a model-line snapshot is absent, use the
@@ -174,6 +190,10 @@ def build_one(record: dict, result: dict) -> dict:
         total_pred = decision.get("total")
         if sport == "CBA":
             winner_pred = winner_pred if winner_pred in ("HOME", "AWAY") else direction_from_legacy_cba(winner_pred, "winner")
+            if isinstance(handicap_pred, dict):
+                handicap_pred = handicap_pred.get("recommendation")
+            if isinstance(total_pred, dict):
+                total_pred = total_pred.get("recommendation")
             if handicap_pred not in ("HOME", "AWAY"):
                 handicap_pred = direction_from_legacy_cba(handicap_pred, "handicap")
             if handicap_pred is None:
