@@ -48,14 +48,30 @@ def main():
             # Idempotency is based on the verified sporting facts, not
             # incidental metadata/formatting. Preserve any existing archive
             # object when its verified score and settlement already agree.
-            same_verified_result = (
+            same_actual = (
                 isinstance(existing, dict)
                 and existing.get("status") == "VERIFIED"
                 and existing.get("actual") == sample["actual"]
-                and existing.get("settlement") == sample["settlement"]
             )
-            if same_verified_result:
-                unchanged.append(cid)
+            old_settlement = existing.get("settlement", {}) if isinstance(existing, dict) else {}
+            new_settlement = sample["settlement"]
+            # Allow monotonic enrichment when an earlier parser omitted a market
+            # line; never replace a previously known, conflicting settlement.
+            compatible_settlement = same_actual and all(
+                old_settlement.get(key) is None or old_settlement.get(key) == value
+                for key, value in new_settlement.items()
+            )
+            if compatible_settlement:
+                enriched = any(
+                    old_settlement.get(key) is None and value is not None
+                    for key, value in new_settlement.items()
+                )
+                if not enriched:
+                    unchanged.append(cid)
+                    continue
+                record["post_match"] = {**existing, **post_match}
+                path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                updated.append(cid)
                 continue
             if not is_empty_placeholder:
                 raise ValueError(f"{cid}: existing post_match conflicts with verified ledger; refusing overwrite")
