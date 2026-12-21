@@ -1,0 +1,386 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40496,
+  "elo_margin_factor": 0.0,
+  "home_team": "1610612747",
+  "away_team": "1610612754",
+  "home_elo": 1690.27,
+  "away_elo": 1444.21,
+  "projected_home_score": 115.81,
+  "projected_away_score": 113.5,
+  "projected_total": 229.31,
+  "projected_home_margin": 2.3,
+  "probabilities": {
+    "home_win": 0.597649016250793,
+    "away_win": 0.40235098374920697,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 9.313375868495612,
+    "total_sd": 15.28148131123594
+  },
+  "simulation": {
+    "iterations": 50000,
+    "seed": 20261222,
+    "method": "monte_carlo_scoreline",
+    "mean_home_score": 115.81017516862435,
+    "mean_away_score": 113.48261162247847
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -9.5,
+      "home_cover": 0.2219871599454285,
+      "away_cover": 0.7780128400545715,
+      "raw_home_cover": 0.21982873147980286
+    },
+    "total": {
+      "line": 229,
+      "over": 0.5078957115744165,
+      "under": 0.4921042884255835,
+      "raw_over": 0.5080535987592217
+    }
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "handicap": 1.01,
+      "total": 1.02
+    },
+    "sample_count": 21,
+    "method": "regularized_binary_temperature_scaling"
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.597649016250793,
+    "handicap": "AWAY",
+    "handicap_probability": 0.7780128400545715,
+    "total": "OVER",
+    "total_probability": 0.5078957115744165
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": {
+    "page_id": "729043",
+    "page_title": "洛杉矶湖人 VS 印第安纳步行者(2026-2027赛季NBA)-数据分析-新球体育-球探体育",
+    "venue": "加密网竞技场",
+    "page_updated": "2026-12-21 20:00:00",
+    "standings": {
+      "Los_Angeles_Lakers": {
+        "record": "22-6",
+        "ppg": 117.7,
+        "papg": 111.9,
+        "home_record": "9-3",
+        "home_ppg": 119.5,
+        "home_papg": 113.5,
+        "away_record": "13-3",
+        "away_ppg": 116.3,
+        "away_papg": 110.6,
+        "last6_record": "5-1",
+        "last6_ppg": 118.8,
+        "last6_papg": 112.7,
+        "conference_rank": "West 2"
+      },
+      "Indiana_Pacers": {
+        "record": "12-16",
+        "ppg": 114.1,
+        "papg": 113.9,
+        "home_record": "6-8",
+        "home_ppg": 109.6,
+        "home_papg": 110.1,
+        "away_record": "6-8",
+        "away_ppg": 118.5,
+        "away_papg": 117.7,
+        "last6_record": "4-2",
+        "last6_ppg": 121,
+        "last6_papg": 110.3,
+        "conference_rank": "East 10"
+      }
+    },
+    "recent10_scoring": {
+      "Los_Angeles_Lakers": {
+        "ppg": 117,
+        "papg": 111,
+        "home_ppg": 118,
+        "home_papg": 104,
+        "away_ppg": 116,
+        "away_papg": 123
+      },
+      "Indiana_Pacers": {
+        "ppg": 112,
+        "papg": 112,
+        "home_ppg": 113,
+        "home_papg": 112,
+        "away_ppg": 108,
+        "away_papg": 112
+      }
+    },
+    "team_stats": {
+      "Los_Angeles_Lakers": {
+        "fg_pct": null,
+        "three_pct": null,
+        "rebounds": null,
+        "assists": null,
+        "steals": null,
+        "turnovers": null
+      },
+      "Indiana_Pacers": {
+        "fg_pct": null,
+        "three_pct": null,
+        "rebounds": null,
+        "assists": null,
+        "steals": null,
+        "turnovers": null
+      }
+    },
+    "injuries": {
+      "Los_Angeles_Lakers": [],
+      "Indiana_Pacers": [
+        "Johnny Furphy：受伤，预计缺阵",
+        "Ben Sheppard：膝伤，长期缺阵",
+        "Quenton Jackson：脚伤，长期缺阵",
+        "Tyrese Haliburton：腿筋受伤，短期伤停"
+      ]
+    },
+    "schedule_note": "页面显示湖人近况四连胜；步行者近6场4胜2负，近6场场均121.0分、失110.3分。页面伤停名单仅列出步行者四人，湖人伤停栏为空。",
+    "head_to_head_summary": "近10场交锋湖人7胜3负；让分赢盘率40%，大球率50%。",
+    "recent_results_summary": "湖人近况走势 WWWWLW；步行者 WLWWLW。",
+    "source_snapshot_note": "球队战绩、赛程、伤停与盘口均按当前 Titan007 页面抓取；页面未显示完整球队投篮/篮板等统计字段，故不补造。"
+  },
+  "page_markets": {
+    "raw_handicap_convention": "Titan007 NBA raw positive home line means home lays points; model home_spread is the inverse sign.",
+    "opening": {
+      "raw_home_handicap_median": 9.5,
+      "home_spread": -9.5,
+      "total_line_median": 228
+    },
+    "current": {
+      "raw_home_handicap_median": 9.5,
+      "home_spread": -9.5,
+      "total_line_median": 229
+    },
+    "movement": {
+      "home_spread_points": 0,
+      "total_points": 1,
+      "meaning": "湖人让分中位数维持-9.5；总分中位数由228.0升至229.0。"
+    },
+    "odds": [
+      {
+        "company": "Crow",
+        "initial": {
+          "home_odds": 0.87,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.99,
+          "over_odds": 0.93,
+          "total_line": 228.5,
+          "under_odds": 0.91
+        },
+        "current": {
+          "home_odds": 0.88,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.98,
+          "over_odds": 0.93,
+          "total_line": 229.5,
+          "under_odds": 0.91
+        }
+      },
+      {
+        "company": "澳",
+        "initial": {
+          "home_odds": 0.85,
+          "raw_home_handicap": 10.5,
+          "away_odds": 0.87,
+          "over_odds": 0.83,
+          "total_line": 228.5,
+          "under_odds": 0.89
+        },
+        "current": {
+          "home_odds": 0.82,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.9,
+          "over_odds": 0.88,
+          "total_line": 229.5,
+          "under_odds": 0.84
+        }
+      },
+      {
+        "company": "易",
+        "initial": {
+          "home_odds": 0.94,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.94,
+          "over_odds": 0.93,
+          "total_line": 228,
+          "under_odds": 0.86
+        },
+        "current": {
+          "home_odds": 0.9,
+          "raw_home_handicap": 9.5,
+          "away_odds": 1.02,
+          "over_odds": 0.87,
+          "total_line": 228.5,
+          "under_odds": 1.03
+        }
+      },
+      {
+        "company": "36",
+        "initial": {
+          "home_odds": 0.91,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.91,
+          "over_odds": 0.87,
+          "total_line": 227.5,
+          "under_odds": 0.95
+        },
+        "current": {
+          "home_odds": 0.87,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.95,
+          "over_odds": 0.93,
+          "total_line": 229.5,
+          "under_odds": 0.89
+        }
+      },
+      {
+        "company": "伟",
+        "initial": {
+          "home_odds": 0.9,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.9,
+          "over_odds": 0.9,
+          "total_line": 227.5,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_odds": 0.8,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.95,
+          "over_odds": 0.9,
+          "total_line": 229.5,
+          "under_odds": 0.9
+        }
+      },
+      {
+        "company": "威",
+        "initial": {
+          "home_odds": 0.91,
+          "raw_home_handicap": 8.5,
+          "away_odds": 0.91,
+          "over_odds": 0.91,
+          "total_line": 227.5,
+          "under_odds": 0.91
+        },
+        "current": {
+          "home_odds": 0.91,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.91,
+          "over_odds": 0.8,
+          "total_line": 228.5,
+          "under_odds": 0.95
+        }
+      },
+      {
+        "company": "Interwet",
+        "initial": {
+          "home_odds": 0.85,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.85,
+          "over_odds": 0.85,
+          "total_line": 227.5,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_odds": 0.9,
+          "raw_home_handicap": 10.5,
+          "away_odds": 0.8,
+          "over_odds": 0.8,
+          "total_line": 228.5,
+          "under_odds": 0.9
+        }
+      },
+      {
+        "company": "立",
+        "initial": {
+          "home_odds": 0.91,
+          "raw_home_handicap": 10.5,
+          "away_odds": 0.85,
+          "over_odds": 0.91,
+          "total_line": 228.5,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_odds": 0.85,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.95,
+          "over_odds": 0.85,
+          "total_line": 228.5,
+          "under_odds": 0.91
+        }
+      },
+      {
+        "company": "12",
+        "initial": {
+          "home_odds": 0.91,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.91,
+          "over_odds": 0.86,
+          "total_line": 227.5,
+          "under_odds": 0.94
+        },
+        "current": {
+          "home_odds": 0.96,
+          "raw_home_handicap": 10,
+          "away_odds": 0.92,
+          "over_odds": 0.92,
+          "total_line": 229.5,
+          "under_odds": 0.94
+        }
+      },
+      {
+        "company": "利",
+        "initial": {
+          "home_odds": 0.93,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.93,
+          "over_odds": 0.99,
+          "total_line": 228.5,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_odds": 0.96,
+          "raw_home_handicap": 10,
+          "away_odds": 0.92,
+          "over_odds": 0.9,
+          "total_line": 229,
+          "under_odds": 0.96
+        }
+      },
+      {
+        "company": "BWi",
+        "initial": {
+          "home_odds": 0.93,
+          "raw_home_handicap": 10.5,
+          "away_odds": 0.9,
+          "over_odds": 0.93,
+          "total_line": 228.5,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_odds": 0.87,
+          "raw_home_handicap": 9.5,
+          "away_odds": 0.95,
+          "over_odds": 0.9,
+          "total_line": 228.5,
+          "under_odds": 0.93
+        }
+      }
+    ]
+  },
+  "archive": {
+    "canonical_id": "NBA-0211",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0211.json",
+    "sha256": "f03eb9ef07c213ac2afe9bc104908443512ee9c8a1f8318614e8c88125a94df5"
+  },
+  "request_file": "requests/predictions/NBA-729043.json",
+  "prediction_generated_at": "2026-12-21T14:58:31+00:00"
+}
