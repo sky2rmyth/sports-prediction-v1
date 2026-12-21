@@ -1,4 +1,4 @@
-"""Apply newly settled, strictly post-cutoff review games to candidate model state.
+"""Apply newly settled, strictly post-cutoff review games to candidate model state (validated pipeline v2).
 
 Historical walk-forward scores are computed BEFORE this update. This script then
 updates each independent sport model with the new completed games for future
