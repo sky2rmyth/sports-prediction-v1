@@ -7,25 +7,6 @@ concurrency:
 # Manual validation only; uses already archived data and never polls external sources.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "SHARED/walk_forward_eval.py"
-      - "SHARED/build_review_dataset.py"
-      - "SHARED/update_candidate_models_with_reviews.py"
-      - "SHARED/append_verified_post_match.py"
-      - "SHARED/production_smoke_test.py"
-      - "NBA/model.py"
-      - "CBA/model.py"
-      - "historical_archive/reviews/**"
-      - "NBA/backtest.py"
-      - "FOOTBALL/backtest.py"
-      - "FOOTBALL/tune.py"
-      - "FOOTBALL/model.py"
-      - ".github/workflows/historical-model-validation.yml"
-      - "historical_archive/NBA/normalized/**"
-      - "historical_archive/FOOTBALL/normalized/**"
-      - "historical_archive/CBA/normalized/**"
-      - ".github/workflows/historical-model-validation.yml"
 
 permissions:
   contents: write
