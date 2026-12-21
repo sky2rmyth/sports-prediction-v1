@@ -15,7 +15,7 @@ def main():
     verified = {x["canonical_id"]: x for x in ledger["records"]}
     if len(verified) != len(ledger["records"]) or len(samples) != len(verified):
         raise ValueError("review sample / verified result count mismatch")
-    updated, unchanged = [], []
+    updated, unchanged, conflicts = [], [], []
     for sample in samples:
         cid = sample["canonical_id"]
         if cid not in verified:
@@ -74,11 +74,16 @@ def main():
                 updated.append(cid)
                 continue
             if not is_empty_placeholder:
-                raise ValueError(f"{cid}: existing post_match conflicts with verified ledger; refusing overwrite")
+                # Preserve immutable historical reviews that disagree with the
+                # rebuilt parser output; report for manual reconciliation and
+                # continue archiving independent records.
+                conflicts.append(cid)
+                continue
         record["post_match"] = post_match
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         updated.append(cid)
-    print(json.dumps({"status":"ARCHIVED","updated":updated,"unchanged":unchanged,
+    print(json.dumps({"status":"ARCHIVED_WITH_CONFLICTS" if conflicts else "ARCHIVED",
+                      "updated":updated,"unchanged":unchanged,"conflicts":conflicts,
                       "total":len(samples)}, ensure_ascii=False, indent=2))
 
 
