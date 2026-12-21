@@ -141,16 +141,17 @@ class CBAPregameModel:
         ph = max(65.0, ph + elo_adjustment/2.0)
         pa = max(65.0, pa - elo_adjustment/2.0)
         margin_mean, total_mean = ph-pa, ph+pa
+        # Stable market probabilities are evaluated analytically from the
+        # fitted residual distributions; Monte Carlo is used for score summaries.
+        home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
+        home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
+                           if home_spread is not None else None)
+        over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
+                     if total_line is not None else None)
         if exact_probabilities:
-            home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
-            home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
-                               if home_spread is not None else None)
-            over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
-                         if total_line is not None else None)
             simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
         else:
             rng = random.Random(seed)
-            wins_h = wins_a = covers = overs = 0
             simulated_home_sum = simulated_away_sum = 0.0
             rho = 0.10
             for _ in range(simulations):
@@ -159,16 +160,10 @@ class CBAPregameModel:
                 total = total_mean+self.total_sigma*(rho*z1+sqrt(1-rho*rho)*z2)
                 simulated_home_sum += max(0.0, (total + margin) / 2.0)
                 simulated_away_sum += max(0.0, (total - margin) / 2.0)
-                if margin > 0: wins_h += 1
-                elif margin < 0: wins_a += 1
-                if home_spread is not None and margin+home_spread > 0: covers += 1
-                if total_line is not None and total > total_line: overs += 1
-            home_win_prob = wins_h/simulations
-            home_cover_prob = covers/simulations if home_spread is not None else None
-            over_prob = overs/simulations if total_line is not None else None
-            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo",
-                                "mean_home_score": simulated_home_sum / simulations,
-                                "mean_away_score": simulated_away_sum / simulations}
+            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo_scoreline",
+                               "mean_home_score": simulated_home_sum / simulations,
+                               "mean_away_score": simulated_away_sum / simulations}
+
 
         raw_home_win_prob = home_win_prob
 
