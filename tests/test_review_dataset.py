@@ -38,3 +38,33 @@ def test_cba_review_reads_legacy_spread_line_home_key():
     assert sample["settlement"]["handicap_result"] == "full_win"
     assert sample["market_lines"]["total"] == 192.5
     assert sample["settlement"]["total_result"] == "full_win"
+
+
+def test_cba_review_falls_back_to_archived_page_consensus():
+    record = {
+        "canonical_id": "CBA-0010",
+        "sport": "CBA",
+        "decision_at": "2026-12-20T20:00:00+08:00",
+        "identity": {
+            "kickoff": "2026-12-20T20:30:00+08:00",
+            "home_team": "青岛",
+            "away_team": "宁波",
+        },
+        "markets": {
+            "page": {
+                "current_spread_consensus_home": -16.5,
+                "current_total_consensus": 176.5,
+            }
+        },
+        "decision": {
+            "winner": "HOME",
+            "handicap": "HOME",
+            "total": "OVER",
+        },
+    }
+    sample = build_one(record, {"home_score": 107, "away_score": 76})
+
+    assert sample["market_lines"]["handicap"] == -16.5
+    assert sample["market_lines"]["total"] == 176.5
+    assert sample["settlement"]["handicap_result"] == "full_win"
+    assert sample["settlement"]["total_result"] == "full_win"
