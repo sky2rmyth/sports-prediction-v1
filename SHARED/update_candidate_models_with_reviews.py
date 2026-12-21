@@ -32,10 +32,16 @@ def kickoff_date(record: dict) -> str:
     if not raw:
         raise ValueError(f"{record.get('canonical_id')}: missing kickoff timestamp")
     normalized = raw.replace("Z", "+00:00")
-    dt = datetime.fromisoformat(normalized)
-    if dt.tzinfo is None:
-        raise ValueError(f"{record.get('canonical_id')}: kickoff must include timezone")
-    return dt.date().isoformat()
+    try:
+        dt = datetime.fromisoformat(normalized)
+        if dt.tzinfo is None:
+            raise ValueError("timezone missing")
+        return dt.date().isoformat()
+    except ValueError:
+        # Legacy CBA archive stores an IANA zone label after the local timestamp.
+        if "Asia/Shanghai" in raw or "Asia/Beijing" in raw:
+            return raw[:10]
+        raise ValueError(f"{record.get('canonical_id')}: invalid or timezone-free kickoff: {raw}")
 
 
 def load_record(root: Path, canonical_id: str) -> dict:
@@ -52,8 +58,11 @@ def resolve_pair(model, record: dict, sport: str) -> tuple[str, str]:
     if sport == "NBA":
         return resolve_nba(model, ident["home_team"]), resolve_nba(model, ident["away_team"])
     if sport == "CBA":
-        home = ident.get("model_home_team") or ident["home_team"]
-        away = ident.get("model_away_team") or ident["away_team"]
+        legacy_teams = record.get("teams", {})
+        home = ident.get("model_home_team") or ident.get("home_team") or legacy_teams.get("home")
+        away = ident.get("model_away_team") or ident.get("away_team") or legacy_teams.get("away")
+        if not home or not away:
+            raise ValueError(f"{record.get('canonical_id')}: missing CBA team identity")
         return resolve_cba(model, home), resolve_cba(model, away)
     return resolve_football(model, ident["home_team"]), resolve_football(model, ident["away_team"])
 
