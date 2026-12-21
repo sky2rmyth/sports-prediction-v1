@@ -36,10 +36,20 @@ def main():
         }
         existing = record.get("post_match")
         if existing is not None:
-            if existing != post_match:
-                raise ValueError(f"{cid}: existing post_match differs; refusing overwrite")
-            unchanged.append(cid)
-            continue
+            # Older archive entries may contain an empty placeholder. Replace only
+            # that known-empty shape; never overwrite a settled result/review.
+            is_empty_placeholder = (
+                isinstance(existing, dict)
+                and existing.get("result") is None
+                and existing.get("review") is None
+                and not existing.get("actual")
+                and not existing.get("settlement")
+            )
+            if existing == post_match:
+                unchanged.append(cid)
+                continue
+            if not is_empty_placeholder:
+                raise ValueError(f"{cid}: existing post_match contains data; refusing overwrite")
         record["post_match"] = post_match
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         updated.append(cid)
