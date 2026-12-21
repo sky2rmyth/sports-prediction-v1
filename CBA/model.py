@@ -143,29 +143,51 @@ class CBAPregameModel:
         ph = max(65.0, ph + elo_adjustment/2.0)
         pa = max(65.0, pa - elo_adjustment/2.0)
         margin_mean, total_mean = ph-pa, ph+pa
-        # Stable market probabilities are evaluated analytically from the
-        # fitted residual distributions; Monte Carlo is used for score summaries.
-        home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
-        home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
-                           if home_spread is not None else None)
-        over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
-                     if total_line is not None else None)
+        analytic_home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
+        analytic_home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
+                                    if home_spread is not None else None)
+        analytic_over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
+                              if total_line is not None else None)
         if exact_probabilities:
+            home_win_prob = analytic_home_win_prob
+            home_cover_prob = analytic_home_cover_prob
+            over_prob = analytic_over_prob
             simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
         else:
             rng = random.Random(seed)
             simulated_home_sum = simulated_away_sum = 0.0
+            home_wins = home_covers = overs = 0
             rho = 0.10
             for _ in range(simulations):
                 z1, z2 = rng.gauss(0, 1), rng.gauss(0, 1)
                 margin = margin_mean+self.margin_sigma*z1
                 total = total_mean+self.total_sigma*(rho*z1+sqrt(1-rho*rho)*z2)
-                simulated_home_sum += max(0.0, (total + margin) / 2.0)
-                simulated_away_sum += max(0.0, (total - margin) / 2.0)
-            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo_scoreline",
-                               "mean_home_score": simulated_home_sum / simulations,
-                               "mean_away_score": simulated_away_sum / simulations}
-
+                home_score = max(0.0, (total + margin) / 2.0)
+                away_score = max(0.0, (total - margin) / 2.0)
+                simulated_home_sum += home_score
+                simulated_away_sum += away_score
+                home_wins += int(margin > 0.0)
+                if home_spread is not None:
+                    home_covers += int(margin > -home_spread)
+                if total_line is not None:
+                    overs += int(total > total_line)
+            home_win_prob = home_wins / simulations
+            home_cover_prob = home_covers / simulations if home_spread is not None else None
+            over_prob = overs / simulations if total_line is not None else None
+            simulation_info = {
+                "iterations": simulations, "seed": seed, "method": "monte_carlo_empirical_market_frequencies",
+                "mean_home_score": simulated_home_sum / simulations,
+                "mean_away_score": simulated_away_sum / simulations,
+                "counts": {"home_win": home_wins,
+                           "away_win": simulations-home_wins,
+                           "home_cover": home_covers if home_spread is not None else None,
+                           "away_cover": simulations-home_covers if home_spread is not None else None,
+                           "over": overs if total_line is not None else None,
+                           "under": simulations-overs if total_line is not None else None},
+                "analytic_reference": {"home_win": analytic_home_win_prob,
+                                       "home_cover": analytic_home_cover_prob,
+                                       "over": analytic_over_prob}
+            }
 
         raw_home_win_prob = home_win_prob
 
