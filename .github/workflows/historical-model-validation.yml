@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - "SHARED/walk_forward_eval.py"
+      - "SHARED/build_review_dataset.py"
+      - "historical_archive/reviews/**"
       - "NBA/backtest.py"
       - "FOOTBALL/backtest.py"
       - "FOOTBALL/tune.py"
@@ -89,6 +91,8 @@ jobs:
             printf '{\n  "sport": "CBA",\n  "status": "BLOCKED_MISSING_VERIFIED_DATASET",\n  "reason": "No authorized, verified CBA normalized historical dataset is present in the repository.",\n  "production_ready": false\n}\n' > reports/backtest/CBA_STATUS.json
             echo "CBA validation blocked: dataset absent; no synthetic or unauthorized substitute will be used."
           fi
+      - name: Build dated review samples from canonical forecasts and verified results
+        run: python -m SHARED.build_review_dataset
       - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
@@ -100,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-20.json
           if ! git diff --cached --quiet; then
             git commit -m "Persist trained NBA CBA and football candidate models"
             pushed=false
@@ -122,6 +126,7 @@ jobs:
           name: historical-model-validation
           path: |
             reports/backtest/*.json
+            reports/review_samples_2026-12-20.json
             artifacts/NBA/model.pkl
             artifacts/FOOTBALL/model.pkl
             artifacts/CBA/model.json
