@@ -205,3 +205,17 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         "method": calibration.get("method", "identity_fallback"),
     }
     return result
+
+
+def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser(description="Fit sport-isolated handicap/total calibration")
+    parser.add_argument("--reports", type=Path, default=ROOT / "reports")
+    parser.add_argument("--output", type=Path, default=DEFAULT_ARTIFACT)
+    args = parser.parse_args()
+    artifact = fit_from_reports(args.reports, args.output)
+    print(json.dumps(artifact, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
