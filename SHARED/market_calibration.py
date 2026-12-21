@@ -1,0 +1,207 @@
+"""Conservative, sport-isolated calibration for handicap and totals markets.
+
+Calibration is fitted only from archived pregame probabilities and verified settlements.
+It is deliberately regularized because early per-sport samples are small.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Iterable
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ARTIFACT = ROOT / "artifacts" / "market_calibration.json"
+MARKETS = ("handicap", "total")
+
+
+def _clamp(p: float) -> float:
+    return min(1.0 - 1e-6, max(1e-6, float(p)))
+
+
+def apply_temperature(probability: float, temperature: float) -> float:
+    p = _clamp(probability)
+    t = max(0.5, min(2.0, float(temperature)))
+    logit = math.log(p / (1.0 - p)) / t
+    return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, logit))))
+
+
+def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = 5) -> dict:
+    if len(rows) < min_samples:
+        return {"temperature": 1.0, "samples": len(rows), "status": "INSUFFICIENT_SAMPLES"}
+    # Grid search over a narrow range plus a prior toward no adjustment.
+    # This limits overreaction to a single day's small sample.
+    candidates = [0.80 + i * 0.01 for i in range(41)]
+    best_t, best_loss = 1.0, float("inf")
+    for t in candidates:
+        loss = 0.0
+        for raw_p, target in rows:
+            p = _clamp(apply_temperature(raw_p, t))
+            loss -= target * math.log(p) + (1.0-target) * math.log(1.0-p)
+        loss /= len(rows)
+        loss += 0.08 * (math.log(t) ** 2) / (0.20 ** 2)
+        if loss < best_loss:
+            best_t, best_loss = t, loss
+    return {"temperature": round(best_t, 4), "samples": len(rows),
+            "status": "REGULARIZED_FIT", "objective": round(best_loss, 6)}
+
+
+def _outcome(result: str | None) -> float | None:
+    if result in ("full_win", "half_win"):
+        return 1.0
+    if result in ("full_loss", "half_loss"):
+        return 0.0
+    return None  # push is not a directional win/loss observation
+
+
+def build_calibration(samples: Iterable[dict]) -> dict:
+    rows: dict[str, dict[str, list[tuple[float, float]]]] = {
+        sport: {market: [] for market in MARKETS}
+        for sport in ("NBA", "CBA", "FOOTBALL")
+    }
+    seen = set()
+    for sample in samples:
+        sport = sample.get("sport")
+        cid = sample.get("canonical_id")
+        if sport not in rows or not cid or cid in seen:
+            continue
+        seen.add(cid)
+        pred = sample.get("prediction", {})
+        settled = sample.get("settlement", {})
+        for market, prob_key, result_key in (
+            ("handicap", "handicap_probability", "handicap_result"),
+            ("total", "total_probability", "total_result"),
+        ):
+            target = _outcome(settled.get(result_key))
+            probability = pred.get(prob_key)
+            if target is None or probability is None:
+                continue
+            p = float(probability)
+            if 0.0 < p < 1.0:
+                rows[sport][market].append((p, target))
+    sports = {}
+    for sport, markets in rows.items():
+        sports[sport] = {market: _fit_temperature(data)
+                          for market, data in markets.items()}
+    return {
+        "schema_version": 1,
+        "method": "regularized_binary_temperature_scaling",
+        "source": "deduplicated_verified_prediction_archives",
+        "sample_count": len(seen),
+        "sports": sports,
+        "guardrails": {
+            "temperature_range": [0.80, 1.20],
+            "prior_center": 1.0,
+            "pushes_excluded": True,
+            "half_wins_count_as_positive": True,
+            "applies_to_future_predictions_only": True,
+            "not_a_claim_of_out_of_sample_performance_gain": True
+        }
+    }
+
+
+def fit_from_reports(report_dir: Path, output: Path = DEFAULT_ARTIFACT) -> dict:
+    samples = []
+    for path in sorted(report_dir.glob("review_samples_*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        samples.extend(payload.get("samples", []))
+    artifact = build_calibration(samples)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(artifact, ensure_ascii=False, indent=2) + "\n",
+                      encoding="utf-8")
+    return artifact
+
+
+def load_calibration(path: Path = DEFAULT_ARTIFACT) -> dict:
+    if not path.is_file():
+        return {"schema_version": 1, "sports": {}}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("schema_version") != 1:
+        raise ValueError("unsupported market calibration schema")
+    return payload
+
+
+def _market_temperature(calibration: dict, sport: str, market: str) -> float:
+    return float(calibration.get("sports", {}).get(sport, {}).get(market, {})
+                 .get("temperature", 1.0))
+
+
+def _calibrate_selected_binary(home_probability: float, selected_side: str,
+                               temperature: float) -> float:
+    selected_raw = home_probability if selected_side == "HOME" else 1.0-home_probability
+    selected_cal = apply_temperature(selected_raw, temperature)
+    return selected_cal if selected_side == "HOME" else 1.0-selected_cal
+
+
+def _adjust_settlement_buckets(market: dict, selected_side: str,
+                               temperature: float) -> None:
+    win_keys = ("full_win", "half_win") if selected_side == "HOME" else ("full_loss", "half_loss")
+    lose_keys = ("full_loss", "half_loss") if selected_side == "HOME" else ("full_win", "half_win")
+    win_mass = sum(float(market.get(k, 0.0)) for k in win_keys)
+    lose_mass = sum(float(market.get(k, 0.0)) for k in lose_keys)
+    non_push = win_mass + lose_mass
+    if non_push <= 0:
+        return
+    calibrated_win = apply_temperature(win_mass / non_push, temperature) * non_push
+    calibrated_lose = non_push - calibrated_win
+    for keys, old_mass, new_mass in ((win_keys, win_mass, calibrated_win),
+                                     (lose_keys, lose_mass, calibrated_lose)):
+        if old_mass > 0:
+            for key in keys:
+                market[key] = float(market.get(key, 0.0)) * new_mass / old_mass
+        else:
+            market[keys[0]] = new_mass
+            market[keys[1]] = 0.0
+
+
+def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTIFACT) -> dict:
+    sport = str(result.get("sport", "")).upper()
+    calibration = load_calibration(calibration_path)
+    markets = result.get("markets", {})
+    applied = {}
+    if sport in ("NBA", "CBA"):
+        handicap = markets.get("home_handicap")
+        if handicap is not None:
+            raw = float(handicap["home_cover"])
+            side = "HOME" if raw >= 0.5 else "AWAY"
+            temp = _market_temperature(calibration, sport, "handicap")
+            handicap["raw_home_cover"] = raw
+            handicap["home_cover"] = _calibrate_selected_binary(raw, side, temp)
+            handicap["away_cover"] = 1.0 - handicap["home_cover"]
+            applied["handicap"] = temp
+        total = markets.get("total")
+        if total is not None:
+            raw = float(total["over"])
+            side = "OVER" if raw >= 0.5 else "UNDER"
+            temp = _market_temperature(calibration, sport, "total")
+            selected = raw if side == "OVER" else 1.0-raw
+            calibrated = apply_temperature(selected, temp)
+            total["raw_over"] = raw
+            total["over"] = calibrated if side == "OVER" else 1.0-calibrated
+            total["under"] = 1.0-total["over"]
+            applied["total"] = temp
+    elif sport == "FOOTBALL":
+        ah = markets.get("asian_handicap_home")
+        if ah is not None:
+            home_mass = ah.get("full_win", 0.0) + ah.get("half_win", 0.0)
+            away_mass = ah.get("full_loss", 0.0) + ah.get("half_loss", 0.0)
+            side = "HOME" if home_mass >= away_mass else "AWAY"
+            temp = _market_temperature(calibration, sport, "handicap")
+            _adjust_settlement_buckets(ah, side, temp)
+            applied["handicap"] = temp
+        total = markets.get("total")
+        if total is not None:
+            over_mass = total.get("full_win", 0.0) + total.get("half_win", 0.0)
+            under_mass = total.get("full_loss", 0.0) + total.get("half_loss", 0.0)
+            side = "OVER" if over_mass >= under_mass else "UNDER"
+            temp = _market_temperature(calibration, sport, "total")
+            _adjust_settlement_buckets(total, side, temp)
+            applied["total"] = temp
+    result["market_calibration"] = {
+        "status": "APPLIED" if applied else "NO_MARKET_LINES",
+        "artifact": str(calibration_path),
+        "temperatures": applied,
+        "sample_count": calibration.get("sample_count", 0),
+        "method": calibration.get("method", "identity_fallback"),
+    }
+    return result
