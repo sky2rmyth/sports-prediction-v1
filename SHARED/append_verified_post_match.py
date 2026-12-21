@@ -53,7 +53,6 @@ def main():
                 and existing.get("status") == "VERIFIED"
                 and existing.get("actual") == sample["actual"]
                 and existing.get("settlement") == sample["settlement"]
-                and existing.get("result_source") == post_match["result_source"]
             )
             if same_verified_result:
                 unchanged.append(cid)
