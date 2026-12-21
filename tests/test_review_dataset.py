@@ -68,3 +68,34 @@ def test_cba_review_falls_back_to_archived_page_consensus():
     assert sample["market_lines"]["total"] == 176.5
     assert sample["settlement"]["handicap_result"] == "full_win"
     assert sample["settlement"]["total_result"] == "full_win"
+
+
+def test_football_review_reads_signed_handicap_line_and_nested_current_page():
+    record = {
+        "canonical_id": "FOOTBALL-0381",
+        "sport": "FOOTBALL",
+        "decision_at": "2026-12-20T18:00:00+08:00",
+        "identity": {
+            "kickoff": "2026-12-20T20:00:00+08:00",
+            "home_team": "Home FC",
+            "away_team": "Away FC",
+        },
+        "markets": {
+            "model": {
+                "asian_handicap_home": {"home_line": -1.75},
+                "total": {"line": 3.0},
+            },
+            "page": {"current": {"actual_asian_handicap_home_consensus": -1.75, "main_total": 3.0}},
+        },
+        "decision": {
+            "1X2": "HOME_WIN",
+            "asian_handicap": "AWAY",
+            "total_goals": "UNDER",
+        },
+    }
+    sample = build_one(record, {"home_score": 4, "away_score": 0})
+
+    assert sample["market_lines"]["handicap"] == -1.75
+    assert sample["market_lines"]["total"] == 3.0
+    assert sample["settlement"]["handicap_result"] == "full_loss"
+    assert sample["settlement"]["total_result"] == "full_loss"
