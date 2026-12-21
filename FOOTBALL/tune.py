@@ -26,7 +26,7 @@ def _evaluate(train, valid, params):
         day=list(day_iter)
         updates=[]
         for g in day:
-            pred=model.predict(str(g["home_team"]),str(g["away_team"]),simulations=1000)
+            pred=model.predict(str(g["home_team"]),str(g["away_team"]),simulations=1000,exact_only=True)
             outputs.append((pred["probabilities"],_actual(g)))
             updates.append(g)
         model.fit(updates)
