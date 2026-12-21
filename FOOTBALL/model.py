@@ -107,7 +107,7 @@ class FootballPregameModel:
 
     def predict(self, home_team: str, away_team: str, *, asian_handicap_home: float | None = None,
                 total_line: float | None = None, simulations: int = 20000,
-                seed: int = 20261220) -> dict:
+                seed: int = 20261220, exact_only: bool = False) -> dict:
         if home_team == away_team:
             raise ValueError("home_team and away_team must differ")
         if simulations < 1000:
@@ -121,20 +121,29 @@ class FootballPregameModel:
         ah = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
         ou = {k: 0 for k in ("full_win", "half_win", "push", "half_loss", "full_loss")}
         one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
-        # One reproducible Monte Carlo sample drives 1X2, Asian handicap and totals.
-        rng = Random(seed)
-        flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
-        weights = [x[2] for x in flat]
-        samples = rng.choices(flat, weights=weights, k=simulations)
-        for hg, ag, _ in samples:
-            one_x_two_counts["home_win" if hg > ag else "away_win" if hg < ag else "draw"] += 1
-            if asian_handicap_home is not None:
-                ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
-            if total_line is not None:
-                ou[_settlement_bucket(hg+ag, -total_line)] += 1
+        # Walk-forward tuning uses exact score-matrix probabilities to avoid
+        # wasting thousands of random draws per historical match. Production calls
+        # retain deterministic Monte Carlo sampling for market settlement.
         exact_probs = {"home_win": home_prob, "draw": draw_prob, "away_win": away_prob}
-        raw_mc_probs = [one_x_two_counts[k] / simulations
-                        for k in ("home_win", "draw", "away_win")]
+        if exact_only:
+            raw_mc_probs = [home_prob, draw_prob, away_prob]
+            simulation_iterations = 0
+            simulation_method = "exact_score_matrix_for_temporal_tuning"
+        else:
+            rng = Random(seed)
+            flat = [(i, j, matrix[i][j]) for i in range(len(matrix)) for j in range(len(matrix))]
+            weights = [x[2] for x in flat]
+            samples = rng.choices(flat, weights=weights, k=simulations)
+            for hg, ag, _ in samples:
+                one_x_two_counts["home_win" if hg > ag else "away_win" if hg < ag else "draw"] += 1
+                if asian_handicap_home is not None:
+                    ah[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
+                if total_line is not None:
+                    ou[_settlement_bucket(hg+ag, -total_line)] += 1
+            raw_mc_probs = [one_x_two_counts[k] / simulations
+                            for k in ("home_win", "draw", "away_win")]
+            simulation_iterations = simulations
+            simulation_method = "monte_carlo_scoreline_sampling"
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
         logits = [log(max(1e-12, p)) / self.probability_temperature for p in raw_mc_probs]
@@ -156,8 +165,8 @@ class FootballPregameModel:
             "probabilities_raw_monte_carlo": {"home_win": raw_mc_probs[0], "draw": raw_mc_probs[1], "away_win": raw_mc_probs[2]},
             "probabilities_calibrated": {"home_win": calibrated_probs[0], "draw": calibrated_probs[1],
                                          "away_win": calibrated_probs[2]},
-            "simulation": {"iterations": simulations, "seed": seed,
-                           "method": "monte_carlo_scoreline_sampling",
+            "simulation": {"iterations": simulation_iterations, "seed": seed,
+                           "method": simulation_method,
                            "one_x_two_counts": one_x_two_counts},
             "score_matrix": [[round(v, 7) for v in row] for row in matrix],
         }
