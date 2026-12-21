@@ -22,7 +22,7 @@ ALIASES = {
     "天津先行者":"Tianjin Pioneers", "天津荣钢":"Tianjin Pioneers",
     "山西汾酒":"Shanxi Loongs", "山西猛龙":"Shanxi Loongs",
     "吉林东北虎":"Jilin Northeast Tigers", "吉林男篮":"Jilin Northeast Tigers",
-    "北京北控":"Beijing Royal Fighters", "北控":"Beijing Royal Fighters",
+    "北京北控":"Beijing Royal Fighters", "北京控股":"Beijing Royal Fighters", "北控":"Beijing Royal Fighters",
     "宁波富邦":"Ningbo Rockets", "宁波火箭":"Ningbo Rockets",
 }
 
