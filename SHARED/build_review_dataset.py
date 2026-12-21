@@ -195,8 +195,10 @@ def build_one(record: dict, result: dict) -> dict:
         ah_result = spread_result
         t_pred = total_pred
         winner_prob = decision.get("winner_probability") or decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
-        handicap_prob = decision.get("handicap_probability") or decision.get("spread_probability") or decision.get("spread", {}).get("home_cover_probability")
-        total_prob = decision.get("total_probability") or decision.get("total", {}).get("over_probability")
+        spread_detail = decision.get("spread") if isinstance(decision.get("spread"), dict) else {}
+        total_detail = decision.get("total") if isinstance(decision.get("total"), dict) else {}
+        handicap_prob = decision.get("handicap_probability") or decision.get("spread_probability") or spread_detail.get("home_cover_probability")
+        total_prob = decision.get("total_probability") or total_detail.get("over_probability")
 
     return {
         "canonical_id": record["canonical_id"], "sport": sport,
