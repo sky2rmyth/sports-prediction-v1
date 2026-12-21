@@ -1,0 +1,218 @@
+"""Build an auditable review dataset from immutable forecasts plus verified results.
+
+The resulting samples support evaluation, error analysis and later time-ordered
+calibration. A one-day sample must never be used both to tune and score a model.
+"""
+from __future__ import annotations
+import argparse, json
+from pathlib import Path
+
+SPORTS = ("NBA", "CBA", "FOOTBALL")
+
+
+def split_quarter_line(line: float) -> list[float]:
+    q = round(float(line) * 4)
+    if abs(q) % 2:
+        low = (q // 2) / 2
+        return [low, low + 0.5]
+    return [round(float(line) * 2) / 2]
+
+
+def bucket(outcomes: list[int]) -> str:
+    total = sum(outcomes)
+    if total == len(outcomes): return "full_win"
+    if total > 0: return "half_win"
+    if total == 0: return "push"
+    if total == -len(outcomes): return "full_loss"
+    return "half_loss"
+
+
+def asian_bucket(diff: float, line: float) -> str:
+    vals = []
+    for part in split_quarter_line(line):
+        v = diff + part
+        vals.append(1 if v > 1e-9 else -1 if v < -1e-9 else 0)
+    return bucket(vals)
+
+
+def total_bucket(total: float, line: float, side: str) -> str:
+    vals = []
+    for part in split_quarter_line(line):
+        v = total - part if side == "OVER" else part - total
+        vals.append(1 if v > 1e-9 else -1 if v < -1e-9 else 0)
+    return bucket(vals)
+
+
+def inverse_bucket(value: str) -> str:
+    return {"full_win":"full_loss", "half_win":"half_loss", "push":"push",
+            "half_loss":"half_win", "full_loss":"full_win"}[value]
+
+
+def load_record(root: Path, canonical_id: str) -> dict:
+    sport = canonical_id.split("-", 1)[0]
+    if sport not in SPORTS:
+        raise ValueError(f"unknown sport in ID: {canonical_id}")
+    path = root / sport / "records" / f"{canonical_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"missing canonical forecast: {path}")
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("canonical_id") != canonical_id or record.get("sport") != sport:
+        raise ValueError(f"canonical identity mismatch: {canonical_id}")
+    return record
+
+
+def extract_decision(record: dict, sport: str) -> dict:
+    if sport == "CBA":
+        return (record.get("analysis", {}).get("recommendations")
+                or record.get("prediction") or record.get("decision") or {})
+    return record.get("decision", {})
+
+
+def extract_model_markets(record: dict, sport: str) -> dict:
+    markets = record.get("markets", {}).get("model", {})
+    if markets:
+        return markets
+    # Early CBA archive schema stored selected lines inside the prediction object.
+    if sport == "CBA":
+        pred = record.get("prediction", {})
+        spread = pred.get("spread", {})
+        total = pred.get("total", {})
+        line = spread.get("reference_line")
+        spread_text = str(spread.get("recommendation", ""))
+        signed_line = -abs(float(line)) if spread_text.startswith("让分") else abs(float(line)) if line is not None else None
+        return {
+            "home_handicap": {"home_line": signed_line},
+            "total": {"line": total.get("reference_line")}
+        }
+    return {}
+
+
+def direction_from_legacy_cba(value: object, market: str) -> str | None:
+    text = str(value or "")
+    if market == "winner":
+        if text.startswith(("主胜", "HOME")): return "HOME"
+        if text.startswith(("客胜", "AWAY")): return "AWAY"
+    if market == "handicap":
+        if text.startswith(("让分", "HOME")): return "HOME"
+        if text.startswith(("受让", "AWAY")): return "AWAY"
+    if market == "total":
+        if text.startswith(("大分", "OVER")): return "OVER"
+        if text.startswith(("小分", "UNDER")): return "UNDER"
+    return None
+
+
+def build_one(record: dict, result: dict) -> dict:
+    sport = record["sport"]
+    decision = extract_decision(record, sport)
+    markets = extract_model_markets(record, sport)
+    hs, aws = float(result["home_score"]), float(result["away_score"])
+    margin, total = hs - aws, hs + aws
+    actual_winner = "HOME" if margin > 0 else "AWAY" if margin < 0 else ("DRAW" if sport == "FOOTBALL" else "TIE")
+
+    if sport == "FOOTBALL":
+        winner_pred = decision.get("1X2")
+        winner_map = {"HOME_WIN":"HOME", "AWAY_WIN":"AWAY", "DRAW":"DRAW"}
+        winner_correct = winner_map.get(winner_pred) == actual_winner
+        ah = markets.get("asian_handicap_home", {})
+        ah_line = ah.get("home_line")
+        ah_pred = decision.get("asian_handicap")
+        ah_result = asian_bucket(margin, float(ah_line)) if ah_line is not None else None
+        if ah_pred == "AWAY" and ah_result is not None:
+            ah_result = inverse_bucket(ah_result)
+        elif ah_pred != "HOME":
+            ah_result = None
+        t_line = markets.get("total", {}).get("line")
+        t_pred = decision.get("total_goals")
+        t_result = total_bucket(total, float(t_line), t_pred) if t_line is not None and t_pred in ("OVER", "UNDER") else None
+        winner_prob = decision.get("1X2_probability")
+        handicap_prob = decision.get("asian_handicap_positive_settlement_probability")
+        total_prob = decision.get("total_positive_settlement_probability")
+        handicap_pred = ah_pred
+    else:
+        winner_pred = decision.get("winner")
+        handicap_pred = decision.get("handicap") or decision.get("spread")
+        total_pred = decision.get("total")
+        if sport == "CBA":
+            winner_pred = winner_pred if winner_pred in ("HOME", "AWAY") else direction_from_legacy_cba(winner_pred, "winner")
+            handicap_pred = handicap_pred if handicap_pred in ("HOME", "AWAY") else direction_from_legacy_cba(handicap_pred, "handicap")
+            total_pred = total_pred if total_pred in ("OVER", "UNDER") else direction_from_legacy_cba(total_pred, "total")
+        winner_correct = winner_pred == actual_winner
+        spread_line = markets.get("home_handicap", {}).get("home_line")
+        spread_result = asian_bucket(margin, float(spread_line)) if spread_line is not None else None
+        if handicap_pred == "AWAY" and spread_result is not None:
+            spread_result = inverse_bucket(spread_result)
+        elif handicap_pred != "HOME":
+            spread_result = None
+        t_line = markets.get("total", {}).get("line")
+        t_result = total_bucket(total, float(t_line), total_pred) if t_line is not None and total_pred in ("OVER", "UNDER") else None
+        ah_result = spread_result
+        t_pred = total_pred
+        winner_prob = decision.get("winner_probability") or decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
+        handicap_prob = decision.get("handicap_probability") or decision.get("spread_probability") or decision.get("spread", {}).get("home_cover_probability")
+        total_prob = decision.get("total_probability") or decision.get("total", {}).get("over_probability")
+
+    return {
+        "canonical_id": record["canonical_id"], "sport": sport,
+        "decision_at": record.get("decision_at") or record.get("captured_at"),
+        "kickoff": record.get("identity", {}).get("kickoff") or record.get("scheduled_start"),
+        "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
+        "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
+        "prediction": {
+            "winner": winner_pred, "winner_probability": winner_prob,
+            "handicap": handicap_pred, "handicap_probability": handicap_prob,
+            "total": t_pred, "total_probability": total_prob
+        },
+        "actual": {"home_score": hs, "away_score": aws, "total": total, "winner": actual_winner},
+        "settlement": {
+            "winner_correct": bool(winner_correct),
+            "handicap_result": ah_result,
+            "total_result": t_result
+        },
+        "market_lines": {
+            "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else markets.get("home_handicap", {}).get("home_line"),
+            "total": markets.get("total", {}).get("line")
+        },
+        "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+        "training_policy": "eligible_for_time_ordered_calibration_or_residual_analysis; never_tune_and_score_on_same_sample"
+    }
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--archive-root", default="historical_archive/predictions")
+    p.add_argument("--results", default="historical_archive/reviews/verified_results_2026-12-20.json")
+    p.add_argument("--output", default="reports/review_samples_2026-12-20.json")
+    a = p.parse_args()
+    root = Path(a.archive_root)
+    ledger = json.loads(Path(a.results).read_text(encoding="utf-8"))
+    ids = [x["canonical_id"] for x in ledger["records"]]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate canonical IDs in result ledger")
+    rows = [build_one(load_record(root, x["canonical_id"]), x) for x in ledger["records"]]
+    counts = {}
+    for sport in SPORTS:
+        subset = [x for x in rows if x["sport"] == sport]
+        counts[sport] = {
+            "samples": len(subset),
+            "winner_correct": sum(x["settlement"]["winner_correct"] for x in subset),
+            "winner_accuracy": sum(x["settlement"]["winner_correct"] for x in subset) / len(subset) if subset else None,
+            "handicap_full_or_half_wins": sum(x["settlement"]["handicap_result"] in ("full_win", "half_win") for x in subset),
+            "total_full_or_half_wins": sum(x["settlement"]["total_result"] in ("full_win", "half_win") for x in subset)
+        }
+    report = {
+        "review_date": ledger["review_date"], "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
+        "sample_count": len(rows), "by_sport": counts, "samples": rows,
+        "limitations": [
+            "This one-day review set is too small for standalone core-model refitting.",
+            "Market settlements are derived from each archived signed line and standard quarter-line rules.",
+            "Samples must remain later than historical training cutoffs for honest forward validation."
+        ]
+    }
+    target = Path(a.output)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"output": str(target), "samples": len(rows), "by_sport": counts}, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
