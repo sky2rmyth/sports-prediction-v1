@@ -109,3 +109,22 @@ def test_football_exact_only_computes_market_settlements_without_sampling():
         "Home", "Away", asian_handicap_home=-0.75, total_line=2.25,
         simulations=3000, seed=456
     )["markets"]["total"]
+
+
+def test_nba_elo_factor_changes_margin_projection():
+    model = NBAPregameModel().fit(basketball_games())
+    before = model.predict("A", "B", exact_probabilities=True)["projected_home_margin"]
+    model.elo_margin_factor = 0.03
+    after = model.predict("A", "B", exact_probabilities=True)["projected_home_margin"]
+    assert after > before
+
+
+def test_cba_market_probabilities_are_analytic_and_seed_independent():
+    model = CBAPregameModel().fit(basketball_games())
+    a = model.predict("A", "B", home_spread=-2.5, total_line=205.5,
+                      simulations=3000, seed=11)
+    b = model.predict("A", "B", home_spread=-2.5, total_line=205.5,
+                      simulations=3000, seed=22)
+    assert a["markets"] == b["markets"]
+    assert a["probabilities"] == b["probabilities"]
+    assert a["simulation"]["iterations"] == 3000
