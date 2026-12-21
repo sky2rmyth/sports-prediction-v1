@@ -93,16 +93,17 @@ class NBAPregameModel:
         home_mean, away_mean = self._means(home_team, away_team)
         margin_mean = home_mean - away_mean
         total_mean = home_mean + away_mean
+        # Probabilities come from the fitted residual distributions, not Monte Carlo
+        # frequency. Monte Carlo remains responsible for simulated score summaries.
+        home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
+        home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
+                           if home_spread is not None else None)
+        over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
+                     if total_line is not None else None)
         if exact_probabilities:
-            home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
-            home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
-                               if home_spread is not None else None)
-            over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
-                         if total_line is not None else None)
             simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
         else:
             rng = random.Random(seed)
-            home_wins = away_wins = ties = home_covers = overs = 0
             simulated_home_sum = simulated_away_sum = 0.0
             rho = 0.12
             for _ in range(simulations):
@@ -111,17 +112,10 @@ class NBAPregameModel:
                 total = total_mean + self.total_sigma * (rho*z1 + sqrt(1-rho*rho)*z2)
                 simulated_home_sum += max(0.0, (total + margin) / 2.0)
                 simulated_away_sum += max(0.0, (total - margin) / 2.0)
-                if margin > 0: home_wins += 1
-                elif margin < 0: away_wins += 1
-                else: ties += 1
-                if home_spread is not None and margin + home_spread > 0: home_covers += 1
-                if total_line is not None and total > total_line: overs += 1
-            home_win_prob = home_wins/simulations
-            home_cover_prob = home_covers/simulations if home_spread is not None else None
-            over_prob = overs/simulations if total_line is not None else None
-            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo",
-                                "mean_home_score": simulated_home_sum / simulations,
-                                "mean_away_score": simulated_away_sum / simulations}
+            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo_scoreline",
+                               "mean_home_score": simulated_home_sum / simulations,
+                               "mean_away_score": simulated_away_sum / simulations}
+
 
         result = {
             "sport": "NBA", "model": "nba-rolling-elo-score-v1",
