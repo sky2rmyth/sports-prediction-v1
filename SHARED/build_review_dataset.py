@@ -159,7 +159,8 @@ def build_one(record: dict, result: dict) -> dict:
             if total_pred is None:
                 total_pred = direction_from_legacy_cba(decision.get("total_label"), "total")
         winner_correct = winner_pred == actual_winner
-        spread_line = markets.get("home_handicap", {}).get("home_line")
+        handicap_market = markets.get("home_handicap") or markets.get("spread") or {}
+        spread_line = handicap_market.get("home_line", handicap_market.get("line_home"))
         spread_result = asian_bucket(margin, float(spread_line)) if spread_line is not None else None
         if handicap_pred == "AWAY" and spread_result is not None:
             spread_result = inverse_bucket(spread_result)
@@ -191,7 +192,7 @@ def build_one(record: dict, result: dict) -> dict:
             "total_result": t_result
         },
         "market_lines": {
-            "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else markets.get("home_handicap", {}).get("home_line"),
+            "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else (markets.get("home_handicap") or markets.get("spread") or {}).get("home_line", (markets.get("home_handicap") or markets.get("spread") or {}).get("line_home")),
             "total": markets.get("total", {}).get("line")
         },
         "sample_role": "post_match_supervised_evaluation_and_error_analysis",
