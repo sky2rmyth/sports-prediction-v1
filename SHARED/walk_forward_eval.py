@@ -123,6 +123,7 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
                 prediction = model.predict(
                     str(game["home_team"]), str(game["away_team"]),
                     simulations=simulations, seed=seed + len(model_probs_and_labels),
+                    exact_only=True,
                 )
             probs = dict(prediction["probabilities"])
             actual = _class(game, sport)
