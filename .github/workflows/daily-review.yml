@@ -1,0 +1,119 @@
+name: daily-incremental-review
+
+on:
+  workflow_dispatch:
+    inputs:
+      review_date:
+        description: "Date of verified_results_YYYY-MM-DD.json"
+        required: true
+        type: string
+  push:
+    paths:
+      - "historical_archive/reviews/verified_results_*.json"
+
+concurrency:
+  group: daily-incremental-review
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Resolve review date
+        id: date
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DATE: ${{ inputs.review_date }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            date="$INPUT_DATE"
+          else
+            file="$(git diff-tree --no-commit-id --name-only -r "$COMMIT_SHA" | grep -E '^historical_archive/reviews/verified_results_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | tail -n1)"
+            test -n "$file"
+            date="${file##*verified_results_}"
+            date="${date%.json}"
+          fi
+          [[ "$date" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+          test -s "historical_archive/reviews/verified_results_$date.json"
+      - name: Restore verified CBA bootstrap corpus
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50609544919
+          path: /tmp/cba-bootstrap
+      - name: Install CBA corpus and verify checksum
+        run: |
+          set -euo pipefail
+          src=/tmp/cba-bootstrap/historical_archive/CBA
+          test -s "$src/normalized/completed_games.csv.gz"
+          test -s "$src/bootstrap_manifest.json"
+          mkdir -p historical_archive/CBA/normalized
+          cp "$src/normalized/completed_games.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/bootstrap_manifest.json" historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root=Path("historical_archive/CBA")
+          manifest=json.loads((root/"bootstrap_manifest.json").read_text())
+          target=root/"normalized/completed_games.csv.gz"
+          actual=hashlib.sha256(target.read_bytes()).hexdigest()
+          if actual != manifest["normalized_file"]["sha256"]:
+              raise SystemExit("CBA checksum mismatch")
+          with gzip.open(target,"rt",encoding="utf-8",newline="") as f:
+              count=sum(1 for _ in csv.DictReader(f))
+          if count < 4000:
+              raise SystemExit(f"CBA row-count gate failed: {count}")
+          print(f"Verified CBA corpus: {count} games")
+          PY
+      - name: Build review samples for new verified results
+        env:
+          REVIEW_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          python -m SHARED.build_review_dataset \
+            --results "historical_archive/reviews/verified_results_$REVIEW_DATE.json" \
+            --output "reports/review_samples_$REVIEW_DATE.json"
+      - name: Incrementally update only unseen reviewed games
+        env:
+          REVIEW_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          python -m SHARED.update_candidate_models_with_reviews \
+            --results "historical_archive/reviews/verified_results_$REVIEW_DATE.json" \
+            --report "reports/review_training_update_$REVIEW_DATE.json"
+      - name: Append verified results idempotently
+        env:
+          REVIEW_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          python -m SHARED.append_verified_post_match \
+            --samples "reports/review_samples_$REVIEW_DATE.json" \
+            --ledger "historical_archive/reviews/verified_results_$REVIEW_DATE.json"
+      - name: Verify production artifacts and simulations
+        run: python -m SHARED.production_smoke_test
+      - name: Persist updated models, reports and immutable reviews
+        env:
+          REVIEW_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl
+          git add "reports/review_samples_$REVIEW_DATE.json" "reports/review_training_update_$REVIEW_DATE.json"
+          git add historical_archive/predictions/NBA/records/*.json historical_archive/predictions/CBA/records/*.json historical_archive/predictions/FOOTBALL/records/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Review and incrementally update models for $REVIEW_DATE"
+            git pull --rebase origin main
+            git push
+          fi
