@@ -18,7 +18,7 @@ ALIASES = {
     "深圳烈豹":"Shenzhen Leopards", "深圳马可波罗":"Shenzhen Leopards",
     "广州龙狮":"Guangzhou Loong Lions", "广州队":"Guangzhou Loong Lions",
     "四川蓝鲸":"Sichuan Blue Whales", "四川金强":"Sichuan Blue Whales",
-    "南京同曦":"Nanjing Monkey Kings", "同曦":"Nanjing Monkey Kings",
+    "南京同曦":"Nanjing Monkey Kings", "南京同曦宙光":"Nanjing Monkey Kings", "同曦":"Nanjing Monkey Kings",
     "天津先行者":"Tianjin Pioneers", "天津荣钢":"Tianjin Pioneers",
     "山西汾酒":"Shanxi Loongs", "山西猛龙":"Shanxi Loongs",
     "吉林东北虎":"Jilin Northeast Tigers", "吉林男篮":"Jilin Northeast Tigers",
