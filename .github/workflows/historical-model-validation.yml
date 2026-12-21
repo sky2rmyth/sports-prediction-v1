@@ -1,5 +1,9 @@
 name: historical-model-validation
 
+concurrency:
+  group: historical-model-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 # Manual validation only; uses already archived data and never polls external sources.
 on:
   workflow_dispatch:
