@@ -34,27 +34,42 @@ def _evaluate(train, valid, params):
 
 def tune_parameters(path):
     rows=load_games(path)
-    cutoff=max(100,int(len(rows)*0.56))
-    cutoff_date=rows[cutoff]["date"]
-    train=[g for g in rows if g["date"]<cutoff_date]
-    valid=[g for g in rows if g["date"]>=cutoff_date and g["date"]<rows[int(len(rows)*0.70)]["date"]]
-    if len(train)<1000 or len(valid)<500:
-        raise ValueError("insufficient inner chronological tuning sample")
+    # Three strictly ordered periods: fit candidate parameters, choose a
+    # calibration temperature, then leave the final 30% untouched for the
+    # outer walk-forward evaluation. No sample selects parameters and temperature.
+    n=len(rows)
+    tune_cut=max(100,int(n*0.56))
+    calibration_cut=max(tune_cut+100,int(n*0.63))
+    outer_cut=max(calibration_cut+100,int(n*0.70))
+    tune_date=rows[tune_cut]["date"]
+    calibration_date=rows[calibration_cut]["date"]
+    outer_date=rows[outer_cut]["date"]
+    train=[g for g in rows if g["date"]<tune_date]
+    tune=[g for g in rows if tune_date<=g["date"]<calibration_date]
+    calibration=[g for g in rows if calibration_date<=g["date"]<outer_date]
+    if len(train)<1000 or len(tune)<500 or len(calibration)<500:
+        raise ValueError("insufficient independent chronological tuning/calibration samples")
     candidates=[]
     for alpha,home_adv,rho in product((0.08,0.16,0.24),(0.04,0.08,0.12),(-0.03,-0.06,-0.09)):
         params={"ewma_alpha":alpha,"home_advantage_log":home_adv,"dc_rho":rho}
-        outputs=_evaluate(train,valid,params)
-        candidates.append((_loss(outputs),params,outputs))
+        outputs=_evaluate(train,tune,params)
+        candidates.append((_loss(outputs),params))
     candidates.sort(key=lambda x:x[0])
-    base_loss,params,outputs=candidates[0]
-    temps=(0.75,0.85,0.95,1.0,1.05,1.15,1.25)
-    calibrated=sorted((_loss(outputs,t),t) for t in temps)
+    tune_loss,params=candidates[0]
+    # Calibrate only on a later block never used to choose alpha/home advantage/DC rho.
+    calibration_outputs=_evaluate(train+tune,calibration,params)
+    temps=(0.70,0.80,0.90,0.95,1.0,1.05,1.10,1.20,1.30)
+    calibrated=sorted((_loss(calibration_outputs,t),t) for t in temps)
     best_loss,best_temp=calibrated[0]
+    uncalibrated_loss=_loss(calibration_outputs,1.0)
     params=dict(params); params["probability_temperature"]=best_temp
     return {
-        "method":"inner chronological holdout; 27 parameter combinations; temperature calibration on same validation fold",
-        "training_games":len(train),"validation_games":len(valid),
-        "candidate_count":len(candidates),"best_uncalibrated_log_loss":base_loss,
-        "best_calibrated_log_loss":best_loss,"temperature":best_temp,
+        "method":"nested chronological tuning: 56% fit, 7% parameter selection, 7% independent temperature calibration, final 30% reserved for outer walk-forward",
+        "training_games":len(train),"parameter_selection_games":len(tune),
+        "calibration_games":len(calibration),
+        "candidate_count":len(candidates),"best_parameter_selection_log_loss":tune_loss,
+        "calibration_log_loss_before":uncalibrated_loss,
+        "calibration_log_loss_after":best_loss,"temperature":best_temp,
         "parameters":params
     }
+
