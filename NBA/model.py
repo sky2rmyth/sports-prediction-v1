@@ -58,13 +58,15 @@ class NBAPregameModel:
             home, away = str(g["home_team"]), str(g["away_team"])
             hs, aws = float(g["home_score"]), float(g["away_score"])
             pred_h, pred_a = self._means(home, away)
+            h, aw = self._team(home), self._team(away)
+            elo_adjustment = self.elo_margin_factor * (h.elo - aw.elo)
+            pred_h = max(70.0, pred_h + elo_adjustment / 2.0)
+            pred_a = max(70.0, pred_a - elo_adjustment / 2.0)
             err_margin = (hs - aws) - (pred_h - pred_a)
             err_total = (hs + aws) - (pred_h + pred_a)
             a = self.residual_alpha
             self.margin_sigma = sqrt(max(25.0, (1-a)*self.margin_sigma**2 + a*err_margin**2))
             self.total_sigma = sqrt(max(49.0, (1-a)*self.total_sigma**2 + a*err_total**2))
-
-            h, aw = self._team(home), self._team(away)
             expected_home_win = 1.0 / (1.0 + 10.0 ** ((aw.elo - h.elo) / 400.0))
             actual_home_win = 1.0 if hs > aws else 0.0 if hs < aws else 0.5
             mov = abs(hs - aws)
