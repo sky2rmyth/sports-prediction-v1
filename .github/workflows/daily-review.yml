@@ -39,7 +39,7 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             date="$INPUT_DATE"
           else
-            file="$(git diff-tree --no-commit-id --name-only -r "$COMMIT_SHA" | grep -E '^historical_archive/reviews/verified_results_[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | tail -n1)"
+            file="$(find historical_archive/reviews -maxdepth 1 -type f -name 'verified_results_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json' | sort | tail -n1)"
             test -n "$file"
             date="${file##*verified_results_}"
             date="${date%.json}"
