@@ -69,16 +69,40 @@ def extract_decision(record: dict, sport: str) -> dict:
 
 
 def extract_model_markets(record: dict, sport: str) -> dict:
-    markets = record.get("markets", {}).get("model", {})
-    if markets:
+    all_markets = record.get("markets", {})
+    markets = all_markets.get("model", {})
+    if markets or all_markets.get("page"):
         # CBA archive versions used both home_handicap.home_line and
-        # spread.line_home; normalize both to a signed home-team line.
+        # spread.line_home. If a model-line snapshot is absent, use the
+        # contemporaneous page consensus rather than silently dropping a market.
         handicap = markets.get("home_handicap") or markets.get("spread") or {}
         home_line = handicap.get("home_line", handicap.get("line_home"))
         total = markets.get("total", {})
+        page = all_markets.get("page", {})
+        if home_line is None:
+            home_line = page.get("current_spread_consensus_home")
+        if home_line is None:
+            by_book = page.get("current_spread_by_book") or page.get("spread_home_signed_by_book") or {}
+            vals = [float(v) for v in by_book.values() if v is not None]
+            if vals:
+                vals.sort()
+                mid = len(vals) // 2
+                home_line = vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
+        total_line = total.get("line")
+        if total_line is None:
+            total_line = page.get("current_total_consensus")
+        if total_line is None:
+            total_line = page.get("current_total")
+        if total_line is None:
+            by_book = page.get("current_total_by_book") or page.get("total_by_book") or {}
+            vals = [float(v) for v in by_book.values() if v is not None]
+            if vals:
+                vals.sort()
+                mid = len(vals) // 2
+                total_line = vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
         return {
             "home_handicap": {"home_line": home_line},
-            "total": {"line": total.get("line")}
+            "total": {"line": total_line}
         }
     # Older CBA captures stored market consensus and model line in separate
     # top-level fields. Positive spread means the home team gives points.
