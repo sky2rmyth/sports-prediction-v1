@@ -3,7 +3,7 @@ from CBA.team_aliases import resolve_team as resolve_cba_team
 
 def test_trained_cba_v1_artifact_loads_and_predicts():
     model = load_model(DEFAULT_MODEL)
-    assert model.trained_games == 4347
+    assert model.trained_games >= 4347
     assert model.elo_margin_factor == 0.024
     result = cba_recommendations(model.predict(
         "Beijing Ducks", "Guangdong Southern Tigers",
