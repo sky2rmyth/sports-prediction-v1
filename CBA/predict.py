@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
+from SHARED.market_calibration import apply_market_calibration
 from CBA.model import CBAPregameModel
 from CBA.team_aliases import resolve_team
 
@@ -19,6 +20,7 @@ def load_model(path: Path) -> CBAPregameModel:
 
 
 def add_recommendations(result: dict) -> dict:
+    result = apply_market_calibration(result)
     probs = result["probabilities"]
     recommendations = {
         "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
