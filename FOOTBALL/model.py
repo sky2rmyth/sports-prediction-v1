@@ -142,8 +142,8 @@ class FootballPregameModel:
         scaled = [exp(x - peak) for x in logits]
         z = sum(scaled)
         calibrated_probs = [x / z for x in scaled]
-        # The primary market probabilities remain the observed Monte Carlo frequencies.
-        home_prob, draw_prob, away_prob = raw_mc_probs
+        # Use the calibrated distribution as the primary 1X2 probability consumed by recommendations.
+        home_prob, draw_prob, away_prob = calibrated_probs
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
@@ -153,6 +153,7 @@ class FootballPregameModel:
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
                               "away_win": away_prob},
             "probabilities_exact_score_matrix": exact_probs,
+            "probabilities_raw_monte_carlo": {"home_win": raw_mc_probs[0], "draw": raw_mc_probs[1], "away_win": raw_mc_probs[2]},
             "probabilities_calibrated": {"home_win": calibrated_probs[0], "draw": calibrated_probs[1],
                                          "away_win": calibrated_probs[2]},
             "simulation": {"iterations": simulations, "seed": seed,
