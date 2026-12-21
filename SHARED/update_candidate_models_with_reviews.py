@@ -81,7 +81,18 @@ def main():
     for item in result_ledger["records"]:
         by_sport[item["canonical_id"].split("-", 1)[0]].append(item)
 
-    report = {"status": "UPDATED_AFTER_WALK_FORWARD_EVALUATION", "review_date": result_ledger["review_date"], "sports": {}}
+    # Idempotency: IDs already listed in a persisted training-update report
+    # must never be fitted twice when a workflow is retried.
+    previously_applied = set()
+    for prior_path in Path("reports").glob("review_training_update_*.json"):
+        try:
+            prior = json.loads(prior_path.read_text(encoding="utf-8"))
+            for detail in prior.get("sports", {}).values():
+                previously_applied.update(detail.get("canonical_ids", []))
+        except (OSError, json.JSONDecodeError):
+            raise ValueError(f"cannot read prior training ledger: {prior_path}")
+
+    report = {"status": "INCREMENTAL_UPDATE", "review_date": result_ledger["review_date"], "sports": {}}
     for sport in ("NBA", "CBA", "FOOTBALL"):
         if sport == "NBA":
             data_path = data_root / "NBA/normalized/completed_games.csv.gz"
@@ -98,8 +109,11 @@ def main():
 
         historical = read_rows(data_path)
         last_date = max(str(row["date"])[:10] for row in historical)
-        updates, ids = [], []
+        updates, ids, skipped_ids = [], [], []
         for item in by_sport[sport]:
+            if item["canonical_id"] in previously_applied:
+                skipped_ids.append(item["canonical_id"])
+                continue
             record = load_record(archive_root, item["canonical_id"])
             date = kickoff_date(record)
             if date <= last_date:
@@ -113,7 +127,12 @@ def main():
         if len(ids) != len(set(ids)):
             raise ValueError(f"{sport}: duplicate canonical review IDs")
         if not updates:
-            report["sports"][sport] = {"added_games": 0, "historical_cutoff": last_date}
+            report["sports"][sport] = {
+                "added_games": 0, "already_applied_ids": skipped_ids,
+                "historical_cutoff": last_date,
+                "trained_games_before": int(model.trained_games),
+                "trained_games_after": int(model.trained_games)
+            }
             continue
         before = int(model.trained_games)
         # fit() applies only settled results after the validated historical cutoff.
@@ -124,7 +143,8 @@ def main():
             artifact_path.write_bytes(pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL))
         report["sports"][sport] = {
             "historical_cutoff": last_date, "added_games": len(updates),
-            "canonical_ids": ids, "trained_games_before": before,
+            "canonical_ids": ids, "already_applied_ids": skipped_ids,
+            "trained_games_before": before,
             "trained_games_after": int(model.trained_games),
             "latest_review_date": max(row["date"] for row in updates),
             "artifact": str(artifact_path)
