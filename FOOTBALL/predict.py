@@ -5,6 +5,7 @@ import json
 import pickle
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
+from SHARED.market_calibration import apply_market_calibration
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
 
@@ -20,6 +21,7 @@ def load_model(path: Path) -> FootballPregameModel:
 
 
 def add_recommendations(result: dict) -> dict:
+    result = apply_market_calibration(result)
     probs = result["probabilities"]
     recommendations = {
         "1X2": max(probs, key=probs.get).upper(),
