@@ -33,6 +33,7 @@ class NBAPregameModel:
     margin_sigma: float = 12.5
     total_sigma: float = 18.0
     residual_alpha: float = 0.08
+    elo_margin_factor: float = 0.0
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
 
@@ -91,6 +92,9 @@ class NBAPregameModel:
             raise ValueError("home_team and away_team must differ")
         h, a = self._team(home_team), self._team(away_team)
         home_mean, away_mean = self._means(home_team, away_team)
+        elo_adjustment = self.elo_margin_factor * (h.elo - a.elo)
+        home_mean = max(70.0, home_mean + elo_adjustment / 2.0)
+        away_mean = max(70.0, away_mean - elo_adjustment / 2.0)
         margin_mean = home_mean - away_mean
         total_mean = home_mean + away_mean
         # Probabilities come from the fitted residual distributions, not Monte Carlo
@@ -118,8 +122,9 @@ class NBAPregameModel:
 
 
         result = {
-            "sport": "NBA", "model": "nba-rolling-elo-score-v1",
+            "sport": "NBA", "model": "nba-rolling-elo-score-v2",
             "trained_games": self.trained_games,
+            "elo_margin_factor": self.elo_margin_factor,
             "home_team": home_team, "away_team": away_team,
             "home_elo": round(h.elo, 2), "away_elo": round(a.elo, 2),
             "projected_home_score": round(home_mean, 2),
