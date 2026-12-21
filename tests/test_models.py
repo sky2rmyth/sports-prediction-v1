@@ -79,3 +79,33 @@ def test_football_league_goal_baseline_does_not_chase_single_match_score():
     assert 1.4 < model.league_home_goals < 1.5
     assert 1.1 < model.league_away_goals < 1.2
     assert model.baseline_games == 101
+
+
+def test_basketball_market_probabilities_are_analytic_and_seed_independent():
+    model = NBAPregameModel().fit(basketball_games())
+    a = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
+                      simulations=3000, seed=1)
+    b = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
+                      simulations=3000, seed=999)
+    assert a["markets"] == b["markets"]
+    assert a["probabilities"] == b["probabilities"]
+    assert a["simulation"]["iterations"] == 3000
+    assert a["simulation"]["method"] == "monte_carlo_scoreline"
+
+
+def test_football_exact_only_computes_market_settlements_without_sampling():
+    model = FootballPregameModel().fit(football_games())
+    out = model.predict("Home", "Away", asian_handicap_home=-0.75,
+                        total_line=2.25, simulations=1000, exact_only=True)
+    buckets = ("full_win", "half_win", "push", "half_loss", "full_loss")
+    assert out["simulation"]["iterations"] == 0
+    assert abs(sum(out["markets"]["asian_handicap_home"][k] for k in buckets) - 1.0) < 1e-9
+    assert abs(sum(out["markets"]["total"][k] for k in buckets) - 1.0) < 1e-9
+    assert out["markets"]["asian_handicap_home"] == model.predict(
+        "Home", "Away", asian_handicap_home=-0.75, total_line=2.25,
+        simulations=3000, seed=123
+    )["markets"]["asian_handicap_home"]
+    assert out["markets"]["total"] == model.predict(
+        "Home", "Away", asian_handicap_home=-0.75, total_line=2.25,
+        simulations=3000, seed=456
+    )["markets"]["total"]
