@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "method": "regularized_binary_temperature_scaling",
+  "source": "deduplicated_verified_prediction_archives",
+  "sample_count": 21,
+  "sports": {
+    "NBA": {
+      "handicap": {
+        "temperature": 1.01,
+        "samples": 7,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.66325
+      },
+      "total": {
+        "temperature": 1.02,
+        "samples": 7,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.769119
+      }
+    },
+    "CBA": {
+      "handicap": {
+        "temperature": 1.01,
+        "samples": 5,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.649524
+      },
+      "total": {
+        "temperature": 1.04,
+        "samples": 5,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.752498
+      }
+    },
+    "FOOTBALL": {
+      "handicap": {
+        "temperature": 1.09,
+        "samples": 8,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.96975
+      },
+      "total": {
+        "temperature": 1.05,
+        "samples": 8,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.816386
+      }
+    }
+  },
+  "guardrails": {
+    "temperature_range": [
+      0.8,
+      1.2
+    ],
+    "prior_center": 1,
+    "pushes_excluded": true,
+    "half_wins_count_as_positive": true,
+    "applies_to_future_predictions_only": true,
+    "not_a_claim_of_out_of_sample_performance_gain": true
+  }
+}
