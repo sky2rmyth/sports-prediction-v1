@@ -1,14 +1,15 @@
 {
   "analysis": {
     "model_status": "CANDIDATE",
-    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "note": "盘口方向已更正：四川锦城受让+18.5，广东东阳光让-18.5。旧盘口概率因主客方向映射错误作废；本记录采用固定随机种子20261221、20000次蒙特卡洛重新计算，广东让分覆盖率81.065%。总分市场数据未改。",
     "recommendations": {
       "handicap": "AWAY",
-      "handicap_probability": 0.9999988534160117,
+      "handicap_probability": 0.81065,
       "total": "OVER",
       "total_probability": 0.7857295309821731,
       "winner": "AWAY",
-      "winner_probability": 0.98915
+      "winner_probability": 0.98915,
+      "handicap_display": "广东东阳光让-18.5"
     }
   },
   "archive": {
@@ -21,11 +22,12 @@
   "context": {},
   "decision": {
     "handicap": "AWAY",
-    "handicap_probability": 0.9999988534160117,
+    "handicap_probability": 0.81065,
     "total": "OVER",
     "total_probability": 0.7857295309821731,
     "winner": "AWAY",
-    "winner_probability": 0.98915
+    "winner_probability": 0.98915,
+    "handicap_display": "广东东阳光让-18.5"
   },
   "decision_at": "2026-12-21T08:06:02+00:00",
   "event_id": "743777",
@@ -40,10 +42,17 @@
   "markets": {
     "model": {
       "home_handicap": {
-        "away_cover": 0.9999988534160117,
-        "home_cover": 1.1465839883095796e-06,
-        "home_line": -18.5,
-        "raw_home_cover": 0.0
+        "home_line": 18.5,
+        "home_line_semantics": "四川锦城受让+18.5",
+        "away_line": -18.5,
+        "away_line_semantics": "广东东阳光让-18.5",
+        "home_cover": 0.18935,
+        "away_cover": 0.81065,
+        "raw_home_cover": 0.18935,
+        "raw_away_cover": 0.81065,
+        "probability_basis": "corrected Monte Carlo empirical frequencies; 20000 iterations",
+        "previous_calibrated_values_invalidated": true,
+        "calibration_note": "此前盘口概率使用错误的主客让分方向，原盘口校准值作废；本次不沿用该错误校准值。"
       },
       "total": {
         "line": 173.5,
@@ -261,7 +270,7 @@
     "probabilities": {
       "away_win": 0.98915,
       "home_win": 0.01085,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 4357,
     "uncertainty": {
@@ -282,24 +291,44 @@
   "post_match": null,
   "simulation": {
     "analytic_reference": {
-      "home_cover": 9.256539786628437e-05,
+      "home_cover": 0.00009256539786628437,
       "home_win": 0.010269618160703153,
       "over": 0.7901390300296907
     },
     "counts": {
-      "away_cover": 20000,
-      "away_win": 19783,
-      "home_cover": 0,
       "home_win": 217,
+      "away_win": 19783,
+      "home_cover": 3787,
+      "away_cover": 16213,
       "over": 15887,
       "under": 4113
     },
     "iterations": 20000,
-    "mean_away_score": 108.6156929553499,
-    "mean_home_score": 78.67602618067677,
+    "mean_away_score": 108.61397416802527,
+    "mean_home_score": 78.67670791983632,
     "method": "monte_carlo_empirical_market_frequencies",
-    "seed": 20261221
+    "seed": 20261221,
+    "handicap_side_mapping": "home_receives_+18.5; away_lays_-18.5",
+    "corrected_handicap_probability_basis": "corrected Monte Carlo empirical frequencies; 20000 iterations"
   },
   "source_captured_at": "2026-12-21T16:00:05+08:00",
-  "sport": "CBA"
+  "sport": "CBA",
+  "direction_correction": {
+    "corrected_at": "2026-12-21",
+    "reason": "The source page's negative handicap line is the away team's giving-points line; the home team is receiving points.",
+    "previous_error": "home_line=-18.5 was incorrectly interpreted as home team laying points.",
+    "corrected_mapping": {
+      "home": "四川锦城受让+18.5",
+      "away": "广东东阳光让-18.5"
+    },
+    "corrected_monte_carlo": {
+      "iterations": 20000,
+      "seed": 20261221,
+      "home_cover_count": 3787,
+      "away_cover_count": 16213,
+      "home_cover_probability": 0.18935,
+      "away_cover_probability": 0.81065
+    },
+    "note": "Handicap calibration from the prior incorrectly oriented target was invalidated. Total market values are unchanged."
+  }
 }
