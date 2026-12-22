@@ -1,53 +1,68 @@
 {
-  "schema_version": 1,
-  "method": "regularized_binary_temperature_scaling",
-  "source": "deduplicated_verified_prediction_archives",
-  "sample_count": 21,
+  "schema_version": 2,
+  "method": "regularized_temperature_scaling_with_multiclass_1x2",
+  "source": "reports/review_samples_2026-12-20.json;reports/review_samples_2026-12-21.json",
+  "sample_count": 36,
   "sports": {
     "NBA": {
+      "winner": {
+        "temperature": 1,
+        "samples": 14,
+        "status": "INSUFFICIENT_SAMPLES"
+      },
       "handicap": {
-        "temperature": 1.01,
-        "samples": 7,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.66325
+        "temperature": 1,
+        "samples": 14,
+        "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
-        "temperature": 1.02,
-        "samples": 7,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.769119
+        "temperature": 1,
+        "samples": 14,
+        "status": "INSUFFICIENT_SAMPLES"
       }
     },
     "CBA": {
+      "winner": {
+        "temperature": 1,
+        "samples": 10,
+        "status": "INSUFFICIENT_SAMPLES"
+      },
       "handicap": {
-        "temperature": 1.01,
-        "samples": 5,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.649524
+        "temperature": 1,
+        "samples": 10,
+        "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
-        "temperature": 1.04,
-        "samples": 5,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.752498
+        "temperature": 1,
+        "samples": 10,
+        "status": "INSUFFICIENT_SAMPLES"
       }
     },
     "FOOTBALL": {
+      "winner": {
+        "temperature": 1,
+        "samples": 0,
+        "status": "INSUFFICIENT_SAMPLES"
+      },
       "handicap": {
-        "temperature": 1.09,
-        "samples": 8,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.96975
+        "temperature": 1,
+        "samples": 11,
+        "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
-        "temperature": 1.05,
-        "samples": 8,
-        "status": "REGULARIZED_FIT",
-        "objective": 0.816386
+        "temperature": 1,
+        "samples": 11,
+        "status": "INSUFFICIENT_SAMPLES"
       }
     }
   },
+  "football_1x2": {
+    "temperature": 1,
+    "samples": 3,
+    "status": "INSUFFICIENT_SAMPLES"
+  },
   "guardrails": {
+    "minimum_samples_per_market": 30,
     "temperature_range": [
       0.8,
       1.2
@@ -56,6 +71,7 @@
     "pushes_excluded": true,
     "half_wins_count_as_positive": true,
     "applies_to_future_predictions_only": true,
+    "incomplete_football_1x2_vectors_excluded": true,
     "not_a_claim_of_out_of_sample_performance_gain": true
   }
 }
