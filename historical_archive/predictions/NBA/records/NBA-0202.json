@@ -283,7 +283,7 @@
     "probabilities": {
       "away_win": 0.45738,
       "home_win": 0.54262,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -382,12 +382,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 96.0,
-      "away_score": 105.0,
-      "total": 201.0,
+      "home_score": 96,
+      "away_score": 105,
+      "total": 201,
       "winner": "AWAY"
     },
     "settlement": {
@@ -396,7 +396,18 @@
       "total_result": "full_loss"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0202",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "胜负错判灰熊；太阳+4.5覆盖。实际总分201，模型大220.5错误，低估了低节奏/低得分环境。",
+      "error_taxonomy": [
+        "WINNER_MISCLASSIFICATION",
+        "TOTAL_OVERPROBABILITY_OVERCONFIDENCE"
+      ],
+      "evidence": "大球概率68.72%，实际总分比盘口低19.5分；存档未保留该场模拟均值，不能量化预测得分误差。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "simulation": {
     "iterations": 50000,
