@@ -363,12 +363,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 105.0,
-      "away_score": 102.0,
-      "total": 207.0,
+      "home_score": 105,
+      "away_score": 102,
+      "total": 207,
       "winner": "HOME"
     },
     "settlement": {
@@ -377,7 +377,18 @@
       "total_result": "full_loss"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0200",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "胜负正确；篮网仅赢3分，未覆盖-3.5；总分207，低于223.5达16.5分。可恢复的预测均值114.15-109.53，总分223.68，高估总分16.68分。",
+      "error_taxonomy": [
+        "TOTAL_MEAN_OVERPROJECTION",
+        "SPREAD_MARGIN_OVERPROJECTION"
+      ],
+      "evidence": "仅该场保存了模拟均值；预测主队高估9.15分、客队高估7.53分。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "revisions": [
     {
