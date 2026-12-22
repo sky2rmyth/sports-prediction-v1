@@ -42,18 +42,18 @@
       "asian_handicap_home": {
         "full_loss": 0.04474,
         "full_win": 0.8549,
-        "half_loss": 0.0,
-        "half_win": 0.0,
+        "half_loss": 0,
+        "half_win": 0,
         "home_line": 2,
         "push": 0.10036
       },
       "total": {
         "full_loss": 0.8103,
         "full_win": 0.1897,
-        "half_loss": 0.0,
-        "half_win": 0.0,
+        "half_loss": 0,
+        "half_win": 0,
         "line": 3.5,
-        "push": 0.0
+        "push": 0
       }
     },
     "page": {
@@ -119,12 +119,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 0.0,
-      "away_score": 3.0,
-      "total": 3.0,
+      "home_score": 0,
+      "away_score": 3,
+      "total": 3,
       "winner": "AWAY"
     },
     "settlement": {
@@ -133,7 +133,18 @@
       "total_result": "full_win"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#FOOTBALL-0389",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "皇马胜负和小3.5方向正确；拉科鲁尼亚+2.0错误，皇马赢3球，主队受让仍输。模型给主队+2.0正向结算概率85.49%，实际落在模型分布约4.47%的全输区间，显示让球概率过度自信。",
+      "error_taxonomy": [
+        "ASIAN_HANDICAP_PROBABILITY_OVERCONFIDENCE",
+        "TEAM_STRENGTH_GAP_UNDERESTIMATION"
+      ],
+      "evidence": "盘口从初盘主队受让约+1.5升至即时主队受让+2.0；模型仍给主队+2.0高达85.49%。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "simulation": {
     "iterations": 50000,
