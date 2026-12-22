@@ -13,6 +13,7 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACT = ROOT / "artifacts" / "market_calibration.json"
 MARKETS = ("handicap", "total")
+MIN_CALIBRATION_SAMPLES = 30
 
 
 def _clamp(p: float) -> float:
@@ -26,7 +27,7 @@ def apply_temperature(probability: float, temperature: float) -> float:
     return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, logit))))
 
 
-def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = 5) -> dict:
+def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = MIN_CALIBRATION_SAMPLES) -> dict:
     if len(rows) < min_samples:
         return {"temperature": 1.0, "samples": len(rows), "status": "INSUFFICIENT_SAMPLES"}
     # Grid search over a narrow range plus a prior toward no adjustment.
@@ -44,6 +45,37 @@ def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = 5) -> d
             best_t, best_loss = t, loss
     return {"temperature": round(best_t, 4), "samples": len(rows),
             "status": "REGULARIZED_FIT", "objective": round(best_loss, 6)}
+
+
+
+
+def _fit_multiclass_temperature(rows: list[tuple[dict, str]], min_samples: int = MIN_CALIBRATION_SAMPLES) -> dict:
+    if len(rows) < min_samples:
+        return {"temperature": 1.0, "samples": len(rows), "status": "INSUFFICIENT_SAMPLES"}
+    candidates = [0.80 + i * 0.01 for i in range(41)]
+    best_t, best_loss = 1.0, float("inf")
+    for temperature in candidates:
+        loss = 0.0
+        for probabilities, target in rows:
+            logits = {key: math.log(_clamp(value)) / temperature for key, value in probabilities.items()}
+            peak = max(logits.values())
+            denom = sum(math.exp(value - peak) for value in logits.values())
+            loss -= math.log(max(1e-12, math.exp(logits[target] - peak) / denom))
+        loss = loss / len(rows) + 0.08 * (math.log(temperature) ** 2) / (0.20 ** 2)
+        if loss < best_loss:
+            best_t, best_loss = temperature, loss
+    return {"temperature": round(best_t, 4), "samples": len(rows), "status": "REGULARIZED_FIT", "objective": round(best_loss, 6)}
+
+
+def _apply_multiclass_temperature(probabilities: dict, temperature: float) -> dict:
+    if not probabilities:
+        return probabilities
+    temperature = max(0.5, min(2.0, float(temperature)))
+    logits = {key: math.log(_clamp(value)) / temperature for key, value in probabilities.items()}
+    peak = max(logits.values())
+    weights = {key: math.exp(value - peak) for key, value in logits.items()}
+    denominator = sum(weights.values())
+    return {key: value / denominator for key, value in weights.items()}
 
 
 def _outcome(result: str | None) -> float | None:
