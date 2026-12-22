@@ -1,0 +1,52 @@
+{
+  "canonical_id": "NBA-0213",
+  "event_id": "729045",
+  "sport": "NBA",
+  "model_version": "nba-rolling-elo-score-v2",
+  "model_status": "CANDIDATE",
+  "source_url": "https://nba.titan007.com/analysis/729045.htm",
+  "market_lines": {
+    "home_spread": -1.5,
+    "total_line": 218.5
+  },
+  "monte_carlo": {
+    "method": "Exact reproduction of NBA/model.py random.Random(seed) loop using the fitted forecast means, residual sigmas, and rho=0.12",
+    "iterations": 50000,
+    "seed": 20261223,
+    "correlation_rho": 0.12,
+    "parameters": {
+      "home_margin_mean": 2.51,
+      "total_mean": 224.03,
+      "margin_sigma": 13.392016927487504,
+      "total_sigma": 15.939491474810758
+    },
+    "empirical_probabilities": {
+      "home_win": 0.5753,
+      "away_win": 0.4247,
+      "home_cover_minus_1_5": 0.5317,
+      "away_cover_plus_1_5": 0.4683,
+      "over_218_5": 0.63502,
+      "under_218_5": 0.36498
+    },
+    "empirical_mean_scores": {
+      "home": 113.28399130574233,
+      "away": 110.75029230485278,
+      "total": 224.03428361059696,
+      "home_margin": 2.5336990008899534
+    }
+  },
+  "model_entrypoint_probabilities": {
+    "home_win": 0.5742475089381635,
+    "away_win": 0.42575249106183655,
+    "home_cover_minus_1_5": 0.5299688252077932,
+    "away_cover_plus_1_5": 0.4700311747922068,
+    "over_218_5": 0.6356712917275625,
+    "under_218_5": 0.36432870827243746,
+    "note": "The current NBA entrypoint reports analytic normal-marginal market probabilities while Monte Carlo reports scoreline means. The empirical frequencies above are separately calculated from the exact seeded simulation loop, not copied from analytic outputs."
+  },
+  "missing_data": [
+    "Titan007 1X2 odds subpage was not readable in the capture; moneyline opening/current prices are not reported."
+  ],
+  "market_context": "Opening consensus home handicap -2.5, current consensus -1.5; opening total median 217.5, current total median 218.5. 11 company rows preserved in immutable match record.",
+  "archive_record": "historical_archive/predictions/NBA/records/NBA-0213.json"
+}
