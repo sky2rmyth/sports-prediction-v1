@@ -1,0 +1,60 @@
+{
+  "canonical_id": "NBA-0212",
+  "event_id": "728452",
+  "sport": "NBA",
+  "model_version": "nba-rolling-elo-score-v2",
+  "model_status": "CANDIDATE",
+  "source_url": "https://nba.titan007.com/analysis/728452.htm",
+  "source_captured_at": "2026-12-22T20:00:15+08:00",
+  "teams": {
+    "home": "华盛顿奇才",
+    "away": "多伦多猛龙"
+  },
+  "market_inputs": {
+    "home_spread": -1.5,
+    "total_line": 221
+  },
+  "monte_carlo": {
+    "method": "Same correlated margin-total Monte Carlo distribution used by NBA/model.py; empirical settlement frequencies recomputed over the seeded draws.",
+    "iterations": 50000,
+    "seed": 20261222,
+    "correlation_rho": 0.12,
+    "model_parameters": {
+      "home_margin_mean": -4.44,
+      "total_mean": 223.59,
+      "margin_sd": 13.392016927487504,
+      "total_sd": 15.939491474810758
+    },
+    "empirical_probabilities": {
+      "home_win": 0.37238,
+      "away_win": 0.62762,
+      "home_cover_minus_1_5": 0.33116,
+      "away_cover_plus_1_5": 0.66884,
+      "over_221": 0.56464,
+      "under_221": 0.43536
+    },
+    "simulated_mean_scores": {
+      "home": 109.5845401010062,
+      "away": 113.98905548561048,
+      "total": 223.57359558661648,
+      "margin_home_minus_away": -4.4045153846041964
+    }
+  },
+  "engine_output_probabilities": {
+    "home_win": 0.3701265359084729,
+    "away_win": 0.6298734640915271,
+    "home_cover_minus_1_5": 0.3286929267092509,
+    "away_cover_plus_1_5": 0.6713070732907491,
+    "over_221": 0.5646115946569501,
+    "under_221": 0.4353884053430499,
+    "note": "The current NBA model entrypoint reports analytic normal-marginal probabilities; the empirical Monte Carlo frequencies above are separately computed from the same seeded correlated draws and are provided to meet the simulation-frequency audit requirement."
+  },
+  "limitations": [
+    "NBA model remains CANDIDATE, not production-validated.",
+    "NBA market calibration has only 14 samples per market, below the 30-sample minimum; identity temperature applied.",
+    "NBA walk-forward backtest covers 12,155 out-of-sample games, but historical spread and total market lines were not evaluated.",
+    "Moneyline odds were not available in the captured analysis-page odds table and were not fabricated.",
+    "Official injury report had Tre Johnson, Will Riley, and Jakob Poeltl listed questionable at capture."
+  ],
+  "archive_record": "historical_archive/predictions/NBA/records/NBA-0212.json"
+}
