@@ -70,7 +70,8 @@ def main():
         raise AssertionError("football primary 1X2 probabilities are not calibrated probabilities")
     if fr["simulation"]["iterations"] != 2000 or fr["probabilities"] != fr2["probabilities"]:
         raise AssertionError("football simulation is not deterministic or did not run")
-    checks["FOOTBALL"] = {"trained_games": football.trained_games, "simulation_iterations": 2000, "calibrated_probabilities_active": True,\n                             "market_calibration": fr["market_calibration"]}
+    checks["FOOTBALL"] = {"trained_games": football.trained_games, "simulation_iterations": 2000, "calibrated_probabilities_active": True,
+                             "market_calibration": fr["market_calibration"]}
 
     print(json.dumps({"status": "PASS", "checks": checks}, ensure_ascii=False, indent=2))
 
