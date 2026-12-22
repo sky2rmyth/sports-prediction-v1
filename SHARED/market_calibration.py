@@ -88,9 +88,10 @@ def _outcome(result: str | None) -> float | None:
 
 def build_calibration(samples: Iterable[dict]) -> dict:
     rows: dict[str, dict[str, list[tuple[float, float]]]] = {
-        sport: {market: [] for market in MARKETS}
+        sport: {market: [] for market in MARKETS + ("winner",)}
         for sport in ("NBA", "CBA", "FOOTBALL")
     }
+    football_1x2: list[tuple[dict, str]] = []
     seen = set()
     for sample in samples:
         sport = sample.get("sport")
@@ -100,6 +101,33 @@ def build_calibration(samples: Iterable[dict]) -> dict:
         seen.add(cid)
         pred = sample.get("prediction", {})
         settled = sample.get("settlement", {})
+        actual = sample.get("actual", {})
+
+        if sport in ("NBA", "CBA"):
+            winner_probability = pred.get("winner_probability")
+            winner_side = pred.get("winner")
+            actual_winner = actual.get("winner")
+            if winner_probability is not None and winner_side in ("HOME", "AWAY") and actual_winner in ("HOME", "AWAY"):
+                p = float(winner_probability)
+                if 0.0 < p < 1.0:
+                    rows[sport]["winner"].append((p, float(winner_side == actual_winner)))
+
+        if sport == "FOOTBALL":
+            probabilities = pred.get("probabilities")
+            actual_winner = actual.get("winner")
+            target_map = {"HOME": "home_win", "HOME_WIN": "home_win",
+                          "DRAW": "draw", "draw": "draw",
+                          "AWAY": "away_win", "AWAY_WIN": "away_win"}
+            target = target_map.get(actual_winner)
+            if isinstance(probabilities, dict) and target in probabilities:
+                vector = {key: float(probabilities[key])
+                          for key in ("home_win", "draw", "away_win")
+                          if key in probabilities}
+                if len(vector) == 3 and all(0.0 < value < 1.0 for value in vector.values()):
+                    total = sum(vector.values())
+                    if 0.999 <= total <= 1.001:
+                        football_1x2.append((vector, target))
+
         for market, prob_key, result_key in (
             ("handicap", "handicap_probability", "handicap_result"),
             ("total", "total_probability", "total_result"),
@@ -116,17 +144,20 @@ def build_calibration(samples: Iterable[dict]) -> dict:
         sports[sport] = {market: _fit_temperature(data)
                           for market, data in markets.items()}
     return {
-        "schema_version": 1,
-        "method": "regularized_binary_temperature_scaling",
+        "schema_version": 2,
+        "method": "regularized_temperature_scaling_with_multiclass_1x2",
         "source": "deduplicated_verified_prediction_archives",
         "sample_count": len(seen),
         "sports": sports,
+        "football_1x2": _fit_multiclass_temperature(football_1x2),
         "guardrails": {
+            "minimum_samples_per_market": MIN_CALIBRATION_SAMPLES,
             "temperature_range": [0.80, 1.20],
             "prior_center": 1.0,
             "pushes_excluded": True,
             "half_wins_count_as_positive": True,
             "applies_to_future_predictions_only": True,
+            "incomplete_football_1x2_vectors_excluded": True,
             "not_a_claim_of_out_of_sample_performance_gain": True
         }
     }
