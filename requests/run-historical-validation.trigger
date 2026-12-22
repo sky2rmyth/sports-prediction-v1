@@ -1,1 +1,1 @@
-Run the independent NBA, CBA, and football chronological historical validation workflow. Triggered 2026-12-22.
+rerun-after-smoke-test-fix-2026-12-22
