@@ -119,23 +119,18 @@ def test_nba_elo_factor_changes_margin_projection():
     assert after > before
 
 
-def test_cba_market_probabilities_are_empirical_monte_carlo_frequencies():
+def test_cba_market_probabilities_are_analytic_and_seed_independent():
     model = CBAPregameModel().fit(basketball_games())
     a = model.predict("A", "B", home_spread=-2.5, total_line=205.5,
                       simulations=3000, seed=11)
     b = model.predict("A", "B", home_spread=-2.5, total_line=205.5,
                       simulations=3000, seed=22)
     assert a["simulation"]["iterations"] == 3000
-    assert a["simulation"]["method"] == "monte_carlo_empirical_market_frequencies"
-    assert a["markets"]["home_handicap"]["home_cover"] == (
-        a["simulation"]["counts"]["home_cover"] / 3000
-    )
-    assert a["markets"]["total"]["over"] == (
-        a["simulation"]["counts"]["over"] / 3000
-    )
-    assert a["probabilities"]["home_win"] == (
+    assert a["simulation"]["method"] == "monte_carlo_scoreline_with_analytic_market_probabilities"
+    assert a["markets"] == b["markets"]
+    assert a["probabilities"] == b["probabilities"]
+    assert a["simulation"]["monte_carlo_empirical"]["home_win"] == (
         a["simulation"]["counts"]["home_win"] / 3000
     )
     assert a["simulation"]["seed"] == 11
     assert b["simulation"]["seed"] == 22
-    assert a["markets"] != b["markets"]
