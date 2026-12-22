@@ -281,7 +281,7 @@
     "probabilities": {
       "away_win": 0.42800000000000005,
       "home_win": 0.572,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -391,12 +391,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 110.0,
-      "away_score": 120.0,
-      "total": 230.0,
+      "home_score": 110,
+      "away_score": 120,
+      "total": 230,
       "winner": "AWAY"
     },
     "settlement": {
@@ -405,7 +405,19 @@
       "total_result": "full_loss"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0205",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "胜负、让分、大小分全错。雷霆赢10分；主队受让+1.5仍输盘；实际总分230高于224.5。预测均值113.34-111.02，总分224.36，低估5.64分，同时把主客分差方向判反。",
+      "error_taxonomy": [
+        "WINNER_MISCLASSIFICATION",
+        "MARGIN_DIRECTION_ERROR",
+        "TOTAL_UNDERPROJECTION"
+      ],
+      "evidence": "赛前伤停页面对老鹰伤停列表与NBA官方报告存在冲突，原始记录已标记 PARTIAL_MODEL_INPUT。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "revisions": [
     {
@@ -759,7 +771,7 @@
         "probabilities": {
           "away_win": 0.42800000000000005,
           "home_win": 0.572,
-          "tie": 0.0
+          "tie": 0
         },
         "projected_away_score": 111.02,
         "projected_home_margin": 2.32,
