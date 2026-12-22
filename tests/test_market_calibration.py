@@ -137,3 +137,31 @@ def test_build_calibration_does_not_invent_missing_football_class_probabilities(
     artifact = build_calibration(samples)
     assert artifact["football_1x2"]["samples"] == 0
     assert artifact["football_1x2"]["status"] == "INSUFFICIENT_SAMPLES"
+
+
+def test_build_calibration_fits_winner_and_multiclass_only_after_minimum_sample_count():
+    samples = []
+    for i in range(30):
+        samples.append({
+            "canonical_id": f"NBA-{i:04d}", "sport": "NBA",
+            "prediction": {"winner": "HOME", "winner_probability": 0.70,
+                           "handicap_probability": 0.60, "total_probability": 0.55},
+            "actual": {"winner": "HOME" if i < 21 else "AWAY"},
+            "settlement": {"handicap_result": "full_win" if i < 18 else "full_loss",
+                           "total_result": "full_win" if i < 15 else "full_loss"},
+        })
+    for i in range(30):
+        samples.append({
+            "canonical_id": f"FOOTBALL-{i:04d}", "sport": "FOOTBALL",
+            "prediction": {"probabilities": {
+                "home_win": 0.55, "draw": 0.25, "away_win": 0.20
+            }, "handicap_probability": 0.60, "total_probability": 0.55},
+            "actual": {"winner": "HOME" if i < 16 else "AWAY"},
+            "settlement": {"handicap_result": "full_win" if i < 18 else "full_loss",
+                           "total_result": "full_win" if i < 15 else "full_loss"},
+        })
+    artifact = build_calibration(samples)
+    assert artifact["sports"]["NBA"]["winner"]["samples"] == 30
+    assert artifact["sports"]["NBA"]["winner"]["status"] == "REGULARIZED_FIT"
+    assert artifact["football_1x2"]["samples"] == 30
+    assert artifact["football_1x2"]["status"] == "REGULARIZED_FIT"
