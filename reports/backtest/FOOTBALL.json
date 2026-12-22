@@ -17,10 +17,10 @@
   "probability_method": "exact_poisson_score_matrix",
   "model_metrics": {
     "games": 27070,
-    "accuracy": 0.48777244181751017,
-    "multiclass_brier": 0.6187913434997018,
-    "multiclass_log_loss": 1.03095127265887,
-    "expected_calibration_error_10_bins": 0.026864526380095465,
+    "accuracy": 0.4892870336165497,
+    "multiclass_brier": 0.61858940624895,
+    "multiclass_log_loss": 1.030527407211501,
+    "expected_calibration_error_10_bins": 0.03598419636437831,
     "score_mae_per_team": 0.9060062246028777
   },
   "fixed_training_prior_baseline": {
@@ -37,23 +37,25 @@
     "ewma_alpha": 0.08,
     "home_advantage_log": 0.04,
     "dc_rho": -0.03,
-    "probability_temperature": 0.85
+    "probability_temperature": 0.9
   },
   "final_model_games": 90046,
   "final_model_path": "artifacts/FOOTBALL/model.pkl",
   "inner_temporal_tuning": {
-    "method": "inner chronological holdout; 27 parameter combinations; temperature calibration on same validation fold",
+    "method": "nested chronological tuning: 56% fit, 7% parameter selection, 7% independent temperature calibration, final 30% reserved for outer walk-forward",
     "training_games": 50409,
-    "validation_games": 12567,
+    "parameter_selection_games": 6252,
+    "calibration_games": 6315,
     "candidate_count": 27,
-    "best_uncalibrated_log_loss": 1.0563936487000496,
-    "best_calibrated_log_loss": 1.0558583693006929,
-    "temperature": 0.85,
+    "best_parameter_selection_log_loss": 1.0552780593957947,
+    "calibration_log_loss_before": 1.058379170465893,
+    "calibration_log_loss_after": 1.0579550784119924,
+    "temperature": 0.9,
     "parameters": {
       "ewma_alpha": 0.08,
       "home_advantage_log": 0.04,
       "dc_rho": -0.03,
-      "probability_temperature": 0.85
+      "probability_temperature": 0.9
     }
   }
-}\n
+}
