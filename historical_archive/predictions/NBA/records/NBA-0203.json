@@ -282,7 +282,7 @@
     "probabilities": {
       "away_win": 0.26282000000000005,
       "home_win": 0.73718,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -374,12 +374,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 119.0,
-      "away_score": 107.0,
-      "total": 226.0,
+      "home_score": 119,
+      "away_score": 107,
+      "total": 226,
       "winner": "HOME"
     },
     "settlement": {
@@ -388,7 +388,17 @@
       "total_result": "full_win"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0203",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "三个市场方向均正确。热火赢12分，国王+13.5覆盖；总分226，小于233.5。大小分预测正确但概率仍需长期校准。",
+      "error_taxonomy": [
+        "CORRECT_DIRECTION"
+      ],
+      "evidence": "该场保存了市场线及概率，但未保存预测均值，无法做逐队得分误差拆分。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "simulation": {
     "iterations": 50000,
