@@ -230,7 +230,7 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             raw_home_win = float(probabilities["home_win"])
             selected_side = "HOME" if raw_home_win >= 0.5 else "AWAY"
             winner_temp = _market_temperature(calibration, sport, "winner")
-            probabilities["raw_home_win"] = raw_home_win
+            result["probabilities_raw_market_calibration"] = dict(probabilities)
             probabilities["home_win"] = _calibrate_selected_binary(raw_home_win, selected_side, winner_temp)
             probabilities["away_win"] = 1.0 - probabilities["home_win"]
             applied["winner"] = winner_temp
