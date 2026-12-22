@@ -18,6 +18,6 @@ def main():
         simulations=a.simulations,model_kwargs=selected["parameters"])
     report["inner_temporal_tuning"]=selected
     from pathlib import Path
-    Path(a.report).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    Path(a.report).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
