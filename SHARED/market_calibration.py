@@ -1,7 +1,8 @@
-"""Conservative, sport-isolated calibration for handicap and totals markets.
+"""Conservative, sport-isolated calibration for winner, handicap and totals markets.
 
 Calibration is fitted only from archived pregame probabilities and verified settlements.
-It is deliberately regularized because early per-sport samples are small.
+Every sport/market needs at least 30 unique samples; otherwise temperature remains 1.0.
+Football 1X2 calibration requires the full home/draw/away probability vector.
 """
 from __future__ import annotations
 
@@ -293,7 +294,7 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
 
 def main() -> None:
     import argparse
-    parser = argparse.ArgumentParser(description="Fit sport-isolated handicap/total calibration")
+    parser = argparse.ArgumentParser(description="Fit sport-isolated winner, handicap and totals calibration")
     parser.add_argument("--reports", type=Path, default=ROOT / "reports")
     parser.add_argument("--output", type=Path, default=DEFAULT_ARTIFACT)
     args = parser.parse_args()
