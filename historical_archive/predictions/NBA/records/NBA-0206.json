@@ -295,7 +295,7 @@
     "probabilities": {
       "away_win": 0.58874,
       "home_win": 0.41126,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -439,12 +439,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 96.0,
-      "away_score": 109.0,
-      "total": 205.0,
+      "home_score": 96,
+      "away_score": 109,
+      "total": 205,
       "winner": "AWAY"
     },
     "settlement": {
@@ -453,7 +453,18 @@
       "total_result": "full_loss"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0206",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "马刺胜负方向正确，但鹈鹕受让+10.5未覆盖；实际总分205，低于225.5，模型大球错误。",
+      "error_taxonomy": [
+        "HANDICAP_MARGIN_OVERPROJECTION",
+        "TOTAL_OVERPROBABILITY_ERROR"
+      ],
+      "evidence": "存档未保留该场模拟均值，不能量化双方得分预测误差。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "simulation": {
     "iterations": 50000,
