@@ -1,0 +1,40 @@
+{
+  "canonical_id": "NBA-0214",
+  "event_id": "729046",
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "model_status": "CANDIDATE",
+  "source_report": "reports/predictions/NBA-0214-729046.json",
+  "simulation": {
+    "iterations": 50000,
+    "seed": 20261223,
+    "method": "exact_reproduction_of_NBA_model.py_monte_carlo_scoreline_loop",
+    "parameters": {
+      "margin_mean": -2.56,
+      "total_mean": 232.23,
+      "margin_sd": 13.392016927487504,
+      "total_sd": 15.939491474810758,
+      "rho": 0.12
+    },
+    "empirical_probabilities": {
+      "home_win": 0.42674,
+      "away_win": 0.57326,
+      "home_cover_minus_3_5": 0.329,
+      "away_cover_plus_3_5": 0.671,
+      "over_227_5": 0.6159,
+      "under_227_5": 0.3841
+    },
+    "mean_scores": {
+      "home": 114.84899130574362,
+      "away": 117.38529230485229,
+      "total": 232.23428361059533,
+      "home_margin": -2.536300999110054
+    }
+  },
+  "notes": [
+    "The model runner executes 50,000 Monte Carlo scoreline draws; its standard report exposes simulated mean scores but uses analytic normal marginals for probability fields.",
+    "This audit replays the exact seeded random.Random(seed) loop in NBA/model.py using the runner's returned means, residual standard deviations and rho=0.12, then counts win, spread-cover and total events.",
+    "Monte Carlo frequencies are empirical estimates; not a guarantee of calibrated real-world accuracy.",
+    "Titan007 moneyline odds could not be read; winner probabilities are model/simulation only."
+  ]
+}
