@@ -1,7 +1,8 @@
-"""Conservative, sport-isolated calibration for handicap and totals markets.
+"""Conservative, sport-isolated calibration for winner, handicap and totals markets.
 
 Calibration is fitted only from archived pregame probabilities and verified settlements.
-It is deliberately regularized because early per-sport samples are small.
+Every sport/market needs at least 30 unique samples; otherwise temperature remains 1.0.
+Football 1X2 calibration requires the full home/draw/away probability vector.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from typing import Iterable
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACT = ROOT / "artifacts" / "market_calibration.json"
 MARKETS = ("handicap", "total")
+MIN_CALIBRATION_SAMPLES = 30
 
 
 def _clamp(p: float) -> float:
@@ -26,7 +28,7 @@ def apply_temperature(probability: float, temperature: float) -> float:
     return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, logit))))
 
 
-def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = 5) -> dict:
+def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = MIN_CALIBRATION_SAMPLES) -> dict:
     if len(rows) < min_samples:
         return {"temperature": 1.0, "samples": len(rows), "status": "INSUFFICIENT_SAMPLES"}
     # Grid search over a narrow range plus a prior toward no adjustment.
@@ -46,6 +48,37 @@ def _fit_temperature(rows: list[tuple[float, float]], min_samples: int = 5) -> d
             "status": "REGULARIZED_FIT", "objective": round(best_loss, 6)}
 
 
+
+
+def _fit_multiclass_temperature(rows: list[tuple[dict, str]], min_samples: int = MIN_CALIBRATION_SAMPLES) -> dict:
+    if len(rows) < min_samples:
+        return {"temperature": 1.0, "samples": len(rows), "status": "INSUFFICIENT_SAMPLES"}
+    candidates = [0.80 + i * 0.01 for i in range(41)]
+    best_t, best_loss = 1.0, float("inf")
+    for temperature in candidates:
+        loss = 0.0
+        for probabilities, target in rows:
+            logits = {key: math.log(_clamp(value)) / temperature for key, value in probabilities.items()}
+            peak = max(logits.values())
+            denom = sum(math.exp(value - peak) for value in logits.values())
+            loss -= math.log(max(1e-12, math.exp(logits[target] - peak) / denom))
+        loss = loss / len(rows) + 0.08 * (math.log(temperature) ** 2) / (0.20 ** 2)
+        if loss < best_loss:
+            best_t, best_loss = temperature, loss
+    return {"temperature": round(best_t, 4), "samples": len(rows), "status": "REGULARIZED_FIT", "objective": round(best_loss, 6)}
+
+
+def _apply_multiclass_temperature(probabilities: dict, temperature: float) -> dict:
+    if not probabilities:
+        return probabilities
+    temperature = max(0.5, min(2.0, float(temperature)))
+    logits = {key: math.log(_clamp(value)) / temperature for key, value in probabilities.items()}
+    peak = max(logits.values())
+    weights = {key: math.exp(value - peak) for key, value in logits.items()}
+    denominator = sum(weights.values())
+    return {key: value / denominator for key, value in weights.items()}
+
+
 def _outcome(result: str | None) -> float | None:
     if result in ("full_win", "half_win"):
         return 1.0
@@ -56,9 +89,10 @@ def _outcome(result: str | None) -> float | None:
 
 def build_calibration(samples: Iterable[dict]) -> dict:
     rows: dict[str, dict[str, list[tuple[float, float]]]] = {
-        sport: {market: [] for market in MARKETS}
+        sport: {market: [] for market in MARKETS + ("winner",)}
         for sport in ("NBA", "CBA", "FOOTBALL")
     }
+    football_1x2: list[tuple[dict, str]] = []
     seen = set()
     for sample in samples:
         sport = sample.get("sport")
@@ -68,6 +102,33 @@ def build_calibration(samples: Iterable[dict]) -> dict:
         seen.add(cid)
         pred = sample.get("prediction", {})
         settled = sample.get("settlement", {})
+        actual = sample.get("actual", {})
+
+        if sport in ("NBA", "CBA"):
+            winner_probability = pred.get("winner_probability")
+            winner_side = pred.get("winner")
+            actual_winner = actual.get("winner")
+            if winner_probability is not None and winner_side in ("HOME", "AWAY") and actual_winner in ("HOME", "AWAY"):
+                p = float(winner_probability)
+                if 0.0 < p < 1.0:
+                    rows[sport]["winner"].append((p, float(winner_side == actual_winner)))
+
+        if sport == "FOOTBALL":
+            probabilities = pred.get("probabilities")
+            actual_winner = actual.get("winner")
+            target_map = {"HOME": "home_win", "HOME_WIN": "home_win",
+                          "DRAW": "draw", "draw": "draw",
+                          "AWAY": "away_win", "AWAY_WIN": "away_win"}
+            target = target_map.get(actual_winner)
+            if isinstance(probabilities, dict) and target in probabilities:
+                vector = {key: float(probabilities[key])
+                          for key in ("home_win", "draw", "away_win")
+                          if key in probabilities}
+                if len(vector) == 3 and all(0.0 < value < 1.0 for value in vector.values()):
+                    total = sum(vector.values())
+                    if 0.999 <= total <= 1.001:
+                        football_1x2.append((vector, target))
+
         for market, prob_key, result_key in (
             ("handicap", "handicap_probability", "handicap_result"),
             ("total", "total_probability", "total_result"),
@@ -84,17 +145,20 @@ def build_calibration(samples: Iterable[dict]) -> dict:
         sports[sport] = {market: _fit_temperature(data)
                           for market, data in markets.items()}
     return {
-        "schema_version": 1,
-        "method": "regularized_binary_temperature_scaling",
+        "schema_version": 2,
+        "method": "regularized_temperature_scaling_with_multiclass_1x2",
         "source": "deduplicated_verified_prediction_archives",
         "sample_count": len(seen),
         "sports": sports,
+        "football_1x2": _fit_multiclass_temperature(football_1x2),
         "guardrails": {
+            "minimum_samples_per_market": MIN_CALIBRATION_SAMPLES,
             "temperature_range": [0.80, 1.20],
             "prior_center": 1.0,
             "pushes_excluded": True,
             "half_wins_count_as_positive": True,
             "applies_to_future_predictions_only": True,
+            "incomplete_football_1x2_vectors_excluded": True,
             "not_a_claim_of_out_of_sample_performance_gain": True
         }
     }
@@ -116,14 +180,16 @@ def load_calibration(path: Path = DEFAULT_ARTIFACT) -> dict:
     if not path.is_file():
         return {"schema_version": 1, "sports": {}}
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != 1:
+    if payload.get("schema_version") not in (1, 2):
         raise ValueError("unsupported market calibration schema")
     return payload
 
 
 def _market_temperature(calibration: dict, sport: str, market: str) -> float:
-    return float(calibration.get("sports", {}).get(sport, {}).get(market, {})
-                 .get("temperature", 1.0))
+    entry = calibration.get("sports", {}).get(sport, {}).get(market, {})
+    if int(entry.get("samples", 0)) < MIN_CALIBRATION_SAMPLES:
+        return 1.0
+    return float(entry.get("temperature", 1.0))
 
 
 def _calibrate_selected_binary(home_probability: float, selected_side: str,
@@ -160,6 +226,15 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
     markets = result.get("markets", {})
     applied = {}
     if sport in ("NBA", "CBA"):
+        probabilities = result.get("probabilities", {})
+        if "home_win" in probabilities and "away_win" in probabilities:
+            raw_home_win = float(probabilities["home_win"])
+            selected_side = "HOME" if raw_home_win >= 0.5 else "AWAY"
+            winner_temp = _market_temperature(calibration, sport, "winner")
+            result["probabilities_raw_market_calibration"] = dict(probabilities)
+            probabilities["home_win"] = _calibrate_selected_binary(raw_home_win, selected_side, winner_temp)
+            probabilities["away_win"] = 1.0 - probabilities["home_win"]
+            applied["winner"] = winner_temp
         handicap = markets.get("home_handicap")
         if handicap is not None:
             raw = float(handicap["home_cover"])
@@ -181,6 +256,14 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             total["under"] = 1.0-total["over"]
             applied["total"] = temp
     elif sport == "FOOTBALL":
+        probabilities = result.get("probabilities", {})
+        one_x_two_entry = calibration.get("football_1x2", {})
+        one_x_two_temp = (float(one_x_two_entry.get("temperature", 1.0))
+                          if int(one_x_two_entry.get("samples", 0)) >= MIN_CALIBRATION_SAMPLES else 1.0)
+        if all(key in probabilities for key in ("home_win", "draw", "away_win")):
+            result["probabilities_raw_market_calibration"] = dict(probabilities)
+            result["probabilities"] = _apply_multiclass_temperature(probabilities, one_x_two_temp)
+            applied["1x2"] = one_x_two_temp
         ah = markets.get("asian_handicap_home")
         if ah is not None:
             home_mass = ah.get("full_win", 0.0) + ah.get("half_win", 0.0)
@@ -202,6 +285,8 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         "artifact": str(calibration_path),
         "temperatures": applied,
         "sample_count": calibration.get("sample_count", 0),
+        "minimum_samples_per_market": MIN_CALIBRATION_SAMPLES,
+        "insufficient_sample_policy": "identity_temperature_no_adjustment",
         "method": calibration.get("method", "identity_fallback"),
     }
     return result
@@ -209,7 +294,7 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
 
 def main() -> None:
     import argparse
-    parser = argparse.ArgumentParser(description="Fit sport-isolated handicap/total calibration")
+    parser = argparse.ArgumentParser(description="Fit sport-isolated winner, handicap and totals calibration")
     parser.add_argument("--reports", type=Path, default=ROOT / "reports")
     parser.add_argument("--output", type=Path, default=DEFAULT_ARTIFACT)
     args = parser.parse_args()

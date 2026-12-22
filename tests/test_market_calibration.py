@@ -25,10 +25,10 @@ def test_regularized_calibration_is_sport_and_market_isolated():
 
 def test_basketball_market_calibration_changes_only_market_probabilities(tmp_path):
     artifact = {
-        "schema_version": 1, "sample_count": 10, "method": "test",
+        "schema_version": 2, "sample_count": 40, "method": "test",
         "sports": {"NBA": {
-            "handicap": {"temperature": 1.2},
-            "total": {"temperature": 0.9},
+            "handicap": {"temperature": 1.2, "samples": 40},
+            "total": {"temperature": 0.9, "samples": 40},
         }},
     }
     path = tmp_path / "calibration.json"
@@ -53,10 +53,10 @@ def test_football_asian_bucket_calibration_preserves_push_and_probability_mass(t
     import json
     path = tmp_path / "calibration.json"
     path.write_text(json.dumps({
-        "schema_version": 1, "sample_count": 9, "method": "test",
+        "schema_version": 2, "sample_count": 40, "method": "test",
         "sports": {"FOOTBALL": {
-            "handicap": {"temperature": 1.1},
-            "total": {"temperature": 0.9},
+            "handicap": {"temperature": 1.1, "samples": 40},
+            "total": {"temperature": 0.9, "samples": 40},
         }},
     }), encoding="utf-8")
     result = {
@@ -78,3 +78,90 @@ def test_football_asian_bucket_calibration_preserves_push_and_probability_mass(t
         )) - 1.0) < 1e-12
         assert market["push"] == 0.10
     assert result["market_calibration"]["status"] == "APPLIED"
+
+
+
+def test_small_samples_are_not_allowed_to_change_live_probabilities(tmp_path):
+    import json
+    path = tmp_path / "small.json"
+    path.write_text(json.dumps({
+        "schema_version": 2, "sample_count": 12, "method": "test",
+        "sports": {"NBA": {
+            "winner": {"temperature": 1.2, "samples": 7},
+            "handicap": {"temperature": 1.2, "samples": 7},
+            "total": {"temperature": 1.2, "samples": 7},
+        }},
+    }), encoding="utf-8")
+    result = {
+        "sport": "NBA",
+        "probabilities": {"home_win": 0.70, "away_win": 0.30, "tie": 0.0},
+        "markets": {
+            "home_handicap": {"home_line": -4.5, "home_cover": 0.70, "away_cover": 0.30},
+            "total": {"line": 220.5, "over": 0.60, "under": 0.40},
+        },
+    }
+    apply_market_calibration(result, path)
+    assert result["probabilities"]["home_win"] == 0.70
+    assert abs(result["probabilities"]["home_win"] + result["probabilities"]["away_win"] - 1.0) < 1e-12
+    assert result["markets"]["home_handicap"]["home_cover"] == 0.70
+    assert result["markets"]["total"]["over"] == 0.60
+    assert result["market_calibration"]["minimum_samples_per_market"] == 30
+
+
+def test_football_multiclass_1x2_calibration_uses_full_vector_only(tmp_path):
+    import json
+    path = tmp_path / "football.json"
+    path.write_text(json.dumps({
+        "schema_version": 2, "sample_count": 40, "method": "test",
+        "sports": {"FOOTBALL": {}},
+        "football_1x2": {"temperature": 1.1, "samples": 40},
+    }), encoding="utf-8")
+    result = {
+        "sport": "FOOTBALL",
+        "probabilities": {"home_win": 0.50, "draw": 0.25, "away_win": 0.25},
+        "markets": {},
+    }
+    apply_market_calibration(result, path)
+    assert abs(sum(result["probabilities"].values()) - 1.0) < 1e-12
+    assert result["probabilities"]["home_win"] < 0.50
+    assert result["market_calibration"]["temperatures"]["1x2"] == 1.1
+
+
+def test_build_calibration_does_not_invent_missing_football_class_probabilities():
+    samples = [{
+        "canonical_id": "FOOTBALL-0001", "sport": "FOOTBALL",
+        "prediction": {"winner": "HOME_WIN", "winner_probability": 0.7},
+        "actual": {"winner": "HOME"},
+        "settlement": {"handicap_result": "full_win", "total_result": "full_loss"},
+    }]
+    artifact = build_calibration(samples)
+    assert artifact["football_1x2"]["samples"] == 0
+    assert artifact["football_1x2"]["status"] == "INSUFFICIENT_SAMPLES"
+
+
+def test_build_calibration_fits_winner_and_multiclass_only_after_minimum_sample_count():
+    samples = []
+    for i in range(30):
+        samples.append({
+            "canonical_id": f"NBA-{i:04d}", "sport": "NBA",
+            "prediction": {"winner": "HOME", "winner_probability": 0.70,
+                           "handicap_probability": 0.60, "total_probability": 0.55},
+            "actual": {"winner": "HOME" if i < 21 else "AWAY"},
+            "settlement": {"handicap_result": "full_win" if i < 18 else "full_loss",
+                           "total_result": "full_win" if i < 15 else "full_loss"},
+        })
+    for i in range(30):
+        samples.append({
+            "canonical_id": f"FOOTBALL-{i:04d}", "sport": "FOOTBALL",
+            "prediction": {"probabilities": {
+                "home_win": 0.55, "draw": 0.25, "away_win": 0.20
+            }, "handicap_probability": 0.60, "total_probability": 0.55},
+            "actual": {"winner": "HOME" if i < 16 else "AWAY"},
+            "settlement": {"handicap_result": "full_win" if i < 18 else "full_loss",
+                           "total_result": "full_win" if i < 15 else "full_loss"},
+        })
+    artifact = build_calibration(samples)
+    assert artifact["sports"]["NBA"]["winner"]["samples"] == 30
+    assert artifact["sports"]["NBA"]["winner"]["status"] == "REGULARIZED_FIT"
+    assert artifact["football_1x2"]["samples"] == 30
+    assert artifact["football_1x2"]["status"] == "REGULARIZED_FIT"

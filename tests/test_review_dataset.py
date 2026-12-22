@@ -99,3 +99,25 @@ def test_football_review_reads_signed_handicap_line_and_nested_current_page():
     assert sample["market_lines"]["total"] == 3.0
     assert sample["settlement"]["handicap_result"] == "full_loss"
     assert sample["settlement"]["total_result"] == "full_loss"
+
+
+def test_review_sample_preserves_full_football_1x2_probability_vector():
+    record = {
+        "canonical_id": "FOOTBALL-9000", "sport": "FOOTBALL",
+        "model": {"probabilities": {
+            "home_win": 0.45, "draw": 0.30, "away_win": 0.25
+        }},
+        "identity": {"home_team": "Home", "away_team": "Away"},
+        "decision": {
+            "1X2": "HOME_WIN", "1X2_probability": 0.45,
+            "asian_handicap": "HOME", "total_goals": "UNDER"
+        },
+        "markets": {"model": {
+            "asian_handicap_home": {"home_line": -0.25},
+            "total": {"line": 2.5}
+        }},
+    }
+    sample = build_one(record, {"home_score": 1, "away_score": 0})
+    assert sample["prediction"]["probabilities"] == {
+        "home_win": 0.45, "draw": 0.30, "away_win": 0.25
+    }

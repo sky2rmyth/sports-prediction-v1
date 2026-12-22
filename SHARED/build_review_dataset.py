@@ -220,6 +220,10 @@ def build_one(record: dict, result: dict) -> dict:
         handicap_prob = decision.get("handicap_probability") or decision.get("spread_probability") or spread_detail.get("home_cover_probability")
         total_prob = decision.get("total_probability") or total_detail.get("over_probability")
 
+    model_probabilities = record.get("model", {}).get("probabilities", {})
+    if not model_probabilities and isinstance(record.get("simulation"), dict):
+        model_probabilities = record["simulation"].get("probabilities", {})
+
     return {
         "canonical_id": record["canonical_id"], "sport": sport,
         "decision_at": record.get("decision_at") or record.get("captured_at"),
@@ -229,7 +233,8 @@ def build_one(record: dict, result: dict) -> dict:
         "prediction": {
             "winner": winner_pred, "winner_probability": winner_prob,
             "handicap": handicap_pred, "handicap_probability": handicap_prob,
-            "total": t_pred, "total_probability": total_prob
+            "total": t_pred, "total_probability": total_prob,
+            "probabilities": model_probabilities
         },
         "actual": {"home_score": hs, "away_score": aws, "total": total, "winner": actual_winner},
         "settlement": {
