@@ -290,7 +290,7 @@
     "probabilities": {
       "away_win": 0.3909,
       "home_win": 0.6091,
-      "tie": 0.0
+      "tie": 0
     },
     "trained_games": 40482,
     "uncertainty": {
@@ -382,12 +382,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 119.0,
-      "away_score": 115.0,
-      "total": 234.0,
+      "home_score": 119,
+      "away_score": 115,
+      "total": 234,
       "winner": "HOME"
     },
     "settlement": {
@@ -396,7 +396,17 @@
       "total_result": "full_win"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0204",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "三个市场方向均正确。骑士赢4分，爵士+7.5覆盖；总分234，小于237.5。小球概率50.06%，属于接近五五开的边缘命中，不应当作强信号。",
+      "error_taxonomy": [
+        "CORRECT_LOW_CONFIDENCE_DIRECTION"
+      ],
+      "evidence": "小球概率仅50.06%；存档未保留模拟均值。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "simulation": {
     "iterations": 50000,
