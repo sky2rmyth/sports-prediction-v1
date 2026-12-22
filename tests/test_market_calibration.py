@@ -102,6 +102,7 @@ def test_small_samples_are_not_allowed_to_change_live_probabilities(tmp_path):
     }
     apply_market_calibration(result, path)
     assert result["probabilities"]["home_win"] == 0.70
+    assert abs(result["probabilities"]["home_win"] + result["probabilities"]["away_win"] - 1.0) < 1e-12
     assert result["markets"]["home_handicap"]["home_cover"] == 0.70
     assert result["markets"]["total"]["over"] == 0.60
     assert result["market_calibration"]["minimum_samples_per_market"] == 30
