@@ -179,14 +179,16 @@ def load_calibration(path: Path = DEFAULT_ARTIFACT) -> dict:
     if not path.is_file():
         return {"schema_version": 1, "sports": {}}
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") != 1:
+    if payload.get("schema_version") not in (1, 2):
         raise ValueError("unsupported market calibration schema")
     return payload
 
 
 def _market_temperature(calibration: dict, sport: str, market: str) -> float:
-    return float(calibration.get("sports", {}).get(sport, {}).get(market, {})
-                 .get("temperature", 1.0))
+    entry = calibration.get("sports", {}).get(sport, {}).get(market, {})
+    if int(entry.get("samples", 0)) < MIN_CALIBRATION_SAMPLES:
+        return 1.0
+    return float(entry.get("temperature", 1.0))
 
 
 def _calibrate_selected_binary(home_probability: float, selected_side: str,
@@ -223,6 +225,15 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
     markets = result.get("markets", {})
     applied = {}
     if sport in ("NBA", "CBA"):
+        probabilities = result.get("probabilities", {})
+        if "home_win" in probabilities and "away_win" in probabilities:
+            raw_home_win = float(probabilities["home_win"])
+            selected_side = "HOME" if raw_home_win >= 0.5 else "AWAY"
+            winner_temp = _market_temperature(calibration, sport, "winner")
+            probabilities["raw_home_win"] = raw_home_win
+            probabilities["home_win"] = _calibrate_selected_binary(raw_home_win, selected_side, winner_temp)
+            probabilities["away_win"] = 1.0 - probabilities["home_win"]
+            applied["winner"] = winner_temp
         handicap = markets.get("home_handicap")
         if handicap is not None:
             raw = float(handicap["home_cover"])
@@ -244,6 +255,14 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             total["under"] = 1.0-total["over"]
             applied["total"] = temp
     elif sport == "FOOTBALL":
+        probabilities = result.get("probabilities", {})
+        one_x_two_entry = calibration.get("football_1x2", {})
+        one_x_two_temp = (float(one_x_two_entry.get("temperature", 1.0))
+                          if int(one_x_two_entry.get("samples", 0)) >= MIN_CALIBRATION_SAMPLES else 1.0)
+        if all(key in probabilities for key in ("home_win", "draw", "away_win")):
+            result["probabilities_raw_market_calibration"] = dict(probabilities)
+            result["probabilities"] = _apply_multiclass_temperature(probabilities, one_x_two_temp)
+            applied["1x2"] = one_x_two_temp
         ah = markets.get("asian_handicap_home")
         if ah is not None:
             home_mass = ah.get("full_win", 0.0) + ah.get("half_win", 0.0)
@@ -265,6 +284,8 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         "artifact": str(calibration_path),
         "temperatures": applied,
         "sample_count": calibration.get("sample_count", 0),
+        "minimum_samples_per_market": MIN_CALIBRATION_SAMPLES,
+        "insufficient_sample_policy": "identity_temperature_no_adjustment",
         "method": calibration.get("method", "identity_fallback"),
     }
     return result
