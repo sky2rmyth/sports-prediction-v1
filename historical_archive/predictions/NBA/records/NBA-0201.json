@@ -361,12 +361,12 @@
   },
   "post_match": {
     "status": "VERIFIED",
-    "review_date": "2026-12-20",
+    "review_date": "2026-12-22",
     "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
     "actual": {
-      "home_score": 108.0,
-      "away_score": 106.0,
-      "total": 214.0,
+      "home_score": 108,
+      "away_score": 106,
+      "total": 214,
       "winner": "HOME"
     },
     "settlement": {
@@ -375,7 +375,19 @@
       "total_result": "full_loss"
     },
     "review_sample": "reports/review_samples_2026-12-20.json#NBA-0201",
-    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
+    "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
+    "review": {
+      "summary": "火箭胜负方向错误；但火箭+7.5仍覆盖。总分214，低于223.5。预测均值111.93-115.71，总分高估13.65分。归档revision曾把主让-7.5写成主受让+7.5，与页面盘口方向冲突；本次按页面主让-7.5及顶层最终结算字段评估。",
+      "error_taxonomy": [
+        "WINNER_MISCLASSIFICATION",
+        "TOTAL_MEAN_OVERPROJECTION",
+        "HANDICAP_SIGN_REVISION_CONFLICT"
+      ],
+      "evidence": "revision 2026-12-20T13:28:57Z 的 home_line=+7.5，与 page market -7.5 冲突；顶层最终字段为 -7.5。",
+      "reviewed_against": "original pregame record and exact archived market line",
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "diagnostic only; no same-sample fitting and scoring"
+    }
   },
   "revisions": [
     {
@@ -722,7 +734,7 @@
         "probabilities": {
           "away_win": 0.6098399999999999,
           "home_win": 0.39016,
-          "tie": 0.0
+          "tie": 0
         },
         "projected_away_score": 115.71,
         "projected_home_margin": -3.78,
