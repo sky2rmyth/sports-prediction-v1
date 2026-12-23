@@ -172,3 +172,57 @@ def test_review_sample_requires_explicit_market_flag_and_timezone_verified_prega
     assert sample["market_calibration_eligibility"] == {
         "winner": True, "football_1x2": False, "handicap": True, "total": True
     }
+
+
+def test_review_sample_preserves_archived_monte_carlo_score_means_and_residuals():
+    record = {
+        "canonical_id": "NBA-9991",
+        "sport": "NBA",
+        "identity": {"home_team": "Home", "away_team": "Away"},
+        "decision": {
+            "winner": "HOME", "winner_probability": 0.61,
+            "handicap": "HOME", "handicap_probability": 0.55,
+            "total": "UNDER", "total_probability": 0.53,
+        },
+        "markets": {
+            "model": {
+                "home_handicap": {"home_line": -3.5},
+                "total": {"line": 220.5},
+            }
+        },
+        "simulation": {
+            "iterations": 50000,
+            "mean_home_score": 112.0,
+            "mean_away_score": 108.0,
+            "seed": 20261223,
+        },
+    }
+
+    sample = build_one(record, {"home_score": 105, "away_score": 102})
+
+    assert sample["prediction"]["score_projection"] == {
+        "home_score": 112.0,
+        "away_score": 108.0,
+        "total": 220.0,
+        "margin": 4.0,
+        "source": "simulation.mean_scores",
+    }
+    assert sample["score_error"] == {
+        "home": -7.0,
+        "away": -6.0,
+        "total": -13.0,
+        "margin": -1.0,
+    }
+
+
+def test_review_sample_keeps_score_projection_missing_when_archive_has_no_means():
+    record = {
+        "canonical_id": "CBA-9992",
+        "sport": "CBA",
+        "identity": {"home_team": "Home", "away_team": "Away"},
+        "decision": {"winner": "HOME"},
+        "markets": {},
+    }
+    sample = build_one(record, {"home_score": 90, "away_score": 88})
+    assert sample["prediction"]["score_projection"] is None
+    assert sample["score_error"] is None
