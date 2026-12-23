@@ -101,18 +101,36 @@ def build_calibration(samples: Iterable[dict]) -> dict:
         for sport in ("NBA", "CBA", "FOOTBALL")
     }
     football_1x2: list[tuple[dict, str]] = []
-    seen = set()
+    # Keep the latest reviewed version per canonical fixture. A later report
+    # may carry a corrected eligibility audit; duplicate reviews never count
+    # the same fixture twice.
+    latest_by_id = {}
     for sample in samples:
-        sport = sample.get("sport")
         cid = sample.get("canonical_id")
-        if sport not in rows or not cid or cid in seen:
+        if cid:
+            latest_by_id[cid] = sample
+
+    seen = set(latest_by_id)
+    excluded = 0
+    eligible_ids = set()
+    for cid, sample in latest_by_id.items():
+        sport = sample.get("sport")
+        if sport not in rows:
+            excluded += 1
             continue
-        seen.add(cid)
+        # Fail closed: historical or recovered forecasts without an explicit
+        # production eligibility flag and a timezone-verified pregame cutoff
+        # remain useful for error analysis, but cannot fit live calibrators.
+        if sample.get("production_calibration_eligible") is not True or sample.get("pregame_verified") is not True:
+            excluded += 1
+            continue
+        eligibility = sample.get("market_calibration_eligibility", {})
         pred = sample.get("prediction", {})
         settled = sample.get("settlement", {})
         actual = sample.get("actual", {})
+        sample_added = False
 
-        if sport in ("NBA", "CBA"):
+        if sport in ("NBA", "CBA") and eligibility.get("winner") is True:
             winner_probability = pred.get("winner_probability")
             winner_side = pred.get("winner")
             actual_winner = actual.get("winner")
@@ -120,8 +138,9 @@ def build_calibration(samples: Iterable[dict]) -> dict:
                 p = float(winner_probability)
                 if 0.0 < p < 1.0:
                     rows[sport]["winner"].append((p, float(winner_side == actual_winner)))
+                    sample_added = True
 
-        if sport == "FOOTBALL":
+        if sport == "FOOTBALL" and eligibility.get("football_1x2") is True:
             probabilities = pred.get("probabilities")
             actual_winner = actual.get("winner")
             target_map = {"HOME": "home_win", "HOME_WIN": "home_win",
@@ -136,11 +155,14 @@ def build_calibration(samples: Iterable[dict]) -> dict:
                     total = sum(vector.values())
                     if 0.999 <= total <= 1.001:
                         football_1x2.append((vector, target))
+                        sample_added = True
 
         for market, prob_key, result_key in (
             ("handicap", "handicap_probability", "handicap_result"),
             ("total", "total_probability", "total_result"),
         ):
+            if eligibility.get(market) is not True:
+                continue
             target = _outcome(settled.get(result_key))
             probability = pred.get(prob_key)
             if target is None or probability is None:
@@ -148,15 +170,29 @@ def build_calibration(samples: Iterable[dict]) -> dict:
             p = float(probability)
             if 0.0 < p < 1.0:
                 rows[sport][market].append((p, target))
+                sample_added = True
+        if sample_added:
+            eligible_ids.add(cid)
+        else:
+            excluded += 1
+
     sports = {}
     for sport, markets in rows.items():
         sports[sport] = {market: _fit_temperature(data)
                           for market, data in markets.items()}
+    eligible_counts = {
+        sport: {market: len(data) for market, data in markets.items()}
+        for sport, markets in rows.items()
+    }
+    eligible_counts["FOOTBALL"]["1x2"] = len(football_1x2)
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "method": "regularized_temperature_scaling_with_multiclass_1x2",
-        "source": "deduplicated_verified_prediction_archives",
+        "source": "explicitly_eligible_timezone_verified_pregame_predictions_and_verified_settlements",
         "sample_count": len(seen),
+        "eligible_fixture_count": len(eligible_ids),
+        "excluded_or_ineligible_fixture_count": excluded,
+        "eligible_samples_by_market": eligible_counts,
         "sports": sports,
         "football_1x2": _fit_multiclass_temperature(football_1x2),
         "guardrails": {
@@ -167,6 +203,9 @@ def build_calibration(samples: Iterable[dict]) -> dict:
             "half_wins_count_as_positive": True,
             "applies_to_future_predictions_only": True,
             "incomplete_football_1x2_vectors_excluded": True,
+            "explicit_production_eligibility_required": True,
+            "timezone_verified_pregame_cutoff_required": True,
+            "score_only_and_recovered_exploratory_samples_excluded": True,
             "not_a_claim_of_out_of_sample_performance_gain": True
         }
     }
@@ -188,7 +227,7 @@ def load_calibration(path: Path = DEFAULT_ARTIFACT) -> dict:
     if not path.is_file():
         return {"schema_version": 1, "sports": {}}
     payload = json.loads(path.read_text(encoding="utf-8"))
-    if payload.get("schema_version") not in (1, 2):
+    if payload.get("schema_version") not in (1, 2, 3):
         raise ValueError("unsupported market calibration schema")
     return payload
 
