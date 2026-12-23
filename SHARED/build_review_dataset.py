@@ -260,7 +260,7 @@ def build_one(record: dict, result: dict) -> dict:
         },
         "actual": {"home_score": hs, "away_score": aws, "total": total, "winner": actual_winner},
         "settlement": {
-            "winner_correct": bool(winner_correct),
+            "winner_correct": (None if winner_correct is None else bool(winner_correct)),
             "handicap_result": ah_result,
             "total_result": t_result
         },
