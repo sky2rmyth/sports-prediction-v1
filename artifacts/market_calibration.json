@@ -1,52 +1,72 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "method": "regularized_temperature_scaling_with_multiclass_1x2",
-  "source": "deduplicated_verified_prediction_archives",
-  "sample_count": 32,
+  "source": "explicitly_eligible_timezone_verified_pregame_predictions_and_verified_settlements",
+  "sample_count": 41,
+  "eligible_fixture_count": 0,
+  "excluded_or_ineligible_fixture_count": 41,
+  "eligible_samples_by_market": {
+    "NBA": {
+      "handicap": 0,
+      "total": 0,
+      "winner": 0
+    },
+    "CBA": {
+      "handicap": 0,
+      "total": 0,
+      "winner": 0
+    },
+    "FOOTBALL": {
+      "handicap": 0,
+      "total": 0,
+      "winner": 0,
+      "1x2": 0
+    }
+  },
   "sports": {
     "NBA": {
       "handicap": {
         "temperature": 1.0,
-        "samples": 10,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
         "temperature": 1.0,
-        "samples": 10,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "winner": {
         "temperature": 1.0,
-        "samples": 10,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       }
     },
     "CBA": {
       "handicap": {
         "temperature": 1.0,
-        "samples": 11,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
         "temperature": 1.0,
-        "samples": 11,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "winner": {
         "temperature": 1.0,
-        "samples": 11,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       }
     },
     "FOOTBALL": {
       "handicap": {
         "temperature": 1.0,
-        "samples": 10,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
         "temperature": 1.0,
-        "samples": 10,
+        "samples": 0,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "winner": {
@@ -58,7 +78,7 @@
   },
   "football_1x2": {
     "temperature": 1.0,
-    "samples": 11,
+    "samples": 0,
     "status": "INSUFFICIENT_SAMPLES"
   },
   "guardrails": {
@@ -72,6 +92,9 @@
     "half_wins_count_as_positive": true,
     "applies_to_future_predictions_only": true,
     "incomplete_football_1x2_vectors_excluded": true,
+    "explicit_production_eligibility_required": true,
+    "timezone_verified_pregame_cutoff_required": true,
+    "score_only_and_recovered_exploratory_samples_excluded": true,
     "not_a_claim_of_out_of_sample_performance_gain": true
   }
 }
