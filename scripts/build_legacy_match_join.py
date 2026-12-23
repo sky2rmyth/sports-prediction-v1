@@ -245,6 +245,10 @@ def extract(sport, path, line, ptr, d):
         value = d.get(key)
         if isinstance(value, (int, float)):
             market_recommendations.append({"market": "moneyline", "line": None, "selection": side, "probability": value, "decision": status})
+    for side, key in (("HOME", "home_cover_probability"), ("AWAY", "away_cover_probability")):
+        value = d.get(key)
+        if isinstance(value, (int, float)):
+            market_recommendations.append({"market": "spread", "line": None, "selection": side, "probability": value, "decision": status})
     if line_value is None and d.get("pick"):
         match = re.search(r"([+-]?\d+(?:\.\d+)?)", str(d["pick"]))
         if match:
