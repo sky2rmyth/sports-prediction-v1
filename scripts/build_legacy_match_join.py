@@ -259,11 +259,11 @@ def main():
             if not path.is_file() or path.suffix.lower() not in (".json", ".jsonl"):
                 continue
             low = path.as_posix().casefold()
-            if "/data/archive/cba/" in low or "/data/cba/" in low:
+            if "/data/archive/cba/" in low or "/data/cba/" in low or "/cba-quant-system-v10/data/" in low:
                 sport = "CBA"
-            elif "/data/archive/football/" in low or "/data/football/" in low:
+            elif "/data/archive/football/" in low or "/data/football/" in low or "/football-quant-system-v10/data/" in low:
                 sport = "FOOTBALL"
-            elif "/data/archive/nba/" in low or "/data/nba/" in low:
+            elif "/data/archive/nba/" in low or "/data/nba/" in low or "/nba-quant-system-v10/data/" in low:
                 sport = "NBA"
             else:
                 continue
