@@ -63,3 +63,9 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - Preserved both legacy CBA prediction JSONL source files (`cba-v11-predictions.jsonl` and `data/archive/cba/predictions.jsonl`) in immutable payload storage.
 - Both destination files were read back and their Git blob SHAs exactly match the legacy source. The six indexed CBA stream entries (`cba-0001`–`cba-0006`) are now preserved as two source snapshots; these are stream rows, not six standalone match files.
 - The append-only migration ledger now includes two CBA stream snapshot records. CBA settlement/result/review evidence and fixture-level normalization remain outstanding.
+
+
+## Latest expanded CBA recovery checkpoint (2026-12-23)
+- In addition to the two prediction streams, 20 CBA settlement, match, odds, result, page-capture and feedback files have been preserved; the large CBA `games.jsonl` and `completed-games-cache.jsonl` training corpora plus `training_metrics.json` have also been copied.
+- Every copied file was read back from the destination and its Git blob SHA exactly matched the legacy source. The CBA migration ledger now indexes these preserved files and both prediction streams. Source files and the legacy repository remain unchanged.
+- This is source preservation, not yet a normalized match-by-match join or proof that every historical record is a valid training sample. The model artifact binary and remaining non-payload/source audit items are still outstanding.
