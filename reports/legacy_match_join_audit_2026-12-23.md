@@ -120,3 +120,49 @@ The correct next work is:
 5. Only then build chronological market-specific OOS datasets, calibration and backtests.
 
 **No claim is made that hit rate improved. No V11.1 production release is certified by this audit.**
+
+
+## Second pass — canonical archives included and full join workflow run (2026-12-23)
+
+The existing `legacy-match-join` pipeline was extended to scan the canonical sport archive folders under `payloads/data/archive/{nba,cba,football}` and `historical_archive/predictions/{NBA,CBA,FOOTBALL}`, in addition to each quant-system payload and preserved branch snapshots. Source namespaces remain distinct. The update also makes future changes under `historical_archive/predictions/**` and `historical_archive/reviews/**` trigger a fresh join audit.
+
+Workflow #50 completed successfully:
+https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51291354877
+
+Latest generated summary (`reports/legacy-join/summary.json`):
+- NBA: 32,020 parsed record objects; 14,516 candidate match groups; 2,115 unmatched record objects; 26 groups with predictions; 4 with settlements; 5 with result records; 10 with market snapshots; 3 with prediction + settlement + result; 0 market-training-eligible rows; 1 market-line conflict.
+- CBA: 10,937 parsed record objects; 5,443 candidate match groups; 8 unmatched record objects; 26 groups with predictions; 3 with settlements; 7 with result records; 16 with market snapshots; 3 with prediction + settlement + result; 0 market-training-eligible rows; 0 market-line conflicts.
+- Football: 2,560 parsed record objects; 37 candidate match groups; 592 unmatched record objects; 32 groups with predictions; 5 with settlements; 4 with result records; 17 with market snapshots; 4 with prediction + settlement + result; 0 market-training-eligible rows; 0 market-line conflicts.
+- Parse errors: 0 across all three sports.
+
+These are candidate match groups, not unique fully verified matches. The join index preserves source records and quarantine reasons. In particular, the 0 eligible count is intentional: the recovered candidate/experimental forecasts do not meet the repository's explicit production-calibration eligibility gate. A joined score and line do not turn an exploratory or PASS forecast into a production probability sample.
+
+## SQLite archive audit — additional findings
+
+NBA SQLite archive:
+- 544 rows across its tables, including 180 prediction rows, 176 market observations, and 4 page snapshots.
+- All 180 predictions are `NO_BET` baseline holds; 180/180 have a model probability and line, but there are no settlement rows and no historical-result rows in this SQLite database.
+- The four captured snapshots have market direction marked unverified in the SQLite observation table. The separate JSONL market archive has some verified direction flags, so the two sources must not be conflated.
+
+Football SQLite archive:
+- 1,096 rows, including 360 prediction rows, 366 market observations, and 5 page snapshots.
+- The 360 prediction rows are 120 each for 1X2, Asian handicap, and totals; all are baseline holds. The SQLite archive has no settlement rows and no historical match/result rows.
+- Simulation-run metadata is absent from these football SQLite prediction rows. This does not prove every corresponding JSON forecast lacks a simulation, but these SQLite rows alone cannot satisfy the production simulation audit.
+
+CBA has no SQLite archive in the inspected preserved payload; its data is in JSON/JSONL streams and branch archives.
+
+## Historical validation evidence — keep classification and betting markets separate
+
+The existing frozen OOS reports show:
+- NBA: 40,482 completed games, 12,155 chronological OOS games, 64.09% 1X2 accuracy vs 55.89% fixed prior. Spread and totals are explicitly not evaluated because verified historical pregame lines were not joined to every OOS game. Historical OOS probability method was analytic; Monte Carlo iterations per historical game were 0.
+- CBA: 4,347 usable completed games, 1,307 chronological OOS games, 74.83% 1X2 accuracy vs 61.13% fixed prior. On 1,227 matched games, model accuracy was 73.27% vs 74.74% for closing no-vig market; model Brier 0.18358 vs market 0.17154 and log loss 0.54625 vs 0.51496. Spread/totals remain unvalidated.
+- Football: 90,046 completed games, 27,070 chronological OOS games, 48.93% 1X2 accuracy vs 44.30% fixed prior. Historical OOS method was exact Poisson score matrix; Monte Carlo iterations per historical game were 0. Asian handicap/totals are not validated in this report.
+
+The separate V11 research calibration reports are also not production promotion evidence:
+- NBA V11 calibration input contains 2,109 event-market rows (696 moneyline, 708 spread, 705 totals) reconstructed from a partial 2025–26 season and historical closing quotes. All three markets remain research-only. On the held-out test, moneyline calibrated Brier was worse than no-vig market (0.19728 vs 0.18547); spread (0.25033 vs 0.25076) and total (0.24929 vs 0.25006) were close to market, with event-bootstrap intervals crossing zero and near-zero flat-stake ROI.
+- Football V11 calibration input contains 585 rows from 231 unique odds events, with held-out samples of 70 1X2, 51 Asian-handicap, and 56 total events. Calibrated model Brier was worse than no-vig market for all three markets (1X2 0.22647 vs 0.20962; Asian handicap 0.25471 vs 0.25293; totals 0.25413 vs 0.24859). The 1X2 flat-stake ROI was -21.85%; all markets remain research-only.
+- CBA score-model validation does not provide historical spread/total labels. Its closing-odds comparison shows the model behind the market on the matched 1X2 sample.
+
+## Current execution decision
+
+The candidate join pipeline is now reproducible and includes the previously omitted canonical archives. It has **not** produced eligible production market-calibration samples. Do not train a betting calibrator from the quarantined PASS/exploratory/recovered-feedback records. Next work must be market-specific: verify pregame timestamp and frozen line, resolve home/away line conventions, link result and settlement, then create research-evaluable vs production-calibration-eligible strata. Retraining the score model and validating betting markets remain separate tasks.
