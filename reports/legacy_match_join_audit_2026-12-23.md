@@ -195,3 +195,58 @@ https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51294253377
 ## Immediate next gate
 
 Do not bulk-retrain betting probabilities from these eight rows. The next valid step is to expand verified, time-stamped, exact-line first-party samples, especially NBA, then run market-specific chronological evaluation with market baselines and enough independent fixtures. Keep score-model training separate from betting-market calibration.
+
+
+## Fourth pass — verified score-state update completed (2026-12-23)
+
+A separate score-only review batch was created with immutable canonical IDs:
+- CBA-0019 through CBA-0024: six verified CBA final scores from the 2026-12-18 slate.
+- FOOTBALL-0393 through FOOTBALL-0395: three verified football final scores.
+- FOOTBALL-0396: Cottbus–Holstein result archived but excluded from model fitting because its source page explicitly records an unmapped competition and no same-competition pregame training history.
+- NBA was not updated: the five legacy results are on/before the NBA training cutoff (2026-12-19), and one legacy ID collides with a different fixture in another source namespace. No duplicate NBA games were added.
+
+The non-mutating preflight passed before training:
+- NBA: 0 additions; cutoff 2026-12-19.
+- CBA: 6 additions; cutoff 2025-12-31.
+- Football: 3 additions; cutoff 2026-09-20.
+All team aliases, chronology checks, canonical IDs, scores, and duplicate-batch checks passed.
+
+The daily review/update workflow completed successfully:
+https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51298910818
+
+Candidate score-model state after update:
+- NBA: 40,485 → 40,485 games (unchanged).
+- CBA: 4,348 → 4,354 games (+6).
+- Football: 90,047 → 90,050 games (+3).
+
+All nine new canonical review records are explicitly marked `score_training_only_no_pregame_forecast`. They do not count as forecast wins/losses and carry no imported legacy probability or market pick. The three sport models remain independent.
+
+## Fifth pass — market-calibration eligibility gate hardened
+
+The previous calibration builder counted old review rows even when they were exploratory, lacked an explicit production eligibility flag, or lacked a verified pregame timestamp. Although the old sample counts were below the 30-per-market fitting threshold and temperatures remained at identity, this was an unsafe future-data gate.
+
+The calibration pipeline now fails closed. A sample can enter a live market calibrator only if it has:
+1. explicit `production_calibration_eligible=true`;
+2. explicit per-market eligibility (`winner`, `football_1x2`, `handicap`, or `total`);
+3. a timezone-aware decision cutoff strictly before the timezone-aware kickoff;
+4. a verified settlement and a valid market probability.
+
+Legacy samples without those explicit flags, score-only imports, and recovered exploratory forecasts are excluded. The latest calibration artifact reports 41 reviewed fixture records, **0 eligible calibration fixtures**, 41 excluded/ineligible records, and zero eligible samples in every market. Temperatures therefore remain at identity; no unvalidated probability adjustment is applied.
+
+The production artifact/simulation smoke test passed in the daily review workflow. The subsequent model test suite passed **82 tests**:
+https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51299602405
+
+## Latest join-index verification
+
+After excluding nested canonical `identity` objects from record extraction (which had created phantom duplicate prediction rows), the latest legacy join workflow #69 completed successfully with zero parse errors.
+
+Latest candidate index:
+- NBA: 14,516 candidate groups; 26 groups with predictions; 4 with settlements; 5 with results; 10 with market snapshots; 0 research-evaluable; 0 production-calibration eligible.
+- CBA: 5,449 candidate groups; 26 with predictions; 3 with settlements; 7 with results; 16 with market snapshots; 3 research-evaluable; 0 production-calibration eligible.
+- Football: 40 candidate groups; 31 with predictions; 5 with settlements; 5 with results; 17 with market snapshots; 5 research-evaluable; 0 production-calibration eligible.
+
+These counts are candidate groups and source-record coverage, not unique independent model trials. Research-only samples remain quarantined from production calibration.
+
+## Current status
+
+The score-model state has received a small verified, chronological update for CBA and football. This does **not** establish an improvement in future accuracy and does not validate spread, Asian handicap, or totals. The betting-market calibration gate remains closed for all three sports until a sufficiently large, independently verified, production-eligible, time-stamped market sample passes chronological OOS comparison against the de-vig market.
