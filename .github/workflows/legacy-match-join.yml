@@ -8,6 +8,9 @@ on:
       - "historical_archive/LEGACY_MIGRATION/branch_payloads/**"
       - ".github/workflows/legacy-match-join.yml"
   workflow_dispatch:
+concurrency:
+  group: legacy-match-join-main
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
