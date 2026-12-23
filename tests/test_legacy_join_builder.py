@@ -224,3 +224,18 @@ def test_sqlite_prediction_archive_parser_reads_predictions_and_snapshots(tmp_pa
     assert pred["probability"] == 0.57
     assert pred["simulation_executed"] is True
     assert pred["line_convention"] == "normalized_home"
+
+
+def test_market_audit_deduplicates_model_output_but_preserves_bookmaker_quotes():
+    common = {
+        "record_type": "prediction", "market": "spread", "snapshot_id": "s1",
+        "model_version": "V11", "line": -4.5, "probability": 0.61,
+        "selection": "AWAY", "predicted_at": "2026-12-19T14:00:00Z",
+        "source_path": "archive.sqlite3", "production_calibration_eligible": False,
+        "simulation_executed": True, "simulation_runs": 200000,
+    }
+    p1 = {**common, "prediction_id": "p1", "odds": 1.91, "market_probability": 0.50}
+    p2 = {**common, "prediction_id": "p2", "odds": 1.95, "market_probability": 0.49}
+    rows = legacy_join.build_market_audit_rows("NBA", "NBA:s1", [p1, p2], [p1, p2], [], [], ["NBA-1"])
+    assert len(rows[0]["prediction_records"]) == 1
+    assert rows[0]["market_quote_count"] == 2
