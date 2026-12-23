@@ -265,6 +265,8 @@ def extract(sport, path, line, ptr, d):
         fs = d["final_score"]
         if fs.get("home") is not None and fs.get("away") is not None:
             score = [fs["home"], fs["away"]]
+    prediction_payload = d.get("prediction") if isinstance(d.get("prediction"), dict) else {}
+    simulation_payload = d.get("simulation") if isinstance(d.get("simulation"), dict) else prediction_payload.get("simulation", {})
     return {
         "sport": sport,
         "record_type": classify(path),
@@ -296,14 +298,21 @@ def extract(sport, path, line, ptr, d):
         "score": score,
         "production_calibration_eligible": d.get("production_calibration_eligible"),
         "training_role": d.get("training_role"),
-        "simulation_executed": ((d.get("simulation") or {}).get("executed") if isinstance(d.get("simulation"), dict) else (bool(d.get("simulation_runs")) if d.get("simulation_runs") is not None else None)),
-        "simulation_runs": (d.get("simulation") or {}).get("runs", (d.get("simulation") or {}).get("iterations", d.get("simulation_runs"))) if isinstance(d.get("simulation"), dict) else d.get("simulation_runs"),
+        "simulation_executed": simulation_payload.get("executed", bool(d.get("simulation_runs")) if d.get("simulation_runs") is not None else None),
+        "simulation_runs": simulation_payload.get("runs", simulation_payload.get("iterations", d.get("simulation_runs"))),
         "odds": get(("odds",)),
         "market_probability": get(("market_probability",)),
         "edge": get(("edge",)),
         "expected_value": get(("expected_value",)),
         "model_version": get(("model_version",)),
         "predicted_at": get(("predicted_at",)),
+        "company": get(("company", "bookmaker", "source_company")),
+        "timing": get(("timing", "snapshot_type")),
+        "direction_verified": d.get("direction_verified"),
+        "home_odds": get(("home_odds", "opening_home_odds", "current_home_odds")),
+        "away_odds": get(("away_odds", "opening_away_odds", "current_away_odds")),
+        "over_odds": get(("over_odds", "opening_over_odds", "current_over_odds")),
+        "under_odds": get(("under_odds", "opening_under_odds", "current_under_odds")),
     }
 
 def parse_sqlite_records(path, sport):
@@ -330,6 +339,11 @@ def parse_sqlite_records(path, sport):
             query = 'SELECT * FROM "' + table.replace('"', '""') + '"'
             for i, dbrow in enumerate(conn.execute(query), 1):
                 row = dict(dbrow)
+                if isinstance(row.get("prediction_json"), str):
+                    try:
+                        row["prediction"] = json.loads(row["prediction_json"])
+                    except Exception:
+                        pass
                 rec = extract(sport, path, i, "$/" + table + "/" + str(i - 1), row)
                 rec["record_type"] = role
                 rec["line_convention"] = "normalized_home"
