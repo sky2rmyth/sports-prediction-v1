@@ -101,6 +101,22 @@ def first(d, keys):
             return v
     return None
 
+def parse_aware_datetime(value):
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo is not None else None
+
+def verified_pre_kickoff(decision_at, kickoff_at):
+    decision = parse_aware_datetime(decision_at)
+    kickoff = parse_aware_datetime(kickoff_at)
+    if decision is None or kickoff is None:
+        return False
+    return decision < kickoff
+
 def classify(path):
     p = path.as_posix().casefold()
     if "data/training/" in p:
@@ -287,6 +303,7 @@ def extract(sport, path, line, ptr, d):
         "competition": str(comp) if comp is not None else None,
         "kickoff_date": date_key(kickoff),
         "kickoff_raw": str(kickoff) if kickoff is not None else None,
+        "decision_cutoff_at": get(("predicted_at", "created_at", "decision_at", "captured_at", "extracted_at")),
         "event_id": str(event_id) if event_id is not None else None,
         "legacy_match_id": str(match_id) if match_id is not None else None,
         "legacy_match_ids": sorted(set(legacy_ids)),
@@ -409,6 +426,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "expected_value": pred.get("expected_value"),
                     "model_version": pred.get("model_version"),
                     "predicted_at": pred.get("predicted_at"),
+                    "decision_cutoff_at": pred.get("decision_cutoff_at"),
+                    "kickoff_raw": pred.get("kickoff_raw"),
                     "source_path": pred.get("source_path"),
                 })
             for rec in pred.get("market_recommendations", []):
@@ -436,6 +455,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                         "expected_value": pred.get("expected_value"),
                         "model_version": pred.get("model_version"),
                         "predicted_at": pred.get("predicted_at"),
+                        "decision_cutoff_at": pred.get("decision_cutoff_at"),
+                        "kickoff_raw": pred.get("kickoff_raw"),
                         "source_path": pred.get("source_path"),
                     })
         # Separate one model output from repeated bookmaker quote rows.
@@ -445,7 +466,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             signature = (
                 item.get("snapshot_id"), item.get("model_version"), item.get("line"),
                 item.get("probability"), item.get("selection"), item.get("predicted_at"),
-                item.get("source_path"),
+                item.get("source_path"), item.get("decision_cutoff_at"), item.get("kickoff_raw"),
             )
             unique_predictions.setdefault(signature, {
                 "snapshot_id": item.get("snapshot_id"),
@@ -459,6 +480,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 "simulation_executed": item.get("simulation_executed"),
                 "simulation_runs": item.get("simulation_runs"),
                 "predicted_at": item.get("predicted_at"),
+                "decision_cutoff_at": item.get("decision_cutoff_at"),
+                "kickoff_raw": item.get("kickoff_raw"),
                 "source_path": item.get("source_path"),
             })
             if item.get("odds") is not None or item.get("market_probability") is not None:
@@ -477,6 +500,30 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         has_result = bool(results) or any(x.get("score") for x in market_settlements)
         has_probability = any(x.get("probability") is not None for x in market_predictions)
         production_eligible = any(x.get("production_calibration_eligible") is True for x in market_predictions)
+        pregame_probability_predictions = [
+            x for x in market_predictions
+            if x.get("probability") is not None
+            and (not line_required or x.get("line") is not None)
+            and verified_pre_kickoff(x.get("decision_cutoff_at"), x.get("kickoff_raw"))
+        ]
+        research_line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
+        research_evaluable = bool(
+            pregame_probability_predictions and market_settlements and has_result
+            and research_line_matched and not line_conflicts
+        )
+        research_quarantine_reasons = []
+        if not has_probability:
+            research_quarantine_reasons.append("no_model_probability_for_market")
+        if not pregame_probability_predictions:
+            research_quarantine_reasons.append("no_timezone_verified_pregame_probability")
+        if line_required and not research_line_matched:
+            research_quarantine_reasons.append("no_exact_prediction_settlement_line_match")
+        if not market_settlements:
+            research_quarantine_reasons.append("no_settlement")
+        if not has_result:
+            research_quarantine_reasons.append("no_verified_result")
+        if line_conflicts:
+            research_quarantine_reasons.append("market_line_conflict")
         line_required = market not in ("moneyline", "1x2", "btts")
         line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
         reasons = []
@@ -549,6 +596,9 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             "result_verified": has_result,
             "training_eligible": eligible,
             "quarantine_reasons": reasons,
+            "research_evaluable": research_evaluable,
+            "research_evaluable_prediction_count": len(pregame_probability_predictions),
+            "research_quarantine_reasons": research_quarantine_reasons,
         })
     return output
 
@@ -845,6 +895,8 @@ def main():
             "market_observations_direction_verified_false": sum(1 for x in rows if x["record_type"] == "market_snapshot" and x.get("direction_verified") is False),
             "market_observations_direction_unverified_or_missing": sum(1 for x in rows if x["record_type"] == "market_snapshot" and x.get("direction_verified") not in (True, False)),
             "market_training_eligible_rows": sum(1 for x in market_audit_rows if x["training_eligible"]),
+            "market_research_evaluable_rows": sum(1 for x in market_audit_rows if x.get("research_evaluable")),
+            "market_research_quarantined_rows": sum(1 for x in market_audit_rows if not x.get("research_evaluable")),
             "market_quarantined_rows": sum(1 for x in market_audit_rows if not x["training_eligible"]),
             "market_line_conflict_rows": sum(1 for x in market_audit_rows if x["line_conflicts"]),
             "market_audit_output": out_market_audit.as_posix(),
