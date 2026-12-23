@@ -162,7 +162,8 @@ def classify(path, row=None):
 def walk_records(obj, pointer="$"):
     if isinstance(obj, dict):
         record_keys = {"home_team", "away_team", "event_id", "source_match_id", "historical_event_id", "match_id", "match_number", "match_code", "canonical_id", "prediction_id", "snapshot_id", "archive_id", "game_id"}
-        if record_keys.intersection(obj.keys()):
+        parent_key = pointer.rsplit("/", 1)[-1]
+        if parent_key not in ("identity", "post_match") and record_keys.intersection(obj.keys()):
             yield pointer, obj
         for k, v in obj.items():
             if isinstance(v, (dict, list)):
