@@ -361,6 +361,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             if pred.get("market") == market:
                 market_predictions.append({
                     "prediction_id": pred.get("prediction_id"),
+                    "snapshot_id": pred.get("snapshot_id"),
                     "line": pred.get("line"),
                     "probability": pred.get("probability"),
                     "diagnostic_probability": pred.get("diagnostic_probability"),
@@ -381,6 +382,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 if rec["market"] == market:
                     market_predictions.append({
                         "prediction_id": pred.get("prediction_id"),
+                        "snapshot_id": pred.get("snapshot_id"),
                         "line": rec.get("line"),
                         "probability": rec.get("probability"),
                         "diagnostic_probability": None,
@@ -397,6 +399,38 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                         "predicted_at": pred.get("predicted_at"),
                         "source_path": pred.get("source_path"),
                     })
+        # Separate one model output from repeated bookmaker quote rows.
+        unique_predictions = {}
+        market_quotes = []
+        for item in market_predictions:
+            signature = (
+                item.get("snapshot_id"), item.get("model_version"), item.get("line"),
+                item.get("probability"), item.get("selection"), item.get("predicted_at"),
+                item.get("source_path"),
+            )
+            unique_predictions.setdefault(signature, {
+                "snapshot_id": item.get("snapshot_id"),
+                "model_version": item.get("model_version"),
+                "line": item.get("line"),
+                "probability": item.get("probability"),
+                "diagnostic_probability": item.get("diagnostic_probability"),
+                "selection": item.get("selection"),
+                "decision": item.get("decision"),
+                "simulation_executed": item.get("simulation_executed"),
+                "simulation_runs": item.get("simulation_runs"),
+                "predicted_at": item.get("predicted_at"),
+                "source_path": item.get("source_path"),
+            })
+            if item.get("odds") is not None or item.get("market_probability") is not None:
+                market_quotes.append({
+                    "prediction_id": item.get("prediction_id"),
+                    "odds": item.get("odds"),
+                    "market_probability": item.get("market_probability"),
+                    "edge": item.get("edge"),
+                    "expected_value": item.get("expected_value"),
+                    "source_path": item.get("source_path"),
+                })
+        unique_predictions = list(unique_predictions.values())
         prediction_lines = [x["line"] for x in market_predictions if x.get("line") is not None]
         settlement_lines = [x["line"] for x in market_settlements if x.get("line") is not None]
         line_audit, line_conflicts = compare_market_lines({market: prediction_lines}, {market: settlement_lines})
@@ -432,7 +466,9 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             "away_team": away,
             "legacy_match_ids": legacy_ids,
             "market": market,
-            "prediction_records": market_predictions,
+            "prediction_records": unique_predictions,
+            "market_quotes": market_quotes,
+            "market_quote_count": len(market_quotes),
             "settlement_records": [{
                 "line": x.get("line"), "selection": x.get("selection"), "outcome": x.get("status"),
                 "score": x.get("score"), "training_role": x.get("training_role"),
