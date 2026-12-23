@@ -111,6 +111,12 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
     test_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
+    simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
+    if simulated_games != len(test_predictions):
+        raise RuntimeError(
+            f"CBA Monte Carlo verification failed: {simulated_games}/{len(test_predictions)} "
+            f"games ran the requested {simulations} iterations"
+        )
     outcomes=[r["actual"] for r in test_predictions]
     model_probs=[r["model"] for r in test_predictions]
     market_records=[r for r in test_predictions if r["market"] is not None]
