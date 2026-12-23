@@ -439,12 +439,25 @@ def main():
     records = {s: [] for s in SPORTS.values()}
     parse_errors = []
     file_counts = Counter()
+    sqlite_file_counts = Counter()
+    sqlite_record_counts = Counter()
     for folder, sport in SPORTS.items():
         base = args.root / folder
         if not base.exists():
             continue
         for path in sorted(base.rglob("*")):
-            if not path.is_file() or path.suffix.lower() not in (".json", ".jsonl"):
+            if not path.is_file():
+                continue
+            if path.suffix.lower() == ".sqlite3":
+                sqlite_file_counts[sport] += 1
+                try:
+                    parsed = parse_sqlite_records(path, sport)
+                    records[sport].extend(parsed)
+                    sqlite_record_counts[sport] += len(parsed)
+                except Exception as exc:
+                    parse_errors.append({"sport": sport, "path": path.as_posix(), "error": "sqlite: " + str(exc)})
+                continue
+            if path.suffix.lower() not in (".json", ".jsonl"):
                 continue
             file_counts[sport] += 1
             try:
@@ -540,7 +553,7 @@ def main():
             for item in row.get("market_recommendations", []):
                 item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
     args.out.mkdir(parents=True, exist_ok=True)
-    summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
+    summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "sqlite_file_counts": dict(sqlite_file_counts), "sqlite_record_counts": dict(sqlite_record_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
         market_audit_rows = []
         # Union records only when a shared, sport-scoped key is supported by team orientation.
