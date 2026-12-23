@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import sys
 from pathlib import Path
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "build_legacy_match_join.py"
@@ -90,3 +92,39 @@ def test_known_chinese_english_team_aliases_normalize_identically():
     assert legacy_join.team_key("多伦多猛龙") == legacy_join.team_key("Toronto Raptors")
     assert legacy_join.team_key("金州勇士") == legacy_join.team_key("Golden State Warriors")
     assert legacy_join.team_key("青岛国信制药") == legacy_join.team_key("青岛崂山啤酒")
+
+
+def test_match_code_enriches_id_only_prediction_and_links_settlement(tmp_path, monkeypatch):
+    root = tmp_path / "payloads"
+    base = root / "nba-quant-system-v10" / "data" / "archive" / "nba"
+    base.mkdir(parents=True)
+    (base / "matches.jsonl").write_text(json.dumps({
+        "match_code": "NBA-0001",
+        "sport": "NBA",
+        "home_team": "Toronto Raptors",
+        "away_team": "Golden State Warriors",
+        "kickoff_local": "2026-12-19 09:00",
+    }) + "\n", encoding="utf-8")
+    (base / "predictions.jsonl").write_text(json.dumps({
+        "match_code": "NBA-0001",
+        "prediction_id": "pred-1",
+        "sport": "NBA",
+        "prediction_status": "exploratory",
+    }) + "\n", encoding="utf-8")
+    (root / "nba-quant-system-v10" / "data" / "history").mkdir(parents=True)
+    (root / "nba-quant-system-v10" / "data" / "history" / "settlement-ledger.jsonl").write_text(json.dumps({
+        "match_id": "NBA-0001",
+        "prediction_id": "pred-1",
+        "home_team": "多伦多猛龙",
+        "away_team": "金州勇士",
+        "market": "spread",
+        "status": "win",
+        "production_calibration_eligible": False,
+    }) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["build_legacy_match_join.py", "--root", str(root), "--out", str(out)])
+    legacy_join.main()
+    groups = [json.loads(line) for line in (out / "nba_candidate_matches.jsonl").read_text(encoding="utf-8").splitlines()]
+    linked = [g for g in groups if g["prediction_count"] and g["settlement_count"]]
+    assert len(linked) == 1
+    assert linked[0]["legacy_match_ids"] == ["NBA-0001"]
