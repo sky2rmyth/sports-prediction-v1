@@ -1,11 +1,12 @@
 {
-  "schema_version": "calibration_event_identity_recovery_v2",
+  "schema_version": "calibration_event_identity_recovery_v3",
   "purpose": "identity_cross_reference_only_no_training_or_calibration",
   "scan_formats": [
     "json",
     "jsonl",
     "csv",
-    "sqlite3/sqlite/db_read_only"
+    "read_only_sqlite",
+    "nested_json_text"
   ],
   "scanned_files_by_sport": {
     "NBA": 230,
@@ -17,11 +18,20 @@
     "FOOTBALL": 11440,
     "CBA": 10854
   },
+  "scanned_timezone_aware_fixture_time_records": {
+    "NBA": 29102,
+    "FOOTBALL": 10652,
+    "CBA": 10813
+  },
   "sports": {
     "NBA": {
       "calibration_rows": 2109,
       "identity_status_counts": {
         "no_event_id_match": 2109
+      },
+      "exact_kickoff_candidate_counts": {
+        "rows_with_exact_kickoff_candidate": 2109,
+        "exact_kickoff_candidate_rows": 8098
       },
       "unique_fixture_rows": 0,
       "production_eligible_rows": 0
@@ -30,6 +40,10 @@
       "calibration_rows": 585,
       "identity_status_counts": {
         "no_event_id_match": 585
+      },
+      "exact_kickoff_candidate_counts": {
+        "rows_with_exact_kickoff_candidate": 0,
+        "exact_kickoff_candidate_rows": 0
       },
       "unique_fixture_rows": 0,
       "production_eligible_rows": 0

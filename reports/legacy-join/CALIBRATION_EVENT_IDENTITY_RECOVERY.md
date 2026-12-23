@@ -2,13 +2,11 @@
 
 **Identity cross-reference only. No records are promoted to training or calibration.**
 
-The audit compares event IDs from the two legacy V11 calibration-input JSONL files against preserved main and branch payloads. Version 2 scans JSON/JSONL, CSV and read-only SQLite tables, including nested JSON serialized in SQLite text columns. A unique team-pair candidate remains unverified until competition, kickoff, provenance and settlement are independently reconciled.
+Scans JSON/JSONL, CSV, read-only SQLite tables and nested JSON text. Exact timezone-normalized kickoff matches are listed as candidates separately from event-ID matches; time-only matches do not establish fixture identity.
 
-| Sport | Input rows | Unique team-pair candidates | Conflicting candidates | Event ID only | No event-ID match | Production eligible |
-|---|---:|---:|---:|---:|---:|---:|
-| NBA | 2109 | 0 | 0 | 0 | 2109 | 0 |
-| FOOTBALL | 585 | 0 | 0 | 0 | 585 | 0 |
+| Sport | Input rows | Unique ID/team candidates | Conflicting ID candidates | Rows with exact kickoff candidate | Total exact kickoff candidates | No ID match | Production eligible |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NBA | 2109 | 0 | 0 | 2109 | 8098 | 2109 | 0 |
+| FOOTBALL | 585 | 0 | 0 | 0 | 0 | 585 | 0 |
 
-Detailed candidate provenance: `reports/legacy-join/calibration_event_identity_matches.json`.
-
-No team names, competition, kickoff, exact frozen line, decision timestamp, model version or eligibility flag is inferred from a calibration row. Candidate matches remain unverified until source-page and settlement checks pass.
+Detailed provenance: calibration_event_identity_matches.json. No candidate is promoted without independent source, competition, kickoff, exact line, prediction timestamp, model-version and settlement checks.
