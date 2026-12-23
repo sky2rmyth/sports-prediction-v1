@@ -4,7 +4,7 @@ The resulting samples support evaluation, error analysis and later time-ordered
 calibration. A one-day sample must never be used both to tune and score a model.
 """
 from __future__ import annotations
-import argparse, json
+import argparse, json, math
 from datetime import datetime
 from pathlib import Path
 
@@ -340,6 +340,48 @@ def build_one(record: dict, result: dict) -> dict:
     }
 
 
+def confidence_diagnostics(samples: list[dict], probability_key: str, outcome_key: str) -> dict:
+    """Diagnostic-only calibration metrics for the selected side in archived forecasts."""
+    rows = []
+    for sample in samples:
+        prediction = sample.get("prediction", {})
+        probability = prediction.get(probability_key)
+        settlement = sample.get("settlement", {})
+        raw_outcome = settlement.get(outcome_key)
+        if probability is None or raw_outcome is None:
+            continue
+        if outcome_key == "winner_correct":
+            target = float(bool(raw_outcome))
+        else:
+            if raw_outcome == "push":
+                continue
+            if raw_outcome in ("full_win", "half_win"):
+                target = 1.0
+            elif raw_outcome in ("full_loss", "half_loss"):
+                target = 0.0
+            else:
+                continue
+        p = float(probability)
+        if not 0.0 <= p <= 1.0:
+            continue
+        rows.append((p, target))
+    if not rows:
+        return {"samples": 0, "brier": None, "log_loss": None,
+                "mean_confidence": None, "observed_positive_rate": None,
+                "high_confidence_misses_ge_75": 0}
+    eps = 1e-12
+    n = len(rows)
+    return {
+        "samples": n,
+        "brier": sum((p-y)**2 for p, y in rows) / n,
+        "log_loss": -sum(y*math.log(max(eps,p)) + (1-y)*math.log(max(eps,1-p))
+                         for p, y in rows) / n,
+        "mean_confidence": sum(p for p, _ in rows) / n,
+        "observed_positive_rate": sum(y for _, y in rows) / n,
+        "high_confidence_misses_ge_75": sum(p >= 0.75 and y == 0.0 for p, y in rows),
+    }
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--archive-root", default="historical_archive/predictions")
@@ -384,7 +426,12 @@ def main():
             "winner_correct": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable),
             "winner_accuracy": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable) / len(winner_evaluable) if winner_evaluable else None,
             "handicap_full_or_half_wins": sum(x["settlement"]["handicap_result"] in ("full_win", "half_win") for x in subset),
-            "total_full_or_half_wins": sum(x["settlement"]["total_result"] in ("full_win", "half_win") for x in subset)
+            "total_full_or_half_wins": sum(x["settlement"]["total_result"] in ("full_win", "half_win") for x in subset),
+            "probability_diagnostics": {
+                "winner": confidence_diagnostics(subset, "winner_probability", "winner_correct"),
+                "handicap": confidence_diagnostics(subset, "handicap_probability", "handicap_result"),
+                "total": confidence_diagnostics(subset, "total_probability", "total_result"),
+            }
         }
     report = {
         "review_date": ledger["review_date"], "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
