@@ -211,8 +211,50 @@ def main():
                     row["competition"] = row.get("competition") or comp
                     row["kickoff_date"] = row.get("kickoff_date") or day or ""
                     row["event_id"] = row.get("event_id") or event_id
+    # Include separately preserved branch snapshots; keep their source branch in source_path/namespace.
+    branch_root = args.root.parent / "branch_payloads"
+    branch_file_counts = Counter()
+    if branch_root.exists():
+        for path in sorted(branch_root.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in (".json", ".jsonl"):
+                continue
+            low = path.as_posix().casefold()
+            if "/data/archive/cba/" in low or "/data/cba/" in low:
+                sport = "CBA"
+            elif "/data/archive/football/" in low or "/data/football/" in low:
+                sport = "FOOTBALL"
+            elif "/data/archive/nba/" in low or "/data/nba/" in low:
+                sport = "NBA"
+            else:
+                continue
+            branch_file_counts[sport] += 1
+            try:
+                for line, ptr, row, err in parse_file(path):
+                    if err:
+                        parse_errors.append({"sport": sport, "path": path.as_posix(), "line": line, "error": err})
+                        continue
+                    rec = extract(sport, path, line, ptr, row)
+                    if rec["record_type"] != "other" or rec["home_team"] or rec["away_team"] or rec["event_id"] or rec["legacy_match_id"]:
+                        records[sport].append(rec)
+            except Exception as exc:
+                parse_errors.append({"sport": sport, "path": path.as_posix(), "error": str(exc)})
+    # Re-run snapshot enrichment after branch-only rows have been added.
+    for sport, rows in records.items():
+        by_snapshot = defaultdict(set)
+        for row in rows:
+            if row.get("snapshot_id") and row.get("home_team") and row.get("away_team"):
+                by_snapshot[row["snapshot_id"]].add((row["home_team"], row["away_team"], row.get("competition"), row.get("kickoff_date"), row.get("event_id")))
+        for row in rows:
+            if row.get("snapshot_id") and (not row.get("home_team") or not row.get("away_team")):
+                candidates = by_snapshot.get(row["snapshot_id"], set())
+                if len(candidates) == 1:
+                    home, away, comp, day, event_id = next(iter(candidates))
+                    row["home_team"], row["away_team"] = home, away
+                    row["competition"] = row.get("competition") or comp
+                    row["kickoff_date"] = row.get("kickoff_date") or day or ""
+                    row["event_id"] = row.get("event_id") or event_id
     args.out.mkdir(parents=True, exist_ok=True)
-    summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "parse_errors": len(parse_errors), "sports": {}}
+    summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
         # Union records only when a shared, sport-scoped key is supported by team orientation.
         parent = list(range(len(rows)))
