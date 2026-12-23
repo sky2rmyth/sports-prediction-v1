@@ -117,9 +117,7 @@ jobs:
           PY
       - name: Build dated review samples from canonical forecasts and verified results
         run: |
-          python -m SHARED.build_review_dataset \\
-            --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json \\
-            --output reports/review_samples_2026-12-23.json
+          python -m SHARED.build_review_dataset --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json --output reports/review_samples_2026-12-23.json
       - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
@@ -129,15 +127,11 @@ jobs:
         run: python -m CBA.backtest
       - name: Reapply every verified post-cutoff game after rebuilding independent candidate models
         run: |
-          python -m SHARED.update_candidate_models_with_reviews \\
-            --rebuild-from-history \\
-            --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json \\
+          python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json --report reports/review_training_update_2026-12-23.json
             --report reports/review_training_update_2026-12-23.json
       - name: Append verified post-match results to canonical forecast records
         run: |
-          python -m SHARED.append_verified_post_match \\
-            --samples reports/review_samples_2026-12-23.json \\
-            --ledger historical_archive/reviews/verified_results_rebuild_2026-12-23.json
+          python -m SHARED.append_verified_post_match --samples reports/review_samples_2026-12-23.json --ledger historical_archive/reviews/verified_results_rebuild_2026-12-23.json
       - name: Verify production artifacts, simulation outputs and calibrated probabilities
         run: python -m SHARED.production_smoke_test
       - name: Persist trained NBA, CBA and football artifacts and reports
