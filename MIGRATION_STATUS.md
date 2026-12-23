@@ -69,3 +69,9 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - In addition to the two prediction streams, 20 CBA settlement, match, odds, result, page-capture and feedback files have been preserved; the large CBA `games.jsonl` and `completed-games-cache.jsonl` training corpora plus `training_metrics.json` have also been copied.
 - Every copied file was read back from the destination and its Git blob SHA exactly matched the legacy source. The CBA migration ledger now indexes these preserved files and both prediction streams. Source files and the legacy repository remain unchanged.
 - This is source preservation, not yet a normalized match-by-match join or proof that every historical record is a valid training sample. The model artifact binary and remaining non-payload/source audit items are still outstanding.
+
+
+## Automated full legacy asset preservation
+- Source: read-only `sky2rmyth/nba999@main`; only tracked NBA/CBA/football archive, data, and model artifact paths are considered.
+- Migration copies files byte-for-byte, refuses destination conflicts, and records source/destination Git blob SHAs in the append-only manifest.
+- Run summary: `{"already_present_identical": 102, "new_entries_by_sport": {"cba": 7, "football": 390, "nba": 212}, "new_files_copied": 609, "new_manifest_entries": 609, "total_manifest_entries": 711}`.
