@@ -206,7 +206,7 @@ def extract(sport, path, line, ptr, d):
     snapshot_id = get(("snapshot_id",))
     market = get(("market", "primary_market"))
     status = get(("status", "decision", "prediction_status"))
-    line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread"))
+    line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread", "normalized_line", "raw_line"))
     market_lines = []
     market_recommendations = []
     recommendations = d.get("recommendations")
@@ -295,9 +295,50 @@ def extract(sport, path, line, ptr, d):
         "score": score,
         "production_calibration_eligible": d.get("production_calibration_eligible"),
         "training_role": d.get("training_role"),
-        "simulation_executed": (d.get("simulation") or {}).get("executed") if isinstance(d.get("simulation"), dict) else None,
-        "simulation_runs": (d.get("simulation") or {}).get("runs", (d.get("simulation") or {}).get("iterations")) if isinstance(d.get("simulation"), dict) else None,
+        "simulation_executed": ((d.get("simulation") or {}).get("executed") if isinstance(d.get("simulation"), dict) else (bool(d.get("simulation_runs")) if d.get("simulation_runs") is not None else None)),
+        "simulation_runs": (d.get("simulation") or {}).get("runs", (d.get("simulation") or {}).get("iterations", d.get("simulation_runs"))) if isinstance(d.get("simulation"), dict) else d.get("simulation_runs"),
+        "odds": get(("odds",)),
+        "market_probability": get(("market_probability",)),
+        "edge": get(("edge",)),
+        "expected_value": get(("expected_value",)),
+        "model_version": get(("model_version",)),
+        "predicted_at": get(("predicted_at",)),
     }
+
+def parse_sqlite_records(path, sport):
+    import sqlite3
+    uri = "file:" + path.resolve().as_posix() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    conn.row_factory = sqlite3.Row
+    role_map = {
+        "page_snapshots": "market_snapshot",
+        "market_observations": "market_snapshot",
+        "historical_odds": "market_snapshot",
+        "predictions": "prediction",
+        "settlements": "settlement",
+        "historical_results": "result",
+        "historical_matches": "historical_training_game",
+    }
+    output = []
+    try:
+        tables = [x[0] for x in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+        for table in tables:
+            role = role_map.get(table)
+            if not role:
+                continue
+            query = 'SELECT * FROM "' + table.replace('"', '""') + '"'
+            for i, dbrow in enumerate(conn.execute(query), 1):
+                row = dict(dbrow)
+                rec = extract(sport, path, i, "$/" + table + "/" + str(i - 1), row)
+                rec["record_type"] = role
+                rec["training_role"] = row.get("training_role") or "legacy_sqlite_archive"
+                if "production_calibration_eligible" not in row:
+                    rec["production_calibration_eligible"] = False
+                rec["sqlite_table"] = table
+                output.append(rec)
+    finally:
+        conn.close()
+    return output
 
 def build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids):
     market_names = set()
