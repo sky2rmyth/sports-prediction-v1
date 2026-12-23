@@ -359,6 +359,15 @@ def parse_sqlite_records(path, sport):
         conn.close()
     return output
 
+def infer_line_from_selection(market, selection, home_team, away_team):
+    if market not in ("spread", "asian_handicap", "total") or not selection:
+        return None
+    match = re.search(r"([+-]?\d+(?:\.\d+)?)", str(selection))
+    if not match:
+        return None
+    value = float(match.group(1))
+    return normalize_home_line(market, value, selection, home_team, away_team, "selected_side")
+
 def build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids, market_rows=None):
     market_rows = market_rows or []
     market_names = set()
@@ -399,10 +408,15 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 })
             for rec in pred.get("market_recommendations", []):
                 if rec["market"] == market:
+                    rec_line = rec.get("line")
+                    if rec_line is None:
+                        rec_line = infer_line_from_selection(market, rec.get("selection"), home, away)
+                    else:
+                        rec_line = normalize_home_line(market, rec_line, rec.get("selection"), home, away, rec.get("line_convention", "selected_side"))
                     market_predictions.append({
                         "prediction_id": pred.get("prediction_id"),
                         "snapshot_id": pred.get("snapshot_id"),
-                        "line": rec.get("line"),
+                        "line": rec_line,
                         "probability": rec.get("probability"),
                         "diagnostic_probability": None,
                         "selection": rec.get("selection"),
