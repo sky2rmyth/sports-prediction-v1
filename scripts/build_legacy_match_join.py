@@ -507,6 +507,7 @@ def main():
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
+            market_audit_rows.extend(build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids))
             team_pairs = {(x.get("home_team_key") or team_key(x["home_team"]), x.get("away_team_key") or team_key(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
             dates = {x["kickoff_date"] for x in members if x["kickoff_date"]}
             conflicts = []
