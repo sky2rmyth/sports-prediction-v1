@@ -6,6 +6,7 @@ on:
       - "scripts/build_legacy_match_join.py"
       - "scripts/audit_legacy_sqlite_archives.py"
       - "scripts/audit_calibration_event_identity.py"
+      - "scripts/recover_nba_calibration_fixture_candidates.py"
       - "historical_archive/LEGACY_MIGRATION/payloads/**"
       - "historical_archive/LEGACY_MIGRATION/branch_payloads/**"
       - "historical_archive/predictions/**"
@@ -33,6 +34,8 @@ jobs:
         run: python scripts/build_legacy_match_join.py
       - name: Recover calibration event identity candidates
         run: python scripts/audit_calibration_event_identity.py
+      - name: Recover NBA multi-market settlement-consistent fixture candidates
+        run: python scripts/recover_nba_calibration_fixture_candidates.py
       - name: Upload machine-readable audit
         uses: actions/upload-artifact@v4
         with:
