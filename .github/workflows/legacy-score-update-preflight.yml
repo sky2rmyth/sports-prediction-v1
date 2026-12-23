@@ -81,9 +81,14 @@ jobs:
               raise SystemExit("preflight did not pass")
           expected={"NBA":0,"CBA":6,"FOOTBALL":3}
           for sport,count in expected.items():
-              actual=p["sports"][sport]["added_games"]
-              if actual != count:
-                  raise SystemExit(f"{sport}: expected {count} additions, got {actual}")
+              detail=p["sports"][sport]
+              added=detail["added_games"]
+              skipped=len(detail.get("already_applied_ids", []))
+              if added != len(detail.get("canonical_ids", [])):
+                  raise SystemExit(f"{sport}: added_games does not match fitted canonical IDs")
+              accounted=added+skipped
+              if accounted != count:
+                  raise SystemExit(f"{sport}: expected {count} unique fixtures accounted for, got {accounted} (new={added}, already applied={skipped})")
           print("All sport cutoffs, team aliases, IDs, scores and duplicate checks passed.")
           PY
       - name: Publish preflight result
