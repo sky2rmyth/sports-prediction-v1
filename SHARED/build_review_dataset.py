@@ -176,6 +176,8 @@ def _verified_pregame_cutoff(decision_at, kickoff):
 def build_one(record: dict, result: dict) -> dict:
     sport = record["sport"]
     decision = extract_decision(record, sport)
+    if not isinstance(decision, dict):
+        decision = {}
     markets = extract_model_markets(record, sport)
     hs, aws = float(result["home_score"]), float(result["away_score"])
     margin, total = hs - aws, hs + aws
