@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import json
+import hashlib
 import re
 import unicodedata
 from collections import Counter, defaultdict
@@ -120,6 +121,12 @@ def extract(sport, path, line, ptr, d):
     kickoff = get(("event_time", "kickoff", "match_time", "date", "event_date", "kickoff_local"))
     event_id = get(("event_id", "source_match_id", "historical_event_id"))
     match_id = get(("match_id", "match_number", "canonical_id", "match_code", "archive_id"))
+    legacy_ids = []
+    for source in [d] + nested:
+        for id_key in ("match_id", "match_number", "canonical_id", "match_code", "archive_id"):
+            id_value = source.get(id_key)
+            if id_value not in (None, ""):
+                legacy_ids.append(str(id_value))
     prediction_id = get(("prediction_id",))
     snapshot_id = get(("snapshot_id",))
     market = get(("market",))
@@ -148,6 +155,7 @@ def extract(sport, path, line, ptr, d):
         "kickoff_raw": str(kickoff) if kickoff is not None else None,
         "event_id": str(event_id) if event_id is not None else None,
         "legacy_match_id": str(match_id) if match_id is not None else None,
+        "legacy_match_ids": sorted(set(legacy_ids)),
         "prediction_id": str(prediction_id) if prediction_id is not None else None,
         "snapshot_id": str(snapshot_id) if snapshot_id is not None else None,
         "market": str(market) if market is not None else None,
@@ -215,8 +223,8 @@ def main():
             keys = []
             if r["kickoff_date"]:
                 keys.append("fixture|" + norm(r["competition"]) + "|" + r["kickoff_date"] + "|" + pair)
-            if r["legacy_match_id"]:
-                keys.append("matchid|" + pair + "|" + norm(r["legacy_match_id"]))
+            for legacy_id in (r.get("legacy_match_ids") or ([r["legacy_match_id"]] if r["legacy_match_id"] else [])):
+                keys.append("matchid|" + pair + "|" + norm(legacy_id))
             if r["prediction_id"]:
                 keys.append("prediction|" + pair + "|" + norm(r["prediction_id"]))
             if r["snapshot_id"]:
@@ -240,7 +248,7 @@ def main():
             types = Counter(x["record_type"] for x in members)
             markets = sorted({x["market"] for x in members if x["market"]})
             source_ids = sorted({x["event_id"] for x in members if x["event_id"]})
-            legacy_ids = sorted({x["legacy_match_id"] for x in members if x["legacy_match_id"]})
+            legacy_ids = sorted({v for x in members for v in (x.get("legacy_match_ids") or ([x["legacy_match_id"]] if x["legacy_match_id"] else []))})
             predictions = [x for x in members if x["record_type"] == "prediction"]
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
@@ -267,7 +275,7 @@ def main():
                     eligible.append(p)
             # Stable group key is a digest of the sorted source references, not a betting-match ID.
             refs = sorted({x["source_path"] + "#" + str(x["source_line"]) + x["json_pointer"] for x in members})
-            group_key = sport + ":" + str(abs(hash("|".join(refs))))
+            group_key = sport + ":" + hashlib.sha256("|".join(refs).encode("utf-8")).hexdigest()[:16]
             matches.append({
                 "candidate_match_key": group_key,
                 "sport": sport,
