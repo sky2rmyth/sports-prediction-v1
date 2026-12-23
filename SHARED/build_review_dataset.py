@@ -5,6 +5,7 @@ calibration. A one-day sample must never be used both to tune and score a model.
 """
 from __future__ import annotations
 import argparse, json
+from datetime import datetime
 from pathlib import Path
 
 SPORTS = ("NBA", "CBA", "FOOTBALL")
@@ -159,6 +160,19 @@ def direction_from_legacy_cba(value: object, market: str) -> str | None:
     return None
 
 
+def _verified_pregame_cutoff(decision_at, kickoff):
+    if not decision_at or not kickoff:
+        return False
+    try:
+        decision_dt = datetime.fromisoformat(str(decision_at).replace("Z", "+00:00"))
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if decision_dt.tzinfo is None or kickoff_dt.tzinfo is None:
+        return False
+    return decision_dt < kickoff_dt
+
+
 def build_one(record: dict, result: dict) -> dict:
     sport = record["sport"]
     decision = extract_decision(record, sport)
@@ -246,10 +260,27 @@ def build_one(record: dict, result: dict) -> dict:
     has_forecast = any(value is not None for value in (
         winner_pred, winner_prob, handicap_pred, handicap_prob, t_pred, total_prob
     ))
+    decision_at = (record.get("archive", {}).get("decision_at")
+                   or record.get("decision_at") or record.get("captured_at"))
+    kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
+    pregame_verified = _verified_pregame_cutoff(decision_at, kickoff)
+    production_eligible = (
+        record.get("production_calibration_eligible") is True
+        or decision.get("production_calibration_eligible") is True
+    )
+    market_flags = (record.get("market_calibration_eligibility")
+                    or decision.get("market_calibration_eligibility") or {})
+    calibration_eligibility = {
+        key: bool(production_eligible and pregame_verified and market_flags.get(key) is True)
+        for key in ("winner", "football_1x2", "handicap", "total")
+    }
     return {
         "canonical_id": record["canonical_id"], "sport": sport,
-        "decision_at": record.get("decision_at") or record.get("captured_at"),
-        "kickoff": record.get("identity", {}).get("kickoff") or record.get("scheduled_start"),
+        "decision_at": decision_at,
+        "kickoff": kickoff,
+        "pregame_verified": pregame_verified,
+        "production_calibration_eligible": production_eligible,
+        "market_calibration_eligibility": calibration_eligibility,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
         "prediction": {
@@ -270,7 +301,7 @@ def build_one(record: dict, result: dict) -> dict:
         },
         "sample_role": ("post_match_supervised_evaluation_and_error_analysis" if has_forecast
                         else "score_training_only_no_pregame_forecast"),
-        "training_policy": ("eligible_for_time_ordered_calibration_or_residual_analysis; never_tune_and_score_on_same_sample"
+        "training_policy": ("eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
                             if has_forecast else "score_model_update_only; excluded_from_market_calibration_and_forecast_accuracy")
     }
 
@@ -294,6 +325,7 @@ def main():
         counts[sport] = {
             "samples": len(subset),
             "score_training_only_samples": sum(x["sample_role"] == "score_training_only_no_pregame_forecast" for x in subset),
+            "market_calibration_eligible_samples": sum(any(x.get("market_calibration_eligibility", {}).values()) for x in subset),
             "winner_evaluable_samples": len(winner_evaluable),
             "winner_correct": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable),
             "winner_accuracy": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable) / len(winner_evaluable) if winner_evaluable else None,
