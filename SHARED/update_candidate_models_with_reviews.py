@@ -126,10 +126,8 @@ def main():
 
         historical = read_rows(data_path)
         last_date = max(str(row["date"])[:10] for row in historical)
-        existing_games = {
-            (str(row["date"])[:10], str(row["home_team"]), str(row["away_team"]))
-            for row in historical
-        }
+        # New review games must be strictly later than the latest historical date.
+        # That chronological gate prevents overlap with every row in the frozen corpus.
         updates, ids, skipped_ids = [], [], []
         for item in by_sport[sport]:
             cid = item["canonical_id"]
@@ -148,9 +146,6 @@ def main():
             home_score, away_score = float(item["home_score"]), float(item["away_score"])
             if not (math.isfinite(home_score) and math.isfinite(away_score)) or min(home_score, away_score) < 0:
                 raise ValueError(f"{cid}: invalid verified final scores")
-            game_key = (date, home, away)
-            if game_key in existing_games:
-                raise ValueError(f"{cid}: game already exists in historical training data: {game_key}")
             updates.append({"date": date, "home_team": home, "away_team": away,
                             "home_score": home_score, "away_score": away_score})
             ids.append(cid)
