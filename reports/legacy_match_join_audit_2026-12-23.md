@@ -250,3 +250,41 @@ These counts are candidate groups and source-record coverage, not unique indepen
 ## Current status
 
 The score-model state has received a small verified, chronological update for CBA and football. This does **not** establish an improvement in future accuracy and does not validate spread, Asian handicap, or totals. The betting-market calibration gate remains closed for all three sports until a sufficiently large, independently verified, production-eligible, time-stamped market sample passes chronological OOS comparison against the de-vig market.
+
+
+## Sixth pass — executable three-sport join output and research-only pair export
+
+The current `legacy-match-join` workflow completed successfully (workflow run #69; 0 JSON/JSONL parse errors). Machine-readable outputs are in `reports/legacy-join/`.
+
+### Full candidate-index coverage
+
+| Sport | Parsed record objects | Candidate groups | Groups with predictions | Groups with settlements | Groups with results | Groups with both prediction + settlement + result | Market audit rows | Research-evaluable pairs | Production-eligible rows |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| NBA | 32,005 | 14,516 | 26 | 4 | 5 | 3 | 22 | 0 | 0 |
+| CBA | 10,932 | 5,449 | 26 | 3 | 7 | 3 | 10 | 3 | 0 |
+| Football | 2,552 | 40 | 31 | 5 | 5 | 4 | 48 | 5 | 0 |
+
+Candidate groups are not a count of independent predictions or model trials. Large NBA/CBA group counts include historical game/training records. The parser completed with zero syntax errors, but identity coverage and sample eligibility remain separate gates.
+
+### SQLite archives — important finding
+
+- NBA archive: 180 prediction rows (4 moneyline, 88 spread, 88 totals), 4 snapshots, all `NBA-V11-RIDGE-ELO-EXPERIMENTAL`, all `NO_BET`; 176 rows have odds, all 180 have probabilities and lines. The archive contains 176 opening/live market observations, but **0 settlements and 0 historical result rows**. The model rows are baseline-hold diagnostic outputs, not released picks.
+- Football archive: 360 prediction rows (120 each for 1X2, Asian handicap, totals), 4 snapshots, all `FOOTBALL-V11-TIME-DECAY-BIVARIATE-POISSON`; all are baseline-hold rows. They have model probability and odds, but only 240 rows have a line, and **no simulation-run field was recorded**. The archive contains 366 market observations, but **0 settlements and 0 historical result rows**.
+- These SQLite prediction rows cannot be used for supervised market calibration until matching frozen-line settlement and verified result records are recovered. The SQLite schema audit is retained at `reports/legacy-join/sqlite_archive_audit.json`.
+
+### Research-only pair export
+
+Exported 8 strictly quarantined pairs to:
+- `reports/legacy-join/research_only_market_pairs.jsonl`
+- `reports/legacy-join/research_only_market_pairs_summary.json`
+
+Breakdown: CBA 3 (2 spreads, 1 total); Football 5 (3 1X2, 1 Asian handicap, 1 total); NBA 0. Outcomes in this tiny recovered set are 5 wins and 3 losses, but these are not independent production trials, are not representative, and must **not** be described as hit rate or used for fitting/calibration. All 8 records carry `production_calibration_eligible=false`, `model_training_eligible=false`, and `QUARANTINED_RESEARCH_ONLY`.
+
+### Consequence / next data work
+
+1. NBA: recover matching settlements and final outcomes for the 180 SQLite predictions; reconcile prediction IDs and snapshot IDs; resolve the one frozen-line conflict and the 44 observations flagged direction-unverified in the structured market-observation set.
+2. CBA: recover full odds + prediction probability joins for CBA matches 1–6; only three exploratory pairs currently pass research-evaluation checks, with no production-eligible probability records.
+3. Football: recover pre-match probabilities, frozen lines and result joins for the 4 prediction+settlement+result candidate matches; 5 market pairs are research-only, while 43 of 48 market rows remain quarantined. The SQLite V11 archive's missing simulation metadata and absent settlements must be resolved.
+4. Keep model training and calibration blocked until explicit production eligibility, pre-kickoff timestamp, verified market side/orientation, exact frozen line, verified settlement, and result are all present.
+
+**This pass produced a reproducible join index and an 8-row research-only export. It did not train, recalibrate, or promote any model.**
