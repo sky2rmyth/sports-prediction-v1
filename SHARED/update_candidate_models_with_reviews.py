@@ -5,7 +5,7 @@ updates each independent sport model with the new completed games for future
 forecasts, with hard date-cutoff and team-identity checks.
 """
 from __future__ import annotations
-import argparse, csv, gzip, json, pickle
+import argparse, csv, gzip, json, math, pickle
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
