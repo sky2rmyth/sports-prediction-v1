@@ -169,3 +169,38 @@ def test_market_audit_quarantines_nonproduction_prediction_even_when_settled():
     assert rows[0]["training_eligible"] is False
     assert "prediction_not_marked_production_calibration_eligible" in rows[0]["quarantine_reasons"]
     assert "simulation_not_executed" in rows[0]["quarantine_reasons"]
+
+
+def test_cba_archive_recommendation_normalizes_away_handicap_to_home_line():
+    row = legacy_join.extract(
+        "CBA", Path("data/archive/cba/recommendations.jsonl"), 1, "$",
+        {
+            "match_code": "CBA-00000002",
+            "primary_market": "spread",
+            "pick": "广州智都集团 +8.5",
+            "estimated_cover_probability": 0.5954933,
+        },
+    )
+    rec = row["market_recommendations"][0]
+    assert rec["market"] == "spread"
+    assert rec["line"] == 8.5
+    assert legacy_join.normalize_home_line("spread", rec["line"], rec["selection"], "山东高速", "广州智都集团") == -8.5
+
+
+def test_cba_probability_columns_become_market_specific_records():
+    row = legacy_join.extract(
+        "CBA", Path("data/archive/cba/predictions.jsonl"), 1, "$",
+        {
+            "match_code": "CBA-00000002",
+            "home_win_probability": 0.66972,
+            "away_win_probability": 0.33028,
+            "home_cover_probability": 0.4045067,
+            "away_cover_probability": 0.5954933,
+            "over_182_5_probability": 0.50993,
+            "under_182_5_probability": 0.49007,
+        },
+    )
+    markets = {(x["market"], x["selection"], x["line"]) for x in row["market_recommendations"]}
+    assert ("moneyline", "HOME", None) in markets
+    assert ("spread", "AWAY", None) in markets
+    assert ("total", "OVER", 182.5) in markets
