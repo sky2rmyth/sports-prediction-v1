@@ -250,3 +250,22 @@ def test_market_audit_keeps_opening_live_quotes_and_direction_flag():
     rows = legacy_join.build_market_audit_rows("NBA", "NBA:s1", [observation], [], [], [], ["NBA-1"], [observation])
     assert rows[0]["market_observations"][0]["timing"] == "opening"
     assert rows[0]["market_observations"][0]["direction_verified"] is False
+
+
+def test_market_audit_deduplicates_repeated_settlement_rows_by_outcome():
+    prediction = {
+        "record_type": "prediction", "market": "total", "line": 2.5,
+        "probability": 0.55, "production_calibration_eligible": False,
+        "source_path": "prediction.json",
+    }
+    base = {
+        "record_type": "settlement", "market": "total", "line": 2.5,
+        "selection": "OVER", "status": "win", "score": [2, 1],
+        "production_calibration_eligible": False,
+    }
+    s1 = {**base, "training_role": "recommendation_evaluation", "source_path": "settlement-a.json"}
+    s2 = {**base, "training_role": "recovered_feedback_sample", "source_path": "settlement-b.json"}
+    rows = legacy_join.build_market_audit_rows("FOOTBALL", "FB:1", [prediction, s1, s2], [prediction], [s1, s2], [{"record_type": "result"}], ["FB-1"])
+    assert rows[0]["settlement_row_count"] == 2
+    assert rows[0]["unique_settlement_count"] == 1
+    assert set(rows[0]["settlement_records"][0]["training_roles"]) == {"recommendation_evaluation", "recovered_feedback_sample"}
