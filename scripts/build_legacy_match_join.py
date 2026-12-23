@@ -636,9 +636,12 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "training_roles": [],
                     "sources": [],
                 }
-            if settlement.get("training_role") and settlement["training_role"] not in settlement_groups[signature]["training_roles"]:
-                settlement_groups[signature]["training_roles"].append(settlement["training_role"])
-            settlement_groups[signature]["sources"].append(settlement.get("source_path"))
+            for role in settlement.get("training_roles") or ([settlement.get("training_role")] if settlement.get("training_role") else []):
+                if role and role not in settlement_groups[signature]["training_roles"]:
+                    settlement_groups[signature]["training_roles"].append(role)
+            for source in settlement.get("sources") or ([settlement.get("source_path")] if settlement.get("source_path") else []):
+                if source and source not in settlement_groups[signature]["sources"]:
+                    settlement_groups[signature]["sources"].append(source)
         unique_settlements = list(settlement_groups.values())
         output.append({
             "candidate_match_key": group_key,
