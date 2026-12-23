@@ -255,8 +255,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 market_names.add(item["market"])
             market_names.update(x["market"] for x in item.get("market_recommendations", []))
     output = []
-    home = next((x["home_team"] for x in members if x["home_team"]), None)
-    away = next((x["away_team"] for x in members if x["away_team"]), None)
+    home = next((x.get("home_team") for x in members if x.get("home_team")), None)
+    away = next((x.get("away_team") for x in members if x.get("away_team")), None)
     for market in sorted(market_names):
         market_predictions = []
         market_settlements = [x for x in settlements if x.get("market") == market]
