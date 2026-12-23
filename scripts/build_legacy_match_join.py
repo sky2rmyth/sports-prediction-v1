@@ -16,7 +16,7 @@ SPORTS = {
     "cba-quant-system-v10": "CBA",
     "football-quant-system-v10": "FOOTBALL",
 }
-PRED = ("prediction", "predictions")
+PRED = ("prediction", "predictions", "recommendation")
 SETTLE = ("settlement", "settlements", "feedback")
 RESULT = ("result", "results", "completed-games", "historical-results")
 MARKET = ("market-history", "odds", "snapshot", "page-capture")
@@ -65,6 +65,21 @@ for group in TEAM_ALIAS_GROUPS:
 def team_key(value):
     n = norm(value)
     return TEAM_ALIAS.get(n, n)
+
+def normalize_home_line(market, line, selection, home_team, away_team):
+    if line is None or market not in ("spread", "asian_handicap"):
+        return line
+    text = norm(selection)
+    away = norm(away_team)
+    home = norm(home_team)
+    if text and ((away and away in text) or "away" in text):
+        try:
+            return -float(line)
+        except (TypeError, ValueError):
+            return line
+    if text and ((home and home in text) or "home" in text):
+        return line
+    return line
 
 def date_key(v):
     if not v:
@@ -327,7 +342,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         has_result = bool(results) or any(x.get("score") for x in market_settlements)
         has_probability = any(x.get("probability") is not None for x in market_predictions)
         production_eligible = any(x.get("production_calibration_eligible") is True for x in market_predictions)
-        line_matched = bool(line_audit.get(market, {}).get("matched_lines"))
+        line_required = market not in ("moneyline", "1x2", "btts")
+        line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
         reasons = []
         if not market_predictions:
             reasons.append("no_market_specific_prediction")
@@ -335,11 +351,11 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             reasons.append("no_model_probability_for_market")
         if not production_eligible:
             reasons.append("prediction_not_marked_production_calibration_eligible")
-        if not prediction_lines:
+        if line_required and not prediction_lines:
             reasons.append("prediction_market_line_missing")
-        if not settlement_lines:
+        if line_required and not settlement_lines:
             reasons.append("settlement_market_line_missing")
-        if prediction_lines and settlement_lines and not line_matched:
+        if line_required and prediction_lines and settlement_lines and not line_matched:
             reasons.append("frozen_market_line_mismatch")
         if not market_settlements:
             reasons.append("no_settlement")
@@ -471,6 +487,13 @@ def main():
                 row["competition"] = row.get("competition") or comp
                 row["kickoff_date"] = row.get("kickoff_date") or day or ""
                 row["event_id"] = row.get("event_id") or event_id
+        for row in rows:
+            if row.get("market") and row.get("line") is not None:
+                row["line"] = normalize_home_line(row["market"], row["line"], row.get("selection"), row.get("home_team"), row.get("away_team"))
+            for item in row.get("market_lines", []):
+                item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
+            for item in row.get("market_recommendations", []):
+                item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
