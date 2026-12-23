@@ -38,6 +38,7 @@ def date_key(value):
 
 def main():
     fixtures_by_date = defaultdict(dict)
+    result_fixture_keys = set()
     for path in RESULT_FILES:
         with path.open(encoding="utf-8-sig", newline="") as handle:
             for row in csv.DictReader(handle):
@@ -46,6 +47,7 @@ def main():
                     continue
                 key = (row.get("event_id"), row.get("home_team"), row.get("away_team"), day)
                 fixtures_by_date[day][key] = row
+                result_fixture_keys.add(key)
 
     grouped = defaultdict(list)
     for row in read_calibration():
@@ -121,7 +123,7 @@ def main():
         "calibration_rows": sum(len(v) for v in grouped.values()),
         "unique_event_id_groups": len(grouped),
         "result_files": [str(p) for p in RESULT_FILES],
-        "result_fixture_rows": sum(sum(len(v) for v in []) for _ in []),
+        "result_fixture_rows": len(result_fixture_keys),
         "counts": dict(counts),
         "production_eligible_groups": 0,
         "candidate_groups": output,
