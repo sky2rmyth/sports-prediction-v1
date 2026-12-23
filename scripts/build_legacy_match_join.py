@@ -245,6 +245,96 @@ def extract(sport, path, line, ptr, d):
         "simulation_runs": (d.get("simulation") or {}).get("runs", (d.get("simulation") or {}).get("iterations")) if isinstance(d.get("simulation"), dict) else None,
     }
 
+def build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids):
+    market_names = set()
+    for item in members:
+        if item["record_type"] == "settlement" and item.get("market"):
+            market_names.add(item["market"])
+        if item["record_type"] == "prediction":
+            if item.get("market") and item["market"] not in ("multi_market_pre_match", "pre_match_multi_market"):
+                market_names.add(item["market"])
+            market_names.update(x["market"] for x in item.get("market_recommendations", []))
+    output = []
+    home = next((x["home_team"] for x in members if x["home_team"]), None)
+    away = next((x["away_team"] for x in members if x["away_team"]), None)
+    for market in sorted(market_names):
+        market_predictions = []
+        market_settlements = [x for x in settlements if x.get("market") == market]
+        for pred in predictions:
+            if pred.get("market") == market:
+                market_predictions.append({
+                    "prediction_id": pred.get("prediction_id"),
+                    "line": pred.get("line"),
+                    "probability": pred.get("probability"),
+                    "diagnostic_probability": pred.get("diagnostic_probability"),
+                    "selection": pred.get("selection"),
+                    "decision": pred.get("status"),
+                    "production_calibration_eligible": pred.get("production_calibration_eligible"),
+                    "simulation_executed": pred.get("simulation_executed"),
+                    "source_path": pred.get("source_path"),
+                })
+            for rec in pred.get("market_recommendations", []):
+                if rec["market"] == market:
+                    market_predictions.append({
+                        "prediction_id": pred.get("prediction_id"),
+                        "line": rec.get("line"),
+                        "probability": rec.get("probability"),
+                        "diagnostic_probability": None,
+                        "selection": rec.get("selection"),
+                        "decision": rec.get("decision") or pred.get("status"),
+                        "production_calibration_eligible": pred.get("production_calibration_eligible"),
+                        "simulation_executed": pred.get("simulation_executed"),
+                        "source_path": pred.get("source_path"),
+                    })
+        prediction_lines = [x["line"] for x in market_predictions if x.get("line") is not None]
+        settlement_lines = [x["line"] for x in market_settlements if x.get("line") is not None]
+        line_audit, line_conflicts = compare_market_lines({market: prediction_lines}, {market: settlement_lines})
+        has_result = bool(results) or any(x.get("score") for x in market_settlements)
+        has_probability = any(x.get("probability") is not None for x in market_predictions)
+        production_eligible = any(x.get("production_calibration_eligible") is True for x in market_predictions)
+        line_matched = bool(line_audit.get(market, {}).get("matched_lines"))
+        reasons = []
+        if not market_predictions:
+            reasons.append("no_market_specific_prediction")
+        if not has_probability:
+            reasons.append("no_model_probability_for_market")
+        if not production_eligible:
+            reasons.append("prediction_not_marked_production_calibration_eligible")
+        if not prediction_lines:
+            reasons.append("prediction_market_line_missing")
+        if not settlement_lines:
+            reasons.append("settlement_market_line_missing")
+        if prediction_lines and settlement_lines and not line_matched:
+            reasons.append("frozen_market_line_mismatch")
+        if not market_settlements:
+            reasons.append("no_settlement")
+        if not has_result:
+            reasons.append("no_verified_result")
+        if any(x.get("simulation_executed") is False for x in market_predictions):
+            reasons.append("simulation_not_executed")
+        eligible = bool(market_predictions and has_probability and production_eligible and line_matched and market_settlements and has_result and not line_conflicts and not any(x.get("simulation_executed") is False for x in market_predictions))
+        output.append({
+            "candidate_match_key": group_key,
+            "sport": sport,
+            "home_team": home,
+            "away_team": away,
+            "legacy_match_ids": legacy_ids,
+            "market": market,
+            "prediction_records": market_predictions,
+            "settlement_records": [{
+                "line": x.get("line"), "selection": x.get("selection"), "outcome": x.get("status"),
+                "score": x.get("score"), "training_role": x.get("training_role"),
+                "production_calibration_eligible": x.get("production_calibration_eligible"),
+                "source_path": x.get("source_path")
+            } for x in market_settlements],
+            "line_audit": line_audit.get(market, {}),
+            "line_conflicts": line_conflicts,
+            "result_verified": has_result,
+            "training_eligible": eligible,
+            "quarantine_reasons": reasons,
+        })
+    return output
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=ROOT)
