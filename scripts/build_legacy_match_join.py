@@ -66,8 +66,8 @@ def team_key(value):
     n = norm(value)
     return TEAM_ALIAS.get(n, n)
 
-def normalize_home_line(market, line, selection, home_team, away_team):
-    if line is None or market not in ("spread", "asian_handicap"):
+def normalize_home_line(market, line, selection, home_team, away_team, line_convention="selected_side"):
+    if line is None or line_convention != "selected_side" or market not in ("spread", "asian_handicap"):
         return line
     text = norm(selection)
     away = norm(away_team)
@@ -213,7 +213,7 @@ def extract(sport, path, line, ptr, d):
     if isinstance(recommendations, list):
         for item in recommendations:
             if isinstance(item, dict) and item.get("market"):
-                rec = {"market": str(item["market"]), "line": item.get("line"), "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability", item.get("estimated_cover_probability", item.get("probability_not_lose")))), "decision": item.get("decision")}
+                rec = {"market": str(item["market"]), "line": item.get("line"), "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability", item.get("estimated_cover_probability", item.get("probability_not_lose")))), "decision": item.get("decision"), "line_convention": "selected_side"}
                 market_recommendations.append(rec)
                 if rec["line"] is not None:
                     market_lines.append(rec)
@@ -286,6 +286,7 @@ def extract(sport, path, line, ptr, d):
         "snapshot_id": str(snapshot_id) if snapshot_id is not None else None,
         "market": str(market) if market is not None else None,
         "line": line_value,
+        "line_convention": d.get("line_convention") or ("selected_side" if d.get("pick") else "normalized_home"),
         "market_lines": market_lines,
         "market_recommendations": market_recommendations,
         "probability": get(("model_probability", "probability", "estimated_cover_probability", "probability_not_lose")),
@@ -331,6 +332,7 @@ def parse_sqlite_records(path, sport):
                 row = dict(dbrow)
                 rec = extract(sport, path, i, "$/" + table + "/" + str(i - 1), row)
                 rec["record_type"] = role
+                rec["line_convention"] = "normalized_home"
                 rec["training_role"] = row.get("training_role") or "legacy_sqlite_archive"
                 if "production_calibration_eligible" not in row:
                     rec["production_calibration_eligible"] = False
@@ -547,9 +549,9 @@ def main():
                 row["event_id"] = row.get("event_id") or event_id
         for row in rows:
             if row.get("market") and row.get("line") is not None:
-                row["line"] = normalize_home_line(row["market"], row["line"], row.get("selection"), row.get("home_team"), row.get("away_team"))
+                row["line"] = normalize_home_line(row["market"], row["line"], row.get("selection"), row.get("home_team"), row.get("away_team"), row.get("line_convention", "normalized_home"))
             for item in row.get("market_lines", []):
-                item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
+                item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"), item.get("line_convention", "selected_side"))
             for item in row.get("market_recommendations", []):
                 item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
     args.out.mkdir(parents=True, exist_ok=True)
