@@ -10,6 +10,8 @@ def test_regularized_calibration_is_sport_and_market_isolated():
     for i, target in enumerate((0, 0, 0, 1, 0, 1)):
         samples.append({
             "canonical_id": f"NBA-{i:04d}", "sport": "NBA",
+            "production_calibration_eligible": True, "pregame_verified": True,
+            "market_calibration_eligibility": {"handicap": True, "total": True},
             "prediction": {"handicap_probability": 0.80, "total_probability": 0.55},
             "settlement": {
                 "handicap_result": "full_win" if target else "full_loss",
@@ -144,6 +146,8 @@ def test_build_calibration_fits_winner_and_multiclass_only_after_minimum_sample_
     for i in range(30):
         samples.append({
             "canonical_id": f"NBA-{i:04d}", "sport": "NBA",
+            "production_calibration_eligible": True, "pregame_verified": True,
+            "market_calibration_eligibility": {"winner": True, "handicap": True, "total": True},
             "prediction": {"winner": "HOME", "winner_probability": 0.70,
                            "handicap_probability": 0.60, "total_probability": 0.55},
             "actual": {"winner": "HOME" if i < 21 else "AWAY"},
@@ -153,6 +157,8 @@ def test_build_calibration_fits_winner_and_multiclass_only_after_minimum_sample_
     for i in range(30):
         samples.append({
             "canonical_id": f"FOOTBALL-{i:04d}", "sport": "FOOTBALL",
+            "production_calibration_eligible": True, "pregame_verified": True,
+            "market_calibration_eligibility": {"football_1x2": True, "handicap": True, "total": True},
             "prediction": {"probabilities": {
                 "home_win": 0.55, "draw": 0.25, "away_win": 0.20
             }, "handicap_probability": 0.60, "total_probability": 0.55},
@@ -165,3 +171,30 @@ def test_build_calibration_fits_winner_and_multiclass_only_after_minimum_sample_
     assert artifact["sports"]["NBA"]["winner"]["status"] == "REGULARIZED_FIT"
     assert artifact["football_1x2"]["samples"] == 30
     assert artifact["football_1x2"]["status"] == "REGULARIZED_FIT"
+
+
+def test_calibration_fails_closed_without_explicit_production_and_pregame_gates():
+    samples = [{
+        "canonical_id": "CBA-0099", "sport": "CBA",
+        "prediction": {"winner": "HOME", "winner_probability": 0.9,
+                       "handicap_probability": 0.8, "total_probability": 0.7},
+        "actual": {"winner": "HOME"},
+        "settlement": {"handicap_result": "full_win", "total_result": "full_win"},
+    }, {
+        "canonical_id": "CBA-0100", "sport": "CBA",
+        "production_calibration_eligible": True,
+        "pregame_verified": False,
+        "market_calibration_eligibility": {"winner": True, "handicap": True, "total": True},
+        "prediction": {"winner": "HOME", "winner_probability": 0.9,
+                       "handicap_probability": 0.8, "total_probability": 0.7},
+        "actual": {"winner": "HOME"},
+        "settlement": {"handicap_result": "full_win", "total_result": "full_win"},
+    }]
+    artifact = build_calibration(samples)
+    assert artifact["sample_count"] == 2
+    assert artifact["eligible_fixture_count"] == 0
+    assert artifact["excluded_or_ineligible_fixture_count"] == 2
+    assert artifact["sports"]["CBA"]["winner"]["samples"] == 0
+    assert artifact["sports"]["CBA"]["handicap"]["samples"] == 0
+    assert artifact["sports"]["CBA"]["total"]["samples"] == 0
+    assert artifact["guardrails"]["explicit_production_eligibility_required"] is True
