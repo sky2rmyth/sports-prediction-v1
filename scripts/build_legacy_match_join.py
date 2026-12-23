@@ -521,6 +521,28 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 })
         unique_predictions = list(unique_predictions.values())
         market_predictions = unique_predictions
+        settlement_dedup = {}
+        for settled in market_settlements:
+            score_key = tuple(settled.get("score") or [])
+            settlement_signature = (
+                settled.get("line"), settled.get("selection"),
+                settled.get("status") or settled.get("outcome"), score_key,
+            )
+            if settlement_signature not in settlement_dedup:
+                settlement_dedup[settlement_signature] = {
+                    **settled,
+                    "sources": list(settled.get("sources") or []),
+                    "training_roles": list(settled.get("training_roles") or []),
+                }
+            else:
+                current = settlement_dedup[settlement_signature]
+                for source in settled.get("sources") or []:
+                    if source not in current["sources"]:
+                        current["sources"].append(source)
+                for role in settled.get("training_roles") or []:
+                    if role not in current["training_roles"]:
+                        current["training_roles"].append(role)
+        market_settlements = list(settlement_dedup.values())
         prediction_lines = [x["line"] for x in market_predictions if x.get("line") is not None]
         settlement_lines = [x["line"] for x in market_settlements if x.get("line") is not None]
         line_audit, line_conflicts = compare_market_lines({market: prediction_lines}, {market: settlement_lines})
@@ -556,7 +578,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "line": pred.get("line"),
                     "decision_cutoff_at": pred.get("decision_cutoff_at"),
                     "kickoff_raw": pred.get("kickoff_raw"),
-                    "settlement_outcome": settled.get("outcome"),
+                    "settlement_outcome": settled.get("outcome") or settled.get("status"),
                     "score": settled.get("score"),
                     "settlement_sources": settled.get("sources"),
                     "prediction_sources": pred.get("source_paths", []),
