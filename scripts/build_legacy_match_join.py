@@ -28,6 +28,44 @@ def norm(v):
     s = unicodedata.normalize("NFKC", str(v)).casefold()
     return re.sub(r"[\W_]+", "", s, flags=re.UNICODE)
 
+TEAM_ALIAS_GROUPS = [
+    ["多伦多猛龙", "Toronto Raptors"],
+    ["金州勇士", "Golden State Warriors"],
+    ["波士顿凯尔特人", "Boston Celtics"],
+    ["犹他爵士", "Utah Jazz"],
+    ["明尼苏达森林狼", "Minnesota Timberwolves"],
+    ["洛杉矶湖人", "Los Angeles Lakers"],
+    ["孟菲斯灰熊", "Memphis Grizzlies"],
+    ["休斯顿火箭", "Houston Rockets"],
+    ["圣安东尼奥马刺", "San Antonio Spurs"],
+    ["芝加哥公牛", "Chicago Bulls"],
+    ["夏洛特黄蜂", "Charlotte Hornets"],
+    ["波特兰开拓者", "Portland Trail Blazers"],
+    ["亚特兰大老鹰", "Atlanta Hawks"],
+    ["奥兰多魔术", "Orlando Magic"],
+    ["达拉斯独行侠", "Dallas Mavericks"],
+    ["丹佛掘金", "Denver Nuggets"],
+    ["青岛国信制药", "青岛崂山啤酒", "青岛"],
+    ["长白山恩都里", "吉林长白山恩都里"],
+    ["南京同曦", "南京同曦宙光"],
+    ["曼城", "Manchester City"],
+    ["利物浦", "Liverpool"],
+    ["托特纳姆热刺", "Tottenham Hotspur", "Spurs"],
+    ["莱比锡", "RB Leipzig"],
+    ["拜仁慕尼黑", "Bayern Munich"],
+    ["勒沃库森", "Bayer Leverkusen"],
+    ["法兰克福", "Eintracht Frankfurt"],
+]
+TEAM_ALIAS = {}
+for group in TEAM_ALIAS_GROUPS:
+    canonical = norm(group[0])
+    for alias in group:
+        TEAM_ALIAS[norm(alias)] = canonical
+
+def team_key(value):
+    n = norm(value)
+    return TEAM_ALIAS.get(n, n)
+
 def date_key(v):
     if not v:
         return ""
@@ -152,6 +190,8 @@ def extract(sport, path, line, ptr, d):
         "source_namespace": path.parts[3] if len(path.parts) > 3 else "unknown",
         "home_team": str(home) if home is not None else None,
         "away_team": str(away) if away is not None else None,
+        "home_team_key": team_key(home) if home is not None else "",
+        "away_team_key": team_key(away) if away is not None else "",
         "competition": str(comp) if comp is not None else None,
         "kickoff_date": date_key(kickoff),
         "kickoff_raw": str(kickoff) if kickoff is not None else None,
@@ -275,7 +315,7 @@ def main():
                 rank[ra] += 1
         seen = {}
         for i, r in enumerate(rows):
-            h, aw = norm(r["home_team"]), norm(r["away_team"])
+            h, aw = r.get("home_team_key") or team_key(r["home_team"]), r.get("away_team_key") or team_key(r["away_team"])
             if not h or not aw:
                 continue
             pair = h + "|" + aw
@@ -312,7 +352,7 @@ def main():
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
-            team_pairs = {(norm(x["home_team"]), norm(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
+            team_pairs = {(x.get("home_team_key") or team_key(x["home_team"]), x.get("away_team_key") or team_key(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
             dates = {x["kickoff_date"] for x in members if x["kickoff_date"]}
             conflicts = []
             if len(team_pairs) > 1:
