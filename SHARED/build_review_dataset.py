@@ -170,7 +170,7 @@ def build_one(record: dict, result: dict) -> dict:
     if sport == "FOOTBALL":
         winner_pred = decision.get("1X2")
         winner_map = {"HOME_WIN":"HOME", "AWAY_WIN":"AWAY", "DRAW":"DRAW"}
-        winner_correct = winner_map.get(winner_pred) == actual_winner
+        winner_correct = (winner_map.get(winner_pred) == actual_winner) if winner_pred in winner_map else None
         ah = markets.get("asian_handicap_home", {})
         ah_line = ah.get("home_line")
         ah_pred = decision.get("asian_handicap")
@@ -221,7 +221,7 @@ def build_one(record: dict, result: dict) -> dict:
                 key = "over_probability" if total_pred == "OVER" else "under_probability"
                 if decision.get(key) is not None:
                     decision["total_probability"] = decision[key]
-        winner_correct = winner_pred == actual_winner
+        winner_correct = (winner_pred == actual_winner) if winner_pred in ("HOME", "AWAY") else None
         handicap_market = markets.get("home_handicap") or markets.get("spread") or {}
         spread_line = handicap_market.get("home_line", handicap_market.get("line_home"))
         spread_result = asian_bucket(margin, float(spread_line)) if spread_line is not None else None
@@ -243,6 +243,9 @@ def build_one(record: dict, result: dict) -> dict:
     if not model_probabilities and isinstance(record.get("simulation"), dict):
         model_probabilities = record["simulation"].get("probabilities", {})
 
+    has_forecast = any(value is not None for value in (
+        winner_pred, winner_prob, handicap_pred, handicap_prob, t_pred, total_prob
+    ))
     return {
         "canonical_id": record["canonical_id"], "sport": sport,
         "decision_at": record.get("decision_at") or record.get("captured_at"),
@@ -265,8 +268,10 @@ def build_one(record: dict, result: dict) -> dict:
             "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else (markets.get("home_handicap") or markets.get("spread") or {}).get("home_line", (markets.get("home_handicap") or markets.get("spread") or {}).get("line_home")),
             "total": markets.get("total", {}).get("line")
         },
-        "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-        "training_policy": "eligible_for_time_ordered_calibration_or_residual_analysis; never_tune_and_score_on_same_sample"
+        "sample_role": ("post_match_supervised_evaluation_and_error_analysis" if has_forecast
+                        else "score_training_only_no_pregame_forecast"),
+        "training_policy": ("eligible_for_time_ordered_calibration_or_residual_analysis; never_tune_and_score_on_same_sample"
+                            if has_forecast else "score_model_update_only; excluded_from_market_calibration_and_forecast_accuracy")
     }
 
 
@@ -285,10 +290,13 @@ def main():
     counts = {}
     for sport in SPORTS:
         subset = [x for x in rows if x["sport"] == sport]
+        winner_evaluable = [x for x in subset if x["settlement"]["winner_correct"] is not None]
         counts[sport] = {
             "samples": len(subset),
-            "winner_correct": sum(x["settlement"]["winner_correct"] for x in subset),
-            "winner_accuracy": sum(x["settlement"]["winner_correct"] for x in subset) / len(subset) if subset else None,
+            "score_training_only_samples": sum(x["sample_role"] == "score_training_only_no_pregame_forecast" for x in subset),
+            "winner_evaluable_samples": len(winner_evaluable),
+            "winner_correct": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable),
+            "winner_accuracy": sum(x["settlement"]["winner_correct"] is True for x in winner_evaluable) / len(winner_evaluable) if winner_evaluable else None,
             "handicap_full_or_half_wins": sum(x["settlement"]["handicap_result"] in ("full_win", "half_win") for x in subset),
             "total_full_or_half_wins": sum(x["settlement"]["total_result"] in ("full_win", "half_win") for x in subset)
         }
