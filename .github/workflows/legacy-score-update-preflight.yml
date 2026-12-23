@@ -91,6 +91,22 @@ jobs:
                   raise SystemExit(f"{sport}: expected {count} unique fixtures accounted for, got {accounted} (new={added}, already applied={skipped})")
           print("All sport cutoffs, team aliases, IDs, scores and duplicate checks passed.")
           PY
+          python -m SHARED.update_candidate_models_with_reviews \
+            --dry-run --rebuild-from-history \
+            --results reports/review-preflight/verified_results_2026-12-23.json \
+            --report reports/review-preflight/rebuild_preflight_result.json
+          python - <<'PY'
+          import json
+          p=json.load(open("reports/review-preflight/rebuild_preflight_result.json"))
+          if p.get("status") != "PREFLIGHT_PASSED_NO_ARTIFACTS_CHANGED":
+              raise SystemExit("rebuild preflight did not pass")
+          expected={"NBA":0,"CBA":6,"FOOTBALL":3}
+          for sport,count in expected.items():
+              actual=p["sports"][sport]["added_games"]
+              if actual != count:
+                  raise SystemExit(f"{sport}: rebuild expected {count} additions, got {actual}")
+          print("Full-rebuild replay check passed: verified post-cutoff fixtures will be re-applied to freshly rebuilt artifacts.")
+          PY
       - name: Publish preflight result
         run: |
           cat reports/review-preflight/preflight_result.json >> "$GITHUB_STEP_SUMMARY"
