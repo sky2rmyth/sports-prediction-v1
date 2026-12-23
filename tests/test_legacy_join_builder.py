@@ -239,3 +239,14 @@ def test_market_audit_deduplicates_model_output_but_preserves_bookmaker_quotes()
     rows = legacy_join.build_market_audit_rows("NBA", "NBA:s1", [p1, p2], [p1, p2], [], [], ["NBA-1"])
     assert len(rows[0]["prediction_records"]) == 1
     assert rows[0]["market_quote_count"] == 2
+
+
+def test_market_audit_keeps_opening_live_quotes_and_direction_flag():
+    observation = {
+        "record_type": "market_snapshot", "market": "spread", "snapshot_id": "s1",
+        "company": "Book A", "timing": "opening", "line": -3.5, "odds": 1.91,
+        "direction_verified": False, "source_path": "market_observations",
+    }
+    rows = legacy_join.build_market_audit_rows("NBA", "NBA:s1", [observation], [], [], [], ["NBA-1"], [observation])
+    assert rows[0]["market_observations"][0]["timing"] == "opening"
+    assert rows[0]["market_observations"][0]["direction_verified"] is False
