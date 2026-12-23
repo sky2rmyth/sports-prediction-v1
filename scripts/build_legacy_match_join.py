@@ -193,11 +193,15 @@ def extract(sport, path, line, ptr, d):
     status = get(("status", "decision", "prediction_status"))
     line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread"))
     market_lines = []
+    market_recommendations = []
     recommendations = d.get("recommendations")
     if isinstance(recommendations, list):
         for item in recommendations:
-            if isinstance(item, dict) and item.get("market") and item.get("line") is not None:
-                market_lines.append({"market": str(item["market"]), "line": item["line"], "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability"))})
+            if isinstance(item, dict) and item.get("market"):
+                rec = {"market": str(item["market"]), "line": item.get("line"), "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability", item.get("estimated_cover_probability"))), "decision": item.get("decision")}
+                market_recommendations.append(rec)
+                if rec["line"] is not None:
+                    market_lines.append(rec)
     score = None
     hs = get(("home_score",))
     aws = get(("away_score",))
@@ -229,7 +233,10 @@ def extract(sport, path, line, ptr, d):
         "market": str(market) if market is not None else None,
         "line": line_value,
         "market_lines": market_lines,
-        "probability": get(("model_probability", "probability", "diagnostic_probability")),
+        "market_recommendations": market_recommendations,
+        "probability": get(("model_probability", "probability")),
+        "diagnostic_probability": get(("diagnostic_probability",)),
+        "selection": get(("selection", "pick")),
         "status": str(status) if status is not None else None,
         "score": score,
         "production_calibration_eligible": d.get("production_calibration_eligible"),
