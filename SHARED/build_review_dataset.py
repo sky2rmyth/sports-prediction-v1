@@ -96,7 +96,8 @@ def extract_model_markets(record: dict, sport: str) -> dict:
         total = markets.get("total", {})
         page = all_markets.get("page", {})
         if home_line is None:
-            home_line = page.get("current_spread_consensus_home")
+            home_line = page.get("current_spread_consensus_home",
+                                page.get("current_consensus_home_spread"))
         if home_line is None:
             by_book = page.get("current_spread_by_book") or page.get("spread_home_signed_by_book") or {}
             vals = [float(v) for v in by_book.values() if v is not None]
@@ -106,7 +107,8 @@ def extract_model_markets(record: dict, sport: str) -> dict:
                 home_line = vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
         total_line = total.get("line")
         if total_line is None:
-            total_line = page.get("current_total_consensus")
+            total_line = page.get("current_total_consensus",
+                                  page.get("current_total_median"))
         if total_line is None:
             total_line = page.get("current_total")
         if total_line is None:
