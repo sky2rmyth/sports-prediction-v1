@@ -15,7 +15,7 @@ The legacy source has a prediction-library manifest containing 585 indexed sourc
 
 These are source entries, not unique matches. The manifest has 186 NBA standalone event files + 13 NBA stream rows; 6 CBA stream rows; 370 football standalone event files + 10 football stream rows. The index's `source_files` summary conflicts with its per-sport counts; preserve it unchanged and resolve the discrepancy in a new migration mapping.
 
-The destination preserves the original index, manifest, source audit, daily inventory and recovered-sample review. In addition, the first 9 football prediction payloads (`足球-0005`–`足球-0013`) have been copied under `historical_archive/LEGACY_MIGRATION/payloads/` and verified byte-for-byte by matching Git blob SHA. The append-only migration ledger is `historical_archive/LEGACY_MIGRATION/PAYLOAD_MIGRATION_MANIFEST.jsonl`.
+The destination preserves the original index, manifest, source audit, daily inventory and recovered-sample review. In addition, the first 15 football prediction payloads (`足球-0005`–`足球-0019`) have been copied under `historical_archive/LEGACY_MIGRATION/payloads/` and verified byte-for-byte by matching Git blob SHA. The append-only migration ledger is `historical_archive/LEGACY_MIGRATION/PAYLOAD_MIGRATION_MANIFEST.jsonl`.
 
 ## Source census (legacy main)
 | Sport | Data files | Prediction event JSON | Settlement feedback JSON | Page captures |
@@ -55,3 +55,5 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - This is a partial payload migration only; it does not imply all football history or any sport's full archive is complete.
 
 - Additional checkpoint: football single prediction files 足球-0017 through 足球-0019 copied and exact-SHA verified; cumulative football single files migrated: 15/370.
+
+- Latest checkpoint (2026-12-23): football single prediction files 足球-0020 and 足球-0021 copied from legacy `main`, destination files read back, and both Git blob SHAs matched exactly. The append-only migration ledger was extended and read back with 17 entries. Cumulative football single files migrated: 17/370.
