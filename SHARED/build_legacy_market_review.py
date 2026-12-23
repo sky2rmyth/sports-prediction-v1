@@ -94,6 +94,22 @@ def make_entry(sport, source, line_no, obj, market, timing, company=None,
 
 def normalize_snapshot(sport, source, line_no, obj):
     out = []
+    # v10 market-history observations are one bookmaker/market/timing per
+    # JSONL row (not nested under a "rows" array). Their line is already
+    # normalized to the home-team perspective by the archived extractor.
+    if obj.get("market") is not None:
+        market = norm_market(obj.get("market"))
+        timing = norm_timing(obj.get("timing") or obj.get("period"))
+        out.append(make_entry(
+            sport, source, line_no, obj, market, timing,
+            obj.get("source_company") or obj.get("company"),
+            obj.get("line"),
+            obj.get("home_odds", obj.get("odds_home")),
+            obj.get("away_odds", obj.get("odds_away")),
+            obj.get("over_odds", obj.get("odds_over")),
+            obj.get("under_odds", obj.get("odds_under")),
+            "row-level v10 observation; direction_verified=" + str(obj.get("direction_verified"))
+        ))
     rows = obj.get("rows")
     if isinstance(rows, list):
         for row in rows:
