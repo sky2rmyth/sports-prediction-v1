@@ -820,6 +820,19 @@ def main():
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
+            # Propagate a fixture kickoff from the linked page snapshot and a
+            # decision cutoff from its linked snapshot only when the identity is unique.
+            kickoff_values = {x.get("kickoff_raw") for x in members if x.get("kickoff_raw")}
+            group_kickoff_raw = next(iter(kickoff_values)) if len(kickoff_values) == 1 else None
+            snapshot_cutoffs = {
+                x.get("snapshot_id"): x.get("decision_cutoff_at")
+                for x in market_rows if x.get("snapshot_id") and x.get("decision_cutoff_at")
+            }
+            for pred in predictions:
+                if not pred.get("kickoff_raw") and group_kickoff_raw:
+                    pred["kickoff_raw"] = group_kickoff_raw
+                if not pred.get("decision_cutoff_at") and pred.get("snapshot_id") in snapshot_cutoffs:
+                    pred["decision_cutoff_at"] = snapshot_cutoffs[pred["snapshot_id"]]
             team_pairs = {(x.get("home_team_key") or team_key(x["home_team"]), x.get("away_team_key") or team_key(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
             dates = {x["kickoff_date"] for x in members if x["kickoff_date"]}
             conflicts = []
