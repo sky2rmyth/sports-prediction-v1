@@ -356,10 +356,11 @@ def parse_sqlite_records(path, sport):
         conn.close()
     return output
 
-def build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids):
+def build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids, market_rows=None):
+    market_rows = market_rows or []
     market_names = set()
     for item in members:
-        if item["record_type"] == "settlement" and item.get("market"):
+        if item["record_type"] in ("settlement", "market_snapshot") and item.get("market"):
             market_names.add(item["market"])
         if item["record_type"] == "prediction":
             if item.get("market") and item["market"] not in ("multi_market_pre_match", "pre_match_multi_market"):
@@ -482,6 +483,19 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             "market": market,
             "prediction_records": unique_predictions,
             "market_quotes": market_quotes,
+            "market_observations": [{
+                "snapshot_id": x.get("snapshot_id"),
+                "company": x.get("company"),
+                "timing": x.get("timing"),
+                "line": x.get("line"),
+                "odds": x.get("odds"),
+                "home_odds": x.get("home_odds"),
+                "away_odds": x.get("away_odds"),
+                "over_odds": x.get("over_odds"),
+                "under_odds": x.get("under_odds"),
+                "direction_verified": x.get("direction_verified"),
+                "source_path": x.get("source_path"),
+            } for x in market_rows if x.get("market") == market],
             "market_quote_count": len(market_quotes),
             "settlement_records": [{
                 "line": x.get("line"), "selection": x.get("selection"), "outcome": x.get("status"),
@@ -712,7 +726,7 @@ def main():
             # Stable group key is a digest of the sorted source references, not a betting-match ID.
             refs = sorted({x["source_path"] + "#" + str(x["source_line"]) + x["json_pointer"] for x in members})
             group_key = sport + ":" + hashlib.sha256("|".join(refs).encode("utf-8")).hexdigest()[:16]
-            market_audit_rows.extend(build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids))
+            market_audit_rows.extend(build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids, market_rows))
             matches.append({
                 "candidate_match_key": group_key,
                 "sport": sport,
