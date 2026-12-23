@@ -195,13 +195,30 @@ def build_one(record: dict, result: dict) -> dict:
             if isinstance(total_pred, dict):
                 total_pred = total_pred.get("recommendation")
             if handicap_pred not in ("HOME", "AWAY"):
-                handicap_pred = direction_from_legacy_cba(handicap_pred, "handicap")
+                legacy_handicap = str(handicap_pred or "")
+                if legacy_handicap in ("HOME_GIVE_POINTS", "HOME_FAVORITE", "HOME_COVER"):
+                    handicap_pred = "HOME"
+                elif legacy_handicap in ("AWAY_RECEIVE_POINTS", "AWAY_UNDERDOG", "AWAY_COVER"):
+                    handicap_pred = "AWAY"
+                else:
+                    handicap_pred = direction_from_legacy_cba(handicap_pred, "handicap")
             if handicap_pred is None:
                 handicap_pred = direction_from_legacy_cba(decision.get("spread_label"), "handicap")
             if total_pred not in ("OVER", "UNDER"):
                 total_pred = direction_from_legacy_cba(total_pred, "total")
             if total_pred is None:
                 total_pred = direction_from_legacy_cba(decision.get("total_label"), "total")
+            # CBA archive generations use several explicit probability names.
+            # Normalize them before calibration so a valid prediction is not
+            # silently dropped as a missing market sample.
+            if decision.get("handicap_probability") is None:
+                key = "home_cover_probability" if handicap_pred == "HOME" else "away_cover_probability"
+                if decision.get(key) is not None:
+                    decision["handicap_probability"] = decision[key]
+            if decision.get("total_probability") is None:
+                key = "over_probability" if total_pred == "OVER" else "under_probability"
+                if decision.get(key) is not None:
+                    decision["total_probability"] = decision[key]
         winner_correct = winner_pred == actual_winner
         handicap_market = markets.get("home_handicap") or markets.get("spread") or {}
         spread_line = handicap_market.get("home_line", handicap_market.get("line_home"))
