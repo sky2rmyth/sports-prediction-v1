@@ -75,6 +75,8 @@ def main():
     p.add_argument("--artifact-root", default="artifacts")
     p.add_argument("--report", default="reports/review_training_update_2026-12-20.json")
     p.add_argument("--dry-run", action="store_true", help="Validate all three sports without fitting or writing model artifacts")
+    p.add_argument("--rebuild-from-history", action="store_true",
+                   help="Reapply every verified post-cutoff result after backtests rebuild artifacts from the frozen historical corpus")
     a = p.parse_args()
     result_ledger = json.loads(Path(a.results).read_text(encoding="utf-8"))
     archive_root, data_root, artifact_root = Path(a.archive_root), Path(a.data_root), Path(a.artifact_root)
@@ -90,19 +92,19 @@ def main():
             raise ValueError(f"{item['canonical_id']}: verified final scores are required")
         by_sport[sport].append(item)
 
-    # Idempotency: IDs already listed in a persisted training-update report
-    # must never be fitted twice when a workflow is retried.
+    # Daily review runs are idempotent. A full historical rebuild is different:
+    # the backtest has just recreated artifacts from the frozen cutoff corpus, so
+    # every verified post-cutoff fixture must be replayed into those fresh artifacts.
     previously_applied = set()
-    for prior_path in Path("reports").glob("review_training_update_*.json"):
-        try:
-            prior = json.loads(prior_path.read_text(encoding="utf-8"))
-            for detail in prior.get("sports", {}).values():
-                # Only canonical_ids prove a fixture was actually fitted.
-                # Skipped IDs must not become permanent tombstones: an earlier
-                # report may have skipped a fixture before it was truly trained.
-                previously_applied.update(detail.get("canonical_ids", []))
-        except (OSError, json.JSONDecodeError):
-            raise ValueError(f"cannot read prior training ledger: {prior_path}")
+    if not a.rebuild_from_history:
+        for prior_path in Path("reports").glob("review_training_update_*.json"):
+            try:
+                prior = json.loads(prior_path.read_text(encoding="utf-8"))
+                for detail in prior.get("sports", {}).values():
+                    # Only canonical_ids prove a fixture was actually fitted.
+                    previously_applied.update(detail.get("canonical_ids", []))
+            except (OSError, json.JSONDecodeError):
+                raise ValueError(f"cannot read prior training ledger: {prior_path}")
 
     # Phase 1: load and validate every sport before changing any model artifact.
     plans = {}
