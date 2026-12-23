@@ -259,6 +259,36 @@ def build_one(record: dict, result: dict) -> dict:
     if not model_probabilities and isinstance(record.get("simulation"), dict):
         model_probabilities = record["simulation"].get("probabilities", {})
 
+    # Preserve the actual pregame score projection in the review sample. Older
+    # review builds dropped this even when the canonical archive stored MC means,
+    # preventing systematic home/away/total residual analysis.
+    simulation = record.get("simulation", {}) if isinstance(record.get("simulation"), dict) else {}
+    model_payload = record.get("model", {}) if isinstance(record.get("model"), dict) else {}
+    projected_home = (record.get("projected_home_score")
+                      if record.get("projected_home_score") is not None
+                      else simulation.get("mean_home_score", model_payload.get("projected_home_score")))
+    projected_away = (record.get("projected_away_score")
+                      if record.get("projected_away_score") is not None
+                      else simulation.get("mean_away_score", model_payload.get("projected_away_score")))
+    score_projection = None
+    score_error = None
+    if sport in ("NBA", "CBA") and projected_home is not None and projected_away is not None:
+        projected_home, projected_away = float(projected_home), float(projected_away)
+        score_projection = {
+            "home_score": projected_home,
+            "away_score": projected_away,
+            "total": projected_home + projected_away,
+            "margin": projected_home - projected_away,
+            "source": ("simulation.mean_scores" if simulation.get("mean_home_score") is not None
+                       else "archived_projected_scores")
+        }
+        score_error = {
+            "home": hs - projected_home,
+            "away": aws - projected_away,
+            "total": total - projected_home - projected_away,
+            "margin": margin - projected_home + projected_away
+        }
+
     has_forecast = any(value is not None for value in (
         winner_pred, winner_prob, handicap_pred, handicap_prob, t_pred, total_prob
     ))
@@ -289,8 +319,10 @@ def build_one(record: dict, result: dict) -> dict:
             "winner": winner_pred, "winner_probability": winner_prob,
             "handicap": handicap_pred, "handicap_probability": handicap_prob,
             "total": t_pred, "total_probability": total_prob,
-            "probabilities": model_probabilities
+            "probabilities": model_probabilities,
+            "score_projection": score_projection
         },
+        "score_error": score_error,
         "actual": {"home_score": hs, "away_score": aws, "total": total, "winner": actual_winner},
         "settlement": {
             "winner_correct": (None if winner_correct is None else bool(winner_correct)),
@@ -324,8 +356,28 @@ def main():
     for sport in SPORTS:
         subset = [x for x in rows if x["sport"] == sport]
         winner_evaluable = [x for x in subset if x["settlement"]["winner_correct"] is not None]
+        score_evaluable = [x for x in subset if x.get("score_error") is not None]
+        score_count = len(score_evaluable)
         counts[sport] = {
             "samples": len(subset),
+            "score_projection_evaluable_samples": score_count,
+            "score_mae_per_team": (
+                sum(abs(x["score_error"]["home"]) + abs(x["score_error"]["away"])
+                    for x in score_evaluable) / (2 * score_count)
+                if score_count else None
+            ),
+            "mean_home_score_error_actual_minus_predicted": (
+                sum(x["score_error"]["home"] for x in score_evaluable) / score_count
+                if score_count else None
+            ),
+            "mean_away_score_error_actual_minus_predicted": (
+                sum(x["score_error"]["away"] for x in score_evaluable) / score_count
+                if score_count else None
+            ),
+            "mean_total_error_actual_minus_predicted": (
+                sum(x["score_error"]["total"] for x in score_evaluable) / score_count
+                if score_count else None
+            ),
             "score_training_only_samples": sum(x["sample_role"] == "score_training_only_no_pregame_forecast" for x in subset),
             "market_calibration_eligible_samples": sum(any(x.get("market_calibration_eligibility", {}).values()) for x in subset),
             "winner_evaluable_samples": len(winner_evaluable),
