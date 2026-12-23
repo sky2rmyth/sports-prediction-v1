@@ -269,3 +269,50 @@ def test_market_audit_deduplicates_repeated_settlement_rows_by_outcome():
     assert rows[0]["settlement_row_count"] == 2
     assert rows[0]["unique_settlement_count"] == 1
     assert set(rows[0]["settlement_records"][0]["training_roles"]) == {"recommendation_evaluation", "recovered_feedback_sample"}
+
+
+def test_research_evaluation_requires_pregame_cutoff_exact_line_and_matching_side():
+    prediction = {
+        "record_type": "prediction", "market": "spread", "snapshot_id": "cba-snapshot",
+        "prediction_id": "CBA-0002-PRED-01", "model_version": "CBA-V9-exploratory",
+        "line": -8.5, "probability": 0.595, "selection": "AWAY",
+        "decision_cutoff_at": "2026-12-18T10:30:00Z",
+        "kickoff_raw": "2026-12-18T19:35:00+08:00",
+        "source_path": "predictions.jsonl", "production_calibration_eligible": False,
+    }
+    settlement = {
+        "record_type": "settlement", "market": "spread", "line": -8.5,
+        "selection": "AWAY", "status": "win", "score": [98, 92],
+        "training_role": "recovered_feedback_sample", "source_path": "settlements.jsonl",
+    }
+    rows = legacy_join.build_market_audit_rows(
+        "CBA", "CBA:0002", [prediction, settlement], [prediction],
+        [settlement], [], ["CBA-0002"]
+    )
+    assert rows[0]["research_evaluable"] is True
+    assert len(rows[0]["research_evaluation_pairs"]) == 1
+    assert rows[0]["research_evaluation_pairs"][0]["settlement_outcome"] == "win"
+    assert rows[0]["training_eligible"] is False
+
+
+def test_research_evaluation_rejects_post_kickoff_or_wrong_side():
+    prediction = {
+        "record_type": "prediction", "market": "total", "snapshot_id": "fb-snapshot",
+        "prediction_id": "FB-0001-PRED-01", "model_version": "FOOTBALL-V10",
+        "line": 2.5, "probability": 0.57, "selection": "OVER",
+        "decision_cutoff_at": "2026-12-19T02:00:00+08:00",
+        "kickoff_raw": "2026-12-19T01:30:00+08:00",
+        "source_path": "predictions.json", "production_calibration_eligible": False,
+    }
+    settlement = {
+        "record_type": "settlement", "market": "total", "line": 2.5,
+        "selection": "UNDER", "status": "win", "score": [0, 0],
+        "training_role": "recommendation_evaluation", "source_path": "settlements.json",
+    }
+    rows = legacy_join.build_market_audit_rows(
+        "FOOTBALL", "FB:0001", [prediction, settlement], [prediction],
+        [settlement], [], ["FB-0001"]
+    )
+    assert rows[0]["research_evaluable"] is False
+    assert rows[0]["research_evaluation_pairs"] == []
+    assert "no_timezone_verified_pregame_probability" in rows[0]["research_quarantine_reasons"]
