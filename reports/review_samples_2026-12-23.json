@@ -1,40 +1,1230 @@
 {
   "review_date": "2026-12-23",
   "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
-  "sample_count": 9,
+  "sample_count": 35,
   "by_sport": {
     "NBA": {
-      "samples": 0,
+      "samples": 10,
       "score_training_only_samples": 0,
       "market_calibration_eligible_samples": 0,
-      "winner_evaluable_samples": 0,
-      "winner_correct": 0,
-      "winner_accuracy": null,
-      "handicap_full_or_half_wins": 0,
-      "total_full_or_half_wins": 0
+      "winner_evaluable_samples": 10,
+      "winner_correct": 5,
+      "winner_accuracy": 0.5,
+      "handicap_full_or_half_wins": 5,
+      "total_full_or_half_wins": 3
     },
     "CBA": {
-      "samples": 6,
+      "samples": 12,
       "score_training_only_samples": 6,
       "market_calibration_eligible_samples": 0,
-      "winner_evaluable_samples": 0,
-      "winner_correct": 0,
-      "winner_accuracy": null,
-      "handicap_full_or_half_wins": 0,
-      "total_full_or_half_wins": 0
+      "winner_evaluable_samples": 6,
+      "winner_correct": 5,
+      "winner_accuracy": 0.8333333333333334,
+      "handicap_full_or_half_wins": 4,
+      "total_full_or_half_wins": 3
     },
     "FOOTBALL": {
-      "samples": 3,
+      "samples": 13,
       "score_training_only_samples": 3,
       "market_calibration_eligible_samples": 0,
-      "winner_evaluable_samples": 0,
-      "winner_correct": 0,
-      "winner_accuracy": null,
-      "handicap_full_or_half_wins": 0,
-      "total_full_or_half_wins": 0
+      "winner_evaluable_samples": 10,
+      "winner_correct": 7,
+      "winner_accuracy": 0.7,
+      "handicap_full_or_half_wins": 4,
+      "total_full_or_half_wins": 4
     }
   },
   "samples": [
+    {
+      "canonical_id": "NBA-0200",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:23:19+00:00",
+      "kickoff": "2026-12-21T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "布鲁克林篮网",
+      "away_team": "华盛顿奇才",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.63952,
+        "handicap": "HOME",
+        "handicap_probability": 0.53544,
+        "total": "OVER",
+        "total_probability": 0.50428,
+        "probabilities": {
+          "away_win": 0.36048,
+          "home_win": 0.63952,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 105.0,
+        "away_score": 102.0,
+        "total": 207.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -3.5,
+        "total": 223.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0201",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:26:43+00:00",
+      "kickoff": "2026-12-21T04:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "多伦多猛龙",
+      "away_team": "休斯顿火箭",
+      "prediction": {
+        "winner": "AWAY",
+        "winner_probability": 0.6098399999999999,
+        "handicap": "AWAY",
+        "handicap_probability": 0.80266,
+        "total": "OVER",
+        "total_probability": 0.60052,
+        "probabilities": {
+          "away_win": 0.6098399999999999,
+          "home_win": 0.39016,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 108.0,
+        "away_score": 106.0,
+        "total": 214.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -7.5,
+        "total": 223.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0202",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:32:14+00:00",
+      "kickoff": "2026-12-21T05:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "孟菲斯灰熊",
+      "away_team": "菲尼克斯太阳",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.54262,
+        "handicap": "AWAY",
+        "handicap_probability": 0.591,
+        "total": "OVER",
+        "total_probability": 0.68724,
+        "probabilities": {
+          "away_win": 0.45738,
+          "home_win": 0.54262,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 96.0,
+        "away_score": 105.0,
+        "total": 201.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -4.5,
+        "total": 220.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0203",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:35:26+00:00",
+      "kickoff": "2026-12-21T07:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Miami Heat",
+      "away_team": "Sacramento Kings",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.73718,
+        "handicap": "AWAY",
+        "handicap_probability": 0.64764,
+        "total": "UNDER",
+        "total_probability": 0.6430199999999999,
+        "probabilities": {
+          "away_win": 0.26282000000000005,
+          "home_win": 0.73718,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 119.0,
+        "away_score": 107.0,
+        "total": 226.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -13.5,
+        "total": 233.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0204",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:38:27+00:00",
+      "kickoff": "2026-12-21T07:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Cleveland Cavaliers",
+      "away_team": "Utah Jazz",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.6091,
+        "handicap": "AWAY",
+        "handicap_probability": 0.61434,
+        "total": "UNDER",
+        "total_probability": 0.50056,
+        "probabilities": {
+          "away_win": 0.3909,
+          "home_win": 0.6091,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 119.0,
+        "away_score": 115.0,
+        "total": 234.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -7.5,
+        "total": 237.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0205",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:41:05+00:00",
+      "kickoff": "2026-12-21T08:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Atlanta Hawks",
+      "away_team": "Oklahoma City Thunder",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.572,
+        "handicap": "HOME",
+        "handicap_probability": 0.61716,
+        "total": "UNDER",
+        "total_probability": 0.50388,
+        "probabilities": {
+          "away_win": 0.42800000000000005,
+          "home_win": 0.572,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 110.0,
+        "away_score": 120.0,
+        "total": 230.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": 1.5,
+        "total": 224.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0206",
+      "sport": "NBA",
+      "decision_at": "2026-12-20T13:43:58+00:00",
+      "kickoff": "2026-12-21T08:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "New Orleans Pelicans",
+      "away_team": "San Antonio Spurs",
+      "prediction": {
+        "winner": "AWAY",
+        "winner_probability": 0.58874,
+        "handicap": "HOME",
+        "handicap_probability": 0.71324,
+        "total": "OVER",
+        "total_probability": 0.53946,
+        "probabilities": {
+          "away_win": 0.58874,
+          "home_win": 0.41126,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 96.0,
+        "away_score": 109.0,
+        "total": 205.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": 10.5,
+        "total": 225.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0007",
+      "sport": "CBA",
+      "decision_at": "2026-12-20T18:50:00+08:00",
+      "kickoff": "2026-12-20T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "天津先行者",
+      "away_team": "吉林长白山恩都里",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.54655,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6007,
+        "total": "UNDER",
+        "total_probability": 0.69985,
+        "probabilities": {
+          "home_win": 0.54655,
+          "away_win": 0.45345,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 87.0,
+        "away_score": 93.0,
+        "total": 180.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -5.5,
+        "total": 193.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0008",
+      "sport": "CBA",
+      "decision_at": "2026-12-20T18:54:49+08:00",
+      "kickoff": "2026-12-20T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "山东高速",
+      "away_team": "深圳马可波罗",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.7332,
+        "handicap": "AWAY",
+        "handicap_probability": 0.695,
+        "total": "OVER",
+        "total_probability": 0.8545,
+        "probabilities": {
+          "home_win": 0.7332,
+          "away_win": 0.2668,
+          "tie": 0
+        }
+      },
+      "actual": {
+        "home_score": 92.0,
+        "away_score": 65.0,
+        "total": 157.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -16.5,
+        "total": 168.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0009",
+      "sport": "CBA",
+      "decision_at": "2026-12-20",
+      "kickoff": "2026-12-20T19:35:00+08:00",
+      "pregame_verified": false,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "北京首钢",
+      "away_team": "辽宁本钢",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.8199,
+        "handicap": "AWAY",
+        "handicap_probability": 0.50086,
+        "total": "UNDER",
+        "total_probability": 0.78426,
+        "probabilities": {}
+      },
+      "actual": {
+        "home_score": 94.0,
+        "away_score": 84.0,
+        "total": 178.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -13.5,
+        "total": 192.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0010",
+      "sport": "CBA",
+      "decision_at": null,
+      "kickoff": "2026-12-20T19:35:00+08:00",
+      "pregame_verified": false,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "青岛崂山啤酒",
+      "away_team": "宁波町渥",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.87046,
+        "handicap": "HOME",
+        "handicap_probability": 0.50144,
+        "total": "OVER",
+        "total_probability": 0.64158,
+        "probabilities": {
+          "home_win": 0.87046,
+          "away_win": 0.12954
+        }
+      },
+      "actual": {
+        "home_score": 107.0,
+        "away_score": 76.0,
+        "total": 183.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -16.5,
+        "total": 176.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0011",
+      "sport": "CBA",
+      "decision_at": "2026-12-20",
+      "kickoff": "2026-12-20 19:35 Asia/Shanghai",
+      "pregame_verified": false,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "上海久事",
+      "away_team": "江苏肯帝亚",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.97406,
+        "handicap": "HOME",
+        "handicap_probability": 0.84434,
+        "total": "OVER",
+        "total_probability": 0.55492,
+        "probabilities": {
+          "home_win": 0.97406,
+          "away_win": 0.02594,
+          "home_minus_13_5": 0.84434,
+          "away_plus_13_5": 0.15566,
+          "over_173_5": 0.55492,
+          "under_173_5": 0.44508
+        }
+      },
+      "actual": {
+        "home_score": 87.0,
+        "away_score": 72.0,
+        "total": 159.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -13.5,
+        "total": 173.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0381",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T12:50:49+00:00",
+      "kickoff": "2026-12-20T22:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Brighton & Hove Albion",
+      "away_team": "Ipswich Town",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.4299892065036181,
+        "handicap": "AWAY",
+        "handicap_probability": 0.83362,
+        "total": "UNDER",
+        "total_probability": 0.73864,
+        "probabilities": {
+          "away_win": 0.23674844137066545,
+          "draw": 0.3332623521257164,
+          "home_win": 0.4299892065036181
+        }
+      },
+      "actual": {
+        "home_score": 4.0,
+        "away_score": 0.0,
+        "total": 4.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -1.75,
+        "total": 3
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0382",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T12:55:20+00:00",
+      "kickoff": "2026-12-20T22:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Nottingham Forest",
+      "away_team": "Everton",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.5277986048306623,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5042,
+        "total": "UNDER",
+        "total_probability": 0.54376,
+        "probabilities": {
+          "away_win": 0.2208247545929984,
+          "draw": 0.25137664057633924,
+          "home_win": 0.5277986048306623
+        }
+      },
+      "actual": {
+        "home_score": 2.0,
+        "away_score": 1.0,
+        "total": 3.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -0.25,
+        "total": 2.25
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0383",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T12:57:25+00:00",
+      "kickoff": "2026-12-20T22:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Sunderland",
+      "away_team": "Crystal Palace",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.47670497317663707,
+        "handicap": "HOME",
+        "handicap_probability": 0.45358,
+        "total": "UNDER",
+        "total_probability": 0.6154,
+        "probabilities": {
+          "away_win": 0.24255810028490862,
+          "draw": 0.2807369265384543,
+          "home_win": 0.47670497317663707
+        }
+      },
+      "actual": {
+        "home_score": 2.0,
+        "away_score": 2.0,
+        "total": 4.0,
+        "winner": "DRAW"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "push",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": 0,
+        "total": 2.25
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0384",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T12:59:42+00:00",
+      "kickoff": "2026-12-20T22:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Torino FC",
+      "away_team": "Cagliari Calcio",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.37966009710861237,
+        "handicap": "AWAY",
+        "handicap_probability": 0.62842,
+        "total": "UNDER",
+        "total_probability": 0.61234,
+        "probabilities": {
+          "away_win": 0.33139526504463196,
+          "draw": 0.28894463784675567,
+          "home_win": 0.37966009710861237
+        }
+      },
+      "actual": {
+        "home_score": 1.0,
+        "away_score": 0.0,
+        "total": 1.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -0.25,
+        "total": 2.25
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0385",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T13:02:35+00:00",
+      "kickoff": "2026-12-20T22:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Venezia FC",
+      "away_team": "AC Monza",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.3972995433696769,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6126199999999999,
+        "total": "UNDER",
+        "total_probability": 0.50368,
+        "probabilities": {
+          "away_win": 0.34605760218737414,
+          "draw": 0.25664285444294904,
+          "home_win": 0.3972995433696769
+        }
+      },
+      "actual": {
+        "home_score": 1.0,
+        "away_score": 2.0,
+        "total": 3.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "half_loss"
+      },
+      "market_lines": {
+        "handicap": -0.25,
+        "total": 2.75
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0386",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T13:06:24+00:00",
+      "kickoff": "2026-12-20T22:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "SC Freiburg",
+      "away_team": "VfB Stuttgart",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.531878833861776,
+        "handicap": "HOME",
+        "handicap_probability": 0.50334,
+        "total": "UNDER",
+        "total_probability": 0.47312,
+        "probabilities": {
+          "away_win": 0.23469170793840463,
+          "draw": 0.2334294581998194,
+          "home_win": 0.531878833861776
+        }
+      },
+      "actual": {
+        "home_score": 2.0,
+        "away_score": 1.0,
+        "total": 3.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "push"
+      },
+      "market_lines": {
+        "handicap": -0.25,
+        "total": 3
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0387",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T13:10:32+00:00",
+      "kickoff": "2026-12-20T23:15:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "RC Celta de Vigo",
+      "away_team": "Atlético Madrid",
+      "prediction": {
+        "winner": "AWAY_WIN",
+        "winner_probability": 0.35872637278063996,
+        "handicap": "HOME",
+        "handicap_probability": 0.64756,
+        "total": "UNDER",
+        "total_probability": 0.62768,
+        "probabilities": {
+          "away_win": 0.35872637278063996,
+          "draw": 0.29406359134603327,
+          "home_win": 0.3472100358733268
+        }
+      },
+      "actual": {
+        "home_score": 0.0,
+        "away_score": 2.0,
+        "total": 2.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "half_win"
+      },
+      "market_lines": {
+        "handicap": 0.5,
+        "total": 2.25
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0388",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T13:13:34+00:00",
+      "kickoff": "2026-12-21T00:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Arsenal",
+      "away_team": "Manchester United",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.4984011952244073,
+        "handicap": "AWAY",
+        "handicap_probability": 0.77212,
+        "total": "UNDER",
+        "total_probability": 0.8022,
+        "probabilities": {
+          "away_win": 0.23045178775624528,
+          "draw": 0.27114701701934746,
+          "home_win": 0.4984011952244073
+        }
+      },
+      "actual": {
+        "home_score": 3.0,
+        "away_score": 2.0,
+        "total": 5.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -1.5,
+        "total": 3.25
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0389",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-20T13:18:15+00:00",
+      "kickoff": "2026-12-21T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Deportivo La Coruña",
+      "away_team": "Real Madrid",
+      "prediction": {
+        "winner": "AWAY_WIN",
+        "winner_probability": 0.35282,
+        "handicap": "HOME",
+        "handicap_probability": 0.8549,
+        "total": "UNDER",
+        "total_probability": 0.8103,
+        "probabilities": {
+          "away_win": 0.35282,
+          "draw": 0.2953,
+          "home_win": 0.35188
+        }
+      },
+      "actual": {
+        "home_score": 0.0,
+        "away_score": 3.0,
+        "total": 3.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": 2,
+        "total": 3.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0212",
+      "sport": "NBA",
+      "decision_at": "2026-12-22T13:35:57+00:00",
+      "kickoff": "2026-12-23T08:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "华盛顿奇才",
+      "away_team": "多伦多猛龙",
+      "prediction": {
+        "winner": "AWAY",
+        "winner_probability": 0.6298734640915271,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6713070732907491,
+        "total": "OVER",
+        "total_probability": 0.5646115946569501,
+        "probabilities": {
+          "away_win": 0.6298734640915271,
+          "home_win": 0.3701265359084729,
+          "tie": 0.0
+        }
+      },
+      "actual": {
+        "home_score": 109.0,
+        "away_score": 102.0,
+        "total": 211.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -1.5,
+        "total": 221
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0213",
+      "sport": "NBA",
+      "decision_at": "2026-12-22T13:40:30+00:00",
+      "kickoff": "2026-12-23T09:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Oklahoma City Thunder",
+      "away_team": "底特律活塞",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.5742475089381635,
+        "handicap": "HOME",
+        "handicap_probability": 0.5299688252077932,
+        "total": "OVER",
+        "total_probability": 0.6356712917275625,
+        "probabilities": {
+          "away_win": 0.42575249106183655,
+          "home_win": 0.5742475089381635,
+          "tie": 0.0
+        }
+      },
+      "actual": {
+        "home_score": 106.0,
+        "away_score": 111.0,
+        "total": 217.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -1.5,
+        "total": 218.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "NBA-0214",
+      "sport": "NBA",
+      "decision_at": "2026-12-22T13:44:36+00:00",
+      "kickoff": "2026-12-23T11:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "金州勇士",
+      "away_team": "达拉斯独行侠",
+      "prediction": {
+        "winner": "AWAY",
+        "winner_probability": 0.5756791419319568,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6744380911521548,
+        "total": "OVER",
+        "total_probability": 0.6165558706038474,
+        "probabilities": {
+          "away_win": 0.5756791419319568,
+          "home_win": 0.4243208580680432,
+          "tie": 0.0
+        }
+      },
+      "actual": {
+        "home_score": 118.0,
+        "away_score": 128.0,
+        "total": 246.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -3.5,
+        "total": 227.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "CBA-0018",
+      "sport": "CBA",
+      "decision_at": "2026-12-22T16:30:00+08:00",
+      "kickoff": "2026-12-22T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "北京首钢",
+      "away_team": "江苏肯帝亚",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.9871,
+        "handicap": "HOME",
+        "handicap_probability": 0.789,
+        "total": "UNDER",
+        "total_probability": 0.5061,
+        "probabilities": {}
+      },
+      "actual": {
+        "home_score": 98.0,
+        "away_score": 86.0,
+        "total": 184.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -18.5,
+        "total": 175.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0391",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-21T14:35:21+00:00",
+      "kickoff": "2026-12-22T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "home_team": "Chelsea FC",
+      "away_team": "Aston Villa FC",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.44567248739351967,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5658507587477305,
+        "total": "UNDER",
+        "total_probability": 0.4835135945563148,
+        "probabilities": {
+          "away_win": 0.30470420784609004,
+          "draw": 0.24962330476039032,
+          "home_win": 0.44567248739351967
+        }
+      },
+      "actual": {
+        "home_score": 0.0,
+        "away_score": 2.0,
+        "total": 2.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -0.5,
+        "total": 3
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
     {
       "canonical_id": "CBA-0019",
       "sport": "CBA",
