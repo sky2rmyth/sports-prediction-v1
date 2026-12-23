@@ -166,3 +166,32 @@ The separate V11 research calibration reports are also not production promotion 
 ## Current execution decision
 
 The candidate join pipeline is now reproducible and includes the previously omitted canonical archives. It has **not** produced eligible production market-calibration samples. Do not train a betting calibrator from the quarantined PASS/exploratory/recovered-feedback records. Next work must be market-specific: verify pregame timestamp and frozen line, resolve home/away line conventions, link result and settlement, then create research-evaluable vs production-calibration-eligible strata. Retraining the score model and validating betting markets remain separate tasks.
+
+
+## Third pass — strict research-only market pairing (2026-12-23)
+
+The join builder now separates **research-evaluable** records from **production-calibration-eligible** records. Research evaluation requires all of:
+- a probability-bearing market prediction;
+- an explicit timezone-aware decision/capture cutoff earlier than the timezone-aware kickoff;
+- a selection that normalizes to the same side as the verified settlement;
+- the exact frozen line to match for spread / Asian handicap / totals;
+- a verified score/settlement and no line conflict.
+
+Duplicate copies from preserved branches are deduplicated by the forecast signature while retaining every source path and legacy prediction ID. Repeated settlement feedback rows are deduplicated for scoring while retaining the raw row count, all source paths, and all training-role labels. Date-only feedback rows are not allowed to override an authoritative timezone-aware kickoff.
+
+Workflow #63 completed successfully:
+https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51294007556
+
+The resulting research-only matched set is:
+- **CBA: 3 market samples** — spread 2/2 wins, total 1/1 win. All are exploratory CBA-V9 outputs, not production runs; the sample is too small to calibrate.
+- **Football: 5 market samples** — 1X2 2/3 wins, Asian handicap 0/1, totals 0/1. These are V10 exploratory records, not production-calibrated. Three of the five rows are three markets from the same Frosinone–Lazio fixture, so they are not five independent matches.
+- **NBA: 0 research-evaluable market samples** — the inspected candidate records do not provide a timezone-verified pregame probability with an exact matching settlement. The NBA SQLite archive's 180 predictions are all `NO_BET` baseline holds and the SQLite archive has no settlement/result rows.
+
+**Production-calibration-eligible market samples remain 0 for all three sports.** The eight research-only rows are retained for error analysis, not fed into a live calibrator or promoted into production training. The CBA sample contains two spread wins and one totals win; the football sample includes three losses on the Frosinone–Lazio markets (home 1X2, home +0.25, under 3.5), one Telstar home-win result, and one Bayern home-win result. This is a small diagnostic sample, not a reliable hit-rate estimate.
+
+Two regression tests were added for the pregame cutoff, exact-line, and selection-matched settlement gates. The latest `model-tests` run completed successfully with **78 passed**:
+https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51294253377
+
+## Immediate next gate
+
+Do not bulk-retrain betting probabilities from these eight rows. The next valid step is to expand verified, time-stamped, exact-line first-party samples, especially NBA, then run market-specific chronological evaluation with market baselines and enough independent fixtures. Keep score-model training separate from betting-market calibration.
