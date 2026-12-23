@@ -1,0 +1,47 @@
+name: legacy-match-normalization
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/normalize_legacy_matches.py"
+      - ".github/workflows/legacy-match-normalization.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Normalize preserved records without changing source payloads
+        run: python scripts/normalize_legacy_matches.py
+      - name: Publish summary to workflow
+        if: always()
+        run: |
+          if [ -f reports/data-integrity/normalization_report.md ]; then
+            cat reports/data-integrity/normalization_report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload full normalized data and exception lists
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-normalized-records-${{ github.run_id }}
+          path: reports/data-integrity/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit reproducible normalized outputs
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/data-integrity/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add normalized three-sport legacy match records"
+            git push
+          fi
