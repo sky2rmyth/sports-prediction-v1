@@ -92,6 +92,27 @@ def _best_elo_factor(fit_rows, calibration_rows):
     best=min(results,key=lambda x:x["log_loss"])
     return best, results
 
+def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
+    # Independent CBA score-dynamics search; no NBA or football parameters are shared.
+    grid=[]
+    for alpha in (0.12, 0.22, 0.32):
+        for home_advantage in (2.0, 2.8, 3.6):
+            for residual_alpha in (0.05, 0.10, 0.15):
+                params={"elo_margin_factor":elo_factor,"ewma_alpha":alpha,
+                        "home_advantage":home_advantage,"residual_alpha":residual_alpha}
+                model=CBAPregameModel(**params).fit(fit_rows)
+                errors=[]
+                for date, it in groupby(calibration_rows,key=lambda x:x["date"]):
+                    day=list(it)
+                    for g in day:
+                        pred=model.predict(str(g["home_team"]),str(g["away_team"]),
+                                           simulations=1000,exact_probabilities=True)
+                        errors.extend((abs(pred["projected_home_score"]-g["home_score"]),
+                                       abs(pred["projected_away_score"]-g["away_score"])))
+                    model.fit(day)
+                grid.append({"parameters":params,"score_mae_per_team":sum(errors)/len(errors)})
+    return min(grid,key=lambda x:x["score_mae_per_team"]),grid
+
 def run(input_path, report_path, model_path, warmup_fraction=.70,
         calibration_fraction=.20, seed=20261220, simulations=1000):
     rows, excluded_ties=load_games(input_path)
@@ -109,7 +130,9 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     if len(fit_rows)<100 or len(cal_rows)<100: raise ValueError("insufficient tuning split")
 
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
-    test_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(train)
+    score_selected,score_grid=_select_score_parameters(fit_rows,cal_rows,best_factor["factor"])
+    selected_params=score_selected["parameters"]
+    test_model=CBAPregameModel(**selected_params).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
     simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
     if simulated_games != len(test_predictions):
@@ -128,7 +151,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
                   +abs(r["away_score_pred"]-r["game"]["away_score"])
                   for r in test_predictions)/(2*len(test_predictions))
 
-    final_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(rows)
+    final_model=CBAPregameModel(**selected_params).fit(rows)
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
     if str(model_path).lower().endswith(".json"):
         Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -150,7 +173,9 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "tuning_date_range":[cal_rows[0]["date"],cal_rows[-1]["date"]],
       "test_date_range":[test[0]["date"],test[-1]["date"]],
       "selected_elo_margin_factor":best_factor,
-      "parameter_grid_size":len(factor_grid),
+      "elo_parameter_grid_size":len(factor_grid),
+      "selected_score_parameters":score_selected,
+      "score_parameter_grid_size":len(score_grid),
       "out_of_sample_metrics":{
         "CBA_model":_metrics(model_probs,outcomes),
         "fixed_training_prior":_metrics(prior_probs,outcomes),
@@ -165,6 +190,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "market_note":"Decimal closing 1X2 odds with both sides >1.01 and <100; implied probabilities normalized to remove overround. Spread and total markets remain unvalidated.",
       "final_model_games":final_model.trained_games,
       "final_model_elo_margin_factor":final_model.elo_margin_factor,
+      "final_model_score_parameters":selected_params,
       "final_model_path":model_path
     }
     Path(report_path).parent.mkdir(parents=True,exist_ok=True)
