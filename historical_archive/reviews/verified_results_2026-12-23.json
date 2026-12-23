@@ -1,0 +1,146 @@
+{
+  "review_date": "2026-12-23",
+  "status": "VERIFIED_SCORE_ONLY_INCREMENTAL_UPDATE_CANDIDATE",
+  "policy": "Only post-cutoff verified final scores are used to update score-model state. No legacy exploratory probability, market line, or recommendation is imported into the production market calibrator.",
+  "records": [
+    {
+      "canonical_id": "CBA-0019",
+      "home_score": 95,
+      "away_score": 87,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000001",
+      "legacy_event_id": "743760",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "CBA-0020",
+      "home_score": 98,
+      "away_score": 92,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000002",
+      "legacy_event_id": "743761",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "CBA-0021",
+      "home_score": 98,
+      "away_score": 104,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000003",
+      "legacy_event_id": "743762",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "CBA-0022",
+      "home_score": 88,
+      "away_score": 101,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000004",
+      "legacy_event_id": "743763",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "CBA-0023",
+      "home_score": 95,
+      "away_score": 76,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000005",
+      "legacy_event_id": "743764",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "CBA-0024",
+      "home_score": 106,
+      "away_score": 81,
+      "source_namespace": "legacy-cba-quant-v10",
+      "legacy_match_code": "CBA-00000006",
+      "legacy_event_id": "743765",
+      "source_url": "https://www.cbaleague.com/",
+      "result_source": "CBA League official website",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "FOOTBALL-0393",
+      "home_score": 2,
+      "away_score": 6,
+      "source_namespace": "legacy-football-quant-v10",
+      "legacy_event_id": "2993909",
+      "source_url": "https://football-mania.com/agenda/2026-12-18",
+      "result_source": "Football Mania; cross-checked BetExplorer",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "FOOTBALL-0394",
+      "home_score": 2,
+      "away_score": 0,
+      "source_namespace": "legacy-football-quant-v10",
+      "legacy_event_id": "2996249",
+      "source_url": "https://football-mania.com/agenda/2026-12-18",
+      "result_source": "Football Mania; cross-checked BetExplorer",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    },
+    {
+      "canonical_id": "FOOTBALL-0395",
+      "home_score": 2,
+      "away_score": 0,
+      "source_namespace": "legacy-football-quant-v10",
+      "legacy_event_id": "3018905",
+      "source_url": "https://football-mania.com/agenda/2026-12-18",
+      "result_source": "Football Mania; cross-checked BetExplorer",
+      "verified_at": "2026-12-19T14:00:00+08:00",
+      "training_role": "score_training_only_no_pregame_forecast"
+    }
+  ],
+  "excluded_records": [
+    {
+      "sport": "NBA",
+      "legacy_result_file": "historical_archive/LEGACY_MIGRATION/payloads/nba-quant-system-v10/data/results/2026-12-18.json",
+      "legacy_ids": [
+        "NBA-00000001",
+        "NBA-00000002",
+        "NBA-00000003",
+        "NBA-00000004",
+        "NBA-00000005"
+      ],
+      "reason": "All five results are dated 2026-12-18, not later than the NBA training cutoff 2026-12-19; do not append duplicates. One separate root archive reuses NBA-00000001 for a different fixture, so preserve source namespaces."
+    },
+    {
+      "sport": "FOOTBALL",
+      "canonical_id": "FOOTBALL-0396",
+      "legacy_event_id": "3019228",
+      "home_score": 1,
+      "away_score": 0,
+      "result_source": "Football Mania; cross-checked BetExplorer",
+      "reason": "Competition is explicitly unmapped and page capture states there was no same-competition pre-kickoff training history; preserve result but exclude from model fitting."
+    }
+  ],
+  "expected_preflight": {
+    "NBA_added_games": 0,
+    "CBA_added_games": 6,
+    "FOOTBALL_added_games": 3
+  },
+  "provenance": {
+    "cba_results": "historical_archive/LEGACY_MIGRATION/payloads/cba-quant-system-v10/data/results/2026-12-18.json",
+    "cba_pregame_pages": "historical_archive/LEGACY_MIGRATION/payloads/data/archive/cba/matches.jsonl",
+    "football_results": "historical_archive/LEGACY_MIGRATION/payloads/football-quant-system-v10/data/results/2026-12-18.json",
+    "training_cutoffs_from": "reports/review_training_update_2026-12-22.json"
+  }
+}
