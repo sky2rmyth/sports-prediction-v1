@@ -28,10 +28,10 @@ def main():
         post_match = {
             "status": "VERIFIED",
             "review_date": ledger["review_date"],
-            "result_source": "historical_archive/reviews/verified_results_2026-12-20.json",
+            "result_source": str(Path(a.ledger)),
             "actual": sample["actual"],
             "settlement": sample["settlement"],
-            "review_sample": f"reports/review_samples_2026-12-20.json#{cid}",
+            "review_sample": f"{a.samples}#{cid}",
             "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged."
         }
         existing = record.get("post_match")
