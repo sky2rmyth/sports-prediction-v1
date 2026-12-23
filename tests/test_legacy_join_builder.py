@@ -147,3 +147,25 @@ def test_market_line_audit_ignores_unparseable_source_text():
     )
     assert audit["asian_handicap"]["matched_lines"] == [0.25]
     assert conflicts == []
+
+
+def test_market_audit_quarantines_nonproduction_prediction_even_when_settled():
+    prediction = {
+        "record_type": "prediction", "market": "spread", "line": -3.5,
+        "probability": 0.61, "production_calibration_eligible": False,
+        "simulation_executed": False, "source_path": "pred.json",
+        "prediction_id": "p1", "status": "NO_BET",
+    }
+    settlement = {
+        "record_type": "settlement", "market": "spread", "line": -3.5,
+        "status": "win", "score": [110, 105], "training_role": "recovered_feedback_sample",
+        "production_calibration_eligible": False, "source_path": "settle.json",
+    }
+    rows = legacy_join.build_market_audit_rows(
+        "NBA", "NBA:test", [prediction, settlement], [prediction], [settlement],
+        [{"record_type": "result"}], ["NBA-1"]
+    )
+    assert len(rows) == 1
+    assert rows[0]["training_eligible"] is False
+    assert "prediction_not_marked_production_calibration_eligible" in rows[0]["quarantine_reasons"]
+    assert "simulation_not_executed" in rows[0]["quarantine_reasons"]
