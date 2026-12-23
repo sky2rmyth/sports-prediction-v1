@@ -50,3 +50,22 @@ def test_cba_nested_home_gives_points_orientation_is_normalized():
     entries = normalize_snapshot("CBA", source, 1, row)
     assert [e["home_signed_line"] for e in entries] == [-9.5, -8.5]
     assert [e["timing"] for e in entries] == ["opening", "current"]
+
+
+
+def test_legacy_forecast_payload_keeps_prediction_and_snapshot_identity():
+    from SHARED.build_legacy_market_review import normalize_prediction
+
+    source = ROOT / "historical_archive/LEGACY_MIGRATION/payloads/football-quant-system-v10/data/events/predictions/F-V10-20261218-2993909-001.json"
+    row = {
+        "prediction_id": "F-V10-20261218-2993909-001",
+        "event_id": "prediction:F-V10-20261218-2993909-001",
+        "snapshot_id": "titan007-football-2993909-20261218164700",
+        "market": "total", "selection": "UNDER", "decision": "PASS",
+        "diagnostic_probability": 0.5052,
+    }
+    normalized = normalize_prediction("FOOTBALL", source, 1, row)
+    assert normalized["prediction_id"] == row["prediction_id"]
+    assert normalized["snapshot_id"] == row["snapshot_id"]
+    assert normalized["probability"] == 0.5052
+    assert normalized["production_calibration_eligible"] is False
