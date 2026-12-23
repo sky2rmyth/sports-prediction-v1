@@ -205,7 +205,8 @@ def extract(sport, path, line, ptr, d):
     prediction_id = get(("prediction_id",))
     snapshot_id = get(("snapshot_id",))
     market = get(("market", "primary_market"))
-    status = get(("status", "decision", "prediction_status"))
+    decision_reason = get(("decision_reason",))
+    status = get(("status", "decision", "prediction_status")) or ("BASELINE_HOLD" if "BASELINE_HOLD" in str(decision_reason) else None)
     line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread", "normalized_line", "raw_line"))
     market_lines = []
     market_recommendations = []
@@ -295,6 +296,7 @@ def extract(sport, path, line, ptr, d):
         "diagnostic_probability": get(("diagnostic_probability",)),
         "selection": get(("selection", "pick")),
         "status": str(status) if status is not None else None,
+        "decision_reason": str(decision_reason) if decision_reason is not None else None,
         "score": score,
         "production_calibration_eligible": d.get("production_calibration_eligible"),
         "training_role": d.get("training_role"),
@@ -305,6 +307,7 @@ def extract(sport, path, line, ptr, d):
         "edge": get(("edge",)),
         "expected_value": get(("expected_value",)),
         "model_version": get(("model_version",)),
+        "model_name": get(("model_name",)),
         "predicted_at": get(("predicted_at",)),
         "company": get(("company", "bookmaker", "source_company")),
         "timing": get(("timing", "snapshot_type")),
@@ -382,6 +385,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "diagnostic_probability": pred.get("diagnostic_probability"),
                     "selection": pred.get("selection"),
                     "decision": pred.get("status"),
+                    "decision_reason": pred.get("decision_reason"),
                     "production_calibration_eligible": pred.get("production_calibration_eligible"),
                     "simulation_executed": pred.get("simulation_executed"),
                     "simulation_runs": pred.get("simulation_runs"),
@@ -403,6 +407,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                         "diagnostic_probability": None,
                         "selection": rec.get("selection"),
                         "decision": rec.get("decision") or pred.get("status"),
+                        "decision_reason": pred.get("decision_reason"),
                         "production_calibration_eligible": pred.get("production_calibration_eligible"),
                         "simulation_executed": pred.get("simulation_executed"),
                         "simulation_runs": pred.get("simulation_runs"),
@@ -431,6 +436,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 "diagnostic_probability": item.get("diagnostic_probability"),
                 "selection": item.get("selection"),
                 "decision": item.get("decision"),
+                "decision_reason": item.get("decision_reason"),
                 "simulation_executed": item.get("simulation_executed"),
                 "simulation_runs": item.get("simulation_runs"),
                 "predicted_at": item.get("predicted_at"),
