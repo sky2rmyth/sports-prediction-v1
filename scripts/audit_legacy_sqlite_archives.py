@@ -83,6 +83,27 @@ def inspect_database(sport, path):
                     {"value": row[0], "rows": row[1]}
                     for row in conn.execute("SELECT " + q + ", COUNT(*) FROM predictions GROUP BY " + q + " ORDER BY " + q)
                 ]
+            if "prediction_json" in cols:
+                json_runs = []
+                baseline_holds = 0
+                json_parse_errors = 0
+                for row in conn.execute("SELECT prediction_json FROM predictions WHERE prediction_json IS NOT NULL"):
+                    try:
+                        payload = json.loads(row[0])
+                        reason = str(payload.get("decision_reason", ""))
+                        if "BASELINE_HOLD" in reason:
+                            baseline_holds += 1
+                        sim = payload.get("simulation") if isinstance(payload.get("simulation"), dict) else {}
+                        if sim.get("runs") is not None:
+                            json_runs.append(sim.get("runs"))
+                    except Exception:
+                        json_parse_errors += 1
+                coverage["prediction_table"]["prediction_json_audit"] = {
+                    "rows_with_json_parse_errors": json_parse_errors,
+                    "baseline_hold_rows": baseline_holds,
+                    "rows_with_simulation_runs": len(json_runs),
+                    "distinct_simulation_runs": sorted(set(json_runs)),
+                }
         if "market_observations" in table_names:
             cols = {x["name"] for x in conn.execute("PRAGMA table_info(market_observations)")}
             if {"market", "timing", "direction_verified"}.issubset(cols):
