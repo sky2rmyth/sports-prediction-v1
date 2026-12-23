@@ -507,7 +507,6 @@ def main():
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
-            market_audit_rows.extend(build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids))
             team_pairs = {(x.get("home_team_key") or team_key(x["home_team"]), x.get("away_team_key") or team_key(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
             dates = {x["kickoff_date"] for x in members if x["kickoff_date"]}
             conflicts = []
@@ -531,6 +530,7 @@ def main():
             # Stable group key is a digest of the sorted source references, not a betting-match ID.
             refs = sorted({x["source_path"] + "#" + str(x["source_line"]) + x["json_pointer"] for x in members})
             group_key = sport + ":" + hashlib.sha256("|".join(refs).encode("utf-8")).hexdigest()[:16]
+            market_audit_rows.extend(build_market_audit_rows(sport, group_key, members, predictions, settlements, results, legacy_ids))
             matches.append({
                 "candidate_match_key": group_key,
                 "sport": sport,
