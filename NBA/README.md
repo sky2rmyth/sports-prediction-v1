@@ -21,6 +21,6 @@ NBA chronological walk-forward validation is run by `.github/workflows/historica
 
 ## Automatic prediction archive
 
-Each prediction command writes one append-only match JSON record by default under `historical_archive/predictions/NBA/records/`. The sequence continues after imported records: NBA-0200, CBA-0007, FOOTBALL-0381. A repeated event ID is appended as a revision rather than creating a duplicate fixture ID. Use `--event-id`, `--competition`, `--source-url`, `--kickoff`, and `--source-captured-at` to preserve page provenance. Use `--no-archive` only when a forecast should not be recorded.
+Each prediction command writes one append-only match JSON record by default under `historical_archive/predictions/NBA/records/`. The sequence continues after imported records: NBA-0214, CBA-0024, FOOTBALL-0396. A repeated event ID is appended as a revision rather than creating a duplicate fixture ID. Use `--event-id`, `--competition`, `--source-url`, `--kickoff`, and `--source-captured-at` to preserve page provenance. Use `--no-archive` only when a forecast should not be recorded.
 
 The CLI does not scrape or store a full browser-page snapshot; such records are explicitly marked partial until that snapshot and opening/current odds are preserved. Do not treat a partial CLI record as a fully verified page capture.
