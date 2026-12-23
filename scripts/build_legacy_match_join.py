@@ -274,7 +274,12 @@ def extract(sport, path, line, ptr, d):
         "source_path": path.as_posix(),
         "source_line": line,
         "json_pointer": ptr,
-        "source_namespace": path.parts[3] if len(path.parts) > 3 else "unknown",
+        "source_namespace": (
+            path.relative_to(ROOT).parts[0] if path.is_relative_to(ROOT) and path.relative_to(ROOT).parts
+            else ("main-data-archive-" + path.parts[-2] if "archive" in path.parts and len(path.parts) >= 2
+                  else ("canonical-prediction-archive-" + path.parts[-3] if "predictions" in path.parts and len(path.parts) >= 3
+                        else (path.parts[3] if len(path.parts) > 3 else "unknown")))
+        ),
         "home_team": str(home) if home is not None else None,
         "away_team": str(away) if away is not None else None,
         "home_team_key": team_key(home) if home is not None else "",
@@ -601,6 +606,32 @@ def main():
                     row["competition"] = row.get("competition") or comp
                     row["kickoff_date"] = row.get("kickoff_date") or day or ""
                     row["event_id"] = row.get("event_id") or event_id
+    # Include canonical match archives stored beside the quant-system folders.
+    # These are separate provenance namespaces and must not be dropped from joins.
+    for sport in SPORTS.values():
+        slug = sport.lower()
+        archive_roots = [
+            args.root / "data" / "archive" / slug,
+            args.root.parent.parent / "predictions" / sport,
+        ]
+        for archive_root in archive_roots:
+            if not archive_root.exists():
+                continue
+            for path in sorted(archive_root.rglob("*")):
+                if not path.is_file() or path.suffix.lower() not in (".json", ".jsonl"):
+                    continue
+                file_counts[sport] += 1
+                try:
+                    for line, ptr, row, err in parse_file(path):
+                        if err:
+                            parse_errors.append({"sport": sport, "path": path.as_posix(), "line": line, "error": err})
+                            continue
+                        rec = extract(sport, path, line, ptr, row)
+                        if rec["record_type"] != "other" or rec["home_team"] or rec["away_team"] or rec["event_id"] or rec["legacy_match_id"]:
+                            records[sport].append(rec)
+                except Exception as exc:
+                    parse_errors.append({"sport": sport, "path": path.as_posix(), "error": str(exc)})
+
     # Include separately preserved branch snapshots; keep their source branch in source_path/namespace.
     branch_root = args.root.parent / "branch_payloads"
     branch_file_counts = Counter()
