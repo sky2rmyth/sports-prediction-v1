@@ -1,0 +1,102 @@
+{
+  "schema_version": "legacy_calibration_input_diagnostic_v1",
+  "status": "UNVERIFIED_DESCRIPTIVE_DIAGNOSTIC_ONLY",
+  "inputs": [
+    {
+      "sport": "NBA",
+      "path": "historical_archive/LEGACY_MIGRATION/payloads/nba-quant-system-v10/data/training/v11-calibration-input.jsonl",
+      "expected": 2109,
+      "markets": {
+        "moneyline": {
+          "n": 696,
+          "model_brier": 0.20447278036997124,
+          "model_logloss": 0.5956740531824286,
+          "market_brier": 0.1830429821016696,
+          "market_logloss": 0.5442264715843734,
+          "missing_line": 696
+        },
+        "spread": {
+          "n": 708,
+          "model_brier": 0.2731793965630686,
+          "model_logloss": 0.7492030123187902,
+          "market_brier": 0.250167741860908,
+          "market_logloss": 0.6934827330824352,
+          "missing_line": 0
+        },
+        "total": {
+          "n": 705,
+          "model_brier": 0.269661610113913,
+          "model_logloss": 0.7388333411682828,
+          "market_brier": 0.25000039574547234,
+          "market_logloss": 0.6931479722718003,
+          "missing_line": 0
+        }
+      },
+      "overall": {
+        "model_brier": 0.24932930442601356,
+        "model_logloss": 0.6950698811096806,
+        "market_brier": 0.22795967557175992,
+        "market_logloss": 0.6441141392587243
+      },
+      "date_range": [
+        "2026-01-13",
+        "2026-06-14"
+      ]
+    },
+    {
+      "sport": "FOOTBALL",
+      "path": "historical_archive/LEGACY_MIGRATION/payloads/football-quant-system-v10/data/training/v11-calibration-input.jsonl",
+      "expected": 585,
+      "markets": {
+        "1x2": {
+          "n": 231,
+          "model_brier": 0.24194645873626447,
+          "model_logloss": 0.6768638198078888,
+          "market_brier": 0.23188838671056794,
+          "market_logloss": 0.655386220242013,
+          "missing_line": 231
+        },
+        "asian_handicap": {
+          "n": 168,
+          "model_brier": 0.2606355935113199,
+          "model_logloss": 0.7151072981666824,
+          "market_brier": 0.25390282807141173,
+          "market_logloss": 0.7009607371084625,
+          "missing_line": 168
+        },
+        "total": {
+          "n": 186,
+          "model_brier": 0.25798907371335406,
+          "model_logloss": 0.7095981201471546,
+          "market_brier": 0.24827262583328757,
+          "market_logloss": 0.6896907842191395,
+          "missing_line": 186
+        }
+      },
+      "overall": {
+        "model_brier": 0.2524143237413039,
+        "model_logloss": 0.698254391136744,
+        "market_brier": 0.24341983051475238,
+        "market_logloss": 0.6793813787604891
+      },
+      "date_range": [
+        "2025-12-08",
+        "2026-05-24"
+      ]
+    }
+  ],
+  "shared_missing_fields": [
+    "predicted_at (all rows)",
+    "production_calibration_eligible (all rows)",
+    "model_version (all rows)"
+  ],
+  "nba_missing_fields": [
+    "line on all moneyline rows"
+  ],
+  "football_missing_fields": [
+    "line on all rows"
+  ],
+  "duplicate_event_market_pairs": 0,
+  "interpretation": "Raw Brier/log-loss are computed on archived binary outcomes as stored. Prediction timestamps, exact market-line semantics, model version/provenance and explicit production eligibility are absent; chronology/OOS status and de-vig market construction are not proven. These values are diagnostics only and must not be used to claim OOS skill, fit a live calibrator, or promote a model.",
+  "market_comparison": "On every market partition in these archived inputs, the stored model probability has a higher (worse) Brier score and log loss than the stored market_probability. This is a warning to validate provenance and use market-relative walk-forward tests, not a final model verdict."
+}
