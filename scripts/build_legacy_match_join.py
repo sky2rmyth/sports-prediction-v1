@@ -838,6 +838,7 @@ def main():
                 item["line"] = normalize_home_line(item.get("market"), item.get("line"), item.get("selection"), row.get("home_team"), row.get("away_team"))
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "sqlite_file_counts": dict(sqlite_file_counts), "sqlite_record_counts": dict(sqlite_record_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
+    all_market_audit_rows = []
     for sport, rows in records.items():
         market_audit_rows = []
         # Union records only when a shared, sport-scoped key is supported by team orientation.
@@ -977,6 +978,7 @@ def main():
         with out_matches.open("w", encoding="utf-8") as f:
             for row in matches:
                 f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        all_market_audit_rows.extend(market_audit_rows)
         out_market_audit = args.out / (sport.lower() + "_market_audit.jsonl")
         with out_market_audit.open("w", encoding="utf-8") as f:
             for row in market_audit_rows:
@@ -1011,6 +1013,67 @@ def main():
             "output": out_matches.as_posix(),
             "unmatched_output": out_unmatched.as_posix(),
         }
+    # Export only exact, pre-kickoff probability/side/line-to-settlement pairs for forensic review.
+    # This export is deliberately quarantined: it never becomes a training/calibration input.
+    research_pairs = []
+    for audit in all_market_audit_rows:
+        for pair in audit.get("research_evaluation_pairs", []):
+            predictions = audit.get("prediction_records", [])
+            matching = next((p for p in predictions
+                if pair.get("prediction_id") in (p.get("prediction_ids") or [p.get("prediction_id")])
+                and p.get("probability") == pair.get("probability")
+                and normalize_selection_side(p.get("selection"), audit.get("market"), audit.get("home_team"), audit.get("away_team")) == pair.get("selection_side")), None)
+            if matching is None:
+                matching = next((p for p in predictions
+                    if pair.get("prediction_id") in (p.get("prediction_ids") or [p.get("prediction_id")])), {})
+            research_pairs.append({
+                "schema_version": "research_pair_v1",
+                "sport": audit.get("sport"),
+                "candidate_match_key": audit.get("candidate_match_key"),
+                "home_team": audit.get("home_team"),
+                "away_team": audit.get("away_team"),
+                "market": audit.get("market"),
+                "prediction_id": pair.get("prediction_id"),
+                "model_version": pair.get("model_version") or matching.get("model_version"),
+                "selection": pair.get("selection_side"),
+                "probability": pair.get("probability"),
+                "line": pair.get("line"),
+                "decision_cutoff_at": pair.get("decision_cutoff_at"),
+                "kickoff_at": pair.get("kickoff_raw"),
+                "final_score": {"home": (pair.get("score") or [None, None])[0], "away": (pair.get("score") or [None, None])[1]},
+                "settlement_outcome": pair.get("settlement_outcome"),
+                "prediction_source_paths": pair.get("prediction_sources", []),
+                "settlement_source_paths": pair.get("settlement_sources", []),
+                "market_observations": audit.get("market_observations", []),
+                "research_evaluable": True,
+                "production_calibration_eligible": False,
+                "model_training_eligible": False,
+                "status": "QUARANTINED_RESEARCH_ONLY",
+                "quarantine_reason": "Recovered exploratory/recommendation evaluation pair; not explicitly production-calibration eligible. Use only for forensic review, never model fitting or performance claims.",
+            })
+    research_pairs.sort(key=lambda x: (x.get("sport") or "", x.get("market") or "", x.get("prediction_id") or ""))
+    research_summary = {
+        "schema_version": "research_pair_summary_v1",
+        "generated_from": "reports/legacy-join/*_market_audit.jsonl",
+        "production_training_eligible": 0,
+        "production_calibration_eligible": 0,
+        "total_pairs": len(research_pairs),
+        "by_sport": {},
+        "by_market": {},
+        "outcomes": {},
+        "warning": "Research-only recovered evaluation pairs are not independent verified production trials. No hit-rate, calibration, or model promotion claim is authorized.",
+    }
+    for pair in research_pairs:
+        sport = pair.get("sport") or "UNKNOWN"
+        market = pair.get("market") or "UNKNOWN"
+        research_summary["by_sport"].setdefault(sport, {"pairs": 0, "training_eligible": 0, "calibration_eligible": 0})["pairs"] += 1
+        research_summary["by_market"].setdefault(market, {"pairs": 0})["pairs"] += 1
+        outcome = str(pair.get("settlement_outcome") or "unknown")
+        research_summary["outcomes"][outcome] = research_summary["outcomes"].get(outcome, 0) + 1
+    with (args.out / "research_only_market_pairs.jsonl").open("w", encoding="utf-8") as f:
+        for pair in research_pairs:
+            f.write(json.dumps(pair, ensure_ascii=False, sort_keys=True) + "\\n")
+    (args.out / "research_only_market_pairs_summary.json").write_text(json.dumps(research_summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (args.out / "parse_errors.json").write_text(json.dumps(parse_errors, ensure_ascii=False, indent=2), encoding="utf-8")
     (args.out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
