@@ -121,3 +121,26 @@ def test_review_sample_preserves_full_football_1x2_probability_vector():
     assert sample["prediction"]["probabilities"] == {
         "home_win": 0.45, "draw": 0.30, "away_win": 0.25
     }
+
+
+def test_score_only_import_is_not_misreported_as_forecast_loss_or_market_sample():
+    record = {
+        "canonical_id": "CBA-0019",
+        "sport": "CBA",
+        "record_type": "post_match_training_only",
+        "identity": {
+            "home_team": "江苏肯帝亚",
+            "away_team": "辽宁本钢",
+            "kickoff": "2026-12-18T19:35:00+08:00",
+        },
+        "archive": {"status": "VERIFIED_RESULT_ONLY_SCORE_TRAINING_CANDIDATE"},
+        "markets": {},
+    }
+    sample = build_one(record, {"home_score": 95, "away_score": 87})
+
+    assert sample["settlement"]["winner_correct"] is None
+    assert sample["prediction"]["winner_probability"] is None
+    assert sample["prediction"]["handicap_probability"] is None
+    assert sample["prediction"]["total_probability"] is None
+    assert sample["sample_role"] == "score_training_only_no_pregame_forecast"
+    assert sample["training_policy"] == "score_model_update_only; excluded_from_market_calibration_and_forecast_accuracy"
