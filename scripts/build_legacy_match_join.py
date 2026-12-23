@@ -482,13 +482,14 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         market_quotes = []
         for item in market_predictions:
             signature = (
-                item.get("prediction_id"), item.get("snapshot_id"), item.get("model_version"),
+                item.get("snapshot_id"), item.get("model_version"),
                 item.get("line"), item.get("probability"), item.get("selection"),
                 item.get("predicted_at"), item.get("decision_cutoff_at"), item.get("kickoff_raw"),
             )
             if signature not in unique_predictions:
                 unique_predictions[signature] = {
                     "prediction_id": item.get("prediction_id"),
+                    "prediction_ids": [item.get("prediction_id")] if item.get("prediction_id") else [],
                     "snapshot_id": item.get("snapshot_id"),
                     "model_version": item.get("model_version"),
                     "line": item.get("line"),
@@ -504,8 +505,11 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "kickoff_raw": item.get("kickoff_raw"),
                     "source_paths": [item.get("source_path")] if item.get("source_path") else [],
                 }
-            elif item.get("source_path") and item.get("source_path") not in unique_predictions[signature]["source_paths"]:
-                unique_predictions[signature]["source_paths"].append(item.get("source_path"))
+            else:
+                if item.get("prediction_id") and item.get("prediction_id") not in unique_predictions[signature]["prediction_ids"]:
+                    unique_predictions[signature]["prediction_ids"].append(item.get("prediction_id"))
+                if item.get("source_path") and item.get("source_path") not in unique_predictions[signature]["source_paths"]:
+                    unique_predictions[signature]["source_paths"].append(item.get("source_path"))
             if item.get("odds") is not None or item.get("market_probability") is not None:
                 market_quotes.append({
                     "prediction_id": item.get("prediction_id"),
