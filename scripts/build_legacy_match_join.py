@@ -1072,7 +1072,7 @@ def main():
         research_summary["outcomes"][outcome] = research_summary["outcomes"].get(outcome, 0) + 1
     with (args.out / "research_only_market_pairs.jsonl").open("w", encoding="utf-8") as f:
         for pair in research_pairs:
-            f.write(json.dumps(pair, ensure_ascii=False, sort_keys=True) + "\\n")
+            f.write(json.dumps(pair, ensure_ascii=False, sort_keys=True) + "\n")
     (args.out / "research_only_market_pairs_summary.json").write_text(json.dumps(research_summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (args.out / "parse_errors.json").write_text(json.dumps(parse_errors, ensure_ascii=False, indent=2), encoding="utf-8")
     (args.out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
