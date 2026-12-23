@@ -100,3 +100,19 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - Latest successful join workflow #49: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51289449996
 - Latest model test run #631: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51289482306
 - No bulk retraining, calibration or model promotion was performed. Remote Supabase-only rows remain unavailable because no database export/schema dump or project credentials were found in the repository; the two local SQLite archives are separate data sources.
+
+
+## Verified score-only model-state update (2026-12-23)
+
+- CBA canonical records CBA-0019–CBA-0024 added from six official CBA final results.
+- Football canonical records FOOTBALL-0393–FOOTBALL-0395 added from three cross-checked final results.
+- FOOTBALL-0396 (Cottbus–Holstein) archived but excluded from fitting due unmapped competition / no same-competition pregame training history.
+- NBA received no new games because the recovered results were not later than the existing training cutoff and legacy IDs collide across source namespaces.
+- Preflight passed with expected additions NBA 0 / CBA 6 / Football 3.
+- Candidate score-model state: NBA 40,485 unchanged; CBA 4,354; Football 90,050.
+- Review samples are classified score-training-only and do not count as forecast accuracy or market-calibration examples.
+- Market calibration now requires explicit per-market production eligibility and a timezone-verified pregame cutoff. Latest artifact: 41 reviewed fixture records, 0 eligible calibration fixtures, all market temperatures at identity.
+- Daily review workflow passed including production artifact/simulation smoke test. Model tests: 82 passed.
+- Latest full three-sport legacy join audit: workflow #69 success; zero parse errors. Full details: `reports/legacy_match_join_audit_2026-12-23.md`.
+
+This is a candidate score-state update, not a model release or a claim of improved hit rate. Betting-market validation remains blocked until sufficient chronological OOS market samples pass the explicit eligibility gates.
