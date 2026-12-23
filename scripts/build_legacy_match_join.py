@@ -189,24 +189,54 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
-        groups = defaultdict(list)
-        ungrouped = []
-        for r in rows:
-            h, a, day = norm(r["home_team"]), norm(r["away_team"]), r["kickoff_date"]
-            if h and a and day:
-                key = "fixture:" + "|".join((sport, norm(r["competition"]), day, h, a))
-            elif h and a and r["event_id"]:
-                key = "event_fixture:" + "|".join((sport, norm(r["competition"]), r["event_id"], h, a))
-            elif r["event_id"] and r["source_namespace"]:
-                key = "namespace_event:" + "|".join((sport, r["source_namespace"], r["event_id"]))
-            elif r["legacy_match_id"] and r["source_namespace"]:
-                key = "namespace_legacy_id:" + "|".join((sport, r["source_namespace"], r["legacy_match_id"]))
-            else:
-                ungrouped.append(r)
+        # Union records only when a shared, sport-scoped key is supported by team orientation.
+        parent = list(range(len(rows)))
+        rank = [0] * len(rows)
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra == rb:
+                return
+            if rank[ra] < rank[rb]:
+                ra, rb = rb, ra
+            parent[rb] = ra
+            if rank[ra] == rank[rb]:
+                rank[ra] += 1
+        seen = {}
+        for i, r in enumerate(rows):
+            h, aw = norm(r["home_team"]), norm(r["away_team"])
+            if not h or not aw:
                 continue
-            groups[key].append(r)
+            pair = h + "|" + aw
+            keys = []
+            if r["kickoff_date"]:
+                keys.append("fixture|" + norm(r["competition"]) + "|" + r["kickoff_date"] + "|" + pair)
+            if r["legacy_match_id"]:
+                keys.append("matchid|" + pair + "|" + norm(r["legacy_match_id"]))
+            if r["prediction_id"]:
+                keys.append("prediction|" + pair + "|" + norm(r["prediction_id"]))
+            if r["snapshot_id"]:
+                keys.append("snapshot|" + pair + "|" + norm(r["snapshot_id"]))
+            if r["event_id"] and not str(r["event_id"]).startswith(("prediction:", "settlement:")):
+                keys.append("event|" + pair + "|" + norm(r["event_id"]))
+            for key in keys:
+                if key in seen:
+                    union(i, seen[key])
+                else:
+                    seen[key] = i
+        grouped = defaultdict(list)
+        ungrouped = []
+        for i, r in enumerate(rows):
+            if not r["home_team"] or not r["away_team"]:
+                ungrouped.append(r)
+            else:
+                grouped[find(i)].append(r)
         matches = []
-        for key, members in sorted(groups.items()):
+        for _, members in sorted(grouped.items(), key=lambda kv: min(x["source_path"] + str(x["source_line"]) for x in kv[1])):
             types = Counter(x["record_type"] for x in members)
             markets = sorted({x["market"] for x in members if x["market"]})
             source_ids = sorted({x["event_id"] for x in members if x["event_id"]})
@@ -215,25 +245,31 @@ def main():
             settlements = [x for x in members if x["record_type"] == "settlement"]
             results = [x for x in members if x["record_type"] == "result"]
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
-            conflicts = []
             team_pairs = {(norm(x["home_team"]), norm(x["away_team"])) for x in members if x["home_team"] and x["away_team"]}
             dates = {x["kickoff_date"] for x in members if x["kickoff_date"]}
+            conflicts = []
             if len(team_pairs) > 1:
                 conflicts.append("conflicting_home_away_identity")
             if len(dates) > 1:
                 conflicts.append("conflicting_kickoff_dates")
-            if len(predictions) > 1:
-                conflicts.append("multiple_prediction_revisions_or_market_rows_review_required")
+            gaps = []
             if not predictions:
-                conflicts.append("no_prediction_record")
+                gaps.append("no_prediction_record")
             if not settlements:
-                conflicts.append("no_settlement_record")
+                gaps.append("no_settlement_record")
+            if not results and not any(x["score"] for x in members):
+                gaps.append("no_verified_result_or_score_record")
+            if not market_rows and not any(x["line"] is not None for x in members):
+                gaps.append("no_market_line_record")
             eligible = []
             for p in predictions:
                 if p.get("production_calibration_eligible") is True and p.get("simulation_executed") is not False:
                     eligible.append(p)
+            # Stable group key is a digest of the sorted source references, not a betting-match ID.
+            refs = sorted({x["source_path"] + "#" + str(x["source_line"]) + x["json_pointer"] for x in members})
+            group_key = sport + ":" + str(abs(hash("|".join(refs))))
             matches.append({
-                "candidate_match_key": key,
+                "candidate_match_key": group_key,
                 "sport": sport,
                 "home_team": next((x["home_team"] for x in members if x["home_team"]), None),
                 "away_team": next((x["away_team"] for x in members if x["away_team"]), None),
@@ -247,7 +283,8 @@ def main():
                 "result_record_count": len(results),
                 "market_snapshot_record_count": len(market_rows),
                 "candidate_training_prediction_count": len(eligible),
-                "conflicts": conflicts,
+                "identity_conflicts": conflicts,
+                "coverage_gaps": gaps,
                 "sources": members,
             })
         out_matches = args.out / (sport.lower() + "_candidate_matches.jsonl")
@@ -264,9 +301,11 @@ def main():
             "unmatched_record_objects": len(ungrouped),
             "groups_with_predictions": sum(1 for x in matches if x["prediction_count"]),
             "groups_with_settlements": sum(1 for x in matches if x["settlement_count"]),
-            "groups_with_results": sum(1 for x in matches if x["result_record_count"]),
-            "groups_with_market_snapshots": sum(1 for x in matches if x["market_snapshot_record_count"]),
-            "groups_with_conflicts": sum(1 for x in matches if x["conflicts"]),
+            "groups_with_results": sum(1 for x in matches if x["result_record_count"] or any(y["score"] for y in x["sources"])),
+            "groups_with_market_snapshots": sum(1 for x in matches if x["market_snapshot_record_count"] or "no_market_line_record" not in x["coverage_gaps"]),
+            "groups_with_identity_conflicts": sum(1 for x in matches if x["identity_conflicts"]),
+            "groups_with_prediction_and_settlement": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"]),
+            "groups_with_prediction_settlement_and_result": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"] and (x["result_record_count"] or any(y["score"] for y in x["sources"]))),
             "candidate_training_prediction_records": sum(x["candidate_training_prediction_count"] for x in matches),
             "output": out_matches.as_posix(),
             "unmatched_output": out_unmatched.as_posix(),
