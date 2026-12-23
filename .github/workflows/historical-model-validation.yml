@@ -85,8 +85,41 @@ jobs:
             printf '{\n  "sport": "CBA",\n  "status": "BLOCKED_MISSING_VERIFIED_DATASET",\n  "reason": "No authorized, verified CBA normalized historical dataset is present in the repository.",\n  "production_ready": false\n}\n' > reports/backtest/CBA_STATUS.json
             echo "CBA validation blocked: dataset absent; no synthetic or unauthorized substitute will be used."
           fi
+      - name: Merge all verified post-cutoff result ledgers without duplicate fixtures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [
+              Path("historical_archive/reviews/verified_results_2026-12-20.json"),
+              Path("historical_archive/reviews/verified_results_2026-12-22.json"),
+              Path("historical_archive/reviews/verified_results_2026-12-23.json"),
+          ]
+          merged = {}
+          for path in paths:
+              payload = json.loads(path.read_text(encoding="utf-8"))
+              for record in payload.get("records", []):
+                  cid = record["canonical_id"]
+                  if cid in merged and (merged[cid].get("home_score"), merged[cid].get("away_score")) != (record.get("home_score"), record.get("away_score")):
+                      raise SystemExit(f"conflicting verified scores for {cid}")
+                  merged[cid] = record
+          if len(merged) != sum(len(json.loads(p.read_text(encoding="utf-8")).get("records", [])) for p in paths):
+              raise SystemExit("duplicate canonical IDs across result ledgers; reconcile before training")
+          output = {
+              "review_date": "2026-12-23",
+              "review_status": "MERGED_VERIFIED_POST_CUTOFF_RESULTS",
+              "source_ledgers": [str(p) for p in paths],
+              "records": list(merged.values()),
+          }
+          Path("historical_archive/reviews/verified_results_rebuild_2026-12-23.json").write_text(
+              json.dumps(output, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(f"Merged {len(merged)} unique verified results")
+          PY
       - name: Build dated review samples from canonical forecasts and verified results
-        run: python -m SHARED.build_review_dataset
+        run: |
+          python -m SHARED.build_review_dataset \\
+            --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json \\
+            --output reports/review_samples_2026-12-23.json
       - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
@@ -94,17 +127,32 @@ jobs:
       - name: CBA chronological walk-forward validation when data exists
         if: hashFiles('historical_archive/CBA/normalized/completed_games.csv.gz') != ''
         run: python -m CBA.backtest
-      - name: Reapply verified post-cutoff games after rebuilding independent candidate models
-        run: python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history
+      - name: Reapply every verified post-cutoff game after rebuilding independent candidate models
+        run: |
+          python -m SHARED.update_candidate_models_with_reviews \\
+            --rebuild-from-history \\
+            --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json \\
+            --report reports/review_training_update_2026-12-23.json
       - name: Append verified post-match results to canonical forecast records
-        run: python -m SHARED.append_verified_post_match
+        run: |
+          python -m SHARED.append_verified_post_match \\
+            --samples reports/review_samples_2026-12-23.json \\
+            --ledger historical_archive/reviews/verified_results_rebuild_2026-12-23.json
       - name: Verify production artifacts, simulation outputs and calibrated probabilities
         run: python -m SHARED.production_smoke_test
       - name: Persist trained NBA, CBA and football artifacts and reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-20.json reports/review_training_update_2026-12-20.json historical_archive/predictions/NBA/records/NBA-020*.json historical_archive/predictions/CBA/records/CBA-00*.json historical_archive/predictions/FOOTBALL/records/FOOTBALL-038*.json
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-23.json reports/review_training_update_2026-12-23.json historical_archive/reviews/verified_results_rebuild_2026-12-23.json
+          python - <<'PY'
+          import json, subprocess
+          ledger=json.load(open("historical_archive/reviews/verified_results_rebuild_2026-12-23.json", encoding="utf-8"))
+          for row in ledger["records"]:
+              sport=row["canonical_id"].split("-",1)[0]
+              path=f"historical_archive/predictions/{sport}/records/{row['canonical_id']}.json"
+              subprocess.run(["git","add",path],check=True)
+          PY
           if ! git diff --cached --quiet; then
             git commit -m "Persist trained NBA CBA and football candidate models"
             pushed=false
@@ -126,8 +174,9 @@ jobs:
           name: historical-model-validation
           path: |
             reports/backtest/*.json
-            reports/review_samples_2026-12-20.json
-            reports/review_training_update_2026-12-20.json
+            reports/review_samples_2026-12-23.json
+            reports/review_training_update_2026-12-23.json
+            historical_archive/reviews/verified_results_rebuild_2026-12-23.json
             artifacts/NBA/model.pkl
             artifacts/FOOTBALL/model.pkl
             artifacts/CBA/model.json
