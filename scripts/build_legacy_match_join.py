@@ -572,6 +572,8 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             research_quarantine_reasons.append("no_verified_result")
         if line_conflicts:
             research_quarantine_reasons.append("market_line_conflict")
+        if pregame_probability_predictions and market_settlements and has_result and not research_pairs:
+            research_quarantine_reasons.append("no_selection_matched_verified_settlement")
         line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
         reasons = []
         if not market_predictions:
