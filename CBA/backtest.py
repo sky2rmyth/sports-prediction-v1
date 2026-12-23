@@ -60,21 +60,22 @@ def _metrics(probs, outcomes):
     return {"games": n, "accuracy": acc, "brier": brier, "log_loss": ll,
             "ece_10_bins": ece, "mean_home_probability": sum(probs)/n}
 
-def _predict_period(model, rows, seed=20261220):
+def _predict_period(model, rows, seed=20261220, simulations=1000, run_simulation=False):
     records=[]
     for date, it in groupby(rows, key=lambda x:x["date"]):
         day=list(it)
         updates=[]
         for g in day:
             pred=model.predict(str(g["home_team"]),str(g["away_team"]),
-                               simulations=1000,seed=seed+len(records),
-                               exact_probabilities=True)
+                               simulations=simulations,seed=seed+len(records),
+                               exact_probabilities=not run_simulation)
             p=float(pred["probabilities"]["home_win"])
             ho,ao=_odds(g.get("home_odds_close")), _odds(g.get("away_odds_close"))
             market=(1.0/ho)/(1.0/ho+1.0/ao) if ho is not None and ao is not None else None
             records.append({"game":g,"model":p,"market":market,"actual":_actual(g),
                             "home_score_pred":pred["projected_home_score"],
-                            "away_score_pred":pred["projected_away_score"]})
+                            "away_score_pred":pred["projected_away_score"],
+                            "simulation_iterations":pred.get("simulation",{}).get("iterations",0)})
             updates.append(g)
         # All same-date games are forecast from the same pre-date state.
         model.fit(updates)
@@ -92,7 +93,7 @@ def _best_elo_factor(fit_rows, calibration_rows):
     return best, results
 
 def run(input_path, report_path, model_path, warmup_fraction=.70,
-        calibration_fraction=.20, seed=20261220):
+        calibration_fraction=.20, seed=20261220, simulations=1000):
     rows, excluded_ties=load_games(input_path)
     if len(rows) < 500:
         raise ValueError("too few valid non-tied CBA results for chronological backtest")
@@ -109,7 +110,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
 
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
     test_model=CBAPregameModel(elo_margin_factor=best_factor["factor"]).fit(train)
-    test_predictions=_predict_period(test_model,test,seed+100000)
+    test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
     outcomes=[r["actual"] for r in test_predictions]
     model_probs=[r["model"] for r in test_predictions]
     market_records=[r for r in test_predictions if r["market"] is not None]
@@ -136,6 +137,9 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "initial_training_games":len(train),
       "parameter_tuning_games":len(cal_rows),
       "out_of_sample_games":len(test_predictions),
+      "monte_carlo_iterations_per_game":simulations,
+      "simulation_games_with_nonzero_iterations":sum(r["simulation_iterations"]>0 for r in test_predictions),
+      "simulation_iterations_total":sum(r["simulation_iterations"] for r in test_predictions),
       "training_date_range":[train[0]["date"],train[-1]["date"]],
       "tuning_date_range":[cal_rows[0]["date"],cal_rows[-1]["date"]],
       "test_date_range":[test[0]["date"],test[-1]["date"]],
@@ -170,6 +174,6 @@ def main():
     p.add_argument("--warmup-fraction",type=float,default=.70)
     p.add_argument("--calibration-fraction",type=float,default=.20)
     a=p.parse_args()
-    report=run(a.input,a.report,a.model,a.warmup_fraction,a.calibration_fraction)
+    report=run(a.input,a.report,a.model,a.warmup_fraction,a.calibration_fraction,simulations=a.simulations)
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
