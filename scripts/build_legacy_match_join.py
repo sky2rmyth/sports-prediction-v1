@@ -194,6 +194,21 @@ def main():
                         records[sport].append(rec)
             except Exception as exc:
                 parse_errors.append({"sport": sport, "path": path.as_posix(), "error": str(exc)})
+    # Enrich ID-only prediction rows from a unique team identity captured under the same snapshot.
+    for sport, rows in records.items():
+        by_snapshot = defaultdict(set)
+        for row in rows:
+            if row.get("snapshot_id") and row.get("home_team") and row.get("away_team"):
+                by_snapshot[row["snapshot_id"]].add((row["home_team"], row["away_team"], row.get("competition"), row.get("kickoff_date"), row.get("event_id")))
+        for row in rows:
+            if row.get("snapshot_id") and (not row.get("home_team") or not row.get("away_team")):
+                candidates = by_snapshot.get(row["snapshot_id"], set())
+                if len(candidates) == 1:
+                    home, away, comp, day, event_id = next(iter(candidates))
+                    row["home_team"], row["away_team"] = home, away
+                    row["competition"] = row.get("competition") or comp
+                    row["kickoff_date"] = row.get("kickoff_date") or day or ""
+                    row["event_id"] = row.get("event_id") or event_id
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
@@ -309,8 +324,8 @@ def main():
             "unmatched_record_objects": len(ungrouped),
             "groups_with_predictions": sum(1 for x in matches if x["prediction_count"]),
             "groups_with_settlements": sum(1 for x in matches if x["settlement_count"]),
-            "groups_with_results": sum(1 for x in matches if x["result_record_count"] or any(y["score"] for y in x["sources"])),
-            "groups_with_market_snapshots": sum(1 for x in matches if x["market_snapshot_record_count"] or "no_market_line_record" not in x["coverage_gaps"]),
+            "groups_with_results": sum(1 for x in matches if x["result_record_count"]),
+            "groups_with_market_snapshots": sum(1 for x in matches if x["market_snapshot_record_count"]),
             "groups_with_identity_conflicts": sum(1 for x in matches if x["identity_conflicts"]),
             "groups_with_prediction_and_settlement": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"]),
             "groups_with_prediction_settlement_and_result": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"] and (x["result_record_count"] or any(y["score"] for y in x["sources"]))),
