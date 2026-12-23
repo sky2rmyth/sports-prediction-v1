@@ -1,4 +1,4 @@
-from SHARED.build_review_dataset import build_one
+from SHARED.build_review_dataset import build_one, confidence_diagnostics
 
 
 def test_cba_review_reads_legacy_spread_line_home_key():
@@ -226,3 +226,18 @@ def test_review_sample_keeps_score_projection_missing_when_archive_has_no_means(
     sample = build_one(record, {"home_score": 90, "away_score": 88})
     assert sample["prediction"]["score_projection"] is None
     assert sample["score_error"] is None
+
+
+def test_confidence_diagnostics_exposes_high_confidence_misses():
+    samples = [
+        {"prediction": {"handicap_probability": 0.85},
+         "settlement": {"handicap_result": "full_loss"}},
+        {"prediction": {"handicap_probability": 0.60},
+         "settlement": {"handicap_result": "full_win"}},
+        {"prediction": {"handicap_probability": 0.55},
+         "settlement": {"handicap_result": "push"}},
+    ]
+    result = confidence_diagnostics(samples, "handicap_probability", "handicap_result")
+    assert result["samples"] == 2
+    assert result["high_confidence_misses_ge_75"] == 1
+    assert result["observed_positive_rate"] == 0.5
