@@ -27,19 +27,25 @@ historical_archive/ — Audited historical records, preserving original IDs and 
 tests/ — Isolation, leakage, schema, reproducibility and end-to-end tests  
 docs/ — Architecture, data policy, validation and operations
 
-## Status — trained candidate models available (2026-12-20)
+## Status — trained candidate models available (2026-12-23)
 
-All three sport-isolated trained artifacts are now committed and their real-artifact smoke tests pass. Forecasting is active now; do not wait for market validation before generating predictions and collecting first-party samples.
+All three sport-isolated trained artifacts are committed and their real-artifact smoke tests pass. Forecasting is active for sample collection, but every model remains CANDIDATE until its market-specific validation gates pass.
 
-| Model | Trained games | Chronological OOS | Accuracy | Baseline accuracy | Current limitation |
+The table below reports the frozen chronological out-of-sample (OOS) classification backtests. **Accuracy is 1X2 / win-loss classification only; it is not spread, totals, or betting-market hit rate.**
+
+| Model | Backtest corpus games | Chronological OOS | Accuracy | Baseline accuracy | Current limitation |
 |---|---:|---:|---:|---:|---|
-| NBA | 40,482 | 12,155 | 62.62% | 55.89% | Historical spread/totals lines not joined; those markets are not validated. |
-| CBA | 4,347 | 1,307 | 74.22% | 61.13% | Matched closing 1X2 market reached 74.74% accuracy and better Brier/log loss than the model; spread/totals not validated. |
-| Football | 90,046 | 27,070 | 45.15% | 44.30% | Brier is slightly better but log loss slightly worse than baseline; handicap/totals not validated. |
+| NBA | 40,482 | 12,155 | 64.09% | 55.89% | Historical spread/totals lines were not joined to every OOS game; these markets are not validated. |
+| CBA | 4,347 | 1,307 | 74.83% | 61.13% | On 1,227 matched games, model accuracy was 73.27% vs 74.74% for closing no-vig 1X2 odds; spread/totals are not validated. |
+| Football | 90,046 | 27,070 | 48.93% | 44.30% | Historical Asian handicap/totals lines were not joined to every OOS game; these markets are not validated. |
 
-NBA and football metrics are in [NBA backtest](reports/backtest/NBA.json) and [football backtest](reports/backtest/FOOTBALL.json). All three outputs remain CANDIDATE, not proven betting edges. This is not a reason to suppress forecasts: every available market must receive a directional lean and be archived for settlement and review.
+Sources: [NBA backtest](reports/backtest/NBA.json), [CBA backtest](reports/backtest/CBA.json), and [Football backtest](reports/backtest/FOOTBALL.json).
 
-All three prediction entrypoints load the persisted artifacts, normalize/reject team labels, output explicit directions, and append match records by default. The CLI archive marks records partial when it lacks an immutable source-page snapshot or complete opening/current odds. Historical migration continues in parallel and does not block per-match prediction.
+The December 22 verified incremental review update advanced the model-training counters to NBA 40,485, CBA 4,348, and Football 90,047. These are update counters, **not a refreshed chronological OOS evaluation**; the accuracy figures above remain those in the committed backtest reports. Do not infer an accuracy improvement from the counter increase.
+
+The committed NBA and football OOS reports used analytical probability methods and record 0 Monte Carlo iterations per historical game. This does not replace the production prediction runner's per-match simulation requirement. Market-specific validation and calibrated probabilities remain release blockers. No model is represented as a proven betting edge.
+
+All three prediction entrypoints load the persisted sport-specific artifacts, normalize/reject team labels, output explicit directions, and append match records by default. The CLI archive marks records partial when it lacks an immutable source-page snapshot or complete opening/current odds. Historical migration continues in parallel and does not block per-match prediction.
 
 ## Record identity
 
