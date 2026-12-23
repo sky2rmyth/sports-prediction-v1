@@ -153,7 +153,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     raw_records, parse_errors = load_records()
     records = []
-    id_index = defaultdict(set)
+    id_index = defaultdict(list)
     fixture_index = defaultdict(list)
     for path, line, raw in raw_records:
         row = unwrap(raw)
