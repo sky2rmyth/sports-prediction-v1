@@ -108,6 +108,8 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
     model = model_class(**model_kwargs).fit(train_rows)
     model_probs_and_labels = []
     score_abs_errors = []
+    simulation_iterations = []
+    simulation_methods = set()
     # A whole date is forecast from the same pre-date state, then that date is added to training.
     for date, day_iter in groupby(test_rows, key=lambda x: x["date"]):
         day_games = list(day_iter)
@@ -117,15 +119,18 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
                 prediction = model.predict(
                     str(game["home_team"]), str(game["away_team"]),
                     simulations=simulations, seed=seed + len(model_probs_and_labels),
-                    exact_probabilities=True,
+                    exact_probabilities=False,
                 )
             else:
                 prediction = model.predict(
                     str(game["home_team"]), str(game["away_team"]),
                     simulations=simulations, seed=seed + len(model_probs_and_labels),
-                    exact_only=True,
+                    exact_only=False,
                 )
             probs = dict(prediction["probabilities"])
+            sim = prediction.get("simulation", {})
+            simulation_iterations.append(int(sim.get("iterations", 0)))
+            simulation_methods.add(str(sim.get("method", "missing")))
             actual = _class(game, sport)
             if actual not in probs:
                 probs[actual] = 0.0
@@ -172,7 +177,10 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         "out_of_sample_games": len(test_rows),
         "training_date_range": [train_rows[0]["date"], train_rows[-1]["date"]],
         "test_date_range": [test_rows[0]["date"], test_rows[-1]["date"]],
-        "monte_carlo_iterations_per_game": 0,
+        "monte_carlo_iterations_per_game": simulations,
+        "simulation_games_with_nonzero_iterations": sum(x > 0 for x in simulation_iterations),
+        "simulation_iterations_total": sum(simulation_iterations),
+        "simulation_methods": sorted(simulation_methods),
         "probability_method": {
             "NBA": "analytic_normal_marginals",
             "CBA": "analytic_normal_marginals",
