@@ -278,21 +278,39 @@ def main():
                         records[sport].append(rec)
             except Exception as exc:
                 parse_errors.append({"sport": sport, "path": path.as_posix(), "error": str(exc)})
-    # Re-run snapshot enrichment after branch-only rows have been added.
+    # Enrich records missing team names only when a unique, sport-local identity is available.
     for sport, rows in records.items():
-        by_snapshot = defaultdict(set)
+        by_snapshot = defaultdict(dict)
+        by_legacy_id = defaultdict(dict)
+        by_prediction_id = defaultdict(dict)
         for row in rows:
-            if row.get("snapshot_id") and row.get("home_team") and row.get("away_team"):
-                by_snapshot[row["snapshot_id"]].add((row["home_team"], row["away_team"], row.get("competition"), row.get("kickoff_date"), row.get("event_id")))
+            if not row.get("home_team") or not row.get("away_team"):
+                continue
+            pair = (team_key(row["home_team"]), team_key(row["away_team"]))
+            candidate = (row["home_team"], row["away_team"], row.get("competition"), row.get("kickoff_date"), row.get("event_id"))
+            if row.get("snapshot_id"):
+                by_snapshot[row["snapshot_id"]].setdefault(pair, candidate)
+            for legacy_id in (row.get("legacy_match_ids") or ([row["legacy_match_id"]] if row.get("legacy_match_id") else [])):
+                by_legacy_id[norm(legacy_id)].setdefault(pair, candidate)
+            if row.get("prediction_id"):
+                by_prediction_id[norm(row["prediction_id"])].setdefault(pair, candidate)
         for row in rows:
-            if row.get("snapshot_id") and (not row.get("home_team") or not row.get("away_team")):
-                candidates = by_snapshot.get(row["snapshot_id"], set())
-                if len(candidates) == 1:
-                    home, away, comp, day, event_id = next(iter(candidates))
-                    row["home_team"], row["away_team"] = home, away
-                    row["competition"] = row.get("competition") or comp
-                    row["kickoff_date"] = row.get("kickoff_date") or day or ""
-                    row["event_id"] = row.get("event_id") or event_id
+            if row.get("home_team") and row.get("away_team"):
+                continue
+            candidates = {}
+            if row.get("snapshot_id"):
+                candidates.update(by_snapshot.get(row["snapshot_id"], {}))
+            for legacy_id in (row.get("legacy_match_ids") or ([row["legacy_match_id"]] if row.get("legacy_match_id") else [])):
+                candidates.update(by_legacy_id.get(norm(legacy_id), {}))
+            if row.get("prediction_id"):
+                candidates.update(by_prediction_id.get(norm(row["prediction_id"]), {}))
+            if len(candidates) == 1:
+                home, away, comp, day, event_id = next(iter(candidates.values()))
+                row["home_team"], row["away_team"] = home, away
+                row["home_team_key"], row["away_team_key"] = team_key(home), team_key(away)
+                row["competition"] = row.get("competition") or comp
+                row["kickoff_date"] = row.get("kickoff_date") or day or ""
+                row["event_id"] = row.get("event_id") or event_id
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
