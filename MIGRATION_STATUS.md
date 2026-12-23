@@ -83,3 +83,20 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - Full source-tree/destination-tree comparison: 711/711 source blob SHAs and destination blob SHAs match exactly. No source repository files were modified.
 - GitHub Actions migration workflow run #2 completed successfully: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51280899468
 - This confirms preservation of selected tracked archive/data/model paths and indexed standalone prediction payloads. It does not claim all records have been normalized into canonical match rows, all historical predictions are production-eligible, or retraining/market backtests have passed.
+
+
+## Branch preservation, SQLite audit and match-level join (2026-12-23)
+- Audited all 100 branches in the legacy repository against main; full recursive tree checks were also run on the data-bearing V9/V10/V11/archive branches.
+- Preserved 26 distinct branch-snapshot files under `historical_archive/LEGACY_MIGRATION/branch_payloads/`; the append-only branch manifest contains 46 provenance rows and records equivalent blob versions across branches. All 26 destination files were re-read and matched to their source Git blob SHAs.
+- Branch-only content includes CBA archive analyses/predictions/recommendations/simulations, Football archive snapshots and a V11 event record, three sport sequence/schema files, V10 Football ledger variant, and NBA/CBA/Football V11 calibration/objective documents.
+- Found and audited two SQLite prediction archives, both already included in the 711-file main migration: NBA database (544 rows: 180 predictions, 176 market observations, 4 page snapshots, 184 audit events); Football database (1,096 rows: 360 predictions, 366 market observations, 5 page snapshots, 365 audit events). Neither database contains settlement or historical-result rows.
+- NBA SQLite predictions: 180/180 model probabilities, 180/180 200,000-run records, all BASELINE_HOLD; 176 market observations are direction-unverified. Football SQLite predictions: 360/360 model probabilities, all BASELINE_HOLD; no simulation-run count was found in embedded prediction JSON; 360/366 market observations are direction-unverified.
+- Built the three-sport candidate match index and market-level quarantine audit. Parse errors: 0. Prediction + settlement + result groups: NBA 3, CBA 1, Football 4. Market audit rows: NBA 22, CBA 8, Football 48. Production-training-eligible market rows: **0 for all three sports**.
+- Duplicate settlement rows were collapsed while preserving source provenance: NBA 16 raw/8 unique, CBA 8 raw/4 unique, Football 50 raw/16 unique.
+- One unresolved NBA spread-line conflict is explicitly quarantined: San Antonio Spurs vs Chicago Bulls prediction +12.5 versus settlement -12.5.
+- Outputs: `reports/legacy-join/summary.json`, per-sport `*_candidate_matches.jsonl`, per-sport `*_market_audit.jsonl`, and `sqlite_archive_audit.json`.
+- Updated audit: https://github.com/sky2rmyth/sports-prediction-v1/blob/main/reports/legacy_match_join_audit_2026-12-23.md
+- Branch audit: https://github.com/sky2rmyth/sports-prediction-v1/blob/main/reports/legacy_branch_audit_2026-12-23.md
+- Latest successful join workflow #49: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51289449996
+- Latest model test run #631: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51289482306
+- No bulk retraining, calibration or model promotion was performed. Remote Supabase-only rows remain unavailable because no database export/schema dump or project credentials were found in the repository; the two local SQLite archives are separate data sources.
