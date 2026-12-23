@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -204,3 +205,22 @@ def test_cba_probability_columns_become_market_specific_records():
     assert ("moneyline", "HOME", None) in markets
     assert ("spread", "AWAY", None) in markets
     assert ("total", "OVER", 182.5) in markets
+
+
+def test_sqlite_prediction_archive_parser_reads_predictions_and_snapshots(tmp_path):
+    db = tmp_path / "archive.sqlite3"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE page_snapshots (snapshot_id TEXT, sport TEXT, competition TEXT, event_id TEXT, event_time TEXT, home_team TEXT, away_team TEXT)")
+    conn.execute("CREATE TABLE predictions (prediction_id TEXT, snapshot_id TEXT, sport TEXT, market TEXT, selection TEXT, line REAL, odds REAL, model_probability REAL, decision TEXT, simulation_runs INTEGER)")
+    conn.execute("INSERT INTO page_snapshots VALUES ('s1','nba','NBA','728438','2026-12-20T07:00:00+08:00','Charlotte Hornets','Portland Trail Blazers')")
+    conn.execute("INSERT INTO predictions VALUES ('p1','s1','nba','spread','AWAY',-3.5,1.91,0.57,'NO_BET',200000)")
+    conn.commit()
+    conn.close()
+    rows = legacy_join.parse_sqlite_records(db, "NBA")
+    snap = next(x for x in rows if x["record_type"] == "market_snapshot")
+    pred = next(x for x in rows if x["record_type"] == "prediction")
+    assert snap["event_id"] == "728438"
+    assert pred["snapshot_id"] == "s1"
+    assert pred["probability"] == 0.57
+    assert pred["simulation_executed"] is True
+    assert pred["line_convention"] == "normalized_home"
