@@ -24,6 +24,11 @@ def _clamp(p: float) -> float:
 def apply_temperature(probability: float, temperature: float) -> float:
     p = _clamp(probability)
     t = max(0.5, min(2.0, float(temperature)))
+    # Preserve exact probabilities when calibration is an identity operation.
+    # Besides avoiding needless floating-point drift, this makes the
+    # insufficient-sample policy truly non-mutating.
+    if math.isclose(t, 1.0, rel_tol=0.0, abs_tol=1e-12):
+        return p
     logit = math.log(p / (1.0 - p)) / t
     return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, logit))))
 
@@ -72,6 +77,9 @@ def _apply_multiclass_temperature(probabilities: dict, temperature: float) -> di
     if not probabilities:
         return probabilities
     temperature = max(0.5, min(2.0, float(temperature)))
+    # An identity temperature must not renormalize or perturb stored values.
+    if math.isclose(temperature, 1.0, rel_tol=0.0, abs_tol=1e-12):
+        return dict(probabilities)
     logits = {key: math.log(_clamp(value)) / temperature for key, value in probabilities.items()}
     peak = max(logits.values())
     weights = {key: math.exp(value - peak) for key, value in logits.items()}
