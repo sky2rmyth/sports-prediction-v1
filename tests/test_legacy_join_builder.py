@@ -316,3 +316,16 @@ def test_research_evaluation_rejects_post_kickoff_or_wrong_side():
     assert rows[0]["research_evaluable"] is False
     assert rows[0]["research_evaluation_pairs"] == []
     assert "no_timezone_verified_pregame_probability" in rows[0]["research_quarantine_reasons"]
+
+
+def test_canonical_identity_and_post_match_are_not_emitted_as_phantom_records():
+    record = {
+        "canonical_id": "CBA-0099",
+        "sport": "CBA",
+        "record_type": "post_match_training_only",
+        "identity": {"sport": "CBA", "home_team": "山东高速", "away_team": "广州智都集团"},
+        "post_match": {"actual": {"home_score": 98, "away_score": 92}},
+    }
+    found = list(legacy_join.walk_records(record))
+    assert len(found) == 1
+    assert found[0][1] is record
