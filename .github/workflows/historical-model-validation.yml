@@ -94,8 +94,8 @@ jobs:
       - name: CBA chronological walk-forward validation when data exists
         if: hashFiles('historical_archive/CBA/normalized/completed_games.csv.gz') != ''
         run: python -m CBA.backtest
-      - name: Incrementally update independent candidate models with verified post-cutoff games
-        run: python -m SHARED.update_candidate_models_with_reviews
+      - name: Reapply verified post-cutoff games after rebuilding independent candidate models
+        run: python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history
       - name: Append verified post-match results to canonical forecast records
         run: python -m SHARED.append_verified_post_match
       - name: Verify production artifacts, simulation outputs and calibrated probabilities
