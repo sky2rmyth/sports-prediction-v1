@@ -1,0 +1,99 @@
+name: legacy-score-update-preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reports/review-preflight/verified_results_2026-12-23.json"
+      - "historical_archive/predictions/CBA/records/CBA-0019.json"
+      - "historical_archive/predictions/CBA/records/CBA-0020.json"
+      - "historical_archive/predictions/CBA/records/CBA-0021.json"
+      - "historical_archive/predictions/CBA/records/CBA-0022.json"
+      - "historical_archive/predictions/CBA/records/CBA-0023.json"
+      - "historical_archive/predictions/CBA/records/CBA-0024.json"
+      - "historical_archive/predictions/FOOTBALL/records/FOOTBALL-0393.json"
+      - "historical_archive/predictions/FOOTBALL/records/FOOTBALL-0394.json"
+      - "historical_archive/predictions/FOOTBALL/records/FOOTBALL-0395.json"
+      - "historical_archive/predictions/FOOTBALL/records/FOOTBALL-0396.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore verified CBA bootstrap corpus
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50609544919
+          path: /tmp/cba-bootstrap
+      - name: Install and checksum CBA corpus
+        run: |
+          set -euo pipefail
+          src=/tmp/cba-bootstrap/historical_archive/CBA
+          test -s "$src/normalized/completed_games.csv.gz"
+          test -s "$src/bootstrap_manifest.json"
+          mkdir -p historical_archive/CBA/normalized
+          cp "$src/normalized/completed_games.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/bootstrap_manifest.json" historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root=Path("historical_archive/CBA")
+          manifest=json.loads((root/"bootstrap_manifest.json").read_text())
+          target=root/"normalized/completed_games.csv.gz"
+          if hashlib.sha256(target.read_bytes()).hexdigest() != manifest["normalized_file"]["sha256"]:
+              raise SystemExit("CBA checksum mismatch")
+          with gzip.open(target,"rt",encoding="utf-8",newline="") as f:
+              count=sum(1 for _ in csv.DictReader(f))
+          if count < 4000:
+              raise SystemExit(f"CBA row-count gate failed: {count}")
+          print(f"Verified CBA corpus: {count} games")
+          PY
+      - name: Build score-only review samples
+        run: |
+          python -m SHARED.build_review_dataset \
+            --results reports/review-preflight/verified_results_2026-12-23.json \
+            --output reports/review-preflight/review_samples_2026-12-23.json
+      - name: Validate all three sport updates without changing artifacts
+        run: |
+          python -m SHARED.update_candidate_models_with_reviews \
+            --dry-run \
+            --results reports/review-preflight/verified_results_2026-12-23.json \
+            --report reports/review-preflight/preflight_result.json
+          python - <<'PY'
+          import json
+          p=json.load(open("reports/review-preflight/preflight_result.json"))
+          if p.get("status") != "PREFLIGHT_PASSED_NO_ARTIFACTS_CHANGED":
+              raise SystemExit("preflight did not pass")
+          expected={"NBA":0,"CBA":6,"FOOTBALL":3}
+          for sport,count in expected.items():
+              actual=p["sports"][sport]["added_games"]
+              if actual != count:
+                  raise SystemExit(f"{sport}: expected {count} additions, got {actual}")
+          print("All sport cutoffs, team aliases, IDs, scores and duplicate checks passed.")
+          PY
+      - name: Publish preflight result
+        run: |
+          cat reports/review-preflight/preflight_result.json >> "$GITHUB_STEP_SUMMARY"
+          cat reports/review-preflight/review_samples_2026-12-23.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit preflight artifacts only
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/review-preflight/preflight_result.json reports/review-preflight/review_samples_2026-12-23.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record score-only review update preflight"
+            git push
+          fi
