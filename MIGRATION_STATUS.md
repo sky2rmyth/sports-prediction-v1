@@ -75,3 +75,11 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - Source: read-only `sky2rmyth/nba999@main`; only tracked NBA/CBA/football archive, data, and model artifact paths are considered.
 - Migration copies files byte-for-byte, refuses destination conflicts, and records source/destination Git blob SHAs in the append-only manifest.
 - Run summary: `{"already_present_identical": 102, "new_entries_by_sport": {"cba": 7, "football": 390, "nba": 212}, "new_files_copied": 609, "new_manifest_entries": 609, "total_manifest_entries": 711}`.
+
+## Full three-sport legacy preservation verified (2026-12-23)
+- Automated read-only migration preserved 711 tracked source files (26,477,585 bytes) under `historical_archive/LEGACY_MIGRATION/payloads/` and appended 711 file-level records to the migration manifest.
+- Sport totals: NBA 237 files, CBA 32 files, football 442 files. These include each sport's legacy archive/data roots and available NBA/CBA model artifacts.
+- All 186 NBA standalone prediction payloads and all 370 football standalone prediction payloads referenced by the legacy prediction-library manifest are present. CBA's six indexed prediction rows are preserved in two source JSONL streams, not six standalone files.
+- Full source-tree/destination-tree comparison: 711/711 source blob SHAs and destination blob SHAs match exactly. No source repository files were modified.
+- GitHub Actions migration workflow run #2 completed successfully: https://github.com/sky2rmyth/sports-prediction-v1/actions/runs/51280899468
+- This confirms preservation of selected tracked archive/data/model paths and indexed standalone prediction payloads. It does not claim all records have been normalized into canonical match rows, all historical predictions are production-eligible, or retraining/market backtests have passed.
