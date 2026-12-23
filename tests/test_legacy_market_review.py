@@ -34,6 +34,7 @@ def test_football_1x2_observation_keeps_three_way_market_and_ids():
     assert entries[0]["market"] == "winner"
     assert entries[0]["timing"] == "opening"
     assert entries[0]["snapshot_id"] == row["snapshot_id"]
+    assert entries[0]["draw_odds"] == 3.1
 
 
 def test_cba_nested_home_gives_points_orientation_is_normalized():
