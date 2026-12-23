@@ -822,8 +822,15 @@ def main():
             market_rows = [x for x in members if x["record_type"] == "market_snapshot"]
             # Propagate a fixture kickoff from the linked page snapshot and a
             # decision cutoff from its linked snapshot only when the identity is unique.
-            kickoff_values = {x.get("kickoff_raw") for x in members if x.get("kickoff_raw")}
-            group_kickoff_raw = next(iter(kickoff_values)) if len(kickoff_values) == 1 else None
+            kickoff_candidates = [
+                (x.get("kickoff_raw"), parse_aware_datetime(x.get("kickoff_raw")))
+                for x in members if x.get("kickoff_raw")
+            ]
+            kickoff_instants = {dt.timestamp() for _, dt in kickoff_candidates if dt is not None}
+            group_kickoff_raw = (
+                next(raw for raw, dt in kickoff_candidates if dt is not None)
+                if len(kickoff_instants) == 1 else None
+            )
             snapshot_cutoffs = {
                 x.get("snapshot_id"): x.get("decision_cutoff_at")
                 for x in market_rows if x.get("snapshot_id") and x.get("decision_cutoff_at")
