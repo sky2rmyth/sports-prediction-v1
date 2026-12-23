@@ -118,7 +118,7 @@ jobs:
       - name: Build dated review samples from canonical forecasts and verified results
         run: |
           python -m SHARED.build_review_dataset --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json --output reports/review_samples_2026-12-23.json
-      - name: NBA chronological walk-forward validation
+      - name: Normalize legacy odds snapshots and verified settlement ledgers\n        run: python -m SHARED.build_legacy_market_review --output reports/legacy_market_review_2026-12-23.json\n      - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
         run: python -m FOOTBALL.backtest --simulations 1000
@@ -137,7 +137,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-23.json reports/review_training_update_2026-12-23.json historical_archive/reviews/verified_results_rebuild_2026-12-23.json
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-23.json reports/review_training_update_2026-12-23.json reports/legacy_market_review_2026-12-23.json historical_archive/reviews/verified_results_rebuild_2026-12-23.json
           python - <<'PY'
           import json, subprocess
           ledger=json.load(open("historical_archive/reviews/verified_results_rebuild_2026-12-23.json", encoding="utf-8"))
