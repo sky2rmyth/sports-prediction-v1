@@ -64,9 +64,40 @@ def inspect_database(sport, path):
                 "distinct_id_counts": id_coverage,
                 "sample_rows": sample,
             })
+        coverage = {}
+        table_names = {t["name"] for t in tables}
+        if "predictions" in table_names:
+            cols = {x["name"] for x in conn.execute("PRAGMA table_info(predictions)")}
+            group_cols = [x for x in ("market", "model_version", "decision") if x in cols]
+            coverage["prediction_table"] = {
+                "rows": conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0],
+                "non_null_model_probability": conn.execute("SELECT COUNT(*) FROM predictions WHERE model_probability IS NOT NULL").fetchone()[0] if "model_probability" in cols else None,
+                "non_null_odds": conn.execute("SELECT COUNT(*) FROM predictions WHERE odds IS NOT NULL").fetchone()[0] if "odds" in cols else None,
+                "non_null_line": conn.execute("SELECT COUNT(*) FROM predictions WHERE line IS NOT NULL").fetchone()[0] if "line" in cols else None,
+                "unique_snapshots": conn.execute("SELECT COUNT(DISTINCT snapshot_id) FROM predictions WHERE snapshot_id IS NOT NULL").fetchone()[0] if "snapshot_id" in cols else None,
+                "simulation_run_counts": list(conn.execute("SELECT MIN(simulation_runs), MAX(simulation_runs), SUM(CASE WHEN simulation_runs > 0 THEN 1 ELSE 0 END) FROM predictions").fetchone()) if "simulation_runs" in cols else None,
+            }
+            for col in group_cols:
+                q = '"' + col + '"'
+                coverage["prediction_table"]["counts_by_" + col] = [
+                    {"value": row[0], "rows": row[1]}
+                    for row in conn.execute("SELECT " + q + ", COUNT(*) FROM predictions GROUP BY " + q + " ORDER BY " + q)
+                ]
+        if "market_observations" in table_names:
+            cols = {x["name"] for x in conn.execute("PRAGMA table_info(market_observations)")}
+            if {"market", "timing", "direction_verified"}.issubset(cols):
+                coverage["market_observations"] = [
+                    {"market": row[0], "timing": row[1], "direction_verified": row[2], "rows": row[3], "snapshots": row[4]}
+                    for row in conn.execute("SELECT market, timing, direction_verified, COUNT(*), COUNT(DISTINCT snapshot_id) FROM market_observations GROUP BY market, timing, direction_verified ORDER BY market, timing, direction_verified")
+                ]
+        if "settlements" in table_names:
+            coverage["settlement_rows"] = conn.execute("SELECT COUNT(*) FROM settlements").fetchone()[0]
+        if "historical_results" in table_names:
+            coverage["historical_result_rows"] = conn.execute("SELECT COUNT(*) FROM historical_results").fetchone()[0]
         return {
             "sport": sport,
             "path": path.as_posix(),
+            "coverage_summary": coverage,
             "exists": True,
             "file_bytes": path.stat().st_size,
             "tables": output,
