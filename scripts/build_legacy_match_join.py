@@ -439,6 +439,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {"status": "candidate_join_index_only_not_training_data", "file_counts": dict(file_counts), "branch_snapshot_file_counts": dict(branch_file_counts), "parse_errors": len(parse_errors), "sports": {}}
     for sport, rows in records.items():
+        market_audit_rows = []
         # Union records only when a shared, sport-scoped key is supported by team orientation.
         parent = list(range(len(rows)))
         rank = [0] * len(rows)
@@ -554,6 +555,10 @@ def main():
         with out_matches.open("w", encoding="utf-8") as f:
             for row in matches:
                 f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+        out_market_audit = args.out / (sport.lower() + "_market_audit.jsonl")
+        with out_market_audit.open("w", encoding="utf-8") as f:
+            for row in market_audit_rows:
+                f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
         out_unmatched = args.out / (sport.lower() + "_unmatched_records.jsonl")
         with out_unmatched.open("w", encoding="utf-8") as f:
             for row in ungrouped:
@@ -570,6 +575,11 @@ def main():
             "groups_with_prediction_and_settlement": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"]),
             "groups_with_prediction_settlement_and_result": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"] and (x["result_record_count"] or any(y["score"] for y in x["sources"]))),
             "candidate_training_prediction_records": sum(x["candidate_training_prediction_count"] for x in matches),
+            "market_audit_rows": len(market_audit_rows),
+            "market_training_eligible_rows": sum(1 for x in market_audit_rows if x["training_eligible"]),
+            "market_quarantined_rows": sum(1 for x in market_audit_rows if not x["training_eligible"]),
+            "market_line_conflict_rows": sum(1 for x in market_audit_rows if x["line_conflicts"]),
+            "market_audit_output": out_market_audit.as_posix(),
             "output": out_matches.as_posix(),
             "unmatched_output": out_unmatched.as_posix(),
         }
