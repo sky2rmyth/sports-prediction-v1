@@ -69,3 +69,18 @@ def test_prediction_record_without_teams_can_be_enriched_by_snapshot():
     row["event_id"] = row.get("event_id") or event_id
     assert row["home_team"] == "Toronto Raptors"
     assert row["away_team"] == "Golden State Warriors"
+
+
+def test_walk_records_ignores_nested_simulation_noise_but_keeps_fixture_rows():
+    obj = {
+        "event_id": "game-1",
+        "home_team": "Home",
+        "away_team": "Away",
+        "simulation": {"runs": 10000, "diagnostic_probabilities": {"over": 0.5}},
+        "results": [{"match_id": "game-1", "home_team": "Home", "away_team": "Away"}],
+    }
+    rows = list(legacy_join.walk_records(obj))
+    pointers = [pointer for pointer, _ in rows]
+    assert "$" in pointers
+    assert "$/results/0" in pointers
+    assert "$/simulation" not in pointers
