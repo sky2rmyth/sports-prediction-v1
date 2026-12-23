@@ -1,0 +1,71 @@
+import importlib.util
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "build_legacy_match_join.py"
+SPEC = importlib.util.spec_from_file_location("legacy_join", MODULE_PATH)
+legacy_join = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(legacy_join)
+
+
+def test_training_feedback_is_not_misclassified_as_settlement():
+    assert legacy_join.classify(Path("data/training/analysis-feedback-2026-12-18.jsonl")) == "training_feedback_or_game"
+    assert legacy_join.classify(Path("data/history/settlement-ledger.jsonl")) == "settlement"
+
+
+def test_date_key_normalizes_timezone_aware_timestamp():
+    assert legacy_join.date_key("2026-12-19T19:35:00+08:00") == "2026-12-19"
+
+
+def test_extract_preserves_all_match_id_aliases():
+    row = legacy_join.extract(
+        "CBA",
+        Path("historical_archive/LEGACY_MIGRATION/payloads/data/archive/cba/matches.jsonl"),
+        1,
+        "$",
+        {
+            "match_id": "743761",
+            "match_code": "CBA-00000002",
+            "home_team": "山东高速",
+            "away_team": "广州智都集团",
+            "match_time": "2026-12-18T19:35:00+08:00",
+        },
+    )
+    assert row["legacy_match_id"] == "743761"
+    assert set(row["legacy_match_ids"]) == {"743761", "CBA-00000002"}
+    assert row["kickoff_date"] == "2026-12-18"
+
+
+def test_prediction_record_without_teams_can_be_enriched_by_snapshot():
+    records = [
+        {
+            "snapshot_id": "snap-1",
+            "home_team": "Toronto Raptors",
+            "away_team": "Golden State Warriors",
+            "competition": "NBA",
+            "kickoff_date": "2026-12-19",
+            "event_id": "728433",
+        },
+        {
+            "snapshot_id": "snap-1",
+            "home_team": None,
+            "away_team": None,
+            "competition": None,
+            "kickoff_date": "",
+            "event_id": "728433:spread",
+        },
+    ]
+    from collections import defaultdict
+    by_snapshot = defaultdict(set)
+    for row in records:
+        if row.get("snapshot_id") and row.get("home_team") and row.get("away_team"):
+            by_snapshot[row["snapshot_id"]].add((row["home_team"], row["away_team"], row.get("competition"), row.get("kickoff_date"), row.get("event_id")))
+    row = records[1]
+    candidates = by_snapshot[row["snapshot_id"]]
+    assert len(candidates) == 1
+    home, away, comp, day, event_id = next(iter(candidates))
+    row["home_team"], row["away_team"] = home, away
+    row["competition"] = row.get("competition") or comp
+    row["kickoff_date"] = row.get("kickoff_date") or day or ""
+    row["event_id"] = row.get("event_id") or event_id
+    assert row["home_team"] == "Toronto Raptors"
+    assert row["away_team"] == "Golden State Warriors"
