@@ -532,15 +532,15 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             if settlement_signature not in settlement_dedup:
                 settlement_dedup[settlement_signature] = {
                     **settled,
-                    "sources": list(settled.get("sources") or []),
-                    "training_roles": list(settled.get("training_roles") or []),
+                    "sources": list(settled.get("sources") or ([settled.get("source_path")] if settled.get("source_path") else [])),
+                    "training_roles": list(settled.get("training_roles") or ([settled.get("training_role")] if settled.get("training_role") else [])),
                 }
             else:
                 current = settlement_dedup[settlement_signature]
-                for source in settled.get("sources") or []:
+                for source in settled.get("sources") or ([settled.get("source_path")] if settled.get("source_path") else []):
                     if source not in current["sources"]:
                         current["sources"].append(source)
-                for role in settled.get("training_roles") or []:
+                for role in settled.get("training_roles") or ([settled.get("training_role")] if settled.get("training_role") else []):
                     if role not in current["training_roles"]:
                         current["training_roles"].append(role)
         market_settlements = list(settlement_dedup.values())
