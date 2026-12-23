@@ -97,8 +97,10 @@ def main():
         try:
             prior = json.loads(prior_path.read_text(encoding="utf-8"))
             for detail in prior.get("sports", {}).values():
+                # Only canonical_ids prove a fixture was actually fitted.
+                # Skipped IDs must not become permanent tombstones: an earlier
+                # report may have skipped a fixture before it was truly trained.
                 previously_applied.update(detail.get("canonical_ids", []))
-                previously_applied.update(detail.get("already_applied_ids", []))
         except (OSError, json.JSONDecodeError):
             raise ValueError(f"cannot read prior training ledger: {prior_path}")
 
