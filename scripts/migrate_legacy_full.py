@@ -51,7 +51,7 @@ def main() -> None:
         dest = DEST_ROOT / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         if dest.exists():
-            current = hashlib.sha1(b"blob " + str(dest.stat().st_size).encode() + b"\\0" + dest.read_bytes()).hexdigest()
+            current = hashlib.sha1(b"blob " + str(dest.stat().st_size).encode() + b"\0" + dest.read_bytes()).hexdigest()
             if current != blob_sha:
                 raise SystemExit(f"Destination collision; refusing overwrite: {dest}")
             skipped += 1
