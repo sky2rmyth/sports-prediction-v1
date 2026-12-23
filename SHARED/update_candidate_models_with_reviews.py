@@ -88,7 +88,11 @@ def main():
         try:
             prior = json.loads(prior_path.read_text(encoding="utf-8"))
             for detail in prior.get("sports", {}).values():
+                # A no-op rerun records prior IDs under already_applied_ids.
+                # Read both fields so rewriting a report cannot erase the
+                # idempotency ledger and cause the same games to be fitted again.
                 previously_applied.update(detail.get("canonical_ids", []))
+                previously_applied.update(detail.get("already_applied_ids", []))
         except (OSError, json.JSONDecodeError):
             raise ValueError(f"cannot read prior training ledger: {prior_path}")
 
