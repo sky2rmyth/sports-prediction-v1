@@ -189,7 +189,7 @@ def extract(sport, path, line, ptr, d):
                 legacy_ids.append(str(id_value))
     prediction_id = get(("prediction_id",))
     snapshot_id = get(("snapshot_id",))
-    market = get(("market",))
+    market = get(("market", "primary_market"))
     status = get(("status", "decision", "prediction_status"))
     line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread"))
     market_lines = []
@@ -198,10 +198,45 @@ def extract(sport, path, line, ptr, d):
     if isinstance(recommendations, list):
         for item in recommendations:
             if isinstance(item, dict) and item.get("market"):
-                rec = {"market": str(item["market"]), "line": item.get("line"), "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability", item.get("estimated_cover_probability"))), "decision": item.get("decision")}
+                rec = {"market": str(item["market"]), "line": item.get("line"), "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability", item.get("estimated_cover_probability", item.get("probability_not_lose")))), "decision": item.get("decision")}
                 market_recommendations.append(rec)
                 if rec["line"] is not None:
                     market_lines.append(rec)
+    # Legacy one-row-per-match records often encode market probabilities in column names.
+    if isinstance(d.get("primary_market"), str) and d.get("pick"):
+        pick_text = str(d["pick"])
+        match = re.search(r"([+-]?\d+(?:\.\d+)?)", pick_text)
+        pick_line = float(match.group(1)) if match else None
+        if pick_line is not None and d.get("away_team") and str(d["away_team"]) in pick_text:
+            pick_line = -pick_line
+        market_recommendations.append({
+            "market": str(d["primary_market"]),
+            "line": pick_line,
+            "selection": pick_text,
+            "probability": d.get("estimated_cover_probability", d.get("probability_not_lose")),
+            "decision": d.get("decision", d.get("status")),
+        })
+        if pick_line is not None:
+            market_lines.append(market_recommendations[-1])
+    for key, value in d.items():
+        m = re.fullmatch(r"(over|under)_(\d+)_?(\d+)?_probability", str(key), re.I)
+        if m and isinstance(value, (int, float)):
+            whole = m.group(2)
+            frac = m.group(3) or ""
+            total_line = float(whole + ("." + frac if frac else ""))
+            market_recommendations.append({"market": "total", "line": total_line, "selection": m.group(1).upper(), "probability": value, "decision": status})
+            market_lines.append(market_recommendations[-1])
+    for side, key in (("HOME", "home_win_probability"), ("AWAY", "away_win_probability")):
+        value = d.get(key)
+        if isinstance(value, (int, float)):
+            market_recommendations.append({"market": "moneyline", "line": None, "selection": side, "probability": value, "decision": status})
+    if line_value is None and d.get("pick"):
+        match = re.search(r"([+-]?\d+(?:\.\d+)?)", str(d["pick"]))
+        if match:
+            line_value = float(match.group(1))
+            pick_text = str(d["pick"])
+            if d.get("away_team") and str(d["away_team"]) in pick_text:
+                line_value = -line_value
     score = None
     hs = get(("home_score",))
     aws = get(("away_score",))
@@ -234,7 +269,7 @@ def extract(sport, path, line, ptr, d):
         "line": line_value,
         "market_lines": market_lines,
         "market_recommendations": market_recommendations,
-        "probability": get(("model_probability", "probability")),
+        "probability": get(("model_probability", "probability", "estimated_cover_probability", "probability_not_lose")),
         "diagnostic_probability": get(("diagnostic_probability",)),
         "selection": get(("selection", "pick")),
         "status": str(status) if status is not None else None,
