@@ -424,6 +424,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
     for market in sorted(market_names):
         market_predictions = []
         market_settlements = [x for x in settlements if x.get("market") == market]
+        market_settlement_row_count = len(market_settlements)
         for pred in predictions:
             if pred.get("market") == market:
                 market_predictions.append({
@@ -663,9 +664,9 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             } for x in market_rows if x.get("market") == market],
             "market_quote_count": len(market_quotes),
             "settlement_records": unique_settlements,
-            "settlement_row_count": len(market_settlements),
+            "settlement_row_count": market_settlement_row_count,
             "unique_settlement_count": len(unique_settlements),
-            "duplicate_settlement_rows": len(market_settlements) - len(unique_settlements),
+            "duplicate_settlement_rows": market_settlement_row_count - len(unique_settlements),
             "line_audit": line_audit.get(market, {}),
             "line_conflicts": line_conflicts,
             "result_verified": has_result,
