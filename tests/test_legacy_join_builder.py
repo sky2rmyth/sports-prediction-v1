@@ -84,3 +84,9 @@ def test_walk_records_ignores_nested_simulation_noise_but_keeps_fixture_rows():
     assert "$" in pointers
     assert "$/results/0" in pointers
     assert "$/simulation" not in pointers
+
+
+def test_known_chinese_english_team_aliases_normalize_identically():
+    assert legacy_join.team_key("多伦多猛龙") == legacy_join.team_key("Toronto Raptors")
+    assert legacy_join.team_key("金州勇士") == legacy_join.team_key("Golden State Warriors")
+    assert legacy_join.team_key("青岛国信制药") == legacy_join.team_key("青岛崂山啤酒")
