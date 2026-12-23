@@ -494,6 +494,24 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         if any(x.get("simulation_executed") is False for x in market_predictions):
             reasons.append("simulation_not_executed")
         eligible = bool(market_predictions and has_probability and production_eligible and line_matched and market_settlements and has_result and not line_conflicts and not any(x.get("simulation_executed") is False for x in market_predictions))
+        settlement_groups = {}
+        for settlement in market_settlements:
+            score_key = tuple(settlement.get("score") or [])
+            signature = (settlement.get("line"), settlement.get("selection"), settlement.get("status"), score_key)
+            if signature not in settlement_groups:
+                settlement_groups[signature] = {
+                    "line": settlement.get("line"),
+                    "selection": settlement.get("selection"),
+                    "outcome": settlement.get("status"),
+                    "score": settlement.get("score"),
+                    "production_calibration_eligible": settlement.get("production_calibration_eligible"),
+                    "training_roles": [],
+                    "sources": [],
+                }
+            if settlement.get("training_role") and settlement["training_role"] not in settlement_groups[signature]["training_roles"]:
+                settlement_groups[signature]["training_roles"].append(settlement["training_role"])
+            settlement_groups[signature]["sources"].append(settlement.get("source_path"))
+        unique_settlements = list(settlement_groups.values())
         output.append({
             "candidate_match_key": group_key,
             "sport": sport,
@@ -517,12 +535,10 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                 "source_path": x.get("source_path"),
             } for x in market_rows if x.get("market") == market],
             "market_quote_count": len(market_quotes),
-            "settlement_records": [{
-                "line": x.get("line"), "selection": x.get("selection"), "outcome": x.get("status"),
-                "score": x.get("score"), "training_role": x.get("training_role"),
-                "production_calibration_eligible": x.get("production_calibration_eligible"),
-                "source_path": x.get("source_path")
-            } for x in market_settlements],
+            "settlement_records": unique_settlements,
+            "settlement_row_count": len(market_settlements),
+            "unique_settlement_count": len(unique_settlements),
+            "duplicate_settlement_rows": len(market_settlements) - len(unique_settlements),
             "line_audit": line_audit.get(market, {}),
             "line_conflicts": line_conflicts,
             "result_verified": has_result,
@@ -793,6 +809,10 @@ def main():
             "groups_with_prediction_settlement_and_result": sum(1 for x in matches if x["prediction_count"] and x["settlement_count"] and (x["result_record_count"] or any(y["score"] for y in x["sources"]))),
             "candidate_training_prediction_records": sum(x["candidate_training_prediction_count"] for x in matches),
             "market_audit_rows": len(market_audit_rows),
+            "market_observation_records": sum(1 for x in rows if x["record_type"] == "market_snapshot"),
+            "market_observations_direction_verified_true": sum(1 for x in rows if x["record_type"] == "market_snapshot" and x.get("direction_verified") is True),
+            "market_observations_direction_verified_false": sum(1 for x in rows if x["record_type"] == "market_snapshot" and x.get("direction_verified") is False),
+            "market_observations_direction_unverified_or_missing": sum(1 for x in rows if x["record_type"] == "market_snapshot" and x.get("direction_verified") not in (True, False)),
             "market_training_eligible_rows": sum(1 for x in market_audit_rows if x["training_eligible"]),
             "market_quarantined_rows": sum(1 for x in market_audit_rows if not x["training_eligible"]),
             "market_line_conflict_rows": sum(1 for x in market_audit_rows if x["line_conflicts"]),
