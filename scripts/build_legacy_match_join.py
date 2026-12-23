@@ -49,6 +49,8 @@ def first(d, keys):
 
 def classify(path):
     p = path.as_posix().casefold()
+    if "/data/training/" in p:
+        return "training_feedback_or_game"
     if any(x in p for x in PRED):
         return "prediction"
     if any(x in p for x in SETTLE):
