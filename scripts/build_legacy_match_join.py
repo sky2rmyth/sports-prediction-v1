@@ -140,9 +140,17 @@ def parse_file(path):
 def compare_market_lines(prediction_lines, settlement_lines):
     audit = {}
     conflicts = []
+    def numeric(values):
+        out = set()
+        for value in values:
+            try:
+                out.add(float(value))
+            except (TypeError, ValueError):
+                continue
+        return sorted(out)
     for market in sorted(set(prediction_lines) | set(settlement_lines)):
-        p = sorted({float(v) for v in prediction_lines.get(market, []) if v is not None})
-        z = sorted({float(v) for v in settlement_lines.get(market, []) if v is not None})
+        p = numeric(prediction_lines.get(market, []))
+        z = numeric(settlement_lines.get(market, []))
         matched = sorted(set(p).intersection(z))
         audit[market] = {"prediction_lines": p, "settlement_lines": z, "matched_lines": matched}
         if p and z and not matched:
