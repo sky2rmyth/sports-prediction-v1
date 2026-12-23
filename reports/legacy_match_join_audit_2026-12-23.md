@@ -288,3 +288,35 @@ Breakdown: CBA 3 (2 spreads, 1 total); Football 5 (3 1X2, 1 Asian handicap, 1 to
 4. Keep model training and calibration blocked until explicit production eligibility, pre-kickoff timestamp, verified market side/orientation, exact frozen line, verified settlement, and result are all present.
 
 **This pass produced a reproducible join index and an 8-row research-only export. It did not train, recalibrate, or promote any model.**
+
+
+## Seventh pass — recoverable calibration-input rows found, but provenance gate fails
+
+A second-level audit of the previously unmatched V11 calibration-input JSONL files found **2,694 probability/outcome rows** that were not represented as fixture-level match records because they lack team identity and canonical match IDs:
+
+- NBA: 2,109 rows (696 moneyline, 708 spread, 705 total), event dates 2026-01-13 through 2026-06-14.
+- Football: 585 rows (231 1X2, 168 Asian handicap, 186 total), event dates 2025-12-08 through 2026-05-24.
+- No duplicate event+market keys were found within either file.
+
+The rows contain a selected side, model probability, stored market probability, odds, binary outcome and settlement label. However, **every row is missing `predicted_at`, `production_calibration_eligible`, and `model_version`**. All Football rows also lack the exact market line; NBA moneyline rows lack a line. The event timestamp alone does not prove when the forecast was made relative to kickoff. These rows therefore cannot be admitted to a live calibrator or claimed as chronological OOS predictions.
+
+### Descriptive probability diagnostic only
+
+| Sport / market | N | Stored model Brier | Stored market Brier | Stored model log loss | Stored market log loss |
+|---|---:|---:|---:|---:|---:|
+| NBA moneyline | 696 | 0.2045 | 0.1830 | 0.5957 | 0.5442 |
+| NBA spread | 708 | 0.2732 | 0.2502 | 0.7492 | 0.6935 |
+| NBA total | 705 | 0.2697 | 0.2500 | 0.7388 | 0.6931 |
+| Football 1X2 | 231 | 0.2419 | 0.2319 | 0.6769 | 0.6554 |
+| Football Asian handicap | 168 | 0.2606 | 0.2539 | 0.7151 | 0.7010 |
+| Football total | 186 | 0.2580 | 0.2483 | 0.7096 | 0.6897 |
+
+On these raw rows, the stored model probability is worse than the stored market probability in every partition. This is a **warning signal**, not a final skill verdict: chronological OOS status, model provenance, exact lines and consistent de-vig construction are not established.
+
+Detailed files:
+- `reports/legacy-join/CALIBRATION_INPUT_DIAGNOSTICS.md`
+- `reports/legacy-join/calibration_input_diagnostics.json`
+
+### Recovery decision
+
+These 2,694 rows are retained as an isolated diagnostic pool. Do not mix them with the 8 quarantined match-level research pairs, do not count them as new verified fixtures, and do not fit production calibrators. Recover the source run metadata, prediction timestamps, model commits, fixture identity, exact lines and outcome provenance first.
