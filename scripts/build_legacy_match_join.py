@@ -117,6 +117,24 @@ def verified_pre_kickoff(decision_at, kickoff_at):
         return False
     return decision < kickoff
 
+def normalize_selection_side(selection, market, home, away):
+    text = team_key(selection)
+    home_key, away_key = team_key(home), team_key(away)
+    raw = str(selection or "").strip().upper()
+    if market in ("total", "btts", "first_half_total"):
+        if "OVER" in raw or "大" in raw:
+            return "OVER"
+        if "UNDER" in raw or "小" in raw:
+            return "UNDER"
+    if market in ("moneyline", "1x2"):
+        if "DRAW" in raw or "平局" in raw or raw == "平":
+            return "DRAW"
+    if raw == "HOME" or raw.startswith("HOME ") or "主胜" in raw or (home_key and home_key in text):
+        return "HOME"
+    if raw == "AWAY" or raw.startswith("AWAY ") or "客胜" in raw or (away_key and away_key in text):
+        return "AWAY"
+    return None
+
 def classify(path):
     p = path.as_posix().casefold()
     if "data/training/" in p:
@@ -464,26 +482,30 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         market_quotes = []
         for item in market_predictions:
             signature = (
-                item.get("snapshot_id"), item.get("model_version"), item.get("line"),
-                item.get("probability"), item.get("selection"), item.get("predicted_at"),
-                item.get("source_path"), item.get("decision_cutoff_at"), item.get("kickoff_raw"),
+                item.get("prediction_id"), item.get("snapshot_id"), item.get("model_version"),
+                item.get("line"), item.get("probability"), item.get("selection"),
+                item.get("predicted_at"), item.get("decision_cutoff_at"), item.get("kickoff_raw"),
             )
-            unique_predictions.setdefault(signature, {
-                "snapshot_id": item.get("snapshot_id"),
-                "model_version": item.get("model_version"),
-                "line": item.get("line"),
-                "probability": item.get("probability"),
-                "diagnostic_probability": item.get("diagnostic_probability"),
-                "selection": item.get("selection"),
-                "decision": item.get("decision"),
-                "decision_reason": item.get("decision_reason"),
-                "simulation_executed": item.get("simulation_executed"),
-                "simulation_runs": item.get("simulation_runs"),
-                "predicted_at": item.get("predicted_at"),
-                "decision_cutoff_at": item.get("decision_cutoff_at"),
-                "kickoff_raw": item.get("kickoff_raw"),
-                "source_path": item.get("source_path"),
-            })
+            if signature not in unique_predictions:
+                unique_predictions[signature] = {
+                    "prediction_id": item.get("prediction_id"),
+                    "snapshot_id": item.get("snapshot_id"),
+                    "model_version": item.get("model_version"),
+                    "line": item.get("line"),
+                    "probability": item.get("probability"),
+                    "diagnostic_probability": item.get("diagnostic_probability"),
+                    "selection": item.get("selection"),
+                    "decision": item.get("decision"),
+                    "decision_reason": item.get("decision_reason"),
+                    "simulation_executed": item.get("simulation_executed"),
+                    "simulation_runs": item.get("simulation_runs"),
+                    "predicted_at": item.get("predicted_at"),
+                    "decision_cutoff_at": item.get("decision_cutoff_at"),
+                    "kickoff_raw": item.get("kickoff_raw"),
+                    "source_paths": [item.get("source_path")] if item.get("source_path") else [],
+                }
+            elif item.get("source_path") and item.get("source_path") not in unique_predictions[signature]["source_paths"]:
+                unique_predictions[signature]["source_paths"].append(item.get("source_path"))
             if item.get("odds") is not None or item.get("market_probability") is not None:
                 market_quotes.append({
                     "prediction_id": item.get("prediction_id"),
@@ -494,6 +516,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
                     "source_path": item.get("source_path"),
                 })
         unique_predictions = list(unique_predictions.values())
+        market_predictions = unique_predictions
         prediction_lines = [x["line"] for x in market_predictions if x.get("line") is not None]
         settlement_lines = [x["line"] for x in market_settlements if x.get("line") is not None]
         line_audit, line_conflicts = compare_market_lines({market: prediction_lines}, {market: settlement_lines})
@@ -507,11 +530,35 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             and (not line_required or x.get("line") is not None)
             and verified_pre_kickoff(x.get("decision_cutoff_at"), x.get("kickoff_raw"))
         ]
+        research_pairs = []
+        for pred in pregame_probability_predictions:
+            pred_side = normalize_selection_side(pred.get("selection"), market, home, away)
+            if pred_side is None:
+                continue
+            for settled in market_settlements:
+                settled_side = normalize_selection_side(settled.get("selection"), market, home, away)
+                if settled_side != pred_side or not settled.get("score"):
+                    continue
+                if line_required:
+                    if pred.get("line") is None or settled.get("line") is None:
+                        continue
+                    if abs(float(pred["line"]) - float(settled["line"])) > 1e-9:
+                        continue
+                research_pairs.append({
+                    "prediction_id": pred.get("prediction_id"),
+                    "model_version": pred.get("model_version"),
+                    "selection_side": pred_side,
+                    "probability": pred.get("probability"),
+                    "line": pred.get("line"),
+                    "decision_cutoff_at": pred.get("decision_cutoff_at"),
+                    "kickoff_raw": pred.get("kickoff_raw"),
+                    "settlement_outcome": settled.get("outcome"),
+                    "score": settled.get("score"),
+                    "settlement_sources": settled.get("sources"),
+                    "prediction_sources": pred.get("source_paths", []),
+                })
         research_line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
-        research_evaluable = bool(
-            pregame_probability_predictions and market_settlements and has_result
-            and research_line_matched and not line_conflicts
-        )
+        research_evaluable = bool(research_pairs and has_result and not line_conflicts)
         research_quarantine_reasons = []
         if not has_probability:
             research_quarantine_reasons.append("no_model_probability_for_market")
@@ -598,6 +645,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             "quarantine_reasons": reasons,
             "research_evaluable": research_evaluable,
             "research_evaluable_prediction_count": len(pregame_probability_predictions),
+            "research_evaluation_pairs": research_pairs,
             "research_quarantine_reasons": research_quarantine_reasons,
         })
     return output
