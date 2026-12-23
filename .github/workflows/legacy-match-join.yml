@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/build_legacy_match_join.py"
       - "scripts/audit_legacy_sqlite_archives.py"
+      - "scripts/audit_calibration_event_identity.py"
       - "historical_archive/LEGACY_MIGRATION/payloads/**"
       - "historical_archive/LEGACY_MIGRATION/branch_payloads/**"
       - "historical_archive/predictions/**"
@@ -30,6 +31,8 @@ jobs:
         run: python scripts/audit_legacy_sqlite_archives.py
       - name: Build sport-isolated candidate match indexes
         run: python scripts/build_legacy_match_join.py
+      - name: Recover calibration event identity candidates
+        run: python scripts/audit_calibration_event_identity.py
       - name: Upload machine-readable audit
         uses: actions/upload-artifact@v4
         with:
