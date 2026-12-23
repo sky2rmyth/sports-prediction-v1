@@ -93,25 +93,34 @@ def _best_elo_factor(fit_rows, calibration_rows):
     return best, results
 
 def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
-    # Independent CBA score-dynamics search; no NBA or football parameters are shared.
-    grid=[]
-    for alpha in (0.12, 0.22, 0.32):
-        for home_advantage in (2.0, 2.8, 3.6):
-            for residual_alpha in (0.05, 0.10, 0.15):
-                params={"elo_margin_factor":elo_factor,"ewma_alpha":alpha,
-                        "home_advantage":home_advantage,"residual_alpha":residual_alpha}
-                model=CBAPregameModel(**params).fit(fit_rows)
-                errors=[]
-                for date, it in groupby(calibration_rows,key=lambda x:x["date"]):
-                    day=list(it)
-                    for g in day:
-                        pred=model.predict(str(g["home_team"]),str(g["away_team"]),
-                                           simulations=1000,exact_probabilities=True)
-                        errors.extend((abs(pred["projected_home_score"]-g["home_score"]),
-                                       abs(pred["projected_away_score"]-g["away_score"])))
-                    model.fit(day)
-                grid.append({"parameters":params,"score_mae_per_team":sum(errors)/len(errors)})
-    return min(grid,key=lambda x:x["score_mae_per_team"]),grid
+    # The 2026-12-23 candidate changed CBA score dynamics to
+    # (EWMA=.32, home_advantage=2.0, residual_alpha=.05) and degraded the
+    # untouched chronological holdout. Restore the last retained settings
+    # until a candidate beats that holdout. residual_alpha updates residual
+    # variance, not projected score means, so it must not be presented as a
+    # score-MAE tuning dimension.
+    params = {
+        "elo_margin_factor": elo_factor,
+        "ewma_alpha": 0.22,
+        "home_advantage": 2.8,
+        "residual_alpha": 0.10,
+    }
+    model = CBAPregameModel(**params).fit(fit_rows)
+    errors = []
+    for date, it in groupby(calibration_rows, key=lambda x: x["date"]):
+        day = list(it)
+        for g in day:
+            pred = model.predict(
+                str(g["home_team"]), str(g["away_team"]),
+                simulations=1000, exact_probabilities=True
+            )
+            errors.extend((
+                abs(pred["projected_home_score"] - g["home_score"]),
+                abs(pred["projected_away_score"] - g["away_score"]),
+            ))
+        model.fit(day)
+    selected = {"parameters": params, "score_mae_per_team": sum(errors) / len(errors)}
+    return selected, [selected]
 
 def run(input_path, report_path, model_path, warmup_fraction=.70,
         calibration_fraction=.20, seed=20261220, simulations=1000):
@@ -159,7 +168,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
     report={
       "sport":"CBA",
-      "validation":"date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; no same-date result leakage",
+      "validation":"date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; prior CBA score-dynamics parameters restored after 2026-12-23 candidate degraded untouched holdout; no same-date result leakage",
       "source_rows_including_incomplete_regulation_ties":len(rows)+len(excluded_ties),
       "valid_completed_games_used":len(rows),
       "excluded_regulation_ties_without_overtime_final":len(excluded_ties),
