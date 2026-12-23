@@ -112,7 +112,7 @@ jobs:
               "records": list(merged.values()),
           }
           Path("historical_archive/reviews/verified_results_rebuild_2026-12-23.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(f"Merged {len(merged)} unique verified results")
           PY
       - name: Build dated review samples from canonical forecasts and verified results
