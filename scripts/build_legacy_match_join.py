@@ -824,7 +824,8 @@ def main():
             # decision cutoff from its linked snapshot only when the identity is unique.
             kickoff_candidates = [
                 (x.get("kickoff_raw"), parse_aware_datetime(x.get("kickoff_raw")))
-                for x in members if x.get("kickoff_raw")
+                for x in members
+                if x.get("kickoff_raw") and x.get("record_type") != "training_feedback_or_game"
             ]
             kickoff_instants = {dt.timestamp() for _, dt in kickoff_candidates if dt is not None}
             group_kickoff_raw = (
