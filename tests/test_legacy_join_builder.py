@@ -128,3 +128,22 @@ def test_match_code_enriches_id_only_prediction_and_links_settlement(tmp_path, m
     linked = [g for g in groups if g["prediction_count"] and g["settlement_count"]]
     assert len(linked) == 1
     assert linked[0]["legacy_match_ids"] == ["NBA-0001"]
+
+
+def test_market_line_audit_flags_reversed_basketball_handicap():
+    audit, conflicts = legacy_join.compare_market_lines(
+        {"spread": [12.5], "total": [223.5]},
+        {"spread": [-12.5], "total": [223.5]},
+    )
+    assert audit["total"]["matched_lines"] == [223.5]
+    assert len(conflicts) == 1
+    assert conflicts[0]["market"] == "spread"
+
+
+def test_market_line_audit_ignores_unparseable_source_text():
+    audit, conflicts = legacy_join.compare_market_lines(
+        {"asian_handicap": ["*平/半", 0.25]},
+        {"asian_handicap": [0.25]},
+    )
+    assert audit["asian_handicap"]["matched_lines"] == [0.25]
+    assert conflicts == []
