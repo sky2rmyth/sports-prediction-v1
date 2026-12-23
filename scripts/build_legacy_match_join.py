@@ -137,6 +137,18 @@ def parse_file(path):
         except Exception as exc:
             yield 1, "$", {}, str(exc)
 
+def compare_market_lines(prediction_lines, settlement_lines):
+    audit = {}
+    conflicts = []
+    for market in sorted(set(prediction_lines) | set(settlement_lines)):
+        p = sorted({float(v) for v in prediction_lines.get(market, []) if v is not None})
+        z = sorted({float(v) for v in settlement_lines.get(market, []) if v is not None})
+        matched = sorted(set(p).intersection(z))
+        audit[market] = {"prediction_lines": p, "settlement_lines": z, "matched_lines": matched}
+        if p and z and not matched:
+            conflicts.append({"market": market, "prediction_lines": p, "settlement_lines": z, "reason": "no_exact_frozen_line_match"})
+    return audit, conflicts
+
 def extract(sport, path, line, ptr, d):
     nested = []
     for k in ("identity", "teams", "fixture", "event", "match", "source", "final_score", "score", "prediction", "post_match"):
@@ -172,6 +184,12 @@ def extract(sport, path, line, ptr, d):
     market = get(("market",))
     status = get(("status", "decision", "prediction_status"))
     line_value = get(("line", "total_line", "raw_spread", "normalized_home_spread"))
+    market_lines = []
+    recommendations = d.get("recommendations")
+    if isinstance(recommendations, list):
+        for item in recommendations:
+            if isinstance(item, dict) and item.get("market") and item.get("line") is not None:
+                market_lines.append({"market": str(item["market"]), "line": item["line"], "selection": item.get("selection"), "probability": item.get("probability", item.get("model_probability"))})
     score = None
     hs = get(("home_score",))
     aws = get(("away_score",))
@@ -202,6 +220,8 @@ def extract(sport, path, line, ptr, d):
         "snapshot_id": str(snapshot_id) if snapshot_id is not None else None,
         "market": str(market) if market is not None else None,
         "line": line_value,
+        "market_lines": market_lines,
+        "probability": get(("model_probability", "probability", "diagnostic_probability")),
         "status": str(status) if status is not None else None,
         "score": score,
         "production_calibration_eligible": d.get("production_calibration_eligible"),
@@ -364,6 +384,17 @@ def main():
         for _, members in sorted(grouped.items(), key=lambda kv: min(x["source_path"] + str(x["source_line"]) for x in kv[1])):
             types = Counter(x["record_type"] for x in members)
             markets = sorted({x["market"] for x in members if x["market"]})
+            prediction_lines = defaultdict(list)
+            settlement_lines = defaultdict(list)
+            for item in members:
+                if item["record_type"] == "prediction":
+                    if item.get("market") and item.get("line") is not None:
+                        prediction_lines[item["market"]].append(item["line"])
+                    for ml in item.get("market_lines", []):
+                        prediction_lines[ml["market"]].append(ml["line"])
+                elif item["record_type"] == "settlement" and item.get("market") and item.get("line") is not None:
+                    settlement_lines[item["market"]].append(item["line"])
+            line_audit, line_conflicts = compare_market_lines(prediction_lines, settlement_lines)
             source_ids = sorted({x["event_id"] for x in members if x["event_id"]})
             legacy_ids = sorted({v for x in members for v in (x.get("legacy_match_ids") or ([x["legacy_match_id"]] if x["legacy_match_id"] else []))})
             predictions = [x for x in members if x["record_type"] == "prediction"]
@@ -388,7 +419,7 @@ def main():
                 gaps.append("no_market_line_record")
             eligible = []
             for p in predictions:
-                if p.get("production_calibration_eligible") is True and p.get("simulation_executed") is not False:
+                if p.get("production_calibration_eligible") is True and p.get("probability") is not None and p.get("simulation_executed") is not False:
                     eligible.append(p)
             # Stable group key is a digest of the sorted source references, not a betting-match ID.
             refs = sorted({x["source_path"] + "#" + str(x["source_line"]) + x["json_pointer"] for x in members})
@@ -403,6 +434,8 @@ def main():
                 "legacy_match_ids": legacy_ids,
                 "record_counts": dict(types),
                 "markets_seen": markets,
+                "market_line_audit": line_audit,
+                "market_line_conflicts": line_conflicts,
                 "prediction_count": len(predictions),
                 "settlement_count": len(settlements),
                 "result_record_count": len(results),
