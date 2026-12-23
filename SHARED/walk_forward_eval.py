@@ -148,6 +148,12 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
             day_updates.append(game)
         model.fit(day_updates)
 
+    if len(simulation_iterations) != len(test_rows) or any(n != simulations for n in simulation_iterations):
+        raise RuntimeError(
+            f"{sport}: Monte Carlo verification failed; expected {simulations} iterations "
+            f"for each of {len(test_rows)} games, got {len(simulation_iterations)} games "
+            f"and {sum(simulation_iterations)} total iterations"
+        )
     model_metrics = _metrics(model_probs_and_labels)
     model_metrics["score_mae_per_team"] = sum(score_abs_errors) / len(score_abs_errors)
 
