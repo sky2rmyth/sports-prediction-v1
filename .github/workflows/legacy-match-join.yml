@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build_legacy_match_join.py"
+      - "scripts/audit_legacy_sqlite_archives.py"
       - "historical_archive/LEGACY_MIGRATION/payloads/**"
       - "historical_archive/LEGACY_MIGRATION/branch_payloads/**"
       - ".github/workflows/legacy-match-join.yml"
@@ -23,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Audit preserved SQLite archives read-only
+        run: python scripts/audit_legacy_sqlite_archives.py
       - name: Build sport-isolated candidate match indexes
         run: python scripts/build_legacy_match_join.py
       - name: Upload machine-readable audit
