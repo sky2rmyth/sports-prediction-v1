@@ -128,7 +128,6 @@ jobs:
       - name: Reapply every verified post-cutoff game after rebuilding independent candidate models
         run: |
           python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json --report reports/review_training_update_2026-12-23.json
-            --report reports/review_training_update_2026-12-23.json
       - name: Append verified post-match results to canonical forecast records
         run: |
           python -m SHARED.append_verified_post_match --samples reports/review_samples_2026-12-23.json --ledger historical_archive/reviews/verified_results_rebuild_2026-12-23.json
