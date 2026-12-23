@@ -14,8 +14,8 @@ ID_COLUMNS = {"id", "match_id", "match_code", "event_id", "prediction_id", "game
 def safe_value(value):
     if isinstance(value, bytes):
         return {"binary_bytes": len(value)}
-    if isinstance(value, str) and len(value) > 240:
-        return value[:240] + "…"
+    if isinstance(value, str) and len(value) > 2500:
+        return value[:2500] + "…"
     return value
 
 def inspect_database(sport, path):
@@ -87,22 +87,37 @@ def inspect_database(sport, path):
                 json_runs = []
                 baseline_holds = 0
                 json_parse_errors = 0
+                top_level_keys = set()
+                simulation_paths = []
+                def walk_payload(value, prefix="$"):
+                    if isinstance(value, dict):
+                        for key, child in value.items():
+                            path_key = prefix + "." + str(key)
+                            if str(key).casefold() in ("runs", "iterations", "simulation_runs", "num_simulations", "n_simulations") and isinstance(child, (int, float)):
+                                simulation_paths.append({"path": path_key, "value": child})
+                                json_runs.append(child)
+                            walk_payload(child, path_key)
+                    elif isinstance(value, list):
+                        for index, child in enumerate(value[:20]):
+                            walk_payload(child, prefix + "[" + str(index) + "]")
                 for row in conn.execute("SELECT prediction_json FROM predictions WHERE prediction_json IS NOT NULL"):
                     try:
                         payload = json.loads(row[0])
+                        if isinstance(payload, dict):
+                            top_level_keys.update(payload.keys())
                         reason = str(payload.get("decision_reason", ""))
                         if "BASELINE_HOLD" in reason:
                             baseline_holds += 1
-                        sim = payload.get("simulation") if isinstance(payload.get("simulation"), dict) else {}
-                        if sim.get("runs") is not None:
-                            json_runs.append(sim.get("runs"))
+                        walk_payload(payload)
                     except Exception:
                         json_parse_errors += 1
                 coverage["prediction_table"]["prediction_json_audit"] = {
                     "rows_with_json_parse_errors": json_parse_errors,
                     "baseline_hold_rows": baseline_holds,
-                    "rows_with_simulation_runs": len(json_runs),
-                    "distinct_simulation_runs": sorted(set(json_runs)),
+                    "prediction_json_top_level_keys": sorted(top_level_keys),
+                    "rows_with_simulation_run_fields": len(json_runs),
+                    "distinct_simulation_run_values": sorted(set(json_runs)),
+                    "simulation_field_path_examples": simulation_paths[:20],
                 }
         if "market_observations" in table_names:
             cols = {x["name"] for x in conn.execute("PRAGMA table_info(market_observations)")}
