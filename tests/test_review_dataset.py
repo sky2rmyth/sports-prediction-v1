@@ -144,3 +144,31 @@ def test_score_only_import_is_not_misreported_as_forecast_loss_or_market_sample(
     assert sample["prediction"]["total_probability"] is None
     assert sample["sample_role"] == "score_training_only_no_pregame_forecast"
     assert sample["training_policy"] == "score_model_update_only; excluded_from_market_calibration_and_forecast_accuracy"
+
+
+def test_review_sample_requires_explicit_market_flag_and_timezone_verified_pregame_cutoff():
+    record = {
+        "canonical_id": "CBA-0099",
+        "sport": "CBA",
+        "production_calibration_eligible": True,
+        "market_calibration_eligibility": {"winner": True, "handicap": True, "total": True},
+        "identity": {
+            "home_team": "山东高速",
+            "away_team": "广州智都集团",
+            "kickoff": "2026-12-18T19:35:00+08:00",
+        },
+        "decision_at": "2026-12-18T10:30:00Z",
+        "decision": {
+            "winner": "HOME", "winner_probability": 0.61,
+            "handicap": "HOME", "handicap_probability": 0.58,
+            "total": "OVER", "total_probability": 0.54,
+        },
+        "markets": {},
+    }
+    sample = build_one(record, {"home_score": 98, "away_score": 92})
+
+    assert sample["pregame_verified"] is True
+    assert sample["production_calibration_eligible"] is True
+    assert sample["market_calibration_eligibility"] == {
+        "winner": True, "football_1x2": False, "handicap": True, "total": True
+    }
