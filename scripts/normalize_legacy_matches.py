@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Conservative, read-only normalization of preserved legacy sports records.
 
+Audit version: 1.0.0 (2026-12-23).
+
 Never overwrites source payloads. Joins records only by exact fixture identity
 (team pair + kickoff date) or an unambiguous sport-scoped legacy ID.
 """
