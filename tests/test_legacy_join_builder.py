@@ -329,3 +329,20 @@ def test_canonical_identity_and_post_match_are_not_emitted_as_phantom_records():
     found = list(legacy_join.walk_records(record))
     assert len(found) == 1
     assert found[0][1] is record
+
+
+def test_main_emits_valid_quarantined_research_pair_exports(tmp_path, monkeypatch):
+    root = tmp_path / "payloads"
+    root.mkdir()
+    out = tmp_path / "out"
+    monkeypatch.setattr(sys, "argv", ["build_legacy_match_join.py", "--root", str(root), "--out", str(out)])
+    legacy_join.main()
+    pair_file = out / "research_only_market_pairs.jsonl"
+    summary_file = out / "research_only_market_pairs_summary.json"
+    assert pair_file.exists()
+    assert summary_file.exists()
+    assert pair_file.read_text(encoding="utf-8") == ""
+    summary = json.loads(summary_file.read_text(encoding="utf-8"))
+    assert summary["total_pairs"] == 0
+    assert summary["production_training_eligible"] == 0
+    assert summary["production_calibration_eligible"] == 0
