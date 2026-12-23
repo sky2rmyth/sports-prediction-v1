@@ -22,11 +22,11 @@
   "probability_method": "analytic_normal_marginals",
   "model_metrics": {
     "games": 12155,
-    "accuracy": 0.6408885232414644,
-    "multiclass_brier": 0.44344215552088384,
-    "multiclass_log_loss": 0.6340104979172115,
-    "expected_calibration_error_10_bins": 0.01588827405666844,
-    "score_mae_per_team": 9.500594405594418
+    "accuracy": 0.6422871246400658,
+    "multiclass_brier": 0.4391621994303996,
+    "multiclass_log_loss": 0.628923261763721,
+    "expected_calibration_error_10_bins": 0.007126272232526829,
+    "score_mae_per_team": 9.438037021801712
   },
   "fixed_training_prior_baseline": {
     "games": 12155,
@@ -39,7 +39,10 @@
   },
   "markets": "not evaluated: no verified historical pregame spread/total lines were joined to every game",
   "model_parameters": {
-    "elo_margin_factor": 0.015
+    "elo_margin_factor": 0.015,
+    "ewma_alpha": 0.1,
+    "home_advantage": 1.6,
+    "residual_alpha": 0.04
   },
   "final_model_games": 40482,
   "final_model_path": "artifacts/NBA/model.pkl",
@@ -54,8 +57,263 @@
       "brier": 0.21580248700490529,
       "accuracy": 0.6464361326746648
     },
-    "candidate_count": 51,
-    "grid": [
+    "elo_candidate_count": 51,
+    "selected_score_parameters": {
+      "parameters": {
+        "elo_margin_factor": 0.015,
+        "ewma_alpha": 0.1,
+        "home_advantage": 1.6,
+        "residual_alpha": 0.04
+      },
+      "score_mae_per_team": 8.836459950599883
+    },
+    "score_parameter_candidate_count": 27,
+    "score_parameter_grid": [
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.836459950599883
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.836459950599883
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.836459950599883
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.848612385321115
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.848612385321115
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.848612385321115
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.87415931545522
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.87415931545522
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.1,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.87415931545522
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.88720889202541
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.88720889202541
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.88720889202541
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.900340508115733
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.900340508115733
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.900340508115733
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.92562279463654
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.92562279463654
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.18,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.92562279463654
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.974099329569459
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.974099329569459
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 1.6,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.974099329569459
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 8.988019583627336
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 8.988019583627336
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.2,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 8.988019583627336
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.04
+        },
+        "score_mae_per_team": 9.015464890613963
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.08
+        },
+        "score_mae_per_team": 9.015464890613963
+      },
+      {
+        "parameters": {
+          "elo_margin_factor": 0.015,
+          "ewma_alpha": 0.26,
+          "home_advantage": 2.8,
+          "residual_alpha": 0.12
+        },
+        "score_mae_per_team": 9.015464890613963
+      }
+    ],
+    "elo_grid": [
       {
         "factor": 0.0,
         "games": 5668,
