@@ -57,3 +57,9 @@ Detailed findings: [LEGACY_ASSET_AUDIT_2026-12-20.md](docs/LEGACY_ASSET_AUDIT_20
 - Additional checkpoint: football single prediction files 足球-0017 through 足球-0019 copied and exact-SHA verified; cumulative football single files migrated: 15/370.
 
 - Latest checkpoint (2026-12-23): football single prediction files 足球-0020 and 足球-0021 copied from legacy `main`, destination files read back, and both Git blob SHAs matched exactly. The append-only migration ledger was extended and read back with 17 entries. Cumulative football single files migrated: 17/370.
+
+
+## Latest CBA stream migration checkpoint (2026-12-23)
+- Preserved both legacy CBA prediction JSONL source files (`cba-v11-predictions.jsonl` and `data/archive/cba/predictions.jsonl`) in immutable payload storage.
+- Both destination files were read back and their Git blob SHAs exactly match the legacy source. The six indexed CBA stream entries (`cba-0001`–`cba-0006`) are now preserved as two source snapshots; these are stream rows, not six standalone match files.
+- The append-only migration ledger now includes two CBA stream snapshot records. CBA settlement/result/review evidence and fixture-level normalization remain outstanding.
