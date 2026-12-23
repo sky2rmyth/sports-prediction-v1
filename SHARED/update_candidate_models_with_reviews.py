@@ -74,12 +74,21 @@ def main():
     p.add_argument("--data-root", default="historical_archive")
     p.add_argument("--artifact-root", default="artifacts")
     p.add_argument("--report", default="reports/review_training_update_2026-12-20.json")
+    p.add_argument("--dry-run", action="store_true", help="Validate all three sports without fitting or writing model artifacts")
     a = p.parse_args()
     result_ledger = json.loads(Path(a.results).read_text(encoding="utf-8"))
     archive_root, data_root, artifact_root = Path(a.archive_root), Path(a.data_root), Path(a.artifact_root)
+    ledger_ids = [item.get("canonical_id") for item in result_ledger.get("records", [])]
+    if not ledger_ids or any(not cid for cid in ledger_ids) or len(ledger_ids) != len(set(ledger_ids)):
+        raise ValueError("verified result ledger must contain unique, non-empty canonical IDs")
     by_sport = defaultdict(list)
     for item in result_ledger["records"]:
-        by_sport[item["canonical_id"].split("-", 1)[0]].append(item)
+        sport = item["canonical_id"].split("-", 1)[0]
+        if sport not in ("NBA", "CBA", "FOOTBALL"):
+            raise ValueError(f"unknown sport in canonical ID: {item['canonical_id']}")
+        if item.get("home_score") is None or item.get("away_score") is None:
+            raise ValueError(f"{item['canonical_id']}: verified final scores are required")
+        by_sport[sport].append(item)
 
     # Idempotency: IDs already listed in a persisted training-update report
     # must never be fitted twice when a workflow is retried.
@@ -88,15 +97,19 @@ def main():
         try:
             prior = json.loads(prior_path.read_text(encoding="utf-8"))
             for detail in prior.get("sports", {}).values():
-                # A no-op rerun records prior IDs under already_applied_ids.
-                # Read both fields so rewriting a report cannot erase the
-                # idempotency ledger and cause the same games to be fitted again.
                 previously_applied.update(detail.get("canonical_ids", []))
                 previously_applied.update(detail.get("already_applied_ids", []))
         except (OSError, json.JSONDecodeError):
             raise ValueError(f"cannot read prior training ledger: {prior_path}")
 
-    report = {"status": "INCREMENTAL_UPDATE", "review_date": result_ledger["review_date"], "sports": {}}
+    # Phase 1: load and validate every sport before changing any model artifact.
+    plans = {}
+    report = {
+        "status": "PREFLIGHT_PASSED" if a.dry_run else "INCREMENTAL_UPDATE",
+        "review_date": result_ledger["review_date"],
+        "dry_run": bool(a.dry_run),
+        "sports": {},
+    }
     for sport in ("NBA", "CBA", "FOOTBALL"):
         if sport == "NBA":
             data_path = data_root / "NBA/normalized/completed_games.csv.gz"
@@ -113,46 +126,83 @@ def main():
 
         historical = read_rows(data_path)
         last_date = max(str(row["date"])[:10] for row in historical)
+        existing_games = {
+            (str(row["date"])[:10], str(row["home_team"]), str(row["away_team"]))
+            for row in historical
+        }
         updates, ids, skipped_ids = [], [], []
         for item in by_sport[sport]:
-            if item["canonical_id"] in previously_applied:
-                skipped_ids.append(item["canonical_id"])
+            cid = item["canonical_id"]
+            if cid in previously_applied:
+                skipped_ids.append(cid)
                 continue
-            record = load_record(archive_root, item["canonical_id"])
+            record = load_record(archive_root, cid)
+            if record.get("sport") != sport:
+                raise ValueError(f"{cid}: sport does not match result ledger")
             date = kickoff_date(record)
             if date <= last_date:
-                raise ValueError(f"{item['canonical_id']}: review date {date} is not later than training cutoff {last_date}")
+                raise ValueError(f"{cid}: review date {date} is not later than training cutoff {last_date}")
             home, away = resolve_pair(model, record, sport)
             if home == away:
-                raise ValueError(f"{item['canonical_id']}: resolved home and away teams are identical")
+                raise ValueError(f"{cid}: resolved home and away teams are identical")
+            home_score, away_score = float(item["home_score"]), float(item["away_score"])
+            if not (math.isfinite(home_score) and math.isfinite(away_score)) or min(home_score, away_score) < 0:
+                raise ValueError(f"{cid}: invalid verified final scores")
+            game_key = (date, home, away)
+            if game_key in existing_games:
+                raise ValueError(f"{cid}: game already exists in historical training data: {game_key}")
             updates.append({"date": date, "home_team": home, "away_team": away,
-                            "home_score": float(item["home_score"]), "away_score": float(item["away_score"])})
-            ids.append(item["canonical_id"])
+                            "home_score": home_score, "away_score": away_score})
+            ids.append(cid)
         if len(ids) != len(set(ids)):
             raise ValueError(f"{sport}: duplicate canonical review IDs")
-        if not updates:
-            report["sports"][sport] = {
-                "added_games": 0, "already_applied_ids": skipped_ids,
-                "historical_cutoff": last_date,
-                "trained_games_before": int(model.trained_games),
-                "trained_games_after": int(model.trained_games)
-            }
-            continue
-        before = int(model.trained_games)
-        # fit() applies only settled results after the validated historical cutoff.
-        model.fit(sorted(updates, key=lambda row: (row["date"], row["home_team"], row["away_team"])))
-        if sport == "CBA":
-            artifact_path.write_text(json.dumps(model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        else:
-            artifact_path.write_bytes(pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL))
+        if len({(x["date"], x["home_team"], x["away_team"]) for x in updates}) != len(updates):
+            raise ValueError(f"{sport}: duplicate fixture rows in this review batch")
+        plans[sport] = {
+            "model": model, "artifact_path": artifact_path, "updates": updates,
+            "ids": ids, "skipped_ids": skipped_ids, "historical_cutoff": last_date,
+            "trained_games_before": int(model.trained_games),
+        }
         report["sports"][sport] = {
             "historical_cutoff": last_date, "added_games": len(updates),
             "canonical_ids": ids, "already_applied_ids": skipped_ids,
-            "trained_games_before": before,
-            "trained_games_after": int(model.trained_games),
-            "latest_review_date": max(row["date"] for row in updates),
-            "artifact": str(artifact_path)
+            "trained_games_before": int(model.trained_games),
+            "trained_games_after": int(model.trained_games) + len(updates),
+            "latest_review_date": max((row["date"] for row in updates), default=None),
+            "artifact": str(artifact_path),
         }
+
+    if a.dry_run:
+        report["status"] = "PREFLIGHT_PASSED_NO_ARTIFACTS_CHANGED"
+    else:
+        # Phase 2: fit all candidate models in memory first. Only stage files
+        # after every fit and serialization succeeds, preventing partial updates.
+        staged = {}
+        for sport in ("NBA", "CBA", "FOOTBALL"):
+            plan = plans[sport]
+            if not plan["updates"]:
+                continue
+            model = plan["model"]
+            model.fit(sorted(plan["updates"], key=lambda row: (row["date"], row["home_team"], row["away_team"])))
+            if sport == "CBA":
+                payload = (json.dumps(model.to_dict(), ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            else:
+                payload = pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL)
+            staged[plan["artifact_path"]] = payload
+            report["sports"][sport]["trained_games_after"] = int(model.trained_games)
+        temporary_paths = []
+        try:
+            for artifact_path, payload in staged.items():
+                artifact_path.parent.mkdir(parents=True, exist_ok=True)
+                temp_path = artifact_path.with_name(artifact_path.name + ".review-update.tmp")
+                temp_path.write_bytes(payload)
+                temporary_paths.append((temp_path, artifact_path))
+            for temp_path, artifact_path in temporary_paths:
+                temp_path.replace(artifact_path)
+        except Exception:
+            for temp_path, _ in temporary_paths:
+                temp_path.unlink(missing_ok=True)
+            raise
 
     target = Path(a.report)
     target.parent.mkdir(parents=True, exist_ok=True)
