@@ -135,7 +135,13 @@ def normalize_selection_side(selection, market, home, away):
         return "AWAY"
     return None
 
-def classify(path):
+def classify(path, row=None):
+    if isinstance(row, dict):
+        record_type = str(row.get("record_type") or "").casefold()
+        if record_type == "post_match_training_only":
+            return "training_feedback_or_game"
+        if record_type == "post_match_result_only_excluded_from_training":
+            return "result"
     p = path.as_posix().casefold()
     if "data/training/" in p:
         return "training_feedback_or_game"
@@ -304,7 +310,7 @@ def extract(sport, path, line, ptr, d):
     simulation_payload = d.get("simulation") if isinstance(d.get("simulation"), dict) else prediction_payload.get("simulation", {})
     return {
         "sport": sport,
-        "record_type": classify(path),
+        "record_type": classify(path, d),
         "source_path": path.as_posix(),
         "source_line": line,
         "json_pointer": ptr,
