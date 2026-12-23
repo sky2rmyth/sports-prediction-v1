@@ -500,6 +500,7 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
         has_result = bool(results) or any(x.get("score") for x in market_settlements)
         has_probability = any(x.get("probability") is not None for x in market_predictions)
         production_eligible = any(x.get("production_calibration_eligible") is True for x in market_predictions)
+        line_required = market not in ("moneyline", "1x2", "btts")
         pregame_probability_predictions = [
             x for x in market_predictions
             if x.get("probability") is not None
@@ -524,7 +525,6 @@ def build_market_audit_rows(sport, group_key, members, predictions, settlements,
             research_quarantine_reasons.append("no_verified_result")
         if line_conflicts:
             research_quarantine_reasons.append("market_line_conflict")
-        line_required = market not in ("moneyline", "1x2", "btts")
         line_matched = (not line_required) or bool(line_audit.get(market, {}).get("matched_lines"))
         reasons = []
         if not market_predictions:
