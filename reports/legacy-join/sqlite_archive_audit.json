@@ -1,0 +1,1927 @@
+{
+  "status": "read_only_sqlite_schema_audit",
+  "training_eligibility": "not_assessed_by_schema_inventory",
+  "databases": [
+    {
+      "sport": "NBA",
+      "path": "historical_archive/LEGACY_MIGRATION/payloads/nba-quant-system-v10/data/prediction-archive.sqlite3",
+      "exists": true,
+      "file_bytes": 1122304,
+      "tables": [
+        {
+          "table": "audit_events",
+          "role_guess_from_table_name_only": "other",
+          "row_count": 184,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "entity_type",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "entity_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "action",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "detail_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "id": 184
+          },
+          "sample_rows": [
+            {
+              "id": 1,
+              "entity_type": "snapshot",
+              "entity_id": "titan007-nba-728438-202612192235000800",
+              "action": "created",
+              "detail_json": "{\"historical_results\":0,\"market_observations\":44,\"raw_sha256\":\"a7c22e6bd8bad6329ef040f65379b2343aeb82bb8ed269dc9ec52c08d80947af\"}",
+              "created_at": "2026-12-19T14:36:59.820485+00:00"
+            },
+            {
+              "id": 2,
+              "entity_type": "prediction",
+              "entity_id": "11c9b2ee-341e-4c24-aa3d-c769c1697eec",
+              "action": "created",
+              "detail_json": "{\"snapshot_id\":\"titan007-nba-728438-202612192235000800\"}",
+              "created_at": "2026-12-19T14:36:59.832942+00:00"
+            }
+          ]
+        },
+        {
+          "table": "historical_results",
+          "role_guess_from_table_name_only": "result_or_game",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "historical_event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "competition",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "match_date",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "home_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "away_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "home_score",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "away_score",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "total_points",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "raw_spread",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "normalized_home_spread",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "home_cover_result",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "source_reported_ats",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "total_line",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "total_result",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 15,
+              "name": "source_reported_total",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 16,
+              "name": "source_company",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 17,
+              "name": "source_row_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 0
+          },
+          "sample_rows": []
+        },
+        {
+          "table": "market_observations",
+          "role_guess_from_table_name_only": "market_snapshot",
+          "row_count": 176,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_company",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "market",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "period",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 4
+            },
+            {
+              "cid": 4,
+              "name": "timing",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 5
+            },
+            {
+              "cid": 5,
+              "name": "raw_line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "normalized_line",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "home_odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "away_odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "over_odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "under_odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "direction_verified",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "source_label",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "source_row_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 4
+          },
+          "sample_rows": [
+            {
+              "snapshot_id": "titan007-nba-728438-202612192235000800",
+              "source_company": "Crow*",
+              "market": "spread",
+              "period": "full_game",
+              "timing": "opening",
+              "raw_line": 3.5,
+              "normalized_line": -3.5,
+              "home_odds": 1.95,
+              "away_odds": 1.9100000000000001,
+              "over_odds": null,
+              "under_odds": null,
+              "direction_verified": 0,
+              "source_label": "Titan007:Crow*:HK_ODDS",
+              "source_row_json": "[\"Crow*\",3.5,211,4.5,211.5,0.95,0.91,0.93,0.93,0.91,0.93,0.92,0.92]"
+            },
+            {
+              "snapshot_id": "titan007-nba-728438-202612192235000800",
+              "source_company": "Crow*",
+              "market": "total",
+              "period": "full_game",
+              "timing": "opening",
+              "raw_line": 211.0,
+              "normalized_line": 211.0,
+              "home_odds": null,
+              "away_odds": null,
+              "over_odds": 1.9100000000000001,
+              "under_odds": 1.9300000000000002,
+              "direction_verified": 0,
+              "source_label": "Titan007:Crow*:HK_ODDS",
+              "source_row_json": "[\"Crow*\",3.5,211,4.5,211.5,0.95,0.91,0.93,0.93,0.91,0.93,0.92,0.92]"
+            }
+          ]
+        },
+        {
+          "table": "page_snapshots",
+          "role_guess_from_table_name_only": "market_snapshot",
+          "row_count": 4,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "sport",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "competition",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "event_time",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "captured_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "home_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "away_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "source_url",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "source_page_title",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "raw_content",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "raw_sha256",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "normalized_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "missing_fields_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 4,
+            "event_id": 4
+          },
+          "sample_rows": [
+            {
+              "snapshot_id": "titan007-nba-728438-202612192235000800",
+              "sport": "nba",
+              "competition": "NBA",
+              "event_id": "728438",
+              "event_time": "2026-12-20T07:00:00+08:00",
+              "captured_at": "2026-12-19T22:35:00+08:00",
+              "home_team": "Charlotte Hornets",
+              "away_team": "Portland Trail Blazers",
+              "source_url": "https://nba.titan007.com/analysis/728438.htm",
+              "source_page_title": "夏洛特黄蜂 VS 波特兰开拓者(2026-2027赛季NBA)-数据分析-球探体育",
+              "raw_content": "{\"sport\": \"nba\", \"competition\": \"NBA\", \"event_id\": \"728438\", \"home_team\": \"夏洛特黄蜂\", \"away_team\": \"波特兰开拓者\", \"tipoff\": \"2026-12-20 07:00 +08:00\", \"captured_at\": \"2026-12-19T22:35:00+08:00\", \"source_url\": \"https://nba.titan007.com/analysis/7284…",
+              "raw_sha256": "a7c22e6bd8bad6329ef040f65379b2343aeb82bb8ed269dc9ec52c08d80947af",
+              "normalized_json": "{\"away_team\":\"Portland Trail Blazers\",\"captured_at\":\"2026-12-19T22:35:00+08:00\",\"competition\":\"NBA\",\"direction_audit\":{\"spread_direction_verified\":0,\"structured_capture_rows\":11},\"event_id\":\"728438\",\"event_time\":\"2026-12-20T07:00:00+08:00\",…",
+              "missing_fields_json": "[\"moneyline_odds_not_present_on_page\",\"player_level_advanced_metrics_not_verified\",\"starting_lineups_not_confirmed\",\"spread_direction_not_corroborated_by_historical_ats_rows\",\"injury_impact_not_encoded_in_v11_score_only_model\",\"spread_direc…",
+              "created_at": "2026-12-19T14:36:59.820485+00:00"
+            },
+            {
+              "snapshot_id": "titan007-nba-728439-202612192245000800",
+              "sport": "nba",
+              "competition": "NBA",
+              "event_id": "728439",
+              "event_time": "2026-12-20T08:00:00+08:00",
+              "captured_at": "2026-12-19T22:45:00+08:00",
+              "home_team": "Atlanta Hawks",
+              "away_team": "Orlando Magic",
+              "source_url": "https://nba.titan007.com/analysis/728439.htm",
+              "source_page_title": "亚特兰大老鹰 VS 奥兰多魔术(2026-2027赛季NBA)-数据分析-球探体育",
+              "raw_content": "{\"sport\": \"nba\", \"competition\": \"NBA\", \"event_id\": \"728439\", \"home_team\": \"亚特兰大老鹰\", \"away_team\": \"奥兰多魔术\", \"tipoff\": \"2026-12-20 08:00 +08:00\", \"captured_at\": \"2026-12-19T22:45:00+08:00\", \"source_url\": \"https://nba.titan007.com/analysis/7284…",
+              "raw_sha256": "2a96a2bf0126b7cb57b39c39ca818cad2c84c47945e1ec1c7b406e0b91ddd822",
+              "normalized_json": "{\"away_team\":\"Orlando Magic\",\"captured_at\":\"2026-12-19T22:45:00+08:00\",\"competition\":\"NBA\",\"direction_audit\":{\"spread_direction_verified\":0,\"structured_capture_rows\":11},\"event_id\":\"728439\",\"event_time\":\"2026-12-20T08:00:00+08:00\",\"historic…",
+              "missing_fields_json": "[\"moneyline_odds_not_present_in_main_analysis_table\",\"player_level_advanced_metrics_not_encoded_in_score_model\",\"starting_lineups_not_independently_confirmed\",\"spread_source_side_mapping_requires_independent_validation\",\"injury_status_needs…",
+              "created_at": "2026-12-19T14:41:06.174341+00:00"
+            }
+          ]
+        },
+        {
+          "table": "predictions",
+          "role_guess_from_table_name_only": "prediction",
+          "row_count": 180,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "prediction_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "sport",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "model_name",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "model_version",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "code_commit",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "market",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "selection",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "line",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "model_probability",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "market_probability",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "edge",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "expected_value",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "decision",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 15,
+              "name": "decision_reason",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 16,
+              "name": "simulation_runs",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": "0",
+              "pk": 0
+            },
+            {
+              "cid": 17,
+              "name": "random_seed",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 18,
+              "name": "predicted_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 19,
+              "name": "prediction_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "prediction_id": 180,
+            "snapshot_id": 4
+          },
+          "sample_rows": [
+            {
+              "prediction_id": "11c9b2ee-341e-4c24-aa3d-c769c1697eec",
+              "snapshot_id": "titan007-nba-728438-202612192235000800",
+              "sport": "nba",
+              "model_name": "NBA-V11-independent",
+              "model_version": "NBA-V11-RIDGE-ELO-EXPERIMENTAL",
+              "code_commit": "a0da11fec8e4cfb89e1464c7e5679d1158cf9b83",
+              "market": "spread",
+              "selection": "AWAY",
+              "line": -3.5,
+              "odds": 1.9100000000000001,
+              "model_probability": 0.572995,
+              "market_probability": 0.5051813471502591,
+              "edge": 0.06781365284974095,
+              "expected_value": 0.0944204500000001,
+              "decision": "NO_BET",
+              "decision_reason": "BASELINE_HOLD: score-only model has no historical spread/total odds labels or out-of-sample betting calibration; diagnostic candidate=AWAY; PROVISIONAL_ONLY: spread side mapping has not been independently verified",
+              "simulation_runs": 200000,
+              "random_seed": 2481863467,
+              "predicted_at": "2026-12-19T14:36:59.832922+00:00",
+              "prediction_json": "{\"away_team\":\"Portland Trail Blazers\",\"code_commit\":\"a0da11fec8e4cfb89e1464c7e5679d1158cf9b83\",\"decision\":\"NO_BET\",\"decision_reason\":\"BASELINE_HOLD: score-only model has no historical spread/total odds labels or out-of-sample betting calibr…"
+            },
+            {
+              "prediction_id": "0cfa0387-a298-4f3d-9364-d4b27fe277df",
+              "snapshot_id": "titan007-nba-728438-202612192235000800",
+              "sport": "nba",
+              "model_name": "NBA-V11-independent",
+              "model_version": "NBA-V11-RIDGE-ELO-EXPERIMENTAL",
+              "code_commit": "a0da11fec8e4cfb89e1464c7e5679d1158cf9b83",
+              "market": "total",
+              "selection": "OVER",
+              "line": 211.0,
+              "odds": 1.9100000000000001,
+              "model_probability": 0.57832,
+              "market_probability": 0.5026041666666667,
+              "edge": 0.08593283569431998,
+              "expected_value": 0.12195119999999998,
+              "decision": "NO_BET",
+              "decision_reason": "BASELINE_HOLD: score-only model has no historical spread/total odds labels or out-of-sample betting calibration; diagnostic candidate=OVER",
+              "simulation_runs": 200000,
+              "random_seed": 2481863467,
+              "predicted_at": "2026-12-19T14:36:59.842672+00:00",
+              "prediction_json": "{\"away_team\":\"Portland Trail Blazers\",\"code_commit\":\"a0da11fec8e4cfb89e1464c7e5679d1158cf9b83\",\"decision\":\"NO_BET\",\"decision_reason\":\"BASELINE_HOLD: score-only model has no historical spread/total odds labels or out-of-sample betting calibr…"
+            }
+          ]
+        },
+        {
+          "table": "settlements",
+          "role_guess_from_table_name_only": "settlement_or_review",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "prediction_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "status",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "home_score",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "away_score",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "settled_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "settlement_note",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "prediction_id": 0
+          },
+          "sample_rows": []
+        }
+      ],
+      "total_rows": 544
+    },
+    {
+      "sport": "FOOTBALL",
+      "path": "historical_archive/LEGACY_MIGRATION/payloads/football-quant-system-v10/data/prediction-archive.sqlite3",
+      "exists": true,
+      "file_bytes": 3719168,
+      "tables": [
+        {
+          "table": "audit_events",
+          "role_guess_from_table_name_only": "other",
+          "row_count": 365,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "entity_type",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "entity_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "action",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "detail_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "id": 365
+          },
+          "sample_rows": [
+            {
+              "id": 1,
+              "entity_type": "snapshot",
+              "entity_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "action": "created",
+              "detail_json": "{\"historical_results\":0,\"market_observations\":90,\"sha256\":\"9789c6e1124ba53ce52348ec07eab3b75038aa0a65a635cc70e1e6dce2ff92c6\"}",
+              "created_at": "2026-12-19T14:09:00.829582+00:00"
+            },
+            {
+              "id": 2,
+              "entity_type": "prediction",
+              "entity_id": "226a2f10-b15e-4795-89a8-2d13ee8dc6f9",
+              "action": "created",
+              "detail_json": "{\"snapshot_id\":\"titan007-football-2993905-20261219-2159-page-capture\"}",
+              "created_at": "2026-12-19T14:09:00.912122+00:00"
+            }
+          ]
+        },
+        {
+          "table": "historical_matches",
+          "role_guess_from_table_name_only": "other",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "row_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "competition_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "season",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "event_time",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "home_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "away_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "home_score",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "away_score",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "half_home_score",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "half_away_score",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "neutral_venue",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "stage",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "raw_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 15,
+              "name": "imported_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "event_id": 0
+          },
+          "sample_rows": []
+        },
+        {
+          "table": "historical_odds",
+          "role_guess_from_table_name_only": "market_snapshot",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "row_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "competition_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "bookmaker",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "market",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "selection",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "odds_decimal",
+              "type": "REAL",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "quote_time",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "phase",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "raw_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "imported_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "event_id": 0
+          },
+          "sample_rows": []
+        },
+        {
+          "table": "historical_results",
+          "role_guess_from_table_name_only": "result_or_game",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "historical_event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "competition",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "match_date",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "home_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "away_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "home_goals",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "away_goals",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "total_goals",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "result_1x2",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "total_result",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "btts_result",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "asian_handicap_line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "asian_handicap_result",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "source_company",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 15,
+              "name": "source_row_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 0
+          },
+          "sample_rows": []
+        },
+        {
+          "table": "import_audit",
+          "role_guess_from_table_name_only": "other",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "id",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "file_name",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "file_sha256",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "rows_seen",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "rows_imported",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "rows_rejected",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "detail_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "imported_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "id": 0
+          },
+          "sample_rows": []
+        },
+        {
+          "table": "market_observations",
+          "role_guess_from_table_name_only": "market_snapshot",
+          "row_count": 366,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "source_company",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 2
+            },
+            {
+              "cid": 2,
+              "name": "market",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 3
+            },
+            {
+              "cid": 3,
+              "name": "period",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 4
+            },
+            {
+              "cid": 4,
+              "name": "timing",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 5
+            },
+            {
+              "cid": 5,
+              "name": "raw_line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "normalized_line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "odds_home",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "odds_draw",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "odds_away",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "odds_over",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "odds_under",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "odds_yes",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 13,
+              "name": "odds_no",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 14,
+              "name": "direction_verified",
+              "type": "INTEGER",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 15,
+              "name": "source_label",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 16,
+              "name": "source_row_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 5
+          },
+          "sample_rows": [
+            {
+              "snapshot_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "source_company": "澳门",
+              "market": "1x2",
+              "period": "full_match",
+              "timing": "opening",
+              "raw_line": null,
+              "normalized_line": null,
+              "odds_home": 2.33,
+              "odds_draw": 3.62,
+              "odds_away": 2.45,
+              "odds_over": null,
+              "odds_under": null,
+              "odds_yes": null,
+              "odds_no": null,
+              "direction_verified": 0,
+              "source_label": "Titan007:澳门",
+              "source_row_json": "[]"
+            },
+            {
+              "snapshot_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "source_company": "澳门",
+              "market": "asian_handicap",
+              "period": "full_match",
+              "timing": "opening",
+              "raw_line": "平手",
+              "normalized_line": 0.0,
+              "odds_home": 1.87,
+              "odds_draw": null,
+              "odds_away": 1.97,
+              "odds_over": null,
+              "odds_under": null,
+              "odds_yes": null,
+              "odds_no": null,
+              "direction_verified": 0,
+              "source_label": "Titan007:澳门",
+              "source_row_json": "[]"
+            }
+          ]
+        },
+        {
+          "table": "page_snapshots",
+          "role_guess_from_table_name_only": "market_snapshot",
+          "row_count": 5,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "sport",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "competition",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "event_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "event_time",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "captured_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "home_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "away_team",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "raw_content",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "raw_sha256",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "normalized_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "created_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "snapshot_id": 5,
+            "event_id": 5
+          },
+          "sample_rows": [
+            {
+              "snapshot_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "sport": "football",
+              "competition": "意甲",
+              "event_id": "2993905",
+              "event_time": "2026-12-20T01:00:00+08:00",
+              "captured_at": "2026-12-19T21:59:00+08:00",
+              "home_team": "AC Milan",
+              "away_team": "Como 1907",
+              "raw_content": "Titan007 visible page extraction for event 2993905. AC米兰 (home) vs 科木/Como 1907 (away), Serie A Matchday 16, kickoff 2026-12-20 01:00 Asia/Kuala_Lumpur. Full-time 1X2, actual Asian handicap and total-goals opening/live quotes captured from …",
+              "raw_sha256": "9789c6e1124ba53ce52348ec07eab3b75038aa0a65a635cc70e1e6dce2ff92c6",
+              "normalized_json": "{\"away_team\":\"Como 1907\",\"captured_at\":\"2026-12-19T21:59:00+08:00\",\"competition\":\"意甲\",\"competition_classification\":{\"canonical_name\":\"Serie A\",\"classification_status\":\"VERIFIED_CODE\",\"competition_id\":\"ITA_SERIE_A\",\"format\":\"league\",\"home_ad…",
+              "created_at": "2026-12-19T14:09:00.827587+00:00"
+            },
+            {
+              "snapshot_id": "titan007-football-3018909-20261219-2214-page-capture",
+              "sport": "football",
+              "competition": "德甲",
+              "event_id": "3018909",
+              "event_time": "2026-12-20T01:30:00+08:00",
+              "captured_at": "2026-12-19T22:14:00+08:00",
+              "home_team": "RB Leipzig",
+              "away_team": "Borussia Dortmund",
+              "raw_content": "<a href=\"https://www.titan007.com/\"><img src=\"newLogo.png\" alt=\"新球体育\"/></a>\n\n<a href=\"https://www.titan007.com/\">首页</a>\n\n<a href=\"https://live.titan007.com/\">比分直播</a>\n\n<a href=\"https://live.titan007.com/\">足球</a>\n\n<a href=\"https://lq3.titan0…",
+              "raw_sha256": "5a51f3b9357ebcecaa763ecbe7d3f9c81311dea38cfc6d7f4b6290d635610534",
+              "normalized_json": "{\"away_team\":\"Borussia Dortmund\",\"captured_at\":\"2026-12-19T22:14:00+08:00\",\"competition\":\"德甲\",\"competition_classification\":{\"canonical_name\":\"Bundesliga\",\"classification_status\":\"VERIFIED_CODE\",\"competition_id\":\"GER_BUNDESLIGA\",\"format\":\"le…",
+              "created_at": "2026-12-19T14:15:47.677194+00:00"
+            }
+          ]
+        },
+        {
+          "table": "predictions",
+          "role_guess_from_table_name_only": "prediction",
+          "row_count": 360,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "prediction_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "snapshot_id",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "sport",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "market",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "selection",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 5,
+              "name": "line",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 6,
+              "name": "odds",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 7,
+              "name": "model_probability",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 8,
+              "name": "edge",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 9,
+              "name": "expected_value",
+              "type": "REAL",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 10,
+              "name": "model_version",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 11,
+              "name": "predicted_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 12,
+              "name": "prediction_json",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "prediction_id": 360,
+            "snapshot_id": 4
+          },
+          "sample_rows": [
+            {
+              "prediction_id": "226a2f10-b15e-4795-89a8-2d13ee8dc6f9",
+              "snapshot_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "sport": "football",
+              "market": "1x2",
+              "selection": "AWAY",
+              "line": null,
+              "odds": 2.45,
+              "model_probability": 0.44155,
+              "edge": 0.075021086949909,
+              "expected_value": 0.08179750000000008,
+              "model_version": "FOOTBALL-V11-TIME-DECAY-BIVARIATE-POISSON",
+              "predicted_at": "2026-12-19T14:09:00.911419+00:00",
+              "prediction_json": "{\"away_team\":\"Como 1907\",\"code_commit\":\"3404ae82b73f6c0b4241cdbad2853e87bc18b903\",\"decision_reason\":\"BASELINE_HOLD: football score model has no historical odds labels or out-of-sample betting calibration; diagnostic candidate=AWAY\",\"diagnos…"
+            },
+            {
+              "prediction_id": "449d64e8-106c-4407-bb96-993f6d107d99",
+              "snapshot_id": "titan007-football-2993905-20261219-2159-page-capture",
+              "sport": "football",
+              "market": "asian_handicap",
+              "selection": "AWAY",
+              "line": 0.0,
+              "odds": 1.97,
+              "model_probability": 0.4420990616648451,
+              "edge": 0.11249890274953539,
+              "expected_value": 0.13346186560061257,
+              "model_version": "FOOTBALL-V11-TIME-DECAY-BIVARIATE-POISSON",
+              "predicted_at": "2026-12-19T14:09:00.914640+00:00",
+              "prediction_json": "{\"away_team\":\"Como 1907\",\"code_commit\":\"3404ae82b73f6c0b4241cdbad2853e87bc18b903\",\"decision_reason\":\"BASELINE_HOLD: football score model has no historical odds labels or out-of-sample betting calibration; diagnostic candidate=AWAY; PROVISIO…"
+            }
+          ]
+        },
+        {
+          "table": "settlements",
+          "role_guess_from_table_name_only": "settlement_or_review",
+          "row_count": 0,
+          "columns": [
+            {
+              "cid": 0,
+              "name": "prediction_id",
+              "type": "TEXT",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 1
+            },
+            {
+              "cid": 1,
+              "name": "status",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 2,
+              "name": "home_score",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 3,
+              "name": "away_score",
+              "type": "INTEGER",
+              "notnull": 0,
+              "dflt_value": null,
+              "pk": 0
+            },
+            {
+              "cid": 4,
+              "name": "settled_at",
+              "type": "TEXT",
+              "notnull": 1,
+              "dflt_value": null,
+              "pk": 0
+            }
+          ],
+          "distinct_id_counts": {
+            "prediction_id": 0
+          },
+          "sample_rows": []
+        }
+      ],
+      "total_rows": 1096
+    }
+  ]
+}
