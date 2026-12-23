@@ -73,7 +73,7 @@ def norm_market(value):
 
 def make_entry(sport, source, line_no, obj, market, timing, company=None,
                line=None, home_odds=None, away_odds=None, over_odds=None,
-               under_odds=None, note=None):
+               under_odds=None, draw_odds=None, note=None):
     teams = obj.get("teams") or {}
     return {
         "sport": sport, "source_file": str(source.relative_to(ROOT)),
@@ -88,7 +88,7 @@ def make_entry(sport, source, line_no, obj, market, timing, company=None,
         "timing": norm_timing(timing), "company": company,
         "home_signed_line": fnum(line), "home_odds": fnum(home_odds),
         "away_odds": fnum(away_odds), "over_odds": fnum(over_odds),
-        "under_odds": fnum(under_odds), "note": note,
+        "under_odds": fnum(under_odds), "draw_odds": fnum(draw_odds), "note": note,
         "production_calibration_eligible": False,
     }
 
@@ -108,6 +108,7 @@ def normalize_snapshot(sport, source, line_no, obj):
             obj.get("away_odds", obj.get("odds_away")),
             obj.get("over_odds", obj.get("odds_over")),
             obj.get("under_odds", obj.get("odds_under")),
+            obj.get("draw_odds", obj.get("odds_draw")),
             "row-level v10 observation; direction_verified=" + str(obj.get("direction_verified"))
         ))
     rows = obj.get("rows")
@@ -130,7 +131,7 @@ def normalize_snapshot(sport, source, line_no, obj):
             out.append(make_entry(sport, source, line_no, obj, market, timing,
                 row.get("company") or row.get("source_company"), line,
                 row.get("home_odds"), row.get("away_odds"),
-                row.get("over_odds"), row.get("under_odds"),
+                row.get("over_odds"), row.get("under_odds"), row.get("draw_odds"),
                 "normalized from row-level legacy odds snapshot"))
     for market_key, market_name in (("spread_company_snapshots", "handicap"),):
         for book in obj.get(market_key, []) or []:
