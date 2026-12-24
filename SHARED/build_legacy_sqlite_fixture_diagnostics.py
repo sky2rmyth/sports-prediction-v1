@@ -1,9 +1,4 @@
-"""Build fixture-level, read-only diagnostics from legacy SQLite archives.
-
-This report is an inventory/crosswalk aid only. It never promotes legacy
-predictions into production calibration: the archives have no settlement rows
-and their market-side verification flags are false.
-"""
+"""Build fixture-level, read-only diagnostics from legacy SQLite archives."""
 from __future__ import annotations
 
 import json
@@ -20,36 +15,33 @@ DATABASES = {
 OUTPUT = ROOT / "reports/legacy-join/sqlite_fixture_diagnostics.json"
 
 
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def _table_exists(conn: sqlite3.Connection, name: str) -> bool:
     return conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)
     ).fetchone() is not None
 
 
+def _select_columns(conn: sqlite3.Connection, table: str, columns: list[str]) -> str:
+    available = {row["name"] for row in conn.execute(f'PRAGMA table_info("{table}")')}
+    return ", ".join(
+        f'"{name}"' if name in available else f'NULL AS "{name}"'
+        for name in columns
+    )
+
+
 def _safe_json(value):
-    if not value:
-        return {}
     try:
-        parsed = json.loads(value)
+        parsed = json.loads(value) if value else {}
         return parsed if isinstance(parsed, dict) else {}
     except (TypeError, ValueError):
         return {}
-
-
-def _finite_values(rows, key):
-    values = []
-    for row in rows:
-        value = row[key]
-        if isinstance(value, (int, float)):
-            values.append(float(value))
-    return values
-
-
-def _display_path(path: Path) -> str:
-    try:
-        return str(path.relative_to(ROOT))
-    except ValueError:
-        return str(path)
 
 
 def inspect_database(sport: str, path: Path) -> dict:
@@ -60,24 +52,26 @@ def inspect_database(sport: str, path: Path) -> dict:
     try:
         snapshots = {}
         if _table_exists(conn, "page_snapshots"):
-            for row in conn.execute(
-                """SELECT snapshot_id, event_id, event_time, captured_at, home_team,
-                          away_team, competition, source_url
-                   FROM page_snapshots ORDER BY event_time, event_id"""
-            ):
+            cols = ["snapshot_id", "event_id", "event_time", "captured_at",
+                    "home_team", "away_team", "competition", "source_url"]
+            query = f"SELECT {_select_columns(conn, 'page_snapshots', cols)} FROM page_snapshots ORDER BY event_time, event_id"
+            for row in conn.execute(query):
                 snapshots[row["snapshot_id"]] = dict(row)
 
         predictions = defaultdict(list)
         if _table_exists(conn, "predictions"):
-            for row in conn.execute(
-                """SELECT prediction_id, snapshot_id, market, selection, line, odds,
-                          model_probability, market_probability, edge, expected_value,
-                          decision, decision_reason, simulation_runs, random_seed,
-                          predicted_at, model_version, code_commit, prediction_json
-                   FROM predictions ORDER BY predicted_at, prediction_id"""
-            ):
+            cols = ["prediction_id", "snapshot_id", "market", "selection", "line",
+                    "odds", "model_probability", "market_probability", "edge",
+                    "expected_value", "decision", "decision_reason", "simulation_runs",
+                    "random_seed", "predicted_at", "model_version", "code_commit",
+                    "prediction_json"]
+            query = f"SELECT {_select_columns(conn, 'predictions', cols)} FROM predictions ORDER BY predicted_at, prediction_id"
+            for row in conn.execute(query):
                 item = dict(row)
                 payload = _safe_json(item.pop("prediction_json"))
+                for key in ("decision", "decision_reason", "simulation_runs",
+                            "random_seed", "model_version", "code_commit"):
+                    item[key] = item[key] if item[key] is not None else payload.get(key)
                 item["diagnostic_candidate"] = payload.get("diagnostic_candidate")
                 item["direction_verified"] = payload.get("direction_verified")
                 item["recommendation_status"] = payload.get("recommendation_status")
@@ -85,21 +79,11 @@ def inspect_database(sport: str, path: Path) -> dict:
 
         observations = defaultdict(list)
         if _table_exists(conn, "market_observations"):
-            for row in conn.execute(
-                """SELECT source_company, market, timing, normalized_line, raw_line,
-                          home_odds, away_odds, over_odds, under_odds,
-                          direction_verified, source_label
-                   FROM market_observations ORDER BY snapshot_id, market, timing, source_company"""
-            ):
-                # Associate observations by snapshot in a second keyed query to
-                # keep the exported rows small and avoid relying on row order.
-                pass
-            for row in conn.execute(
-                """SELECT snapshot_id, source_company, market, timing, normalized_line,
-                          raw_line, home_odds, away_odds, over_odds, under_odds,
-                          direction_verified, source_label
-                   FROM market_observations ORDER BY snapshot_id, market, timing, source_company"""
-            ):
+            cols = ["snapshot_id", "source_company", "market", "timing",
+                    "normalized_line", "raw_line", "home_odds", "away_odds",
+                    "over_odds", "under_odds", "direction_verified", "source_label"]
+            query = f"SELECT {_select_columns(conn, 'market_observations', cols)} FROM market_observations ORDER BY snapshot_id, market, timing, source_company"
+            for row in conn.execute(query):
                 observations[row["snapshot_id"]].append(dict(row))
 
         settlement_count = conn.execute(
@@ -108,7 +92,7 @@ def inspect_database(sport: str, path: Path) -> dict:
         result_table = "historical_results" if _table_exists(conn, "historical_results") else (
             "historical_matches" if _table_exists(conn, "historical_matches") else None
         )
-        historical_result_count = conn.execute(
+        result_count = conn.execute(
             f'SELECT COUNT(*) FROM "{result_table}"'
         ).fetchone()[0] if result_table else None
 
@@ -117,19 +101,21 @@ def inspect_database(sport: str, path: Path) -> dict:
             pred_rows = predictions.get(snapshot_id, [])
             obs_rows = observations.get(snapshot_id, [])
             by_market = {}
-            markets = sorted({r["market"] for r in pred_rows} | {r["market"] for r in obs_rows})
+            markets = sorted({r["market"] for r in pred_rows if r["market"]} |
+                             {r["market"] for r in obs_rows if r["market"]})
             for market in markets:
                 p_rows = [r for r in pred_rows if r["market"] == market]
                 o_rows = [r for r in obs_rows if r["market"] == market]
-                probabilities = _finite_values(p_rows, "model_probability")
-                decisions = Counter(str(r["decision"]) for r in p_rows)
-                selections = Counter(str(r["selection"]) for r in p_rows)
+                probs = [float(r["model_probability"]) for r in p_rows
+                         if isinstance(r["model_probability"], (int, float))]
+                decisions = Counter(str(r["decision"]) for r in p_rows if r["decision"] is not None)
+                selections = Counter(str(r["selection"]) for r in p_rows if r["selection"] is not None)
                 by_market[market] = {
                     "prediction_rows": len(p_rows),
                     "decisions": dict(sorted(decisions.items())),
                     "selections": dict(sorted(selections.items())),
-                    "model_probability_rows": len(probabilities),
-                    "mean_model_probability": round(mean(probabilities), 6) if probabilities else None,
+                    "model_probability_rows": len(probs),
+                    "mean_model_probability": round(mean(probs), 6) if probs else None,
                     "opening_observations": sum(r["timing"] == "opening" for r in o_rows),
                     "live_observations": sum(r["timing"] == "live" for r in o_rows),
                     "direction_verified_observations": sum(bool(r["direction_verified"]) for r in o_rows),
@@ -150,17 +136,13 @@ def inspect_database(sport: str, path: Path) -> dict:
                 "training_eligibility": "EXCLUDED_NO_SETTLEMENT_AND_UNVERIFIED_MARKET_DIRECTION",
             })
 
-        total_predictions = sum(len(v) for v in predictions.values())
-        total_observations = sum(len(v) for v in observations.values())
         return {
-            "sport": sport,
-            "exists": True,
-            "path": _display_path(path),
+            "sport": sport, "exists": True, "path": _display_path(path),
             "fixture_count": len(fixtures),
-            "prediction_rows": total_predictions,
-            "market_observation_rows": total_observations,
+            "prediction_rows": sum(map(len, predictions.values())),
+            "market_observation_rows": sum(map(len, observations.values())),
             "settlement_rows": settlement_count,
-            "historical_result_rows": historical_result_count,
+            "historical_result_rows": result_count,
             "fixtures": fixtures,
             "guardrails": {
                 "read_only": True,
