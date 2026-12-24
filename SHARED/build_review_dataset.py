@@ -272,11 +272,21 @@ def build_one(record: dict, result: dict) -> dict:
         t_result = total_bucket(total, float(t_line), total_pred) if t_line is not None and total_pred in ("OVER", "UNDER") else None
         ah_result = spread_result
         t_pred = total_pred
-        winner_prob = decision.get("winner_probability") or decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
+        winner_prob = decision.get("winner_probability")
+        if winner_prob is None:
+            winner_prob = decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
         spread_detail = decision.get("spread") if isinstance(decision.get("spread"), dict) else {}
         total_detail = decision.get("total") if isinstance(decision.get("total"), dict) else {}
-        handicap_prob = decision.get("handicap_probability") or decision.get("spread_probability") or spread_detail.get("home_cover_probability")
-        total_prob = decision.get("total_probability") or total_detail.get("over_probability")
+        handicap_prob = decision.get("handicap_probability")
+        if handicap_prob is None:
+            handicap_prob = decision.get("spread_probability")
+        if handicap_prob is None:
+            side_key = "home_cover_probability" if handicap_pred == "HOME" else "away_cover_probability"
+            handicap_prob = spread_detail.get(side_key)
+        total_prob = decision.get("total_probability")
+        if total_prob is None:
+            side_key = "over_probability" if total_pred == "OVER" else "under_probability"
+            total_prob = total_detail.get(side_key)
 
     model_probabilities = record.get("model", {}).get("probabilities", {})
     if not model_probabilities and isinstance(record.get("simulation"), dict):
