@@ -96,7 +96,7 @@ def scan_file(path: Path, fixtures: list[dict]) -> dict | None:
                         "sport": fixture["sport"], "event_id": fixture.get("event_id"),
                         "home_team": fixture["home_team"], "away_team": fixture["away_team"],
                         "fixture_event_time": fixture.get("event_time"),
-                        "source_date": row.get(date_f) if date_f else None,
+                        "source_date": item.get(date_f) if date_f else None,
                         "date_delta_days": delta,
                         "source_home_team": item.get(home_f), "source_away_team": item.get(away_f),
                         "home_score": item.get(hs_f), "away_score": item.get(as_f),
