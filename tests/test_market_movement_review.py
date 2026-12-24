@@ -12,6 +12,7 @@ def _row(sport, market, direction, conflict, outcome):
                 }
             }
         },
+        "prediction": {"handicap_probability": 0.7, "total_probability": 0.7},
         "settlement": {
             "handicap_result" if market == "handicap" else "total_result": outcome
         },
@@ -33,6 +34,9 @@ def test_market_movement_summary_separates_conflict_aligned_neutral_and_push():
     assert result["NEUTRAL"]["pushes"] == 1
     assert result["CONFLICT"]["decisive_win_rate"] == 0.0
     assert result["ALIGNED"]["decisive_win_rate"] == 1.0
+    assert result["CONFLICT"]["brier"] == 0.49
+    assert result["ALIGNED"]["brier"] == 0.09
+    assert result["CONFLICT"]["probability_samples"] == 1
 
 
 def test_market_movement_summary_does_not_count_missing_diagnostics_as_aligned():
