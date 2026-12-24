@@ -69,9 +69,11 @@ def inspect_database(sport: str, path: Path) -> dict:
             for row in conn.execute(query):
                 item = dict(row)
                 payload = _safe_json(item.pop("prediction_json"))
+                evaluation = payload.get("evaluation") if isinstance(payload.get("evaluation"), dict) else {}
                 for key in ("decision", "decision_reason", "simulation_runs",
                             "random_seed", "model_version", "code_commit"):
-                    item[key] = item[key] if item[key] is not None else payload.get(key)
+                    fallback = evaluation.get("decision") if key == "decision" else payload.get(key)
+                    item[key] = item[key] if item[key] is not None else fallback
                 item["diagnostic_candidate"] = payload.get("diagnostic_candidate")
                 item["direction_verified"] = payload.get("direction_verified")
                 item["recommendation_status"] = payload.get("recommendation_status")
