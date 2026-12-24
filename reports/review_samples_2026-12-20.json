@@ -5,33 +5,126 @@
   "by_sport": {
     "NBA": {
       "samples": 7,
+      "score_projection_evaluable_samples": 0,
+      "score_mae_per_team": null,
+      "mean_home_score_error_actual_minus_predicted": null,
+      "mean_away_score_error_actual_minus_predicted": null,
+      "mean_total_error_actual_minus_predicted": null,
       "score_training_only_samples": 0,
       "market_calibration_eligible_samples": 0,
       "winner_evaluable_samples": 7,
       "winner_correct": 4,
       "winner_accuracy": 0.5714285714285714,
       "handicap_full_or_half_wins": 4,
-      "total_full_or_half_wins": 2
+      "total_full_or_half_wins": 2,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 7,
+          "brier": 0.21635472434285713,
+          "log_loss": 0.6213678831516456,
+          "mean_confidence": 0.6141428571428571,
+          "observed_positive_rate": 0.5714285714285714,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 7,
+          "brier": 0.23648700537142858,
+          "log_loss": 0.6633289598258697,
+          "mean_confidence": 0.6459257142857143,
+          "observed_positive_rate": 0.5714285714285714,
+          "high_confidence_misses_ge_75": 0
+        },
+        "total": {
+          "samples": 7,
+          "brier": 0.28700122662857147,
+          "log_loss": 0.7702221472039098,
+          "mean_confidence": 0.5684228571428572,
+          "observed_positive_rate": 0.2857142857142857,
+          "high_confidence_misses_ge_75": 0
+        }
+      }
     },
     "CBA": {
       "samples": 5,
+      "score_projection_evaluable_samples": 3,
+      "score_mae_per_team": 9.084876204701962,
+      "mean_home_score_error_actual_minus_predicted": -1.8502707006384849,
+      "mean_away_score_error_actual_minus_predicted": -10.13146760746371,
+      "mean_total_error_actual_minus_predicted": -11.981738308102194,
       "score_training_only_samples": 0,
       "market_calibration_eligible_samples": 0,
       "winner_evaluable_samples": 5,
       "winner_correct": 4,
       "winner_accuracy": 0.8,
       "handicap_full_or_half_wins": 4,
-      "total_full_or_half_wins": 3
+      "total_full_or_half_wins": 3,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 5,
+          "brier": 0.08395772954,
+          "log_loss": 0.2929591553024208,
+          "mean_confidence": 0.788834,
+          "observed_positive_rate": 0.8,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 5,
+          "brier": 0.23287966776000002,
+          "log_loss": 0.6496006278570383,
+          "mean_confidence": 0.628468,
+          "observed_positive_rate": 0.8,
+          "high_confidence_misses_ge_75": 0
+        },
+        "total": {
+          "samples": 5,
+          "brier": 0.26064102458,
+          "log_loss": 0.7561611517241695,
+          "mean_confidence": 0.707022,
+          "observed_positive_rate": 0.6,
+          "high_confidence_misses_ge_75": 1
+        }
+      }
     },
     "FOOTBALL": {
       "samples": 9,
+      "score_projection_evaluable_samples": 0,
+      "score_mae_per_team": null,
+      "mean_home_score_error_actual_minus_predicted": null,
+      "mean_away_score_error_actual_minus_predicted": null,
+      "mean_total_error_actual_minus_predicted": null,
       "score_training_only_samples": 0,
       "market_calibration_eligible_samples": 0,
       "winner_evaluable_samples": 9,
       "winner_correct": 7,
       "winner_accuracy": 0.7777777777777778,
       "handicap_full_or_half_wins": 3,
-      "total_full_or_half_wins": 3
+      "total_full_or_half_wins": 3,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 9,
+          "brier": 0.2909572467267356,
+          "log_loss": 0.7777935037540425,
+          "mean_confidence": 0.43925320298400333,
+          "observed_positive_rate": 0.7777777777777778,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 8,
+          "brier": 0.3893825593106662,
+          "log_loss": 1.1205214308049871,
+          "mean_confidence": 0.6815186245609355,
+          "observed_positive_rate": 0.375,
+          "high_confidence_misses_ge_75": 2
+        },
+        "total": {
+          "samples": 8,
+          "brier": 0.3329335132239089,
+          "log_loss": 0.914183282319365,
+          "mean_confidence": 0.6738909634583008,
+          "observed_positive_rate": 0.375,
+          "high_confidence_misses_ge_75": 2
+        }
+      }
     }
   },
   "samples": [
@@ -55,14 +148,18 @@
         "winner_probability": 0.63952,
         "handicap": "HOME",
         "handicap_probability": 0.53544,
+        "handicap_positive_settlement_probability": 0.53544,
         "total": "OVER",
         "total_probability": 0.50428,
+        "total_positive_settlement_probability": 0.50428,
         "probabilities": {
           "away_win": 0.36048,
           "home_win": 0.63952,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 105.0,
         "away_score": 102.0,
@@ -101,14 +198,18 @@
         "winner_probability": 0.6098399999999999,
         "handicap": "AWAY",
         "handicap_probability": 0.80266,
+        "handicap_positive_settlement_probability": 0.80266,
         "total": "OVER",
         "total_probability": 0.60052,
+        "total_positive_settlement_probability": 0.60052,
         "probabilities": {
           "away_win": 0.6098399999999999,
           "home_win": 0.39016,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 108.0,
         "away_score": 106.0,
@@ -147,14 +248,18 @@
         "winner_probability": 0.54262,
         "handicap": "AWAY",
         "handicap_probability": 0.591,
+        "handicap_positive_settlement_probability": 0.591,
         "total": "OVER",
         "total_probability": 0.68724,
+        "total_positive_settlement_probability": 0.68724,
         "probabilities": {
           "away_win": 0.45738,
           "home_win": 0.54262,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 96.0,
         "away_score": 105.0,
@@ -193,14 +298,18 @@
         "winner_probability": 0.73718,
         "handicap": "AWAY",
         "handicap_probability": 0.64764,
+        "handicap_positive_settlement_probability": 0.64764,
         "total": "UNDER",
         "total_probability": 0.6430199999999999,
+        "total_positive_settlement_probability": 0.6430199999999999,
         "probabilities": {
           "away_win": 0.26282000000000005,
           "home_win": 0.73718,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 119.0,
         "away_score": 107.0,
@@ -239,14 +348,18 @@
         "winner_probability": 0.6091,
         "handicap": "AWAY",
         "handicap_probability": 0.61434,
+        "handicap_positive_settlement_probability": 0.61434,
         "total": "UNDER",
         "total_probability": 0.50056,
+        "total_positive_settlement_probability": 0.50056,
         "probabilities": {
           "away_win": 0.3909,
           "home_win": 0.6091,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 119.0,
         "away_score": 115.0,
@@ -285,14 +398,18 @@
         "winner_probability": 0.572,
         "handicap": "HOME",
         "handicap_probability": 0.61716,
+        "handicap_positive_settlement_probability": 0.61716,
         "total": "UNDER",
         "total_probability": 0.50388,
+        "total_positive_settlement_probability": 0.50388,
         "probabilities": {
           "away_win": 0.42800000000000005,
           "home_win": 0.572,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 110.0,
         "away_score": 120.0,
@@ -331,14 +448,18 @@
         "winner_probability": 0.58874,
         "handicap": "HOME",
         "handicap_probability": 0.71324,
+        "handicap_positive_settlement_probability": 0.71324,
         "total": "OVER",
         "total_probability": 0.53946,
+        "total_positive_settlement_probability": 0.53946,
         "probabilities": {
           "away_win": 0.58874,
           "home_win": 0.41126,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 96.0,
         "away_score": 109.0,
@@ -377,13 +498,28 @@
         "winner_probability": 0.54655,
         "handicap": "AWAY",
         "handicap_probability": 0.6007,
+        "handicap_positive_settlement_probability": 0.6007,
         "total": "UNDER",
         "total_probability": 0.69985,
+        "total_positive_settlement_probability": 0.69985,
         "probabilities": {
           "home_win": 0.54655,
           "away_win": 0.45345,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 92.18,
+          "away_score": 90.5,
+          "total": 182.68,
+          "margin": 1.6800000000000068,
+          "source": "archived_projected_scores"
         }
+      },
+      "score_error": {
+        "home": -5.180000000000007,
+        "away": 2.5,
+        "total": -2.680000000000007,
+        "margin": -7.680000000000007
       },
       "actual": {
         "home_score": 87.0,
@@ -423,13 +559,28 @@
         "winner_probability": 0.7332,
         "handicap": "AWAY",
         "handicap_probability": 0.695,
+        "handicap_positive_settlement_probability": 0.695,
         "total": "OVER",
         "total_probability": 0.8545,
+        "total_positive_settlement_probability": 0.8545,
         "probabilities": {
           "home_win": 0.7332,
           "away_win": 0.2668,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 99.15283325386804,
+          "away_score": 90.17199594519307,
+          "total": 189.32482919906113,
+          "margin": 8.980837308674964,
+          "source": "archived_projected_scores"
         }
+      },
+      "score_error": {
+        "home": -7.152833253868039,
+        "away": -25.171995945193075,
+        "total": -32.324829199061114,
+        "margin": 18.019162691325036
       },
       "actual": {
         "home_score": 92.0,
@@ -469,10 +620,14 @@
         "winner_probability": 0.8199,
         "handicap": "AWAY",
         "handicap_probability": 0.50086,
+        "handicap_positive_settlement_probability": 0.50086,
         "total": "UNDER",
         "total_probability": 0.78426,
-        "probabilities": {}
+        "total_positive_settlement_probability": 0.78426,
+        "probabilities": {},
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 94.0,
         "away_score": 84.0,
@@ -511,12 +666,27 @@
         "winner_probability": 0.87046,
         "handicap": "HOME",
         "handicap_probability": 0.50144,
+        "handicap_positive_settlement_probability": 0.50144,
         "total": "OVER",
         "total_probability": 0.64158,
+        "total_positive_settlement_probability": 0.64158,
         "probabilities": {
           "home_win": 0.87046,
           "away_win": 0.12954
+        },
+        "score_projection": {
+          "home_score": 100.21797884804741,
+          "away_score": 83.72240687719805,
+          "total": 183.94038572524545,
+          "margin": 16.495571970849355,
+          "source": "archived_projected_scores"
         }
+      },
+      "score_error": {
+        "home": 6.782021151952591,
+        "away": -7.722406877198054,
+        "total": -0.9403857252454628,
+        "margin": 14.504428029150645
       },
       "actual": {
         "home_score": 107.0,
@@ -556,8 +726,10 @@
         "winner_probability": 0.97406,
         "handicap": "HOME",
         "handicap_probability": 0.84434,
+        "handicap_positive_settlement_probability": 0.84434,
         "total": "OVER",
         "total_probability": 0.55492,
+        "total_positive_settlement_probability": 0.55492,
         "probabilities": {
           "home_win": 0.97406,
           "away_win": 0.02594,
@@ -565,8 +737,10 @@
           "away_plus_13_5": 0.15566,
           "over_173_5": 0.55492,
           "under_173_5": 0.44508
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 87.0,
         "away_score": 72.0,
@@ -605,14 +779,18 @@
         "winner_probability": 0.4299892065036181,
         "handicap": "AWAY",
         "handicap_probability": 0.83362,
+        "handicap_positive_settlement_probability": 0.83362,
         "total": "UNDER",
-        "total_probability": 0.73864,
+        "total_probability": 0.8757677076664059,
+        "total_positive_settlement_probability": 0.73864,
         "probabilities": {
           "away_win": 0.23674844137066545,
           "draw": 0.3332623521257164,
           "home_win": 0.4299892065036181
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 4.0,
         "away_score": 0.0,
@@ -651,14 +829,18 @@
         "winner_probability": 0.5277986048306623,
         "handicap": "AWAY",
         "handicap_probability": 0.5042,
+        "handicap_positive_settlement_probability": 0.5042,
         "total": "UNDER",
         "total_probability": 0.54376,
+        "total_positive_settlement_probability": 0.54376,
         "probabilities": {
           "away_win": 0.2208247545929984,
           "draw": 0.25137664057633924,
           "home_win": 0.5277986048306623
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 2.0,
         "away_score": 1.0,
@@ -696,15 +878,19 @@
         "winner": "HOME_WIN",
         "winner_probability": 0.47670497317663707,
         "handicap": "HOME",
-        "handicap_probability": 0.45358,
+        "handicap_probability": 0.639367370528037,
+        "handicap_positive_settlement_probability": 0.45358,
         "total": "UNDER",
         "total_probability": 0.6154,
+        "total_positive_settlement_probability": 0.6154,
         "probabilities": {
           "away_win": 0.24255810028490862,
           "draw": 0.2807369265384543,
           "home_win": 0.47670497317663707
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 2.0,
         "away_score": 2.0,
@@ -743,14 +929,18 @@
         "winner_probability": 0.37966009710861237,
         "handicap": "AWAY",
         "handicap_probability": 0.62842,
+        "handicap_positive_settlement_probability": 0.62842,
         "total": "UNDER",
         "total_probability": 0.61234,
+        "total_positive_settlement_probability": 0.61234,
         "probabilities": {
           "away_win": 0.33139526504463196,
           "draw": 0.28894463784675567,
           "home_win": 0.37966009710861237
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 1.0,
         "away_score": 0.0,
@@ -789,14 +979,18 @@
         "winner_probability": 0.3972995433696769,
         "handicap": "AWAY",
         "handicap_probability": 0.6126199999999999,
+        "handicap_positive_settlement_probability": 0.6126199999999999,
         "total": "UNDER",
         "total_probability": 0.50368,
+        "total_positive_settlement_probability": 0.50368,
         "probabilities": {
           "away_win": 0.34605760218737414,
           "draw": 0.25664285444294904,
           "home_win": 0.3972995433696769
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 1.0,
         "away_score": 2.0,
@@ -835,14 +1029,18 @@
         "winner_probability": 0.531878833861776,
         "handicap": "HOME",
         "handicap_probability": 0.50334,
+        "handicap_positive_settlement_probability": 0.50334,
         "total": "UNDER",
-        "total_probability": 0.47312,
+        "total_probability": 0.6060357636931905,
+        "total_positive_settlement_probability": 0.47312,
         "probabilities": {
           "away_win": 0.23469170793840463,
           "draw": 0.2334294581998194,
           "home_win": 0.531878833861776
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 2.0,
         "away_score": 1.0,
@@ -881,14 +1079,18 @@
         "winner_probability": 0.35872637278063996,
         "handicap": "HOME",
         "handicap_probability": 0.64756,
+        "handicap_positive_settlement_probability": 0.64756,
         "total": "UNDER",
         "total_probability": 0.62768,
+        "total_positive_settlement_probability": 0.62768,
         "probabilities": {
           "away_win": 0.35872637278063996,
           "draw": 0.29406359134603327,
           "home_win": 0.3472100358733268
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 0.0,
         "away_score": 2.0,
@@ -927,14 +1129,18 @@
         "winner_probability": 0.4984011952244073,
         "handicap": "AWAY",
         "handicap_probability": 0.77212,
+        "handicap_positive_settlement_probability": 0.77212,
         "total": "UNDER",
         "total_probability": 0.8022,
+        "total_positive_settlement_probability": 0.8022,
         "probabilities": {
           "away_win": 0.23045178775624528,
           "draw": 0.27114701701934746,
           "home_win": 0.4984011952244073
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 3.0,
         "away_score": 2.0,
@@ -972,15 +1178,19 @@
         "winner": "AWAY_WIN",
         "winner_probability": 0.35282,
         "handicap": "HOME",
-        "handicap_probability": 0.8549,
+        "handicap_probability": 0.9502689964874839,
+        "handicap_positive_settlement_probability": 0.8549,
         "total": "UNDER",
         "total_probability": 0.8103,
+        "total_positive_settlement_probability": 0.8103,
         "probabilities": {
           "away_win": 0.35282,
           "draw": 0.2953,
           "home_win": 0.35188
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
         "home_score": 0.0,
         "away_score": 3.0,
