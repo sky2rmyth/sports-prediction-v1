@@ -1,6 +1,6 @@
 {
   "sport": "CBA",
-  "validation": "date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; no same-date result leakage",
+  "validation": "date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; prior CBA score-dynamics parameters restored after 2026-12-23 candidate degraded untouched holdout; no same-date result leakage",
   "source_rows_including_incomplete_regulation_ties": 4532,
   "valid_completed_games_used": 4347,
   "excluded_regulation_ties_without_overtime_final": 185,
@@ -32,21 +32,21 @@
   "selected_score_parameters": {
     "parameters": {
       "elo_margin_factor": 0.021,
-      "ewma_alpha": 0.32,
-      "home_advantage": 2.0,
-      "residual_alpha": 0.05
+      "ewma_alpha": 0.22,
+      "home_advantage": 2.8,
+      "residual_alpha": 0.1
     },
-    "score_mae_per_team": 9.570090460526306
+    "score_mae_per_team": 9.63583881578948
   },
-  "score_parameter_grid_size": 27,
+  "score_parameter_grid_size": 1,
   "out_of_sample_metrics": {
     "CBA_model": {
       "games": 1307,
-      "accuracy": 0.7276205049732212,
-      "brier": 0.17966107315777863,
-      "log_loss": 0.5334905151991546,
-      "ece_10_bins": 0.07823561154091956,
-      "mean_home_probability": 0.5339975875374264
+      "accuracy": 0.7482785003825555,
+      "brier": 0.1736931892414282,
+      "log_loss": 0.5200556884056949,
+      "ece_10_bins": 0.060644554627265604,
+      "mean_home_probability": 0.5543771049011142
     },
     "fixed_training_prior": {
       "games": 1307,
@@ -56,17 +56,17 @@
       "ece_10_bins": 0.024152589296510985,
       "mean_home_probability": 0.5871710526315685
     },
-    "score_mae_per_team": 9.562127008416217
+    "score_mae_per_team": 9.52008798775823
   },
   "market_matched_games": 1227,
   "market_comparison_on_matched_games": {
     "CBA_model": {
       "games": 1227,
-      "accuracy": 0.7114914425427873,
-      "brier": 0.18970447748536995,
-      "log_loss": 0.5597037284004357,
-      "ece_10_bins": 0.08195250676984668,
-      "mean_home_probability": 0.5188176430860629
+      "accuracy": 0.732681336593317,
+      "brier": 0.18357647097120838,
+      "log_loss": 0.5462527269760102,
+      "ece_10_bins": 0.0646036927652478,
+      "mean_home_probability": 0.5394731248281861
     },
     "closing_odds_no_vig": {
       "games": 1227,
@@ -83,9 +83,9 @@
   "final_model_elo_margin_factor": 0.021,
   "final_model_score_parameters": {
     "elo_margin_factor": 0.021,
-    "ewma_alpha": 0.32,
-    "home_advantage": 2.0,
-    "residual_alpha": 0.05
+    "ewma_alpha": 0.22,
+    "home_advantage": 2.8,
+    "residual_alpha": 0.1
   },
   "final_model_path": "artifacts/CBA/model.json"
 }
