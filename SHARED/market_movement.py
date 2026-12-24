@@ -55,6 +55,20 @@ def build_market_movement_diagnostics(
     recommendations = recommendations if isinstance(recommendations, dict) else {}
     opening = markets.get("opening") if isinstance(markets.get("opening"), dict) else {}
     current = markets.get("current") if isinstance(markets.get("current"), dict) else {}
+    # Some archived CBA captures store opening/current consensus fields flat
+    # at the page root instead of nesting them under opening/current.
+    if sport == "CBA" and not opening and not current:
+        opening, current = {}, {}
+        for old_key, new_key, target in (
+            ("opening_spread_consensus_home", "current_spread_consensus_home", "home_spread"),
+            ("opening_consensus_home_spread", "current_consensus_home_spread", "home_spread"),
+            ("opening_total_consensus", "current_total_consensus", "total"),
+            ("opening_total_median", "current_total_median", "total"),
+        ):
+            if old_key in markets:
+                opening[target] = markets[old_key]
+            if new_key in markets:
+                current[target] = markets[new_key]
 
     if sport in ("NBA", "CBA"):
         spread_key, recommendation_key = "home_spread", "handicap"
