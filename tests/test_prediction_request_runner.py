@@ -43,6 +43,8 @@ def test_request_runner_executes_cba_model_and_writes_complete_archive(tmp_path)
     assert record["page_extraction"]["extraction_status"] == "VERIFIED_PAGE_INPUT"
     assert record["markets"]["page"]["opening"]["home_spread"] == 7.5
     assert record["model"]["trained_games"] >= 4347
+    assert record["market_movement_diagnostics"]["status"] == "NO_DIRECTIONAL_CONFLICT"
+    assert record["market_movement_diagnostics"]["probabilities_adjusted"] is False
 
     report_path = tmp_path / result["output_file"]
     report = json.loads(report_path.read_text(encoding="utf-8"))
