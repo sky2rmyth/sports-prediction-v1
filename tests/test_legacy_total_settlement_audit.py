@@ -39,3 +39,5 @@ def test_duplicate_bookmaker_rows_collapse_to_unique_line_probability_group():
     assert sport["fixtures"][0]["source_prediction_rows"] == 2
     assert sport["fixtures"][0]["unique_forecasts"][0]["source_prediction_rows"] == 2
     assert sport["fixtures"][0]["unique_forecasts"][0]["outcome"] == "FULL_WIN"
+    assert sport["fixtures"][0]["fixture_level_primary_forecast"]["selection"] == "UNDER"
+    assert sport["fixtures"][0]["fixture_level_primary_forecast"]["outcome"] == "FULL_WIN"
