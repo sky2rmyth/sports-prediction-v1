@@ -199,8 +199,31 @@ def build_one(record: dict, result: dict) -> dict:
         t_pred = decision.get("total_goals")
         t_result = total_bucket(total, float(t_line), t_pred) if t_line is not None and t_pred in ("OVER", "UNDER") else None
         winner_prob = decision.get("1X2_probability")
-        handicap_prob = decision.get("asian_handicap_positive_settlement_probability")
-        total_prob = decision.get("total_positive_settlement_probability")
+        # The archived "positive settlement probability" is unconditional and
+        # includes push mass. Binary Brier/log-loss targets below exclude pushes,
+        # so diagnostics/calibration must use the conditional probability among
+        # decisive (win-or-loss) outcomes. Preserve the unconditional mass too.
+        ah_dist = record.get("markets", {}).get("model", {}).get("asian_handicap_home", {})
+        ah_home_positive = float(ah_dist.get("full_win", 0.0)) + float(ah_dist.get("half_win", 0.0))
+        ah_home_negative = float(ah_dist.get("full_loss", 0.0)) + float(ah_dist.get("half_loss", 0.0))
+        if ah_pred == "HOME":
+            ah_positive, ah_negative = ah_home_positive, ah_home_negative
+        else:
+            ah_positive, ah_negative = ah_home_negative, ah_home_positive
+        ah_decisive = ah_positive + ah_negative
+        handicap_positive_raw = decision.get("asian_handicap_positive_settlement_probability")
+        handicap_prob = ah_positive / ah_decisive if ah_decisive > 0 else handicap_positive_raw
+
+        total_dist = record.get("markets", {}).get("model", {}).get("total", {})
+        over_positive = float(total_dist.get("full_win", 0.0)) + float(total_dist.get("half_win", 0.0))
+        over_negative = float(total_dist.get("full_loss", 0.0)) + float(total_dist.get("half_loss", 0.0))
+        if t_pred == "OVER":
+            total_positive, total_negative = over_positive, over_negative
+        else:
+            total_positive, total_negative = over_negative, over_positive
+        total_decisive = total_positive + total_negative
+        total_positive_raw = decision.get("total_positive_settlement_probability")
+        total_prob = total_positive / total_decisive if total_decisive > 0 else total_positive_raw
         handicap_pred = ah_pred
     else:
         winner_pred = decision.get("winner")
@@ -318,7 +341,9 @@ def build_one(record: dict, result: dict) -> dict:
         "prediction": {
             "winner": winner_pred, "winner_probability": winner_prob,
             "handicap": handicap_pred, "handicap_probability": handicap_prob,
+            "handicap_positive_settlement_probability": (handicap_positive_raw if sport == "FOOTBALL" else handicap_prob),
             "total": t_pred, "total_probability": total_prob,
+            "total_positive_settlement_probability": (total_positive_raw if sport == "FOOTBALL" else total_prob),
             "probabilities": model_probabilities,
             "score_projection": score_projection
         },
