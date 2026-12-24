@@ -1,1 +1,1 @@
-legacy-sqlite-fixture-diagnostics-v1
+legacy-sqlite-fixture-diagnostics-v2
