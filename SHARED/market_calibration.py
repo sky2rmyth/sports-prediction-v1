@@ -288,7 +288,8 @@ def _adjust_settlement_buckets(market: dict, selected_side: str,
 def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTIFACT) -> dict:
     sport = str(result.get("sport", "")).upper()
     calibration = load_calibration(calibration_path)
-    research = load_calibration(RESEARCH_ARTIFACT) if RESEARCH_ARTIFACT.is_file() else {}
+    research = (load_calibration(RESEARCH_ARTIFACT)
+                if calibration_path == DEFAULT_ARTIFACT and RESEARCH_ARTIFACT.is_file() else {})
     markets = result.get("markets", {})
     result["baseline_probabilities"] = copy.deepcopy(result.get("probabilities", {}))
     result["baseline_markets"] = copy.deepcopy(markets)
