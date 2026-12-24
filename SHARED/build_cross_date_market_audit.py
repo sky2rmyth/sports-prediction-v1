@@ -179,7 +179,7 @@ def build_audit(samples: list[dict], provenance: dict) -> dict:
                     eligible_rows += 1
                     _add(verified, row["canonical_id"], outcome, probability)
             output["by_sport"][sport][market] = {
-                "settled_forecasts": sum(x["settled_samples"] for x in groups.values()),
+                "settled_forecasts": sum(x["wins"] + x["losses"] + x["pushes"] for x in groups.values()),
                 "movement_groups": {name: _finish(value) for name, value in groups.items()},
                 "confidence_bands": {name: _finish(value) for name, value in confidence.items()},
                 "pregame_verified_settled_forecasts": eligible_rows,
