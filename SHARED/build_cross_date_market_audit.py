@@ -155,6 +155,9 @@ def build_audit(samples: list[dict], provenance: dict) -> dict:
                       ("ALIGNED", "CONFLICT", "NEUTRAL", "NOT_COMPARABLE")}
             confidence = {name: _new_bucket() for _, _, name in CONFIDENCE_BINS}
             verified = _new_bucket()
+            verified_groups = {name: _new_bucket() for name in
+                               ("ALIGNED", "CONFLICT", "NEUTRAL", "NOT_COMPARABLE")}
+            verified_confidence = {name: _new_bucket() for _, _, name in CONFIDENCE_BINS}
             eligible_rows = 0
             for row in sport_rows:
                 outcome = row.get("settlement", {}).get(result_key)
@@ -178,12 +181,24 @@ def build_audit(samples: list[dict], provenance: dict) -> dict:
                 if row.get("pregame_verified") is True:
                     eligible_rows += 1
                     _add(verified, row["canonical_id"], outcome, probability)
+                    _add(verified_groups[group], row["canonical_id"], outcome, probability)
+                    if probability is not None:
+                        for low, high, label in CONFIDENCE_BINS:
+                            if low <= probability < high:
+                                _add(verified_confidence[label], row["canonical_id"], outcome, probability)
+                                break
             output["by_sport"][sport][market] = {
                 "settled_forecasts": sum(x["wins"] + x["losses"] + x["pushes"] for x in groups.values()),
                 "movement_groups": {name: _finish(value) for name, value in groups.items()},
                 "confidence_bands": {name: _finish(value) for name, value in confidence.items()},
                 "pregame_verified_settled_forecasts": eligible_rows,
                 "pregame_verified_scores": _finish(verified),
+                "pregame_verified_movement_groups": {
+                    name: _finish(value) for name, value in verified_groups.items()
+                },
+                "pregame_verified_confidence_bands": {
+                    name: _finish(value) for name, value in verified_confidence.items()
+                },
             }
     return output
 
