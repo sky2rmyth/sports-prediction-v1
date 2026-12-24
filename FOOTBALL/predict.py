@@ -20,6 +20,14 @@ def load_model(path: Path) -> FootballPregameModel:
     return model
 
 
+def _conditional_directional_probabilities(positive: float, negative: float) -> tuple[float | None, float | None]:
+    """Return decisive win probabilities, excluding pushes from the denominator."""
+    decisive_mass = float(positive) + float(negative)
+    if decisive_mass <= 0.0:
+        return None, None
+    return float(positive) / decisive_mass, float(negative) / decisive_mass
+
+
 def add_recommendations(result: dict) -> dict:
     result = apply_market_calibration(result)
     probs = result["probabilities"]
@@ -30,16 +38,32 @@ def add_recommendations(result: dict) -> dict:
     markets = result.get("markets", {})
     if "asian_handicap_home" in markets:
         ah = markets["asian_handicap_home"]
-        home_positive = ah["full_win"] + ah["half_win"]
-        away_positive = ah["full_loss"] + ah["half_loss"]
-        recommendations["asian_handicap"] = "HOME" if home_positive >= away_positive else "AWAY"
+        home_positive = float(ah.get("full_win", 0.0)) + float(ah.get("half_win", 0.0))
+        away_positive = float(ah.get("full_loss", 0.0)) + float(ah.get("half_loss", 0.0))
+        home_p, away_p = _conditional_directional_probabilities(home_positive, away_positive)
+        recommendations["asian_handicap"] = (
+            "HOME" if home_positive > away_positive else
+            "AWAY" if away_positive > home_positive else
+            "UNAVAILABLE" if home_p is None else "HOME"
+        )
+        recommendations["asian_handicap_home_conditional_win_probability"] = home_p
+        recommendations["asian_handicap_away_conditional_win_probability"] = away_p
         recommendations["asian_handicap_positive_settlement_probability"] = max(home_positive, away_positive)
+        recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
     if "total" in markets:
         total = markets["total"]
-        over_positive = total["full_win"] + total["half_win"]
-        under_positive = total["full_loss"] + total["half_loss"]
-        recommendations["total_goals"] = "OVER" if over_positive >= under_positive else "UNDER"
+        over_positive = float(total.get("full_win", 0.0)) + float(total.get("half_win", 0.0))
+        under_positive = float(total.get("full_loss", 0.0)) + float(total.get("half_loss", 0.0))
+        over_p, under_p = _conditional_directional_probabilities(over_positive, under_positive)
+        recommendations["total_goals"] = (
+            "OVER" if over_positive > under_positive else
+            "UNDER" if under_positive > over_positive else
+            "UNAVAILABLE" if over_p is None else "OVER"
+        )
+        recommendations["total_over_conditional_win_probability"] = over_p
+        recommendations["total_under_conditional_win_probability"] = under_p
         recommendations["total_positive_settlement_probability"] = max(over_positive, under_positive)
+        recommendations["total_push_probability"] = float(total.get("push", 0.0))
     result["recommendations"] = recommendations
     return result
 
