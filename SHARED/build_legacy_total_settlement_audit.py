@@ -173,7 +173,7 @@ def build_audit(diagnostics: dict) -> dict:
                 "away_team": fixture.get("away_team"),
                 "final_score": f'{result["home_score"]}-{result["away_score"]}',
                 "actual_total": actual_total,
-                "source_verified": result.get("result_verification") == "VERIFIED",
+                "source_verified": str(result.get("result_verification") or "").startswith("VERIFIED"),
                 "source_urls": result.get("source_urls", []),
                 "source_prediction_rows": len(rows),
                 "unique_line_probability_groups": len(groups),
