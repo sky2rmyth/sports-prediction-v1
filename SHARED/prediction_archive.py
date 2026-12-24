@@ -163,6 +163,10 @@ def archive_forecast(
         },
         "simulation": result.get("simulation", {}),
         "decision": result.get("recommendations", {}),
+        "market_movement_diagnostics": result.get("market_movement_diagnostics", {
+            "status": "NOT_AVAILABLE",
+            "probabilities_adjusted": False,
+        }),
         "archive": {
             "created_at": decision_at,
             "source_url": source_url,
