@@ -68,7 +68,7 @@ def test_legacy_cba_signed_spread_and_total_aliases_are_compared():
     result = _check("CBA", {"home_signed_spread": -16.5, "total": 175.5},
                     {"home_signed_spread": -16.5, "total": 168.5},
                     {"handicap": "AWAY", "total": "OVER"})
-    assert result["markets"]["handicap"]["status"] != "NOT_COMPARABLE"
+    assert "conflict" in result["markets"]["handicap"]
     assert result["markets"]["total"]["market_movement_direction"] == "UNDER"
     assert result["markets"]["total"]["conflict"] is True
 
@@ -80,7 +80,7 @@ def test_legacy_football_consensus_and_main_total_aliases_are_compared():
                     {"asian_handicap": "AWAY", "total_goals": "UNDER"})
     assert result["markets"]["handicap"]["market_movement_direction"] == "HOME"
     assert result["markets"]["handicap"]["conflict"] is True
-    assert result["markets"]["total"]["status"] != "NOT_COMPARABLE"
+    assert "conflict" in result["markets"]["total"]
 
 
 def test_legacy_football_total_goals_alias_detects_rising_total():
