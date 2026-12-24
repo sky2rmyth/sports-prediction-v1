@@ -54,3 +54,19 @@ def test_cross_date_audit_reports_pregame_verified_subset_separately():
     assert handicap["settled_forecasts"] == 2
     assert handicap["pregame_verified_settled_forecasts"] == 1
     assert handicap["pregame_verified_scores"]["observed_win_rate"] == 1.0
+
+
+def test_pregame_verified_movement_groups_exclude_unverified_records():
+    rows = [
+        _row("FOOTBALL-1", "FOOTBALL", 0.85, "full_loss", 0.7, "full_win",
+             {"market_movement_direction": "HOME", "conflict": True}, True),
+        _row("FOOTBALL-2", "FOOTBALL", 0.55, "full_win", 0.6, "full_loss",
+             {"market_movement_direction": "AWAY", "conflict": False}, False),
+    ]
+    result = build_audit(rows, {})
+    market = result["by_sport"]["FOOTBALL"]["handicap"]
+    assert market["movement_groups"]["CONFLICT"]["settled_samples"] == 1
+    assert market["movement_groups"]["ALIGNED"]["settled_samples"] == 1
+    assert market["pregame_verified_movement_groups"]["CONFLICT"]["settled_samples"] == 1
+    assert market["pregame_verified_movement_groups"]["ALIGNED"]["settled_samples"] == 0
+    assert market["pregame_verified_confidence_bands"]["80-90%"]["settled_samples"] == 1
