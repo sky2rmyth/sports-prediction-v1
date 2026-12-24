@@ -8,6 +8,8 @@ import argparse, json, math
 from datetime import datetime
 from pathlib import Path
 
+from SHARED.market_movement import build_market_movement_diagnostics
+
 SPORTS = ("NBA", "CBA", "FOOTBALL")
 
 
@@ -339,6 +341,14 @@ def build_one(record: dict, result: dict) -> dict:
         key: bool(production_eligible and pregame_verified and market_flags.get(key) is True)
         for key in ("winner", "football_1x2", "handicap", "total")
     }
+    movement_recommendations = (
+        {"asian_handicap": handicap_pred, "total_goals": t_pred}
+        if sport == "FOOTBALL"
+        else {"handicap": handicap_pred, "total": t_pred}
+    )
+    movement_diagnostics = build_market_movement_diagnostics(
+        sport, record.get("markets", {}).get("page", {}), movement_recommendations
+    )
     return {
         "canonical_id": record["canonical_id"], "sport": sport,
         "decision_at": decision_at,
@@ -346,6 +356,7 @@ def build_one(record: dict, result: dict) -> dict:
         "pregame_verified": pregame_verified,
         "production_calibration_eligible": production_eligible,
         "market_calibration_eligibility": calibration_eligibility,
+        "market_movement_diagnostics": movement_diagnostics,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
         "prediction": {
@@ -417,6 +428,48 @@ def confidence_diagnostics(samples: list[dict], probability_key: str, outcome_ke
     }
 
 
+def market_movement_outcome_summary(samples: list[dict]) -> dict:
+    """Count settled outcomes by market-movement alignment; diagnostic only."""
+    summary = {}
+    for sport in SPORTS:
+        summary[sport] = {}
+        subset = [row for row in samples if row.get("sport") == sport]
+        for market, outcome_key in (("handicap", "handicap_result"), ("total", "total_result")):
+            groups = {
+                key: {"samples": 0, "full_wins": 0, "half_wins": 0, "pushes": 0,
+                      "half_losses": 0, "full_losses": 0}
+                for key in ("ALIGNED", "CONFLICT", "NEUTRAL", "NOT_COMPARABLE")
+            }
+            for row in subset:
+                diagnostic = row.get("market_movement_diagnostics", {}).get("markets", {}).get(market, {})
+                outcome = row.get("settlement", {}).get(outcome_key)
+                if outcome not in ("full_win", "half_win", "push", "half_loss", "full_loss"):
+                    continue
+                if diagnostic.get("status") == "NOT_COMPARABLE" or "conflict" not in diagnostic:
+                    group = "NOT_COMPARABLE"
+                elif diagnostic.get("market_movement_direction") == "NO_MATERIAL_MOVE":
+                    group = "NEUTRAL"
+                elif diagnostic.get("conflict"):
+                    group = "CONFLICT"
+                else:
+                    group = "ALIGNED"
+                groups[group]["samples"] += 1
+                field = {
+                    "full_win": "full_wins", "half_win": "half_wins", "push": "pushes",
+                    "half_loss": "half_losses", "full_loss": "full_losses"
+                }[outcome]
+                groups[group][field] += 1
+            for values in groups.values():
+                win_units = values["full_wins"] + 0.5 * values["half_wins"]
+                loss_units = values["full_losses"] + 0.5 * values["half_losses"]
+                values["decisive_win_rate"] = (
+                    round(win_units / (win_units + loss_units), 4)
+                    if win_units + loss_units else None
+                )
+            summary[sport][market] = groups
+    return summary
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--archive-root", default="historical_archive/predictions")
@@ -471,6 +524,7 @@ def main():
     report = {
         "review_date": ledger["review_date"], "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
         "sample_count": len(rows), "by_sport": counts, "samples": rows,
+        "market_movement_outcomes": market_movement_outcome_summary(rows),
         "limitations": [
             "This one-day review set is too small for standalone core-model refitting.",
             "Market settlements are derived from each archived signed line and standard quarter-line rules.",
