@@ -13,6 +13,7 @@ DATABASES = {
     "FOOTBALL": ROOT / "historical_archive/LEGACY_MIGRATION/payloads/football-quant-system-v10/data/prediction-archive.sqlite3",
 }
 OUTPUT = ROOT / "reports/legacy-join/sqlite_fixture_diagnostics.json"
+SOURCE_RESULTS = ROOT / "reports/legacy-join/source_verified_results.json"
 
 
 def _display_path(path: Path) -> str:
@@ -98,6 +99,12 @@ def inspect_database(sport: str, path: Path) -> dict:
             f'SELECT COUNT(*) FROM "{result_table}"'
         ).fetchone()[0] if result_table else None
 
+        verified_results = {}
+        if SOURCE_RESULTS.is_file():
+            source_payload = _safe_json(SOURCE_RESULTS.read_text(encoding="utf-8"))
+            for result in source_payload.get("results", []):
+                verified_results[(str(result.get("sport")), str(result.get("event_id")))] = result
+
         fixtures = []
         for snapshot_id, snapshot in snapshots.items():
             pred_rows = predictions.get(snapshot_id, [])
@@ -129,9 +136,25 @@ def inspect_database(sport: str, path: Path) -> dict:
                     "code_commits": sorted({r["code_commit"] for r in p_rows if r["code_commit"]}),
                     "predicted_at_min": min((r["predicted_at"] for r in p_rows if r["predicted_at"]), default=None),
                     "predicted_at_max": max((r["predicted_at"] for r in p_rows if r["predicted_at"]), default=None),
+                    "prediction_details": [{
+                        key: r.get(key) for key in (
+                            "prediction_id", "selection", "line", "odds", "model_probability",
+                            "market_probability", "edge", "expected_value", "decision",
+                            "decision_reason", "simulation_runs", "random_seed", "predicted_at",
+                            "model_version", "code_commit", "direction_verified",
+                            "recommendation_status",
+                        )
+                    } for r in p_rows],
                 }
+            verified_result = verified_results.get((sport, str(snapshot.get("event_id"))))
+            if verified_result and (
+                verified_result.get("home_team") != snapshot.get("home_team")
+                or verified_result.get("away_team") != snapshot.get("away_team")
+            ):
+                verified_result = None
             fixtures.append({
                 **snapshot,
+                "source_verified_result": verified_result,
                 "prediction_rows": len(pred_rows),
                 "market_observation_rows": len(obs_rows),
                 "markets": by_market,
