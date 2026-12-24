@@ -233,7 +233,7 @@ def _historical_market_evidence(record: dict, sport: str, decision: dict,
             valid_vector = valid_vector and abs(sum(float(value) for value in vector) - 1.0) <= 1e-6
         except (TypeError, ValueError):
             valid_vector = False
-        flags["football_1x2"] = valid_vector and winner_pred in ("HOME", "AWAY", "DRAW")
+        flags["football_1x2"] = valid_vector and winner_pred in ("HOME", "AWAY", "DRAW", "HOME_WIN", "AWAY_WIN")
         ah = model_markets.get("asian_handicap_home", {}) or {}
         total = model_markets.get("total", {}) or {}
         bucket_keys = ("full_win", "half_win", "push", "half_loss", "full_loss")
