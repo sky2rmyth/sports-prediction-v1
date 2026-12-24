@@ -27,6 +27,8 @@ jobs:
         run: python -m SHARED.build_cross_date_market_audit
       - name: Build fixture-level legacy SQLite diagnostics (read-only)
         run: python -m SHARED.build_legacy_sqlite_fixture_diagnostics
+      - name: Settle source-verified legacy totals (diagnostic only)
+        run: python -m SHARED.build_legacy_total_settlement_audit
       - name: Crosswalk legacy fixtures to normalized historical scores (read-only)
         run: python -m SHARED.build_normalized_result_crosswalk
       - name: Persist reports and isolated research fit
@@ -37,6 +39,7 @@ jobs:
           git add reports/review_samples_*.json reports/review_rebuild_manifest.json
           git add reports/cross_date_market_audit.json
           git add reports/legacy-join/sqlite_fixture_diagnostics.json
+          git add reports/legacy-join/total_settlement_audit.json
           git add reports/legacy-join/normalized_result_crosswalk.json
           git add artifacts/research_market_calibration_2026-12-24.json
           git commit -m "Rebuild verified review reports with corrected push probabilities"
@@ -50,6 +53,7 @@ jobs:
             reports/review_rebuild_manifest.json
             reports/cross_date_market_audit.json
             reports/legacy-join/sqlite_fixture_diagnostics.json
+            reports/legacy-join/total_settlement_audit.json
             reports/legacy-join/normalized_result_crosswalk.json
             artifacts/research_market_calibration_2026-12-24.json
           if-no-files-found: error
