@@ -62,3 +62,30 @@ def test_missing_opening_lines_are_not_fabricated():
     assert result["status"] == "NO_COMPARABLE_OPENING_LINES"
     assert result["markets"]["handicap"]["status"] == "NOT_COMPARABLE"
     assert result["markets"]["total"]["status"] == "NOT_COMPARABLE"
+
+
+def test_legacy_cba_signed_spread_and_total_aliases_are_compared():
+    result = _check("CBA", {"home_signed_spread": -16.5, "total": 175.5},
+                    {"home_signed_spread": -16.5, "total": 168.5},
+                    {"handicap": "AWAY", "total": "OVER"})
+    assert result["markets"]["handicap"]["status"] != "NOT_COMPARABLE"
+    assert result["markets"]["total"]["market_movement_direction"] == "UNDER"
+    assert result["markets"]["total"]["conflict"] is True
+
+
+def test_legacy_football_consensus_and_main_total_aliases_are_compared():
+    result = _check("FOOTBALL",
+                    {"actual_asian_handicap_home_consensus": -1.25, "main_total": 3},
+                    {"actual_asian_handicap_home_consensus": -1.75, "main_total": 3},
+                    {"asian_handicap": "AWAY", "total_goals": "UNDER"})
+    assert result["markets"]["handicap"]["market_movement_direction"] == "HOME"
+    assert result["markets"]["handicap"]["conflict"] is True
+    assert result["markets"]["total"]["status"] != "NOT_COMPARABLE"
+
+
+def test_legacy_football_total_goals_alias_detects_rising_total():
+    result = _check("FOOTBALL", {"asian_handicap_home": -1.25, "total_goals": 3},
+                    {"asian_handicap_home": -1.5, "total_goals": 3.25},
+                    {"asian_handicap": "AWAY", "total_goals": "UNDER"})
+    assert result["markets"]["total"]["market_movement_direction"] == "OVER"
+    assert result["markets"]["total"]["conflict"] is True
