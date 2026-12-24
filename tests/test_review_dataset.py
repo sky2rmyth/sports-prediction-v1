@@ -241,3 +241,38 @@ def test_confidence_diagnostics_exposes_high_confidence_misses():
     assert result["samples"] == 2
     assert result["high_confidence_misses_ge_75"] == 1
     assert result["observed_positive_rate"] == 0.5
+
+
+
+def test_football_push_mass_is_removed_from_binary_win_probability():
+    record = {
+        "canonical_id": "FOOTBALL-9001", "sport": "FOOTBALL",
+        "identity": {"home_team": "Home", "away_team": "Away"},
+        "decision": {
+            "1X2": "AWAY_WIN", "1X2_probability": 0.35,
+            "asian_handicap": "HOME",
+            "asian_handicap_positive_settlement_probability": 0.8549,
+            "total_goals": "UNDER",
+            "total_positive_settlement_probability": 0.8103,
+        },
+        "markets": {"model": {
+            "asian_handicap_home": {
+                "home_line": 2.0, "full_win": 0.8549, "half_win": 0.0,
+                "push": 0.10036, "half_loss": 0.0, "full_loss": 0.04474,
+            },
+            "total": {
+                "line": 3.5, "full_win": 0.1897, "half_win": 0.0,
+                "push": 0.0, "half_loss": 0.0, "full_loss": 0.8103,
+            },
+        }},
+    }
+    sample = build_one(record, {"home_score": 0, "away_score": 3})
+
+    # 85.49% is unconditional settlement mass; among decisive outcomes,
+    # the conditional win probability is 85.49 / (85.49 + 4.474).
+    assert abs(sample["prediction"]["handicap_probability"] - 0.8549 / (0.8549 + 0.04474)) < 1e-9
+    assert sample["prediction"]["handicap_positive_settlement_probability"] == 0.8549
+    assert sample["prediction"]["total_probability"] == 0.8103
+    assert sample["prediction"]["total_positive_settlement_probability"] == 0.8103
+    assert sample["settlement"]["handicap_result"] == "full_loss"
+    assert sample["settlement"]["total_result"] == "full_win"
