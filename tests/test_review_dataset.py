@@ -276,3 +276,33 @@ def test_football_push_mass_is_removed_from_binary_win_probability():
     assert sample["prediction"]["total_positive_settlement_probability"] == 0.8103
     assert sample["settlement"]["handicap_result"] == "full_loss"
     assert sample["settlement"]["total_result"] == "full_win"
+
+
+
+def test_legacy_cba_nested_market_probabilities_follow_selected_sides():
+    record = {
+        "canonical_id": "CBA-9002", "sport": "CBA",
+        "identity": {"home_team": "Home", "away_team": "Away"},
+        "decision": {
+            "winner": "HOME",
+            "handicap": "AWAY",
+            "spread": {
+                "home_cover_probability": 0.30,
+                "away_cover_probability": 0.70,
+            },
+            "total": {
+                "recommendation": "UNDER",
+                "over_probability": 0.20,
+                "under_probability": 0.80,
+            },
+        },
+        "markets": {"model": {
+            "home_handicap": {"home_line": -5.5},
+            "total": {"line": 220.5},
+        }},
+    }
+    sample = build_one(record, {"home_score": 100, "away_score": 90})
+    assert sample["prediction"]["handicap"] == "AWAY"
+    assert sample["prediction"]["handicap_probability"] == 0.70
+    assert sample["prediction"]["total"] == "UNDER"
+    assert sample["prediction"]["total_probability"] == 0.80
