@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -57,6 +58,95 @@ def sync_id_sequence(root: str | Path, sport: str, canonical_id: str | None = No
         os.fsync(stream.fileno())
     os.replace(temporary, sequence_path)
     return sequence
+
+
+def _aware_before(value: str | None, cutoff: datetime) -> bool:
+    if not value:
+        return False
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed < cutoff
+
+
+def _valid_probability(value: Any) -> bool:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(number) and 0.0 <= number <= 1.0
+
+
+def _production_eligibility(sport: str, result: dict, source_url: str | None,
+                            kickoff: str | None, source_captured_at: str | None,
+                            decision_at: str) -> tuple[bool, dict[str, bool]]:
+    """Gate calibration samples on immutable pregame evidence and market-specific outputs."""
+    flags = {"winner": False, "football_1x2": False, "handicap": False, "total": False}
+    page = result.get("page_markets", {})
+    snapshot = result.get("page_snapshot")
+    if not (source_url and isinstance(snapshot, str) and snapshot.strip()
+            and page.get("opening") and page.get("current") and page.get("odds")
+            and kickoff and source_captured_at):
+        return False, flags
+    try:
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+    except ValueError:
+        return False, flags
+    if kickoff_dt.tzinfo is None:
+        return False, flags
+    if not (_aware_before(source_captured_at, kickoff_dt)
+            and _aware_before(decision_at, kickoff_dt)):
+        return False, flags
+
+    probabilities = result.get("probabilities", {})
+    rec = result.get("recommendations", {})
+    markets = result.get("markets", {})
+    if sport in ("NBA", "CBA"):
+        flags["winner"] = (
+            rec.get("winner") in ("HOME", "AWAY")
+            and _valid_probability(probabilities.get("home_win"))
+            and _valid_probability(probabilities.get("away_win"))
+            and abs(float(probabilities["home_win"]) + float(probabilities["away_win"]) - 1.0) <= 1e-6
+        )
+        handicap = markets.get("home_handicap", {})
+        flags["handicap"] = (
+            rec.get("handicap") in ("HOME", "AWAY")
+            and _valid_probability(handicap.get("home_cover"))
+            and _valid_probability(handicap.get("away_cover"))
+            and _valid_probability(rec.get("handicap_probability"))
+        )
+        total = markets.get("total", {})
+        flags["total"] = (
+            rec.get("total") in ("OVER", "UNDER")
+            and _valid_probability(total.get("over"))
+            and _valid_probability(total.get("under"))
+            and _valid_probability(rec.get("total_probability"))
+        )
+    elif sport == "FOOTBALL":
+        vector = [probabilities.get(key) for key in ("home_win", "draw", "away_win")]
+        flags["football_1x2"] = (
+            rec.get("1X2") in ("HOME_WIN", "DRAW", "AWAY_WIN")
+            and all(_valid_probability(value) for value in vector)
+            and abs(sum(float(value) for value in vector) - 1.0) <= 1e-6
+        )
+        handicap = markets.get("asian_handicap_home", {})
+        flags["handicap"] = (
+            rec.get("asian_handicap") in ("HOME", "AWAY")
+            and all(_valid_probability(handicap.get(key)) for key in
+                    ("full_win", "half_win", "push", "half_loss", "full_loss"))
+            and _valid_probability(rec.get("asian_handicap_home_conditional_win_probability"))
+            and _valid_probability(rec.get("asian_handicap_away_conditional_win_probability"))
+        )
+        total = markets.get("total", {})
+        flags["total"] = (
+            rec.get("total_goals") in ("OVER", "UNDER")
+            and all(_valid_probability(total.get(key)) for key in
+                    ("full_win", "half_win", "push", "half_loss", "full_loss"))
+            and _valid_probability(rec.get("total_over_conditional_win_probability"))
+            and _valid_probability(rec.get("total_under_conditional_win_probability"))
+        )
+    return any(flags.values()), flags
 
 
 def archive_forecast(
@@ -125,6 +215,9 @@ def archive_forecast(
     if not page_snapshot:
         missing.append("immutable_page_snapshot")
 
+    production_eligible, market_eligibility = _production_eligibility(
+        sport, result, source_url, kickoff, source_captured_at, decision_at
+    )
     record = {
         "canonical_id": canonical_id,
         "sport": sport,
@@ -132,6 +225,8 @@ def archive_forecast(
         "event_id": str(event_id),
         "source_captured_at": captured,
         "decision_at": decision_at,
+        "production_calibration_eligible": production_eligible,
+        "market_calibration_eligibility": market_eligibility,
         "model_version": str(result.get("model", f"{sport.lower()}-candidate")),
         "identity": {
             "canonical_id": canonical_id,
