@@ -249,6 +249,8 @@ def archive_forecast(
             "model_name": result.get("model"),
             "trained_games": result.get("trained_games"),
             "probabilities": result.get("probabilities", {}),
+            "baseline_probabilities": result.get("baseline_probabilities", {}),
+            "baseline_markets": result.get("baseline_markets", {}),
             "uncertainty": result.get("uncertainty", {}),
         },
         "analysis": {
@@ -258,6 +260,7 @@ def archive_forecast(
         },
         "simulation": result.get("simulation", {}),
         "decision": result.get("recommendations", {}),
+        "forward_validation": result.get("market_calibration", {"status": "NOT_AVAILABLE", "forward_validation": False}),
         "market_movement_diagnostics": result.get("market_movement_diagnostics", {
             "status": "NOT_AVAILABLE",
             "probabilities_adjusted": False,
