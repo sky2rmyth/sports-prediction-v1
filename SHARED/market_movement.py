@@ -27,6 +27,14 @@ def _movement_signal(delta: float, negative: str, positive: str, threshold: floa
     return None
 
 
+def _first_number(mapping: dict, keys: tuple[str, ...]) -> float | None:
+    for key in keys:
+        value = _number(mapping.get(key))
+        if value is not None:
+            return value
+    return None
+
+
 def build_market_movement_diagnostics(
     sport: str, markets: dict | None, recommendations: dict | None
 ) -> dict:
@@ -55,8 +63,13 @@ def build_market_movement_diagnostics(
         }
 
     checks = {}
-    spread_open = _number(opening.get(spread_key))
-    spread_now = _number(current.get(spread_key))
+    spread_keys = (
+        ("home_spread", "home_signed_spread", "home_handicap_line")
+        if sport in ("NBA", "CBA")
+        else ("asian_handicap_home", "actual_asian_handicap_home_consensus", "home_signed_line")
+    )
+    spread_open = _first_number(opening, spread_keys)
+    spread_now = _first_number(current, spread_keys)
     spread_pick = recommendations.get(recommendation_key)
     if spread_open is not None and spread_now is not None and spread_pick in ("HOME", "AWAY"):
         delta = spread_now - spread_open
@@ -72,8 +85,9 @@ def build_market_movement_diagnostics(
     else:
         checks["handicap"] = {"status": "NOT_COMPARABLE"}
 
-    total_open = _number(opening.get("total"))
-    total_now = _number(current.get("total"))
+    total_keys = ("total", "total_goals", "main_total")
+    total_open = _first_number(opening, total_keys)
+    total_now = _first_number(current, total_keys)
     total_pick = recommendations.get("total" if sport in ("NBA", "CBA") else "total_goals")
     if total_open is not None and total_now is not None and total_pick in ("OVER", "UNDER"):
         delta = total_now - total_open
