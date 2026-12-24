@@ -437,7 +437,7 @@ def market_movement_outcome_summary(samples: list[dict]) -> dict:
         for market, outcome_key in (("handicap", "handicap_result"), ("total", "total_result")):
             groups = {
                 key: {"samples": 0, "full_wins": 0, "half_wins": 0, "pushes": 0,
-                      "half_losses": 0, "full_losses": 0}
+                      "half_losses": 0, "full_losses": 0, "_probability_rows": []}
                 for key in ("ALIGNED", "CONFLICT", "NEUTRAL", "NOT_COMPARABLE")
             }
             for row in subset:
@@ -459,12 +459,41 @@ def market_movement_outcome_summary(samples: list[dict]) -> dict:
                     "half_loss": "half_losses", "full_loss": "full_losses"
                 }[outcome]
                 groups[group][field] += 1
+                if outcome != "push":
+                    probability_key = "handicap_probability" if market == "handicap" else "total_probability"
+                    probability = row.get("prediction", {}).get(probability_key)
+                    try:
+                        probability = float(probability)
+                    except (TypeError, ValueError):
+                        probability = None
+                    if probability is not None and math.isfinite(probability) and 0.0 <= probability <= 1.0:
+                        target = 1.0 if outcome in ("full_win", "half_win") else 0.0
+                        groups[group]["_probability_rows"].append((probability, target))
             for values in groups.values():
                 win_units = values["full_wins"] + 0.5 * values["half_wins"]
                 loss_units = values["full_losses"] + 0.5 * values["half_losses"]
                 values["decisive_win_rate"] = (
                     round(win_units / (win_units + loss_units), 4)
                     if win_units + loss_units else None
+                )
+                probability_rows = values.pop("_probability_rows")
+                n = len(probability_rows)
+                eps = 1e-12
+                values["probability_samples"] = n
+                values["brier"] = (
+                    round(sum((p - y) ** 2 for p, y in probability_rows) / n, 6)
+                    if n else None
+                )
+                values["log_loss"] = (
+                    round(-sum(y * math.log(max(eps, p)) + (1 - y) * math.log(max(eps, 1 - p))
+                               for p, y in probability_rows) / n, 6)
+                    if n else None
+                )
+                values["mean_predicted_probability"] = (
+                    round(sum(p for p, _ in probability_rows) / n, 6) if n else None
+                )
+                values["observed_win_rate"] = (
+                    round(sum(y for _, y in probability_rows) / n, 6) if n else None
                 )
             summary[sport][market] = groups
     return summary
