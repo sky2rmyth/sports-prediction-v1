@@ -13,7 +13,7 @@ def test_football_quarter_handicap_settlement():
     assert settle_handicap(2, 0, 0.75, "HOME") == "FULL_WIN"
     assert settle_handicap(0, 3, 0.25, "HOME") == "FULL_LOSS"
     assert settle_handicap(3, 0, -2.5, "AWAY") == "FULL_LOSS"
-    assert settle_handicap(1, 0, -0.25, "HOME") == "HALF_LOSS"
+    assert settle_handicap(0, 0, -0.25, "HOME") == "HALF_LOSS"
 
 
 def test_report_keeps_duplicate_bookmaker_rows_out_of_fixture_count():
