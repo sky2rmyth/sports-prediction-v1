@@ -198,3 +198,70 @@ def test_calibration_fails_closed_without_explicit_production_and_pregame_gates(
     assert artifact["sports"]["CBA"]["handicap"]["samples"] == 0
     assert artifact["sports"]["CBA"]["total"]["samples"] == 0
     assert artifact["guardrails"]["explicit_production_eligibility_required"] is True
+
+
+def test_small_sample_research_fit_is_shrunk_and_applied_to_football_markets(tmp_path, monkeypatch):
+    import json
+    import SHARED.market_calibration as mc
+
+    production = tmp_path / "production.json"
+    research = tmp_path / "research.json"
+    production.write_text(json.dumps({
+        "schema_version": 3, "sports": {"FOOTBALL": {}},
+        "football_1x2": {"temperature": 1.0, "samples": 0},
+    }), encoding="utf-8")
+    research.write_text(json.dumps({
+        "schema_version": 1,
+        "markets": {"FOOTBALL": {
+            "handicap": {"samples": 10, "temperature": 1.10},
+            "total": {"samples": 10, "temperature": 1.05},
+        }},
+        "football_1x2": {"samples": 11, "temperature": 0.98},
+    }), encoding="utf-8")
+    monkeypatch.setattr(mc, "DEFAULT_ARTIFACT", production)
+    monkeypatch.setattr(mc, "RESEARCH_ARTIFACT", research)
+
+    result = {
+        "sport": "FOOTBALL",
+        "probabilities": {"home_win": 0.50, "draw": 0.25, "away_win": 0.25},
+        "markets": {
+            "asian_handicap_home": {
+                "full_win": 0.30, "half_win": 0.10, "push": 0.10,
+                "half_loss": 0.10, "full_loss": 0.40,
+            },
+            "total": {
+                "full_win": 0.35, "half_win": 0.05, "push": 0.10,
+                "half_loss": 0.10, "full_loss": 0.40,
+            },
+        },
+    }
+    mc.apply_market_calibration(result, production)
+
+    assert result["market_calibration"]["candidate_sources"]["handicap"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    assert result["market_calibration"]["candidate_sources"]["total"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    assert result["market_calibration"]["temperatures"]["handicap"] == 1.033333
+    assert result["market_calibration"]["temperatures"]["total"] == 1.016667
+    assert result["market_calibration"]["candidate_fit_samples"]["handicap"] == 10
+    assert result["market_calibration"]["candidate_fit_samples"]["total"] == 10
+    assert result["markets"]["asian_handicap_home"]["push"] == 0.10
+    assert result["markets"]["total"]["push"] == 0.10
+    assert abs(sum(result["markets"]["asian_handicap_home"][k] for k in (
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    )) - 1.0) < 1e-12
+    assert abs(sum(result["markets"]["total"][k] for k in (
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    )) - 1.0) < 1e-12
+
+
+def test_forward_candidate_temperature_shrinks_small_samples_toward_identity():
+    from SHARED.market_calibration import _forward_candidate_temperature
+
+    research = {"markets": {"NBA": {
+        "handicap": {"samples": 10, "temperature": 1.02}
+    }}}
+    temperature, status, samples = _forward_candidate_temperature(
+        research, "NBA", "handicap", 1.0
+    )
+    assert temperature == 1.006667
+    assert status == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    assert samples == 10
