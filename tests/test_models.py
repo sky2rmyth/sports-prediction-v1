@@ -134,3 +134,31 @@ def test_cba_market_probabilities_are_analytic_and_seed_independent():
     )
     assert a["simulation"]["seed"] == 11
     assert b["simulation"]["seed"] == 22
+
+
+
+def test_nba_score_parameter_search_scores_residual_alpha_by_distribution_quality():
+    from NBA.backtest import _select_score_parameters
+
+    games = []
+    for day in range(1, 41):
+        home_score = 104 + (day % 7) * 3 + (8 if day % 5 == 0 else 0)
+        away_score = 99 + (day % 6) * 2
+        games.append({
+            "date": f"2026-03-{day:02d}",
+            "home_team": "A" if day % 2 else "B",
+            "away_team": "B" if day % 2 else "A",
+            "home_score": home_score,
+            "away_score": away_score,
+        })
+    selected, grid = _select_score_parameters(games[:20], games[20:], 0.015)
+    assert len(grid) == 27
+    assert all("margin_total_marginal_nll" in row for row in grid)
+    # residual_alpha must now be evaluated on an uncertainty-sensitive objective;
+    # score MAE alone cannot distinguish its three values.
+    groups = {}
+    for row in grid:
+        key = (row["parameters"]["ewma_alpha"], row["parameters"]["home_advantage"])
+        groups.setdefault(key, set()).add(row["margin_total_marginal_nll"])
+    assert any(len(values) > 1 for values in groups.values())
+    assert selected in grid
