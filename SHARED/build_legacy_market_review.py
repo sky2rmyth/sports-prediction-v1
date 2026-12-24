@@ -31,6 +31,9 @@ SOURCES = {
         BASE / "football-quant-system-v10/data/market-history/observations.jsonl",
         BASE / "football-quant-system-v10/data/market-history/snapshots.jsonl",
         BASE / "football-quant-system-v10/data/history/settlement-ledger.jsonl",
+        # V11 branch archive recovered separately during migration.
+        ROOT / "historical_archive/LEGACY_MIGRATION/branch_payloads/v11-football-experiments/football-quant-system-v10/data/market-history/observations.jsonl",
+        ROOT / "historical_archive/LEGACY_MIGRATION/branch_payloads/v11-football-experiments/football-quant-system-v10/data/market-history/snapshots.jsonl",
     ],
 }
 
