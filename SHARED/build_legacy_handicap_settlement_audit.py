@@ -114,10 +114,11 @@ def _primary(rows: list[dict], groups: list[dict]) -> dict:
 def build_audit(diagnostics: dict) -> dict:
     output = {
         "schema_version": "legacy_handicap_settlement_audit_v1",
-        "status": "SIGNED_HOME_LINE_CONVENTION_APPLIED_DIAGNOSTIC_ONLY",
+        "status": "PROVISIONAL_SIGNED_HOME_LINE_DIAGNOSTIC_ONLY",
         "line_contract": {
             "NBA": "NBA/predict.py documents home_spread as the home team's signed handicap line.",
             "FOOTBALL": "FOOTBALL/predict.py documents asian_handicap_home as the home team's signed Asian handicap.",
+            "historical_code_provenance": "The archived per-fixture code_commit refs are not present in this repository; current interface documentation is evidence of the convention but does not independently prove every legacy producer used the same serialization.",
             "settlement": "HOME adjusted margin = home_score - away_score + home_signed_line; AWAY receives the exact opposite adjusted margin.",
             "quarter_lines": "Quarter lines are split equally across adjacent half-lines and retain half-win/half-loss/push outcomes.",
         },
@@ -126,6 +127,7 @@ def build_audit(diagnostics: dict) -> dict:
             "production_parameters_modified": False,
             "canonical_prediction_archives_modified": False,
             "market_quote_signs_used_for_prediction_line_settlement": False,
+            "legacy_signed_line_convention_fully_proven_for_each_archived_commit": False,
             "forecast_rows_are_production_bets": False,
             "same_fixture_line_probability_groups_are_not_independent_games": True,
         },
