@@ -45,9 +45,16 @@ def _finite_values(rows, key):
     return values
 
 
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def inspect_database(sport: str, path: Path) -> dict:
     if not path.is_file():
-        return {"sport": sport, "exists": False, "path": str(path.relative_to(ROOT))}
+        return {"sport": sport, "exists": False, "path": _display_path(path)}
     conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     try:
@@ -148,7 +155,7 @@ def inspect_database(sport: str, path: Path) -> dict:
         return {
             "sport": sport,
             "exists": True,
-            "path": str(path.relative_to(ROOT)),
+            "path": _display_path(path),
             "fixture_count": len(fixtures),
             "prediction_rows": total_predictions,
             "market_observation_rows": total_observations,
