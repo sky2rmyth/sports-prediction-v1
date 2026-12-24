@@ -40,9 +40,17 @@ def _select_elo_factor(fit_rows, calibration_rows):
         grid.append({"factor":factor,**metrics})
     return min(grid,key=lambda x:x["log_loss"]),grid
 
+def _normal_nll(error, sigma):
+    """Gaussian marginal negative log likelihood for one forecast residual."""
+    sigma = max(1e-6, float(sigma))
+    return 0.5 * math.log(2.0 * math.pi * sigma * sigma) + (float(error) ** 2) / (2.0 * sigma * sigma)
+
+
 def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
-    # Tune scoring dynamics on a pre-test chronological block; the outer holdout
-    # remains untouched and is used only once for final evaluation.
+    # Mean parameters are selected by score MAE; residual_alpha is selected by
+    # pre-test margin/total marginal NLL because it changes uncertainty, not means.
+    # No historical spread/total lines are available in this dataset, so this is
+    # a distribution-quality proxy, NOT direct handicap/OU market validation.
     grid=[]
     for alpha in (0.10, 0.18, 0.26):
         for home_advantage in (1.6, 2.2, 2.8):
@@ -50,18 +58,29 @@ def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
                 params={"elo_margin_factor":elo_factor,"ewma_alpha":alpha,
                         "home_advantage":home_advantage,"residual_alpha":residual_alpha}
                 model=NBAPregameModel(**params).fit(fit_rows)
-                errors=[]
+                score_errors=[]
+                marginal_nll=[]
                 for _, day_iter in groupby(calibration_rows,key=lambda x:x["date"]):
                     day=list(day_iter)
                     for g in day:
                         pred=model.predict(str(g["home_team"]),str(g["away_team"]),
                                            simulations=1000,exact_probabilities=True)
-                        errors.extend((abs(pred["projected_home_score"]-g["home_score"]),
-                                       abs(pred["projected_away_score"]-g["away_score"])))
+                        home_error=float(g["home_score"])-pred["projected_home_score"]
+                        away_error=float(g["away_score"])-pred["projected_away_score"]
+                        margin_error=home_error-away_error
+                        total_error=home_error+away_error
+                        uncertainty=pred["uncertainty"]
+                        score_errors.extend((abs(home_error),abs(away_error)))
+                        marginal_nll.extend((
+                            _normal_nll(margin_error,uncertainty["margin_sd"]),
+                            _normal_nll(total_error,uncertainty["total_sd"]),
+                        ))
                     model.fit(day)
-                mae=sum(errors)/len(errors)
-                grid.append({"parameters":params,"score_mae_per_team":mae})
-    best=min(grid,key=lambda x:x["score_mae_per_team"])
+                mae=sum(score_errors)/len(score_errors)
+                distribution_nll=sum(marginal_nll)/len(marginal_nll)
+                grid.append({"parameters":params,"score_mae_per_team":mae,
+                             "margin_total_marginal_nll":distribution_nll})
+    best=min(grid,key=lambda x:(x["margin_total_marginal_nll"],x["score_mae_per_team"]))
     return best,grid
 
 def main():
