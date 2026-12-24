@@ -175,6 +175,85 @@ def _verified_pregame_cutoff(decision_at, kickoff):
     return decision_dt < kickoff_dt
 
 
+
+def _historical_market_evidence(record: dict, sport: str, decision: dict,
+                                decision_at, kickoff, handicap_pred,
+                                handicap_prob, total_pred, total_prob,
+                                winner_pred, winner_prob, model_probabilities) -> tuple[dict, str]:
+    """Reconstruct legacy eligibility from immutable archive evidence, never from review flags alone."""
+    flags = {"winner": False, "football_1x2": False, "handicap": False, "total": False}
+    extraction = record.get("page_extraction", {}) or {}
+    archive = record.get("archive", {}) or {}
+    page = record.get("markets", {}).get("page", {}) or {}
+    source_url = extraction.get("source_url") or archive.get("source_url")
+    snapshot = extraction.get("page_snapshot")
+    captured_at = record.get("source_captured_at")
+    try:
+        captured_dt = datetime.fromisoformat(str(captured_at).replace("Z", "+00:00"))
+        decision_dt = datetime.fromisoformat(str(decision_at).replace("Z", "+00:00"))
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return flags, "MISSING_OR_INVALID_TIMESTAMP"
+    if any(dt.tzinfo is None for dt in (captured_dt, decision_dt, kickoff_dt)):
+        return flags, "TIMEZONE_UNVERIFIED"
+    if not (captured_dt <= decision_dt < kickoff_dt):
+        return flags, "CAPTURE_DECISION_KICKOFF_ORDER_INVALID"
+    if not source_url or not snapshot:
+        return flags, "SOURCE_URL_OR_IMMUTABLE_SNAPSHOT_MISSING"
+    if extraction.get("extraction_status") not in ("VERIFIED_PAGE_INPUT", "VERIFIED_SELECTED_BROWSER_TAB"):
+        return flags, "PAGE_EXTRACTION_NOT_VERIFIED"
+    if not (page.get("opening") and page.get("current")
+            and (page.get("odds") or page.get("odds_by_bookmaker"))):
+        return flags, "OPENING_CURRENT_OR_ODDS_EVIDENCE_MISSING"
+
+    model_markets = record.get("markets", {}).get("model", {}) or {}
+    if sport in ("NBA", "CBA"):
+        flags["winner"] = (
+            winner_pred in ("HOME", "AWAY") and winner_prob is not None
+            and math.isfinite(float(winner_prob)) and 0.0 < float(winner_prob) < 1.0
+        )
+        handicap_market = model_markets.get("home_handicap") or model_markets.get("spread") or {}
+        total_market = model_markets.get("total", {}) or {}
+        flags["handicap"] = (
+            handicap_pred in ("HOME", "AWAY")
+            and handicap_market.get("home_line", handicap_market.get("line_home")) is not None
+            and handicap_prob is not None and math.isfinite(float(handicap_prob))
+            and 0.0 < float(handicap_prob) < 1.0
+        )
+        flags["total"] = (
+            total_pred in ("OVER", "UNDER") and total_market.get("line") is not None
+            and total_prob is not None and math.isfinite(float(total_prob))
+            and 0.0 < float(total_prob) < 1.0
+        )
+    elif sport == "FOOTBALL":
+        vector = [model_probabilities.get(key) for key in ("home_win", "draw", "away_win")]
+        try:
+            valid_vector = all(value is not None and math.isfinite(float(value))
+                               and 0.0 < float(value) < 1.0 for value in vector)
+            valid_vector = valid_vector and abs(sum(float(value) for value in vector) - 1.0) <= 1e-6
+        except (TypeError, ValueError):
+            valid_vector = False
+        flags["football_1x2"] = valid_vector and winner_pred in ("HOME", "AWAY", "DRAW")
+        ah = model_markets.get("asian_handicap_home", {}) or {}
+        total = model_markets.get("total", {}) or {}
+        bucket_keys = ("full_win", "half_win", "push", "half_loss", "full_loss")
+        flags["handicap"] = (
+            handicap_pred in ("HOME", "AWAY")
+            and ah.get("home_line") is not None
+            and all(key in ah and math.isfinite(float(ah[key])) and 0.0 <= float(ah[key]) <= 1.0
+                    for key in bucket_keys)
+            and handicap_prob is not None and math.isfinite(float(handicap_prob))
+            and 0.0 < float(handicap_prob) < 1.0
+        )
+        flags["total"] = (
+            total_pred in ("OVER", "UNDER") and total.get("line") is not None
+            and all(key in total and math.isfinite(float(total[key])) and 0.0 <= float(total[key]) <= 1.0
+                    for key in bucket_keys)
+            and total_prob is not None and math.isfinite(float(total_prob))
+            and 0.0 < float(total_prob) < 1.0
+        )
+    return flags, "VERIFIED_ARCHIVE_EVIDENCE" if any(flags.values()) else "MARKET_OUTPUT_INCOMPLETE"
+
 def build_one(record: dict, result: dict) -> dict:
     sport = record["sport"]
     decision = extract_decision(record, sport)
@@ -331,16 +410,24 @@ def build_one(record: dict, result: dict) -> dict:
                    or record.get("decision_at") or record.get("captured_at"))
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     pregame_verified = _verified_pregame_cutoff(decision_at, kickoff)
-    production_eligible = (
+    stored_production_eligible = (
         record.get("production_calibration_eligible") is True
         or decision.get("production_calibration_eligible") is True
     )
-    market_flags = (record.get("market_calibration_eligibility")
-                    or decision.get("market_calibration_eligibility") or {})
+    stored_market_flags = (record.get("market_calibration_eligibility")
+                           or decision.get("market_calibration_eligibility") or {})
+    reconstructed_flags, evidence_status = _historical_market_evidence(
+        record, sport, decision, decision_at, kickoff, handicap_pred,
+        handicap_prob, t_pred, total_prob, winner_pred, winner_prob, model_probabilities
+    )
     calibration_eligibility = {
-        key: bool(production_eligible and pregame_verified and market_flags.get(key) is True)
+        key: bool(pregame_verified and (
+            (stored_production_eligible and stored_market_flags.get(key) is True)
+            or reconstructed_flags.get(key) is True
+        ))
         for key in ("winner", "football_1x2", "handicap", "total")
     }
+    production_eligible = any(calibration_eligibility.values())
     movement_recommendations = (
         {"asian_handicap": handicap_pred, "total_goals": t_pred}
         if sport == "FOOTBALL"
@@ -356,6 +443,10 @@ def build_one(record: dict, result: dict) -> dict:
         "pregame_verified": pregame_verified,
         "production_calibration_eligible": production_eligible,
         "market_calibration_eligibility": calibration_eligibility,
+        "production_eligibility_basis": (
+            "EXPLICIT_ARCHIVE_FLAG" if stored_production_eligible
+            else evidence_status
+        ),
         "market_movement_diagnostics": movement_diagnostics,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
