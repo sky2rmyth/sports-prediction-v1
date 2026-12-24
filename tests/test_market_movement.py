@@ -122,3 +122,20 @@ def test_cba_legacy_consensus_home_spread_and_total_median_aliases():
     assert result["markets"]["handicap"]["conflict"] is True
     assert result["markets"]["total"]["market_movement_direction"] == "UNDER"
     assert result["markets"]["total"]["conflict"] is False
+
+
+def test_cba_flat_root_consensus_snapshots_are_normalized():
+    result = build_market_movement_diagnostics(
+        "CBA",
+        {
+            "opening_spread_consensus_home": -18.5,
+            "current_spread_consensus_home": -16.5,
+            "opening_total_consensus": 172.5,
+            "current_total_consensus": 176.5,
+        },
+        {"handicap": "HOME", "total": "OVER"},
+    )
+    assert result["markets"]["handicap"]["market_movement_direction"] == "AWAY"
+    assert result["markets"]["handicap"]["conflict"] is True
+    assert result["markets"]["total"]["market_movement_direction"] == "OVER"
+    assert result["markets"]["total"]["conflict"] is False
