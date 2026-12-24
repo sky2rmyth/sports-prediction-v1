@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from SHARED.prediction_archive import archive_forecast
 
 
@@ -98,14 +100,9 @@ def test_incomplete_or_timezone_unverified_source_cannot_enter_calibration(tmp_p
             "handicap": "HOME", "handicap_probability": 0.53,
         },
     }
-    archive = archive_forecast(
-        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
-        result=result, event_id="nba-naive-time-test", source_url="https://example.test/match",
-        kickoff="2030-01-01T00:00:00", source_captured_at="2026-12-24T10:00:00",
-    )
-    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
-
-    assert record["production_calibration_eligible"] is False
-    assert record["market_calibration_eligibility"] == {
-        "winner": False, "football_1x2": False, "handicap": False, "total": False,
-    }
+    with pytest.raises(ValueError, match="explicit timezone offset"):
+        archive_forecast(
+            tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+            result=result, event_id="nba-naive-time-test", source_url="https://example.test/match",
+            kickoff="2030-01-01T00:00:00", source_captured_at="2026-12-24T10:00:00",
+        )
