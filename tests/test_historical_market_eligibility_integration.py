@@ -18,7 +18,7 @@ def test_legacy_archive_evidence_recovers_expected_market_samples():
     for sport, canonical_ids in EXPECTED.items():
         for canonical_id in canonical_ids:
             record = load_record(ROOT / "historical_archive" / "predictions", canonical_id)
-            actual = record.get("post_match", {})
+            actual = record.get("post_match", {}).get("actual", {})
             if not actual:
                 # The review ledger is the authoritative settled-score source.
                 for report_path in sorted((ROOT / "reports").glob("review_samples_*.json")):
