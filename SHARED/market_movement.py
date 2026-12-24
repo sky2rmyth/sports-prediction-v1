@@ -6,6 +6,7 @@ probabilities, market recommendations, or production calibration.
 from __future__ import annotations
 
 import math
+from statistics import median
 from typing import Any
 
 
@@ -29,9 +30,15 @@ def _movement_signal(delta: float, negative: str, positive: str, threshold: floa
 
 def _first_number(mapping: dict, keys: tuple[str, ...]) -> float | None:
     for key in keys:
-        value = _number(mapping.get(key))
+        raw = mapping.get(key)
+        value = _number(raw)
         if value is not None:
             return value
+        if isinstance(raw, dict):
+            values = [_number(item) for item in raw.values()]
+            values = [item for item in values if item is not None]
+            if values:
+                return float(median(values))
     return None
 
 
@@ -64,7 +71,12 @@ def build_market_movement_diagnostics(
 
     checks = {}
     spread_keys = (
-        ("home_spread", "home_signed_spread", "home_handicap_line")
+        (
+            "home_spread", "home_signed_spread", "home_handicap_line",
+            "spread_home_signed", "spread_home_signed_by_book",
+            "opening_spread_consensus_home", "current_spread_consensus_home",
+            "opening_consensus_home_spread", "current_consensus_home_spread",
+        )
         if sport in ("NBA", "CBA")
         else ("asian_handicap_home", "actual_asian_handicap_home_consensus", "home_signed_line")
     )
@@ -85,7 +97,11 @@ def build_market_movement_diagnostics(
     else:
         checks["handicap"] = {"status": "NOT_COMPARABLE"}
 
-    total_keys = ("total", "total_goals", "main_total")
+    total_keys = (
+        "total", "total_goals", "main_total",
+        "opening_total_consensus", "current_total_consensus",
+        "opening_total_median", "current_total_median", "total_by_book",
+    )
     total_open = _first_number(opening, total_keys)
     total_now = _first_number(current, total_keys)
     total_pick = recommendations.get("total" if sport in ("NBA", "CBA") else "total_goals")
