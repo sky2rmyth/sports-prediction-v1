@@ -89,3 +89,36 @@ def test_legacy_football_total_goals_alias_detects_rising_total():
                     {"asian_handicap": "AWAY", "total_goals": "UNDER"})
     assert result["markets"]["total"]["market_movement_direction"] == "OVER"
     assert result["markets"]["total"]["conflict"] is True
+
+
+def test_cba_legacy_consensus_field_names_are_compared():
+    result = _check("CBA",
+                    {"opening_spread_consensus_home": -9.5, "opening_total_consensus": 185.5},
+                    {"current_spread_consensus_home": -13.5, "current_total_consensus": 192.5},
+                    {"handicap": "HOME", "total": "UNDER"})
+    assert result["markets"]["handicap"]["market_movement_direction"] == "HOME"
+    assert result["markets"]["handicap"]["conflict"] is False
+    assert result["markets"]["total"]["market_movement_direction"] == "OVER"
+    assert result["markets"]["total"]["conflict"] is True
+
+
+def test_cba_legacy_company_line_maps_use_median():
+    result = _check("CBA",
+                    {"spread_home_signed": -6.5,
+                     "total_by_book": {"a": 193.5, "b": 192.5, "c": 193.5}},
+                    {"spread_home_signed_by_book": {"a": -5.5, "b": -4.5, "c": -5.0},
+                     "total_by_book": {"a": 193.5, "b": 194.5, "c": 193.5}},
+                    {"handicap": "AWAY", "total": "UNDER"})
+    assert result["markets"]["handicap"]["market_movement_direction"] == "AWAY"
+    assert result["markets"]["total"]["market_movement_direction"] == "OVER"
+
+
+def test_cba_legacy_consensus_home_spread_and_total_median_aliases():
+    result = _check("CBA",
+                    {"opening_consensus_home_spread": -19.5, "opening_total_median": 178},
+                    {"current_consensus_home_spread": -18.5, "current_total_median": 175.5},
+                    {"handicap": "HOME", "total": "UNDER"})
+    assert result["markets"]["handicap"]["market_movement_direction"] == "AWAY"
+    assert result["markets"]["handicap"]["conflict"] is True
+    assert result["markets"]["total"]["market_movement_direction"] == "UNDER"
+    assert result["markets"]["total"]["conflict"] is False
