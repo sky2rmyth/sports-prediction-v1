@@ -71,33 +71,52 @@ def scan_file(path: Path, fixtures: list[dict]) -> dict | None:
         headers, row = first
         home_f = find_field(headers, TEAM_FIELDS)
         away_f = find_field(headers, AWAY_FIELDS)
+        home_id_f = find_field(headers, ("home_team_id", "hometeam_id", "home_id"))
+        away_id_f = find_field(headers, ("away_team_id", "awayteam_id", "away_id"))
         hs_f = find_field(headers, HOME_SCORE_FIELDS)
         as_f = find_field(headers, AWAY_SCORE_FIELDS)
         date_f = find_field(headers, DATE_FIELDS)
-        if not all((home_f, away_f, hs_f, as_f)):
+        if not all((hs_f, as_f, date_f)) or not ((home_f and away_f) or (home_id_f and away_id_f)):
             return {"path": str(path.relative_to(ROOT)), "headers": headers,
                     "recognized": False}
         matches = []
+        date_candidates = []
+        min_date = None
+        max_date = None
+        row_count = 0
 
         def consider(item):
-            h, a = norm(item.get(home_f)), norm(item.get(away_f))
-            if not h or not a:
-                return
+            nonlocal row_count, min_date, max_date
+            row_count += 1
             row_date = date_value(item.get(date_f)) if date_f else None
+            if row_date:
+                min_date = row_date if min_date is None else min(min_date, row_date)
+                max_date = row_date if max_date is None else max(max_date, row_date)
+            h = norm(item.get(home_f)) if home_f else ""
+            a = norm(item.get(away_f)) if away_f else ""
             for fixture in fixtures:
-                fh, fa = norm(fixture["home_team"]), norm(fixture["away_team"])
-                # Exact normalized names only; aliases are added only when explicitly present in source data.
-                if h != fh or a != fa:
-                    continue
                 fixture_date = date_value(fixture.get("event_time"))
                 delta = abs((row_date - fixture_date).days) if row_date and fixture_date else None
-                if delta is None or delta <= 1:
+                if delta is not None and delta <= 1 and len(date_candidates) < 80:
+                    date_candidates.append({
+                        "sport": fixture["sport"], "event_id": fixture.get("event_id"),
+                        "source_date": item.get(date_f), "date_delta_days": delta,
+                        "source_home_team": item.get(home_f) if home_f else None,
+                        "source_away_team": item.get(away_f) if away_f else None,
+                        "source_home_team_id": item.get(home_id_f) if home_id_f else None,
+                        "source_away_team_id": item.get(away_id_f) if away_id_f else None,
+                        "home_score": item.get(hs_f), "away_score": item.get(as_f),
+                    })
+                if not (home_f and away_f and h and a):
+                    continue
+                fh, fa = norm(fixture["home_team"]), norm(fixture["away_team"])
+                # Exact normalized names only; aliases are not inferred.
+                if h == fh and a == fa and delta is not None and delta <= 1:
                     matches.append({
                         "sport": fixture["sport"], "event_id": fixture.get("event_id"),
                         "home_team": fixture["home_team"], "away_team": fixture["away_team"],
                         "fixture_event_time": fixture.get("event_time"),
-                        "source_date": item.get(date_f) if date_f else None,
-                        "date_delta_days": delta,
+                        "source_date": item.get(date_f), "date_delta_days": delta,
                         "source_home_team": item.get(home_f), "source_away_team": item.get(away_f),
                         "home_score": item.get(hs_f), "away_score": item.get(as_f),
                     })
@@ -105,11 +124,11 @@ def scan_file(path: Path, fixtures: list[dict]) -> dict | None:
         consider(row)
         for headers2, row2 in iterator:
             consider(row2)
-        if matches:
-            return {"path": str(path.relative_to(ROOT)), "headers": headers,
-                    "recognized": True, "matches": matches}
         return {"path": str(path.relative_to(ROOT)), "headers": headers,
-                "recognized": True, "matches": []}
+                "recognized": True, "row_count": row_count,
+                "date_min": min_date.isoformat() if min_date else None,
+                "date_max": max_date.isoformat() if max_date else None,
+                "matches": matches, "date_candidates": date_candidates}
     except (OSError, EOFError, csv.Error, UnicodeError):
         return None
 
@@ -124,7 +143,7 @@ def build_report() -> dict:
             fixtures.append({"sport": db.get("sport"), **fixture})
     files = sorted(p for p in (ROOT / "historical_archive").rglob("*")
                    if p.is_file() and (p.name.endswith(".csv") or p.name.endswith(".csv.gz"))
-                   and "normalized" in p.parts)
+                   and "LEGACY_MIGRATION" not in p.parts and p.stat().st_size <= 150_000_000)
     scanned = []
     for path in files:
         result = scan_file(path, fixtures)
@@ -150,6 +169,7 @@ def build_report() -> dict:
         "recognized_score_files": sum(bool(x.get("recognized")) for x in scanned),
         "fixtures_scanned": len(fixtures),
         "candidate_match_rows": len(matches),
+        "date_window_candidate_rows": sum(len(x.get("date_candidates", [])) for x in scanned),
         "production_calibration_eligible": False,
         "guardrails": {
             "training_data_modified": False, "production_parameters_modified": False,
