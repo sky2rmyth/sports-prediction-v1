@@ -1,1 +1,1 @@
-legacy-total-settlement-audit-v1
+fixture-level-total-summary-v2
