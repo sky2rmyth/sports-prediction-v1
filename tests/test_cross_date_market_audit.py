@@ -33,6 +33,7 @@ def test_cross_date_audit_groups_and_scores_once_per_supplied_sample():
     ]
     result = build_audit(rows, {"unique_canonical_ids": 2})
     handicap = result["by_sport"]["NBA"]["handicap"]
+    assert handicap["settled_forecasts"] == 2
     assert handicap["movement_groups"]["CONFLICT"]["decisive_samples"] == 1
     assert handicap["movement_groups"]["CONFLICT"]["brier"] == 0.64
     assert handicap["movement_groups"]["ALIGNED"]["decisive_win_rate"] == 1.0
