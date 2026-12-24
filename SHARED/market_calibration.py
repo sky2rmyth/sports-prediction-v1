@@ -243,7 +243,13 @@ def _market_temperature(calibration: dict, sport: str, market: str) -> float:
 
 def _forward_candidate_temperature(research: dict, sport: str, market: str,
                                    fallback: float = 1.0) -> tuple[float, str, int]:
-    """Apply a bounded research fit prospectively, then validate on future fixtures."""
+    """Apply a conservative, sample-size-shrunk research fit prospectively.
+
+    Small verified samples are useful for an interim correction, but their raw
+    in-sample optimum is too noisy to apply at full strength. Shrink the logit
+    temperature toward identity with weight n/(n+20). The 30-sample production
+    gate remains unchanged; this is explicitly a provisional forward candidate.
+    """
     if market == "1x2":
         entry = research.get("football_1x2", {})
     elif market == "winner":
@@ -254,7 +260,9 @@ def _forward_candidate_temperature(research: dict, sport: str, market: str,
     temperature = float(entry.get("temperature", 1.0))
     if samples < MIN_FORWARD_VALIDATION_SAMPLES or not math.isfinite(temperature) or not 0.90 <= temperature <= 1.10:
         return fallback, "PRODUCTION_OR_IDENTITY_FALLBACK", samples
-    return temperature, "EXPERIMENTAL_FORWARD_VALIDATION", samples
+    shrink_weight = samples / (samples + 20.0)
+    effective_temperature = 1.0 + (temperature - 1.0) * shrink_weight
+    return round(effective_temperature, 6), "PROVISIONAL_SHRUNK_FORWARD_VALIDATION", samples
 
 
 def _calibrate_selected_binary(home_probability: float, selected_side: str,
@@ -348,7 +356,9 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             home_mass = ah.get("full_win", 0.0) + ah.get("half_win", 0.0)
             away_mass = ah.get("full_loss", 0.0) + ah.get("half_loss", 0.0)
             side = "HOME" if home_mass >= away_mass else "AWAY"
-            temp = _market_temperature(calibration, sport, "handicap")
+            production_temp = _market_temperature(calibration, sport, "handicap")
+            temp, source, n = _forward_candidate_temperature(research, sport, "handicap", production_temp)
+            candidate_sources["handicap"], candidate_samples["handicap"] = source, n
             _adjust_settlement_buckets(ah, side, temp)
             applied["handicap"] = temp
         total = markets.get("total")
@@ -356,7 +366,9 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             over_mass = total.get("full_win", 0.0) + total.get("half_win", 0.0)
             under_mass = total.get("full_loss", 0.0) + total.get("half_loss", 0.0)
             side = "OVER" if over_mass >= under_mass else "UNDER"
-            temp = _market_temperature(calibration, sport, "total")
+            production_temp = _market_temperature(calibration, sport, "total")
+            temp, source, n = _forward_candidate_temperature(research, sport, "total", production_temp)
+            candidate_sources["total"], candidate_samples["total"] = source, n
             _adjust_settlement_buckets(total, side, temp)
             applied["total"] = temp
     result["market_calibration"] = {
