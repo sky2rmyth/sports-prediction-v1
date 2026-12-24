@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import json
 import math
+import copy
 from pathlib import Path
 from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACT = ROOT / "artifacts" / "market_calibration.json"
+RESEARCH_ARTIFACT = ROOT / "artifacts" / "research_market_calibration_2026-12-24.json"
+MIN_FORWARD_VALIDATION_SAMPLES = 5
 MARKETS = ("handicap", "total")
 MIN_CALIBRATION_SAMPLES = 30
 
@@ -238,6 +241,21 @@ def _market_temperature(calibration: dict, sport: str, market: str) -> float:
         return 1.0
     return float(entry.get("temperature", 1.0))
 
+def _forward_candidate_temperature(research: dict, sport: str, market: str,
+                                   fallback: float = 1.0) -> tuple[float, str, int]:
+    """Apply a bounded research fit prospectively, then validate on future fixtures."""
+    if market == "1x2":
+        entry = research.get("football_1x2", {})
+    elif market == "winner":
+        entry = research.get("winner", {}).get(sport, {})
+    else:
+        entry = research.get("markets", {}).get(sport, {}).get(market, {})
+    samples = int(entry.get("samples", 0) or 0)
+    temperature = float(entry.get("temperature", 1.0))
+    if samples < MIN_FORWARD_VALIDATION_SAMPLES or not math.isfinite(temperature) or not 0.90 <= temperature <= 1.10:
+        return fallback, "PRODUCTION_OR_IDENTITY_FALLBACK", samples
+    return temperature, "EXPERIMENTAL_FORWARD_VALIDATION", samples
+
 
 def _calibrate_selected_binary(home_probability: float, selected_side: str,
                                temperature: float) -> float:
@@ -270,14 +288,21 @@ def _adjust_settlement_buckets(market: dict, selected_side: str,
 def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTIFACT) -> dict:
     sport = str(result.get("sport", "")).upper()
     calibration = load_calibration(calibration_path)
+    research = load_calibration(RESEARCH_ARTIFACT) if RESEARCH_ARTIFACT.is_file() else {}
     markets = result.get("markets", {})
+    result["baseline_probabilities"] = copy.deepcopy(result.get("probabilities", {}))
+    result["baseline_markets"] = copy.deepcopy(markets)
     applied = {}
+    candidate_sources = {}
+    candidate_samples = {}
     if sport in ("NBA", "CBA"):
         probabilities = result.get("probabilities", {})
         if "home_win" in probabilities and "away_win" in probabilities:
             raw_home_win = float(probabilities["home_win"])
             selected_side = "HOME" if raw_home_win >= 0.5 else "AWAY"
-            winner_temp = _market_temperature(calibration, sport, "winner")
+            production_temp = _market_temperature(calibration, sport, "winner")
+            winner_temp, source, n = _forward_candidate_temperature(research, sport, "winner", production_temp)
+            candidate_sources["winner"], candidate_samples["winner"] = source, n
             result["probabilities_raw_market_calibration"] = dict(probabilities)
             probabilities["home_win"] = _calibrate_selected_binary(raw_home_win, selected_side, winner_temp)
             probabilities["away_win"] = 1.0 - probabilities["home_win"]
@@ -286,7 +311,9 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         if handicap is not None:
             raw = float(handicap["home_cover"])
             side = "HOME" if raw >= 0.5 else "AWAY"
-            temp = _market_temperature(calibration, sport, "handicap")
+            production_temp = _market_temperature(calibration, sport, "handicap")
+            temp, source, n = _forward_candidate_temperature(research, sport, "handicap", production_temp)
+            candidate_sources["handicap"], candidate_samples["handicap"] = source, n
             handicap["raw_home_cover"] = raw
             handicap["home_cover"] = _calibrate_selected_binary(raw, side, temp)
             handicap["away_cover"] = 1.0 - handicap["home_cover"]
@@ -295,7 +322,9 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         if total is not None:
             raw = float(total["over"])
             side = "OVER" if raw >= 0.5 else "UNDER"
-            temp = _market_temperature(calibration, sport, "total")
+            production_temp = _market_temperature(calibration, sport, "total")
+            temp, source, n = _forward_candidate_temperature(research, sport, "total", production_temp)
+            candidate_sources["total"], candidate_samples["total"] = source, n
             selected = raw if side == "OVER" else 1.0-raw
             calibrated = apply_temperature(selected, temp)
             total["raw_over"] = raw
@@ -305,8 +334,10 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
     elif sport == "FOOTBALL":
         probabilities = result.get("probabilities", {})
         one_x_two_entry = calibration.get("football_1x2", {})
-        one_x_two_temp = (float(one_x_two_entry.get("temperature", 1.0))
-                          if int(one_x_two_entry.get("samples", 0)) >= MIN_CALIBRATION_SAMPLES else 1.0)
+        production_temp = (float(one_x_two_entry.get("temperature", 1.0))
+                           if int(one_x_two_entry.get("samples", 0)) >= MIN_CALIBRATION_SAMPLES else 1.0)
+        one_x_two_temp, source, n = _forward_candidate_temperature(research, sport, "1x2", production_temp)
+        candidate_sources["1x2"], candidate_samples["1x2"] = source, n
         if all(key in probabilities for key in ("home_win", "draw", "away_win")):
             result["probabilities_raw_market_calibration"] = dict(probabilities)
             result["probabilities"] = _apply_multiclass_temperature(probabilities, one_x_two_temp)
@@ -335,6 +366,11 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         "minimum_samples_per_market": MIN_CALIBRATION_SAMPLES,
         "insufficient_sample_policy": "identity_temperature_no_adjustment",
         "method": calibration.get("method", "identity_fallback"),
+        "forward_validation": True,
+        "candidate_sources": candidate_sources,
+        "candidate_fit_samples": candidate_samples,
+        "research_artifact": str(RESEARCH_ARTIFACT),
+        "baseline_preserved": True,
     }
     return result
 
