@@ -1,1 +1,1 @@
-normalized-result-crosswalk-v3
+legacy-prediction-line-details-v1
