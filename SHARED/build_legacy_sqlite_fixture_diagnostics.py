@@ -130,6 +130,13 @@ def inspect_database(sport: str, path: Path) -> dict:
                     "direction_verified_observations": sum(bool(r["direction_verified"]) for r in o_rows),
                     "opening_lines": sorted({r["normalized_line"] for r in o_rows if r["timing"] == "opening" and r["normalized_line"] is not None}),
                     "live_lines": sorted({r["normalized_line"] for r in o_rows if r["timing"] == "live" and r["normalized_line"] is not None}),
+                    "market_observation_details": [{
+                        key: r.get(key) for key in (
+                            "source_company", "market", "timing", "normalized_line", "raw_line",
+                            "home_odds", "away_odds", "over_odds", "under_odds",
+                            "direction_verified", "source_label",
+                        )
+                    } for r in o_rows],
                     "diagnostic_candidate_rows": sum(bool(r["diagnostic_candidate"]) for r in p_rows),
                     "simulation_runs": sorted({r["simulation_runs"] for r in p_rows if r["simulation_runs"] is not None}),
                     "model_versions": sorted({r["model_version"] for r in p_rows if r["model_version"]}),
