@@ -7,19 +7,22 @@
       "samples": 7,
       "winner_correct": 4,
       "handicap_settled": 7,
-      "total_settled": 7
+      "total_settled": 7,
+      "market_calibration_eligible_samples": 6
     },
     "CBA": {
       "samples": 5,
       "winner_correct": 3,
       "handicap_settled": 5,
-      "total_settled": 5
+      "total_settled": 5,
+      "market_calibration_eligible_samples": 1
     },
     "FOOTBALL": {
       "samples": 3,
       "winner_correct": 2,
       "handicap_settled": 3,
-      "total_settled": 3
+      "total_settled": 3,
+      "market_calibration_eligible_samples": 3
     }
   },
   "samples": [
@@ -28,6 +31,40 @@
       "sport": "NBA",
       "decision_at": "2026-12-20T13:23:19+00:00",
       "kickoff": "2026-12-21T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": 3.5,
+            "current_home_signed_line": 3.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false
+          },
+          "total": {
+            "opening_line": 223.5,
+            "current_line": 223.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "布鲁克林篮网",
       "away_team": "华盛顿奇才",
       "prediction": {
@@ -35,18 +72,22 @@
         "winner_probability": 0.63952,
         "handicap": "HOME",
         "handicap_probability": 0.53544,
+        "handicap_positive_settlement_probability": 0.53544,
         "total": "OVER",
         "total_probability": 0.50428,
+        "total_positive_settlement_probability": 0.50428,
         "probabilities": {
           "away_win": 0.36048,
           "home_win": 0.63952,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 105,
-        "away_score": 102,
-        "total": 207,
+        "home_score": 105.0,
+        "away_score": 102.0,
+        "total": 207.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -59,32 +100,70 @@
         "total": 223.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0201",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:26:43+00:00",
       "kickoff": "2026-12-21T04:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -7.5,
+            "current_home_signed_line": -7.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false
+          },
+          "total": {
+            "opening_line": 222.5,
+            "current_line": 223.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "多伦多猛龙",
       "away_team": "休斯顿火箭",
       "prediction": {
         "winner": "AWAY",
         "winner_probability": 0.6098399999999999,
-        "handicap": "HOME",
-        "handicap_probability": 0.6145,
+        "handicap": "AWAY",
+        "handicap_probability": 0.80266,
+        "handicap_positive_settlement_probability": 0.80266,
         "total": "OVER",
         "total_probability": 0.60052,
+        "total_positive_settlement_probability": 0.60052,
         "probabilities": {
           "away_win": 0.6098399999999999,
           "home_win": 0.39016,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 108,
-        "away_score": 106,
-        "total": 214,
+        "home_score": 108.0,
+        "away_score": 106.0,
+        "total": 214.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -97,13 +176,47 @@
         "total": 223.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0202",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:32:14+00:00",
       "kickoff": "2026-12-21T05:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -4.5,
+            "current_home_signed_line": -4.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false
+          },
+          "total": {
+            "opening_line": 222.5,
+            "current_line": 220.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "孟菲斯灰熊",
       "away_team": "菲尼克斯太阳",
       "prediction": {
@@ -111,18 +224,22 @@
         "winner_probability": 0.54262,
         "handicap": "AWAY",
         "handicap_probability": 0.591,
+        "handicap_positive_settlement_probability": 0.591,
         "total": "OVER",
         "total_probability": 0.68724,
+        "total_positive_settlement_probability": 0.68724,
         "probabilities": {
           "away_win": 0.45738,
           "home_win": 0.54262,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 96,
-        "away_score": 105,
-        "total": 201,
+        "home_score": 96.0,
+        "away_score": 105.0,
+        "total": 201.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -135,13 +252,47 @@
         "total": 220.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0203",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:35:26+00:00",
       "kickoff": "2026-12-21T07:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -13.5,
+            "current_home_signed_line": -13.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false
+          },
+          "total": {
+            "opening_line": 233.5,
+            "current_line": 233.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Miami Heat",
       "away_team": "Sacramento Kings",
       "prediction": {
@@ -149,18 +300,22 @@
         "winner_probability": 0.73718,
         "handicap": "AWAY",
         "handicap_probability": 0.64764,
+        "handicap_positive_settlement_probability": 0.64764,
         "total": "UNDER",
         "total_probability": 0.6430199999999999,
+        "total_positive_settlement_probability": 0.6430199999999999,
         "probabilities": {
           "away_win": 0.26282000000000005,
           "home_win": 0.73718,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 119,
-        "away_score": 107,
-        "total": 226,
+        "home_score": 119.0,
+        "away_score": 107.0,
+        "total": 226.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -173,13 +328,47 @@
         "total": 233.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0204",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:38:27+00:00",
       "kickoff": "2026-12-21T07:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -8.0,
+            "current_home_signed_line": -7.5,
+            "line_change": 0.5,
+            "market_movement_direction": "AWAY",
+            "model_direction": "AWAY",
+            "conflict": false
+          },
+          "total": {
+            "opening_line": 238.5,
+            "current_line": 237.5,
+            "line_change": -1.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Cleveland Cavaliers",
       "away_team": "Utah Jazz",
       "prediction": {
@@ -187,18 +376,22 @@
         "winner_probability": 0.6091,
         "handicap": "AWAY",
         "handicap_probability": 0.61434,
+        "handicap_positive_settlement_probability": 0.61434,
         "total": "UNDER",
         "total_probability": 0.50056,
+        "total_positive_settlement_probability": 0.50056,
         "probabilities": {
           "away_win": 0.3909,
           "home_win": 0.6091,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 119,
-        "away_score": 115,
-        "total": 234,
+        "home_score": 119.0,
+        "away_score": 115.0,
+        "total": 234.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -211,13 +404,37 @@
         "total": 237.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0205",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:41:05+00:00",
       "kickoff": "2026-12-21T08:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "market_movement_diagnostics": {
+        "status": "NO_COMPARABLE_OPENING_LINES",
+        "comparable_markets": 0,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "status": "NOT_COMPARABLE"
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Atlanta Hawks",
       "away_team": "Oklahoma City Thunder",
       "prediction": {
@@ -225,18 +442,22 @@
         "winner_probability": 0.572,
         "handicap": "HOME",
         "handicap_probability": 0.61716,
+        "handicap_positive_settlement_probability": 0.61716,
         "total": "UNDER",
         "total_probability": 0.50388,
+        "total_positive_settlement_probability": 0.50388,
         "probabilities": {
           "away_win": 0.42800000000000005,
           "home_win": 0.572,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 110,
-        "away_score": 120,
-        "total": 230,
+        "home_score": 110.0,
+        "away_score": 120.0,
+        "total": 230.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -249,13 +470,42 @@
         "total": 224.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "NBA-0206",
       "sport": "NBA",
       "decision_at": "2026-12-20T13:43:58+00:00",
       "kickoff": "2026-12-21T08:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": 10.5,
+            "current_home_signed_line": 10.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false
+          },
+          "total": {
+            "status": "NOT_COMPARABLE"
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "New Orleans Pelicans",
       "away_team": "San Antonio Spurs",
       "prediction": {
@@ -263,18 +513,22 @@
         "winner_probability": 0.58874,
         "handicap": "HOME",
         "handicap_probability": 0.71324,
+        "handicap_positive_settlement_probability": 0.71324,
         "total": "OVER",
         "total_probability": 0.53946,
+        "total_positive_settlement_probability": 0.53946,
         "probabilities": {
           "away_win": 0.58874,
           "home_win": 0.41126,
           "tie": 0
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 96,
-        "away_score": 109,
-        "total": 205,
+        "home_score": 96.0,
+        "away_score": 109.0,
+        "total": 205.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -287,13 +541,42 @@
         "total": 225.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "CBA-0012",
       "sport": "CBA",
       "decision_at": "2026-12-21T07:55:10+00:00",
       "kickoff": "2026-12-21T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "opening_line": 0.88,
+            "current_line": 0.88,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "福建晋江文旅",
       "away_team": "南京同曦宙光",
       "prediction": {
@@ -301,18 +584,33 @@
         "winner_probability": 0.51635,
         "handicap": "AWAY",
         "handicap_probability": 0.8575712608472843,
+        "handicap_positive_settlement_probability": 0.8575712608472843,
         "total": "UNDER",
         "total_probability": 0.69345304305142,
+        "total_positive_settlement_probability": 0.69345304305142,
         "probabilities": {
           "away_win": 0.51635,
           "home_win": 0.48365,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 91.5311260999511,
+          "away_score": 92.08505560295066,
+          "total": 183.61618170290177,
+          "margin": -0.5539295029995657,
+          "source": "simulation.mean_scores"
         }
       },
+      "score_error": {
+        "home": 6.468873900048905,
+        "away": -5.085055602950661,
+        "total": 1.3838182970982444,
+        "margin": 11.553929502999566
+      },
       "actual": {
-        "home_score": 98,
-        "away_score": 87,
-        "total": 185,
+        "home_score": 98.0,
+        "away_score": 87.0,
+        "total": 185.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -325,13 +623,42 @@
         "total": 192.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "CBA-0013",
       "sport": "CBA",
       "decision_at": "2026-12-21T07:59:36+00:00",
       "kickoff": "2026-12-21T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "opening_line": 0.88,
+            "current_line": 0.88,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "北京控股",
       "away_team": "浙江浙商证券",
       "prediction": {
@@ -339,18 +666,33 @@
         "winner_probability": 0.8719,
         "handicap": "AWAY",
         "handicap_probability": 0.967448618690418,
+        "handicap_positive_settlement_probability": 0.967448618690418,
         "total": "UNDER",
         "total_probability": 0.5110578394289027,
+        "total_positive_settlement_probability": 0.5110578394289027,
         "probabilities": {
           "away_win": 0.8719,
           "home_win": 0.1281,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 84.06681472751347,
+          "away_score": 98.80176346109316,
+          "total": 182.86857818860665,
+          "margin": -14.734948733579685,
+          "source": "simulation.mean_scores"
         }
       },
+      "score_error": {
+        "home": -16.066814727513474,
+        "away": -15.80176346109316,
+        "total": -31.868578188606634,
+        "margin": -0.26505126642031485
+      },
       "actual": {
-        "home_score": 68,
-        "away_score": 83,
-        "total": 151,
+        "home_score": 68.0,
+        "away_score": 83.0,
+        "total": 151.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -363,13 +705,42 @@
         "total": 183.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "CBA-0014",
       "sport": "CBA",
       "decision_at": "2026-12-21T08:06:02+00:00",
       "kickoff": "2026-12-21T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "opening_line": 0.88,
+            "current_line": 0.88,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "四川锦城",
       "away_team": "广东东阳光",
       "prediction": {
@@ -377,18 +748,33 @@
         "winner_probability": 0.98915,
         "handicap": "AWAY",
         "handicap_probability": 0.81065,
+        "handicap_positive_settlement_probability": 0.81065,
         "total": "OVER",
         "total_probability": 0.7857295309821731,
+        "total_positive_settlement_probability": 0.7857295309821731,
         "probabilities": {
           "away_win": 0.98915,
           "home_win": 0.01085,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 78.67670791983632,
+          "away_score": 108.61397416802527,
+          "total": 187.29068208786157,
+          "margin": -29.937266248188948,
+          "source": "simulation.mean_scores"
         }
       },
+      "score_error": {
+        "home": -8.676707919836318,
+        "away": -22.613974168025265,
+        "total": -31.290682087861583,
+        "margin": 13.937266248188948
+      },
       "actual": {
-        "home_score": 70,
-        "away_score": 86,
-        "total": 156,
+        "home_score": 70.0,
+        "away_score": 86.0,
+        "total": 156.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -401,32 +787,76 @@
         "total": 173.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "CBA-0015",
       "sport": "CBA",
       "decision_at": "2026-12-21T08:12:31+00:00",
       "kickoff": "2026-12-21T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 1,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "opening_line": 180.5,
+            "current_line": 178.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "浙江稠州金租",
       "away_team": "山西汾酒",
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.68055,
         "handicap": "HOME",
-        "handicap_probability": 0.6063196226592554,
+        "handicap_probability": 0.742978165526707,
+        "handicap_positive_settlement_probability": 0.742978165526707,
         "total": "OVER",
         "total_probability": 0.6007852310441097,
+        "total_positive_settlement_probability": 0.6007852310441097,
         "probabilities": {
           "away_win": 0.31945,
           "home_win": 0.68055,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 94.44443673168239,
+          "away_score": 88.4099179172329,
+          "total": 182.8543546489153,
+          "margin": 6.034518814449484,
+          "source": "simulation.mean_scores"
         }
       },
+      "score_error": {
+        "home": 8.555563268317613,
+        "away": 2.590082082767097,
+        "total": 11.14564535108471,
+        "margin": 5.965481185550516
+      },
       "actual": {
-        "home_score": 103,
-        "away_score": 91,
-        "total": 194,
+        "home_score": 103.0,
+        "away_score": 91.0,
+        "total": 194.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -435,17 +865,41 @@
         "total_result": "full_win"
       },
       "market_lines": {
-        "handicap": -2.5,
+        "handicap": 2.5,
         "total": 178.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "CBA-0016",
       "sport": "CBA",
       "decision_at": "2026-12-21T08:17:36+00:00",
       "kickoff": "2026-12-21T20:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "market_movement_diagnostics": {
+        "status": "NO_COMPARABLE_OPENING_LINES",
+        "comparable_markets": 0,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "status": "NOT_COMPARABLE"
+          },
+          "total": {
+            "status": "NOT_COMPARABLE"
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Xinjiang Flying Tigers",
       "away_team": "Guangzhou Loong Lions",
       "prediction": {
@@ -453,18 +907,33 @@
         "winner_probability": 0.7823,
         "handicap": "HOME",
         "handicap_probability": 0.6089458686090059,
+        "handicap_positive_settlement_probability": 0.6089458686090059,
         "total": "OVER",
         "total_probability": 0.6519261316695416,
+        "total_positive_settlement_probability": 0.6519261316695416,
         "probabilities": {
           "away_win": 0.2177,
           "home_win": 0.7823,
           "tie": 0
+        },
+        "score_projection": {
+          "home_score": 97.17298915618002,
+          "away_score": 87.03341162906769,
+          "total": 184.2064007852477,
+          "margin": 10.139577527112337,
+          "source": "simulation.mean_scores"
         }
       },
+      "score_error": {
+        "home": -14.172989156180023,
+        "away": -0.03341162906768602,
+        "total": -14.206400785247709,
+        "margin": -14.139577527112337
+      },
       "actual": {
-        "home_score": 83,
-        "away_score": 87,
-        "total": 170,
+        "home_score": 83.0,
+        "away_score": 87.0,
+        "total": 170.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -477,32 +946,70 @@
         "total": 177.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "FOOTBALL-0388",
       "sport": "FOOTBALL",
       "decision_at": "2026-12-20T13:13:34+00:00",
       "kickoff": "2026-12-21T00:30:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": true,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 2,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -1.25,
+            "current_home_signed_line": -1.5,
+            "line_change": -0.25,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true
+          },
+          "total": {
+            "opening_line": 3.0,
+            "current_line": 3.25,
+            "line_change": 0.25,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Arsenal",
       "away_team": "Manchester United",
       "prediction": {
         "winner": "HOME_WIN",
-        "winner_probability": 0.47278,
+        "winner_probability": 0.4984011952244073,
         "handicap": "AWAY",
         "handicap_probability": 0.77212,
+        "handicap_positive_settlement_probability": 0.77212,
         "total": "UNDER",
         "total_probability": 0.8022,
+        "total_positive_settlement_probability": 0.8022,
         "probabilities": {
           "away_win": 0.23045178775624528,
           "draw": 0.27114701701934746,
           "home_win": 0.4984011952244073
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 3,
-        "away_score": 2,
-        "total": 5,
+        "home_score": 3.0,
+        "away_score": 2.0,
+        "total": 5.0,
         "winner": "HOME"
       },
       "settlement": {
@@ -515,32 +1022,70 @@
         "total": 3.25
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "FOOTBALL-0389",
       "sport": "FOOTBALL",
       "decision_at": "2026-12-20T13:18:15+00:00",
       "kickoff": "2026-12-21T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": true,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": 1.5,
+            "current_home_signed_line": 2.0,
+            "line_change": 0.5,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true
+          },
+          "total": {
+            "opening_line": 3.5,
+            "current_line": 3.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Deportivo La Coruña",
       "away_team": "Real Madrid",
       "prediction": {
         "winner": "AWAY_WIN",
         "winner_probability": 0.35282,
         "handicap": "HOME",
-        "handicap_probability": 0.8549,
+        "handicap_probability": 0.9502689964874839,
+        "handicap_positive_settlement_probability": 0.8549,
         "total": "UNDER",
         "total_probability": 0.8103,
+        "total_positive_settlement_probability": 0.8103,
         "probabilities": {
           "away_win": 0.35282,
           "draw": 0.2953,
           "home_win": 0.35188
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 0,
-        "away_score": 3,
-        "total": 3,
+        "home_score": 0.0,
+        "away_score": 3.0,
+        "total": 3.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -553,32 +1098,70 @@
         "total": 3.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     },
     {
       "canonical_id": "FOOTBALL-0390",
       "sport": "FOOTBALL",
       "decision_at": "2026-12-21T07:50:06+00:00",
       "kickoff": "2026-12-21T16:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": true,
+        "handicap": true,
+        "total": true
+      },
+      "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -0.75,
+            "current_home_signed_line": -0.5,
+            "line_change": 0.25,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true
+          },
+          "total": {
+            "opening_line": 2.75,
+            "current_line": 2.75,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
       "home_team": "Macarthur FC",
       "away_team": "Central Coast Mariners",
       "prediction": {
         "winner": "HOME_WIN",
         "winner_probability": 0.5657367640174799,
         "handicap": "HOME",
-        "handicap_probability": 0.5276974239440052,
+        "handicap_probability": 0.5276974239440054,
+        "handicap_positive_settlement_probability": 0.5276974239440052,
         "total": "OVER",
         "total_probability": 0.5424703770471198,
+        "total_positive_settlement_probability": 0.5424703770471198,
         "probabilities": {
           "away_win": 0.21103357587241275,
           "draw": 0.22322966011010742,
           "home_win": 0.5657367640174799
-        }
+        },
+        "score_projection": null
       },
+      "score_error": null,
       "actual": {
-        "home_score": 2,
-        "away_score": 3,
-        "total": 5,
+        "home_score": 2.0,
+        "away_score": 3.0,
+        "total": 5.0,
         "winner": "AWAY"
       },
       "settlement": {
@@ -591,7 +1174,7 @@
         "total": 2.75
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
-      "training_policy": "eligible_for_future_time_ordered_calibration; never_tune_and_score_on_same_sample"
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
     }
   ],
   "limitations": [
@@ -599,5 +1182,6 @@
     "CBA-0015 uses the latest preserved forecast revision; its top-level stale handicap fields are excluded.",
     "Football 1X2 calibration requires the complete archived home/draw/away probability vector.",
     "No sample is used both to fit and report its own out-of-sample performance."
-  ]
+  ],
+  "eligibility_reconstruction": "REBUILT_FROM_IMMUTABLE_ARCHIVE_AND_EXISTING_VERIFIED_ACTUALS"
 }
