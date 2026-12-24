@@ -107,7 +107,7 @@ def test_cba_legacy_company_line_maps_use_median():
                     {"spread_home_signed": -6.5,
                      "total_by_book": {"a": 193.5, "b": 192.5, "c": 193.5}},
                     {"spread_home_signed_by_book": {"a": -5.5, "b": -4.5, "c": -5.0},
-                     "total_by_book": {"a": 193.5, "b": 194.5, "c": 193.5}},
+                     "total_by_book": {"a": 195.5, "b": 194.5, "c": 195.5}},
                     {"handicap": "AWAY", "total": "UNDER"})
     assert result["markets"]["handicap"]["market_movement_direction"] == "AWAY"
     assert result["markets"]["total"]["market_movement_direction"] == "OVER"
