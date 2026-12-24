@@ -19,20 +19,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Fit research-only market models from available verified pregame samples
+      - name: Rebuild historical review reports with corrected probability logic
+        run: python -m SHARED.rebuild_review_reports
+      - name: Fit research-only market models from rebuilt verified pregame samples
         run: python -m SHARED.fit_research_market_calibration
-      - name: Persist research-only fit
+      - name: Persist reports and isolated research fit
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/review_samples_*.json reports/review_rebuild_manifest.json
           git add artifacts/research_market_calibration_2026-12-24.json
-          git commit -m "Fit research-only market calibrators from available samples"
+          git commit -m "Rebuild verified review reports with corrected push probabilities"
           git pull --rebase origin main
           git push
-      - name: Upload research fit report
+      - name: Upload rebuilt diagnostics
         uses: actions/upload-artifact@v4
         with:
-          name: research-market-fit
-          path: artifacts/research_market_calibration_2026-12-24.json
+          name: rebuilt-review-diagnostics
+          path: |
+            reports/review_rebuild_manifest.json
+            artifacts/research_market_calibration_2026-12-24.json
           if-no-files-found: error
           retention-days: 30
