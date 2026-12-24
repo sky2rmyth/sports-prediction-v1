@@ -652,15 +652,25 @@
         "total": false
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE"
+            "opening_home_signed_line": -6.5,
+            "current_home_signed_line": -4.5,
+            "line_change": 2.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "AWAY",
+            "conflict": false
           },
           "total": {
-            "status": "NOT_COMPARABLE"
+            "opening_line": 192.5,
+            "current_line": 193.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true
           }
         },
         "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
@@ -1742,13 +1752,13 @@
     "CBA": {
       "handicap": {
         "ALIGNED": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 1,
+          "full_wins": 1,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 0,
-          "decisive_win_rate": null
+          "decisive_win_rate": 1.0
         },
         "CONFLICT": {
           "samples": 0,
@@ -1769,8 +1779,8 @@
           "decisive_win_rate": 0.0
         },
         "NOT_COMPARABLE": {
-          "samples": 4,
-          "full_wins": 4,
+          "samples": 3,
+          "full_wins": 3,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
@@ -1789,13 +1799,13 @@
           "decisive_win_rate": null
         },
         "CONFLICT": {
-          "samples": 1,
-          "full_wins": 0,
+          "samples": 2,
+          "full_wins": 1,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 1,
-          "decisive_win_rate": 0.0
+          "decisive_win_rate": 0.5
         },
         "NEUTRAL": {
           "samples": 0,
@@ -1807,13 +1817,13 @@
           "decisive_win_rate": null
         },
         "NOT_COMPARABLE": {
-          "samples": 4,
-          "full_wins": 3,
+          "samples": 3,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 1,
-          "decisive_win_rate": 0.75
+          "decisive_win_rate": 0.6667
         }
       }
     },
