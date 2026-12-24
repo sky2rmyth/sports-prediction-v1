@@ -214,8 +214,9 @@ def main() -> None:
         "by_sport": {
             sport: {
                 "unique_line_probability_groups": data["unique_line_probability_groups"],
-                "outcome_counts": data["outcome_counts"],
-                "probability_metrics": data["probability_metrics"],
+                "fixture_level_primary_forecast_count": data["fixture_level_primary_forecast_count"],
+                "fixture_level_primary_outcome_counts": data["fixture_level_primary_outcome_counts"],
+                "line_group_outcome_counts_non_independent": data["line_group_outcome_counts_non_independent"],
             } for sport, data in report["by_sport"].items()
         },
     }, ensure_ascii=False, indent=2))
