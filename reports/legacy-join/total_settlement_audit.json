@@ -14,7 +14,7 @@
     "NBA": {
       "fixture_count_with_source_results": 4,
       "unique_line_probability_groups": 24,
-      "outcome_counts": {
+      "line_group_outcome_counts_non_independent": {
         "FULL_WIN": 14,
         "HALF_WIN": 0,
         "PUSH": 0,
@@ -22,12 +22,23 @@
         "FULL_LOSS": 10,
         "MIXED_SPLIT": 0
       },
-      "probability_metrics": {
+      "line_group_probability_metrics_non_independent": {
         "probability_samples": 24,
         "mean_predicted_probability": 0.569824,
         "observed_win_rate": 0.583333,
         "brier": 0.227361,
-        "log_loss": 0.646976
+        "log_loss": 0.646976,
+        "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+        "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+      },
+      "fixture_level_primary_forecast_count": 4,
+      "fixture_level_primary_outcome_counts": {
+        "FULL_WIN": 2,
+        "HALF_WIN": 0,
+        "PUSH": 0,
+        "HALF_LOSS": 0,
+        "FULL_LOSS": 2,
+        "MIXED_SPLIT": 0
       },
       "fixtures": [
         {
@@ -51,12 +62,34 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 7,
             "mean_predicted_probability": 0.58717,
             "observed_win_rate": 1.0,
             "brier": 0.171255,
-            "log_loss": 0.533633
+            "log_loss": 0.533633,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "OVER",
+            "direction_counts": {
+              "OVER": 22
+            },
+            "modal_lines": [
+              212.5
+            ],
+            "modal_line_counts": {
+              "212.5": 7
+            },
+            "modal_line_outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.56299,
+            "model_probability_max": 0.56299,
+            "source_rows_for_modal_line": 7
           },
           "unique_forecasts": [
             {
@@ -166,12 +199,35 @@
             "FULL_LOSS": 6,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 7,
             "mean_predicted_probability": 0.532889,
             "observed_win_rate": 0.142857,
             "brier": 0.279263,
-            "log_loss": 0.751879
+            "log_loss": 0.751879,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "OVER",
+            "direction_counts": {
+              "OVER": 19,
+              "UNDER": 3
+            },
+            "modal_lines": [
+              216.5
+            ],
+            "modal_line_counts": {
+              "216.5": 7
+            },
+            "modal_line_outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.54642,
+            "model_probability_max": 0.54642,
+            "source_rows_for_modal_line": 7
           },
           "unique_forecasts": [
             {
@@ -281,12 +337,34 @@
             "FULL_LOSS": 4,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 4,
             "mean_predicted_probability": 0.570418,
             "observed_win_rate": 0.0,
             "brier": 0.325479,
-            "log_loss": 0.845221
+            "log_loss": 0.845221,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 22
+            },
+            "modal_lines": [
+              227.5
+            ],
+            "modal_line_counts": {
+              "227.5": 13
+            },
+            "modal_line_outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.56027,
+            "model_probability_max": 0.56027,
+            "source_rows_for_modal_line": 13
           },
           "unique_forecasts": [
             {
@@ -360,12 +438,36 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 6,
             "mean_predicted_probability": 0.592283,
             "observed_win_rate": 1.0,
             "brier": 0.166854,
-            "log_loss": 0.524658
+            "log_loss": 0.524658,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "TIED_MODAL_LINES",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 22
+            },
+            "modal_lines": [
+              231.5,
+              233.5
+            ],
+            "modal_line_counts": {
+              "231.5": 7,
+              "233.5": 7
+            },
+            "modal_line_outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.575905,
+            "model_probability_max": 0.622175,
+            "source_rows_for_modal_line": 14
           },
           "unique_forecasts": [
             {
@@ -446,9 +548,9 @@
       ]
     },
     "FOOTBALL": {
-      "fixture_count_with_source_results": 4,
+      "fixture_count_with_source_results": 5,
       "unique_line_probability_groups": 10,
-      "outcome_counts": {
+      "line_group_outcome_counts_non_independent": {
         "FULL_WIN": 8,
         "HALF_WIN": 0,
         "PUSH": 0,
@@ -456,12 +558,23 @@
         "FULL_LOSS": 1,
         "MIXED_SPLIT": 0
       },
-      "probability_metrics": {
+      "line_group_probability_metrics_non_independent": {
         "probability_samples": 10,
         "mean_predicted_probability": 0.576519,
         "observed_win_rate": 0.8,
         "brier": 0.21987,
-        "log_loss": 0.631492
+        "log_loss": 0.631492,
+        "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+        "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+      },
+      "fixture_level_primary_forecast_count": 4,
+      "fixture_level_primary_outcome_counts": {
+        "FULL_WIN": 3,
+        "HALF_WIN": 0,
+        "PUSH": 0,
+        "HALF_LOSS": 1,
+        "FULL_LOSS": 0,
+        "MIXED_SPLIT": 0
       },
       "fixtures": [
         {
@@ -484,12 +597,34 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 2,
             "mean_predicted_probability": 0.502913,
             "observed_win_rate": 1.0,
             "brier": 0.247096,
-            "log_loss": 0.687338
+            "log_loss": 0.687338,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 30
+            },
+            "modal_lines": [
+              2.75
+            ],
+            "modal_line_counts": {
+              "2.75": 23
+            },
+            "modal_line_outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.5029128,
+            "model_probability_max": 0.5029128,
+            "source_rows_for_modal_line": 23
           },
           "unique_forecasts": [
             {
@@ -540,12 +675,34 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 4,
             "mean_predicted_probability": 0.59772,
             "observed_win_rate": 1.0,
             "brier": 0.164072,
-            "log_loss": 0.517989
+            "log_loss": 0.517989,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 30
+            },
+            "modal_lines": [
+              3.5
+            ],
+            "modal_line_counts": {
+              "3.5": 15
+            },
+            "modal_line_outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.62506431,
+            "model_probability_max": 0.62506431,
+            "source_rows_for_modal_line": 15
           },
           "unique_forecasts": [
             {
@@ -619,12 +776,34 @@
             "FULL_LOSS": 1,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 2,
             "mean_predicted_probability": 0.594518,
             "observed_win_rate": 0.0,
             "brier": 0.353451,
-            "log_loss": 0.902678
+            "log_loss": 0.902678,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 30
+            },
+            "modal_lines": [
+              2.75
+            ],
+            "modal_line_counts": {
+              "2.75": 26
+            },
+            "modal_line_outcomes": [
+              "HALF_LOSS"
+            ],
+            "outcome": "HALF_LOSS",
+            "model_probability_min": 0.59451756,
+            "model_probability_max": 0.59451756,
+            "source_rows_for_modal_line": 26
           },
           "unique_forecasts": [
             {
@@ -674,12 +853,34 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 2,
             "mean_predicted_probability": 0.589723,
             "observed_win_rate": 1.0,
             "brier": 0.17066,
-            "log_loss": 0.531467
+            "log_loss": 0.531467,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "UNDER",
+            "direction_counts": {
+              "UNDER": 30
+            },
+            "modal_lines": [
+              4.25
+            ],
+            "modal_line_counts": {
+              "4.25": 20
+            },
+            "modal_line_outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.54142572,
+            "model_probability_max": 0.54142572,
+            "source_rows_for_modal_line": 20
           },
           "unique_forecasts": [
             {
@@ -715,7 +916,7 @@
           "away_team": "纽卡斯尔喷气机",
           "final_score": "1-1",
           "actual_total": 2.0,
-          "source_verified": false,
+          "source_verified": true,
           "source_urls": [
             "https://aleagues.com.au/news/drama-and-red-cards-in-adelaide-as-late-penalty-secures-draw/"
           ],
@@ -729,12 +930,17 @@
             "FULL_LOSS": 0,
             "MIXED_SPLIT": 0
           },
-          "probability_metrics": {
+          "line_group_probability_metrics_non_independent": {
             "probability_samples": 0,
             "mean_predicted_probability": null,
             "observed_win_rate": null,
             "brier": null,
-            "log_loss": null
+            "log_loss": null,
+            "sample_unit": "unique line+probability groups; repeated bookmaker rows collapsed",
+            "independence_warning": "Groups from the same fixture are correlated and must not be treated as independent games or production calibration samples."
+          },
+          "fixture_level_primary_forecast": {
+            "status": "NO_PREDICTION_ROWS"
           },
           "unique_forecasts": [],
           "status": "NO_PREDICTION_ROWS"
