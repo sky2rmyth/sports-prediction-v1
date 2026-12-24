@@ -59,7 +59,7 @@ def main() -> None:
     # This repairs omitted eligibility metadata without inventing settlements.
     recovered_reports = []
     for report_path in sorted(REPORT_DIR.glob("review_samples_*.json")):
-        match = re.match(r"^review_samples_(\\d{4}-\\d{2}-\\d{2})\\.json$", report_path.name)
+        match = re.match(r"^review_samples_(\d{4}-\d{2}-\d{2})\.json$", report_path.name)
         if not match or match.group(1) in dates:
             continue
         report = json.loads(report_path.read_text(encoding="utf-8"))
@@ -91,7 +91,7 @@ def main() -> None:
         report["eligibility_reconstruction"] = (
             "REBUILT_FROM_IMMUTABLE_ARCHIVE_AND_EXISTING_VERIFIED_ACTUALS"
         )
-        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                                encoding="utf-8")
         recovered_reports.append({
             "date": match.group(1), "report": report_path.name,
