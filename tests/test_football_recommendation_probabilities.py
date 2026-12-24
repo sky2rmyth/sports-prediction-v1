@@ -20,15 +20,26 @@ def test_football_recommendations_expose_both_conditional_market_probabilities()
     output = add_recommendations(result)
     rec = output["recommendations"]
 
-    assert rec["asian_handicap"] == "AWAY"
-    assert abs(rec["asian_handicap_home_conditional_win_probability"] - (0.4 / 0.9)) < 1e-12
-    assert abs(rec["asian_handicap_away_conditional_win_probability"] - (0.5 / 0.9)) < 1e-12
-    assert rec["asian_handicap_push_probability"] == 0.10
+    # The production-path calibration is expected to change directional
+    # settlement masses. Recommendations must be calculated from the
+    # calibrated buckets, not stale pre-calibration fixture constants.
+    ah = output["markets"]["asian_handicap_home"]
+    ah_home = ah["full_win"] + ah["half_win"]
+    ah_away = ah["full_loss"] + ah["half_loss"]
+    assert rec["asian_handicap"] == ("HOME" if ah_home > ah_away else "AWAY")
+    assert abs(rec["asian_handicap_home_conditional_win_probability"] - ah_home / (ah_home + ah_away)) < 1e-12
+    assert abs(rec["asian_handicap_away_conditional_win_probability"] - ah_away / (ah_home + ah_away)) < 1e-12
+    assert rec["asian_handicap_push_probability"] == ah["push"]
 
-    assert rec["total_goals"] == "OVER"
-    assert abs(rec["total_over_conditional_win_probability"] - (0.6 / 0.9)) < 1e-12
-    assert abs(rec["total_under_conditional_win_probability"] - (0.3 / 0.9)) < 1e-12
-    assert rec["total_push_probability"] == 0.10
+    total = output["markets"]["total"]
+    over = total["full_win"] + total["half_win"]
+    under = total["full_loss"] + total["half_loss"]
+    assert rec["total_goals"] == ("OVER" if over > under else "UNDER")
+    assert abs(rec["total_over_conditional_win_probability"] - over / (over + under)) < 1e-12
+    assert abs(rec["total_under_conditional_win_probability"] - under / (over + under)) < 1e-12
+    assert rec["total_push_probability"] == total["push"]
+    assert output["market_calibration"]["candidate_sources"]["handicap"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    assert output["market_calibration"]["candidate_sources"]["total"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
 
 
 def test_football_recommendations_do_not_invent_direction_when_market_has_no_decisive_mass():
