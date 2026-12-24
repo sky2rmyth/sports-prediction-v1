@@ -1,0 +1,678 @@
+{
+  "schema_version": "legacy_handicap_settlement_audit_v1",
+  "status": "SIGNED_HOME_LINE_CONVENTION_APPLIED_DIAGNOSTIC_ONLY",
+  "line_contract": {
+    "NBA": "NBA/predict.py documents home_spread as the home team's signed handicap line.",
+    "FOOTBALL": "FOOTBALL/predict.py documents asian_handicap_home as the home team's signed Asian handicap.",
+    "settlement": "HOME adjusted margin = home_score - away_score + home_signed_line; AWAY receives the exact opposite adjusted margin.",
+    "quarter_lines": "Quarter lines are split equally across adjacent half-lines and retain half-win/half-loss/push outcomes."
+  },
+  "guardrails": {
+    "training_data_modified": false,
+    "production_parameters_modified": false,
+    "canonical_prediction_archives_modified": false,
+    "market_quote_signs_used_for_prediction_line_settlement": false,
+    "forecast_rows_are_production_bets": false,
+    "same_fixture_line_probability_groups_are_not_independent_games": true
+  },
+  "by_sport": {
+    "NBA": {
+      "market": "spread",
+      "fixtures_with_verified_results": 4,
+      "fixture_level_primary_forecast_count": 4,
+      "fixture_level_primary_outcome_counts": {
+        "FULL_WIN": 1,
+        "HALF_WIN": 0,
+        "PUSH": 0,
+        "HALF_LOSS": 0,
+        "FULL_LOSS": 3,
+        "MIXED_SPLIT": 0
+      },
+      "fixtures": [
+        {
+          "event_id": "728438",
+          "home_team": "Charlotte Hornets",
+          "away_team": "Portland Trail Blazers",
+          "final_score": "108-119",
+          "source_verified": true,
+          "source_prediction_rows": 22,
+          "unique_line_probability_groups": 3,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 3,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 0,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "AWAY",
+            "direction_counts": {
+              "AWAY": 22
+            },
+            "modal_home_signed_lines": [
+              -4.5
+            ],
+            "line_counts": {
+              "-4.5": 19
+            },
+            "outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.60033,
+            "model_probability_max": 0.60033,
+            "source_rows_for_modal_line": 19
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": -5.5,
+              "model_probability": 0.630685,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 2,
+              "decision_counts": {
+                "NO_BET": 2
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -4.5,
+              "model_probability": 0.60033,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 19,
+              "decision_counts": {
+                "NO_BET": 19
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -3.5,
+              "model_probability": 0.572995,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "728439",
+          "home_team": "Atlanta Hawks",
+          "away_team": "Orlando Magic",
+          "final_score": "99-91",
+          "source_verified": true,
+          "source_prediction_rows": 22,
+          "unique_line_probability_groups": 1,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 1,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "AWAY",
+            "direction_counts": {
+              "AWAY": 22
+            },
+            "modal_home_signed_lines": [
+              -4.5
+            ],
+            "line_counts": {
+              "-4.5": 22
+            },
+            "outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.57552,
+            "model_probability_max": 0.57552,
+            "source_rows_for_modal_line": 22
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": -4.5,
+              "model_probability": 0.57552,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 22,
+              "decision_counts": {
+                "NO_BET": 22
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "729035",
+          "home_team": "Dallas Mavericks",
+          "away_team": "Chicago Bulls",
+          "final_score": "128-107",
+          "source_verified": true,
+          "source_prediction_rows": 22,
+          "unique_line_probability_groups": 5,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 5,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "AWAY",
+            "direction_counts": {
+              "AWAY": 22
+            },
+            "modal_home_signed_lines": [
+              -6.5
+            ],
+            "line_counts": {
+              "-6.5": 15
+            },
+            "outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.55395,
+            "model_probability_max": 0.55395,
+            "source_rows_for_modal_line": 15
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": -7.5,
+              "model_probability": 0.588545,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -7.0,
+              "model_probability": 0.55395,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -6.5,
+              "model_probability": 0.55395,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 15,
+              "decision_counts": {
+                "NO_BET": 15
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -6.0,
+              "model_probability": 0.525975,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 4,
+              "decision_counts": {
+                "NO_BET": 4
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -5.5,
+              "model_probability": 0.525975,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "729036",
+          "home_team": "Denver Nuggets",
+          "away_team": "Los Angeles Lakers",
+          "final_score": "106-114",
+          "source_verified": true,
+          "source_prediction_rows": 22,
+          "unique_line_probability_groups": 7,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 1,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 6,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "HOME",
+            "direction_counts": {
+              "HOME": 20,
+              "AWAY": 2
+            },
+            "modal_home_signed_lines": [
+              5.5
+            ],
+            "line_counts": {
+              "5.5": 8
+            },
+            "outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.574935,
+            "model_probability_max": 0.574935,
+            "source_rows_for_modal_line": 8
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": 2.5,
+              "model_probability": 0.50992,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 2,
+              "decision_counts": {
+                "NO_BET": 2
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 3.0,
+              "model_probability": 0.49008,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 3.5,
+              "model_probability": 0.515655,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 6,
+              "decision_counts": {
+                "NO_BET": 6
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 4.0,
+              "model_probability": 0.515655,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 4.5,
+              "model_probability": 0.543855,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "NO_BET": 1
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 5.0,
+              "model_probability": 0.543855,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 3,
+              "decision_counts": {
+                "NO_BET": 3
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 5.5,
+              "model_probability": 0.574935,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 8,
+              "decision_counts": {
+                "NO_BET": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "FOOTBALL": {
+      "market": "asian_handicap",
+      "fixtures_with_verified_results": 5,
+      "fixture_level_primary_forecast_count": 4,
+      "fixture_level_primary_outcome_counts": {
+        "FULL_WIN": 1,
+        "HALF_WIN": 0,
+        "PUSH": 1,
+        "HALF_LOSS": 0,
+        "FULL_LOSS": 2,
+        "MIXED_SPLIT": 0
+      },
+      "fixtures": [
+        {
+          "event_id": "2993905",
+          "home_team": "AC Milan",
+          "away_team": "Como 1907",
+          "final_score": "1-1",
+          "source_verified": true,
+          "source_prediction_rows": 30,
+          "unique_line_probability_groups": 1,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 1,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 0,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "AWAY",
+            "direction_counts": {
+              "AWAY": 30
+            },
+            "modal_home_signed_lines": [
+              0.0
+            ],
+            "line_counts": {
+              "0.0": 30
+            },
+            "outcomes": [
+              "PUSH"
+            ],
+            "outcome": "PUSH",
+            "model_probability_min": 0.44209906,
+            "model_probability_max": 0.44209906,
+            "source_rows_for_modal_line": 30
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": 0.0,
+              "model_probability": 0.44209906,
+              "outcome": "PUSH",
+              "source_prediction_rows": 30,
+              "decision_counts": {
+                "AWAY": 30
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "3018909",
+          "home_team": "RB Leipzig",
+          "away_team": "Borussia Dortmund",
+          "final_score": "2-0",
+          "source_verified": true,
+          "source_prediction_rows": 30,
+          "unique_line_probability_groups": 5,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 3,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 2,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "TIED_MODAL_LINES",
+            "selection": "HOME",
+            "direction_counts": {
+              "HOME": 27,
+              "AWAY": 3
+            },
+            "modal_home_signed_lines": [
+              0.25,
+              0.75
+            ],
+            "line_counts": {
+              "0.25": 13,
+              "0.75": 13
+            },
+            "outcomes": [
+              "FULL_WIN"
+            ],
+            "outcome": "FULL_WIN",
+            "model_probability_min": 0.44554774,
+            "model_probability_max": 0.56701526,
+            "source_rows_for_modal_line": 26
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": 0.0,
+              "model_probability": 0.43298474,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 2,
+              "decision_counts": {
+                "AWAY": 2
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": 0.25,
+              "model_probability": 0.43298474,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "AWAY": 1
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.25,
+              "model_probability": 0.44554774,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 13,
+              "decision_counts": {
+                "HOME": 2,
+                "NO_BET": 11
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.5,
+              "model_probability": 0.56701526,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "HOME": 1
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.75,
+              "model_probability": 0.56701526,
+              "outcome": "FULL_WIN",
+              "source_prediction_rows": 13,
+              "decision_counts": {
+                "HOME": 13
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "2993906",
+          "home_team": "AS Roma",
+          "away_team": "Juventus FC",
+          "final_score": "0-3",
+          "source_verified": true,
+          "source_prediction_rows": 30,
+          "unique_line_probability_groups": 3,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 3,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "HOME",
+            "direction_counts": {
+              "HOME": 30
+            },
+            "modal_home_signed_lines": [
+              0.25
+            ],
+            "line_counts": {
+              "0.25": 14
+            },
+            "outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.54955778,
+            "model_probability_max": 0.54955778,
+            "source_rows_for_modal_line": 14
+          },
+          "unique_forecasts": [
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.25,
+              "model_probability": 0.54955778,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 14,
+              "decision_counts": {
+                "HOME": 14
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.5,
+              "model_probability": 0.6940252,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 12,
+              "decision_counts": {
+                "HOME": 12
+              }
+            },
+            {
+              "selection": "HOME",
+              "home_signed_line": 0.75,
+              "model_probability": 0.6940252,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 4,
+              "decision_counts": {
+                "HOME": 4
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "3013806",
+          "home_team": "FC Barcelona",
+          "away_team": "Real Sociedad de Fútbol",
+          "final_score": "3-0",
+          "source_verified": true,
+          "source_prediction_rows": 30,
+          "unique_line_probability_groups": 4,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 1,
+            "HALF_LOSS": 1,
+            "FULL_LOSS": 2,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "UNIQUE_MODAL_LINE",
+            "selection": "AWAY",
+            "direction_counts": {
+              "AWAY": 30
+            },
+            "modal_home_signed_lines": [
+              -2.5
+            ],
+            "line_counts": {
+              "-2.5": 22
+            },
+            "outcomes": [
+              "FULL_LOSS"
+            ],
+            "outcome": "FULL_LOSS",
+            "model_probability_min": 0.57579388,
+            "model_probability_max": 0.57579388,
+            "source_rows_for_modal_line": 22
+          },
+          "unique_forecasts": [
+            {
+              "selection": "AWAY",
+              "home_signed_line": -3.0,
+              "model_probability": 0.57579388,
+              "outcome": "PUSH",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "AWAY": 1
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -2.75,
+              "model_probability": 0.57579388,
+              "outcome": "HALF_LOSS",
+              "source_prediction_rows": 6,
+              "decision_counts": {
+                "AWAY": 6
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -2.5,
+              "model_probability": 0.57579388,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 22,
+              "decision_counts": {
+                "AWAY": 22
+              }
+            },
+            {
+              "selection": "AWAY",
+              "home_signed_line": -2.25,
+              "model_probability": 0.4718011,
+              "outcome": "FULL_LOSS",
+              "source_prediction_rows": 1,
+              "decision_counts": {
+                "AWAY": 1
+              }
+            }
+          ]
+        },
+        {
+          "event_id": "3041417",
+          "home_team": "阿德莱德联",
+          "away_team": "纽卡斯尔喷气机",
+          "final_score": "1-1",
+          "source_verified": true,
+          "source_prediction_rows": 0,
+          "unique_line_probability_groups": 0,
+          "line_group_outcome_counts_non_independent": {
+            "FULL_WIN": 0,
+            "HALF_WIN": 0,
+            "PUSH": 0,
+            "HALF_LOSS": 0,
+            "FULL_LOSS": 0,
+            "MIXED_SPLIT": 0
+          },
+          "fixture_level_primary_forecast": {
+            "status": "NO_PREDICTION_ROWS"
+          },
+          "unique_forecasts": []
+        }
+      ]
+    }
+  }
+}
