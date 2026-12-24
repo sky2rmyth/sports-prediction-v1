@@ -1,0 +1,107 @@
+"""Detect disagreement between model direction and opening-to-current line moves.
+
+This is an explainability/risk diagnostic only. It never changes model
+probabilities, market recommendations, or production calibration.
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+
+def _number(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return None
+    return result if math.isfinite(result) else None
+
+
+def _movement_signal(delta: float, negative: str, positive: str, threshold: float) -> str | None:
+    if delta <= -threshold:
+        return negative
+    if delta >= threshold:
+        return positive
+    return None
+
+
+def build_market_movement_diagnostics(
+    sport: str, markets: dict | None, recommendations: dict | None
+) -> dict:
+    """Compare selected model directions with signed-line movement.
+
+    For a signed home handicap, a move to a more negative number favours HOME;
+    a move to a more positive number favours AWAY. A rising total favours OVER.
+    """
+    sport = str(sport or "").upper()
+    markets = markets if isinstance(markets, dict) else {}
+    recommendations = recommendations if isinstance(recommendations, dict) else {}
+    opening = markets.get("opening") if isinstance(markets.get("opening"), dict) else {}
+    current = markets.get("current") if isinstance(markets.get("current"), dict) else {}
+
+    if sport in ("NBA", "CBA"):
+        spread_key, recommendation_key = "home_spread", "handicap"
+        threshold = 0.5
+    elif sport == "FOOTBALL":
+        spread_key, recommendation_key = "asian_handicap_home", "asian_handicap"
+        threshold = 0.25
+    else:
+        return {
+            "status": "UNSUPPORTED_SPORT",
+            "probabilities_adjusted": False,
+            "markets": {},
+        }
+
+    checks = {}
+    spread_open = _number(opening.get(spread_key))
+    spread_now = _number(current.get(spread_key))
+    spread_pick = recommendations.get(recommendation_key)
+    if spread_open is not None and spread_now is not None and spread_pick in ("HOME", "AWAY"):
+        delta = spread_now - spread_open
+        signal = _movement_signal(delta, "HOME", "AWAY", threshold)
+        checks["handicap"] = {
+            "opening_home_signed_line": spread_open,
+            "current_home_signed_line": spread_now,
+            "line_change": round(delta, 4),
+            "market_movement_direction": signal or "NO_MATERIAL_MOVE",
+            "model_direction": spread_pick,
+            "conflict": bool(signal and signal != spread_pick),
+        }
+    else:
+        checks["handicap"] = {"status": "NOT_COMPARABLE"}
+
+    total_open = _number(opening.get("total"))
+    total_now = _number(current.get("total"))
+    total_pick = recommendations.get("total" if sport in ("NBA", "CBA") else "total_goals")
+    if total_open is not None and total_now is not None and total_pick in ("OVER", "UNDER"):
+        delta = total_now - total_open
+        signal = _movement_signal(delta, "UNDER", "OVER", threshold)
+        checks["total"] = {
+            "opening_line": total_open,
+            "current_line": total_now,
+            "line_change": round(delta, 4),
+            "market_movement_direction": signal or "NO_MATERIAL_MOVE",
+            "model_direction": total_pick,
+            "conflict": bool(signal and signal != total_pick),
+        }
+    else:
+        checks["total"] = {"status": "NOT_COMPARABLE"}
+
+    comparable = [v for v in checks.values() if "conflict" in v]
+    conflicts = [v for v in comparable if v["conflict"]]
+    if conflicts:
+        status = "MARKET_MOVEMENT_CONFLICT"
+    elif comparable:
+        status = "NO_DIRECTIONAL_CONFLICT"
+    else:
+        status = "NO_COMPARABLE_OPENING_LINES"
+    return {
+        "status": status,
+        "comparable_markets": len(comparable),
+        "conflict_markets": len(conflicts),
+        "markets": checks,
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": False,
+    }

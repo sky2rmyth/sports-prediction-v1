@@ -7,6 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from SHARED.market_movement import build_market_movement_diagnostics
 from SHARED.prediction_archive import archive_forecast
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,9 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     result["model_status"] = "CANDIDATE"
     result["page_snapshot"] = request.get("page_snapshot")
     result["page_markets"] = request.get("markets", {})
+    result["market_movement_diagnostics"] = build_market_movement_diagnostics(
+        sport, request.get("markets"), result.get("recommendations")
+    )
     archive = archive_forecast(
         root / "historical_archive" / "predictions",
         sport=sport,
