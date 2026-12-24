@@ -1,0 +1,38 @@
+name: research-market-fit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requests/run-research-market-fit.trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fit research-only market models from available verified pregame samples
+        run: python -m SHARED.fit_research_market_calibration
+      - name: Persist research-only fit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/research_market_calibration_2026-12-24.json
+          git commit -m "Fit research-only market calibrators from available samples"
+          git pull --rebase origin main
+          git push
+      - name: Upload research fit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-market-fit
+          path: artifacts/research_market_calibration_2026-12-24.json
+          if-no-files-found: error
+          retention-days: 30
