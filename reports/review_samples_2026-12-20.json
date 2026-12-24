@@ -824,15 +824,25 @@
         "total": false
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 2,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE"
+            "opening_home_signed_line": -9.5,
+            "current_home_signed_line": -13.5,
+            "line_change": -4.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true
           },
           "total": {
-            "status": "NOT_COMPARABLE"
+            "opening_line": 185.5,
+            "current_line": 192.5,
+            "line_change": 7.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true
           }
         },
         "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
@@ -885,15 +895,25 @@
         "total": false
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE"
+            "opening_home_signed_line": -18.5,
+            "current_home_signed_line": -16.5,
+            "line_change": 2.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true
           },
           "total": {
-            "status": "NOT_COMPARABLE"
+            "opening_line": 172.5,
+            "current_line": 176.5,
+            "line_change": 4.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false
           }
         },
         "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
@@ -1761,13 +1781,13 @@
           "decisive_win_rate": 1.0
         },
         "CONFLICT": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 2,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 0,
-          "decisive_win_rate": null
+          "decisive_win_rate": 1.0
         },
         "NEUTRAL": {
           "samples": 1,
@@ -1779,8 +1799,8 @@
           "decisive_win_rate": 0.0
         },
         "NOT_COMPARABLE": {
-          "samples": 3,
-          "full_wins": 3,
+          "samples": 1,
+          "full_wins": 1,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
@@ -1790,22 +1810,22 @@
       },
       "total": {
         "ALIGNED": {
-          "samples": 0,
-          "full_wins": 0,
-          "half_wins": 0,
-          "pushes": 0,
-          "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null
-        },
-        "CONFLICT": {
-          "samples": 2,
+          "samples": 1,
           "full_wins": 1,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": 1.0
+        },
+        "CONFLICT": {
+          "samples": 3,
+          "full_wins": 2,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
           "full_losses": 1,
-          "decisive_win_rate": 0.5
+          "decisive_win_rate": 0.6667
         },
         "NEUTRAL": {
           "samples": 0,
@@ -1817,13 +1837,13 @@
           "decisive_win_rate": null
         },
         "NOT_COMPARABLE": {
-          "samples": 3,
-          "full_wins": 2,
+          "samples": 1,
+          "full_wins": 0,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 1,
-          "decisive_win_rate": 0.6667
+          "decisive_win_rate": 0.0
         }
       }
     },
