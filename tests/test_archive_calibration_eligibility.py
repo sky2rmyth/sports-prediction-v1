@@ -1,0 +1,111 @@
+import json
+from pathlib import Path
+
+from SHARED.prediction_archive import archive_forecast
+
+
+def _page_evidence():
+    return {
+        "page_snapshot": "Captured fixture page with opening/current lines and odds.",
+        "page_markets": {
+            "opening": {"home_spread": -2.5, "total": 220.5},
+            "current": {"home_spread": -3.5, "total": 221.5},
+            "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92},
+        },
+    }
+
+
+def test_complete_verified_nba_forecast_is_marked_eligible_by_market(tmp_path: Path):
+    result = {
+        **_page_evidence(),
+        "sport": "NBA",
+        "probabilities": {"home_win": 0.56, "away_win": 0.44},
+        "markets": {
+            "home_handicap": {"home_cover": 0.53, "away_cover": 0.47},
+            "total": {"over": 0.52, "under": 0.48},
+        },
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.56,
+            "handicap": "HOME", "handicap_probability": 0.53,
+            "total": "OVER", "total_probability": 0.52,
+        },
+    }
+    archive = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=result, event_id="nba-eligibility-test", source_url="https://example.test/match",
+        kickoff="2030-01-01T00:00:00+00:00", source_captured_at="2026-12-24T10:00:00+00:00",
+    )
+    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
+
+    assert record["production_calibration_eligible"] is True
+    assert record["market_calibration_eligibility"] == {
+        "winner": True, "football_1x2": False, "handicap": True, "total": True,
+    }
+
+
+def test_complete_verified_football_forecast_is_marked_eligible_by_market(tmp_path: Path):
+    page = _page_evidence()
+    page["page_markets"]["opening"] = {"asian_handicap_home": -0.25, "total": 2.5}
+    page["page_markets"]["current"] = {"asian_handicap_home": -0.5, "total": 2.75}
+    page["page_markets"]["odds"] = {
+        "home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96,
+    }
+    result = {
+        **page,
+        "sport": "FOOTBALL",
+        "probabilities": {"home_win": 0.45, "draw": 0.27, "away_win": 0.28},
+        "markets": {
+            "asian_handicap_home": {
+                "full_win": 0.3, "half_win": 0.1, "push": 0.1,
+                "half_loss": 0.1, "full_loss": 0.4,
+            },
+            "total": {
+                "full_win": 0.4, "half_win": 0.2, "push": 0.1,
+                "half_loss": 0.1, "full_loss": 0.2,
+            },
+        },
+        "recommendations": {
+            "1X2": "HOME_WIN", "1X2_probability": 0.45,
+            "asian_handicap": "AWAY",
+            "asian_handicap_home_conditional_win_probability": 0.4444444444,
+            "asian_handicap_away_conditional_win_probability": 0.5555555556,
+            "total_goals": "OVER",
+            "total_over_conditional_win_probability": 0.6666666667,
+            "total_under_conditional_win_probability": 0.3333333333,
+        },
+    }
+    archive = archive_forecast(
+        tmp_path, sport="FOOTBALL", competition="League", home_team="Home", away_team="Away",
+        result=result, event_id="football-eligibility-test", source_url="https://example.test/match",
+        kickoff="2030-01-01T00:00:00+00:00", source_captured_at="2026-12-24T10:00:00+00:00",
+    )
+    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
+
+    assert record["production_calibration_eligible"] is True
+    assert record["market_calibration_eligibility"] == {
+        "winner": False, "football_1x2": True, "handicap": True, "total": True,
+    }
+
+
+def test_incomplete_or_timezone_unverified_source_cannot_enter_calibration(tmp_path: Path):
+    result = {
+        **_page_evidence(),
+        "sport": "NBA",
+        "probabilities": {"home_win": 0.56, "away_win": 0.44},
+        "markets": {"home_handicap": {"home_cover": 0.53, "away_cover": 0.47}},
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.56,
+            "handicap": "HOME", "handicap_probability": 0.53,
+        },
+    }
+    archive = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=result, event_id="nba-naive-time-test", source_url="https://example.test/match",
+        kickoff="2030-01-01T00:00:00", source_captured_at="2026-12-24T10:00:00",
+    )
+    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
+
+    assert record["production_calibration_eligible"] is False
+    assert record["market_calibration_eligibility"] == {
+        "winner": False, "football_1x2": False, "handicap": False, "total": False,
+    }
