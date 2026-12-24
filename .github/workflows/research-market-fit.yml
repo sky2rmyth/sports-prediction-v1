@@ -23,12 +23,15 @@ jobs:
         run: python -m SHARED.rebuild_review_reports
       - name: Fit research-only market models from rebuilt verified pregame samples
         run: python -m SHARED.fit_research_market_calibration
+      - name: Build deduplicated cross-date market calibration audit
+        run: python -m SHARED.build_cross_date_market_audit
       - name: Persist reports and isolated research fit
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/review_samples_*.json reports/review_rebuild_manifest.json
+          git add reports/cross_date_market_audit.json
           git add artifacts/research_market_calibration_2026-12-24.json
           git commit -m "Rebuild verified review reports with corrected push probabilities"
           git pull --rebase origin main
@@ -39,6 +42,7 @@ jobs:
           name: rebuilt-review-diagnostics
           path: |
             reports/review_rebuild_manifest.json
+            reports/cross_date_market_audit.json
             artifacts/research_market_calibration_2026-12-24.json
           if-no-files-found: error
           retention-days: 30
