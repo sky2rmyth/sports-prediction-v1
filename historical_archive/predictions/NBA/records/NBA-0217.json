@@ -1,0 +1,442 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "HOME",
+      "handicap_probability": 0.5408127232317274,
+      "total": "OVER",
+      "total_probability": 0.6831219552208623,
+      "winner": "AWAY",
+      "winner_probability": 0.6235405923437022
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T14:03:48+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728462.htm"
+  },
+  "canonical_id": "NBA-0217",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "HOME",
+    "handicap_probability": 0.5408127232317274,
+    "total": "OVER",
+    "total_probability": 0.6831219552208623,
+    "winner": "AWAY",
+    "winner_probability": 0.6235405923437022
+  },
+  "decision_at": "2026-12-25T14:03:48+00:00",
+  "event_id": "728462",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 10,
+      "total": 10,
+      "winner": 10
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.003333,
+      "total": 1.006667,
+      "winner": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "圣安东尼奥马刺",
+    "canonical_id": "NBA-0217",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "纽约尼克斯",
+    "kickoff": "2026-12-26T01:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 5.0,
+        "line_change": 6.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "opening_home_signed_line": -1.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 213.5,
+        "line_change": -14.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 227.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.45918727676827265,
+        "home_cover": 0.5408127232317274,
+        "home_line": 5,
+        "raw_home_cover": 0.5409481439995053
+      },
+      "total": {
+        "line": 213.5,
+        "over": 0.6831219552208623,
+        "raw_over": 0.6842295029826717,
+        "under": 0.3168780447791377
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 5,
+        "total": 213.5
+      },
+      "odds": {
+        "away_spread": 0.93,
+        "home_spread": 0.91,
+        "over": 0.9,
+        "under": 0.91
+      },
+      "odds_note": "让分/大小分赔率为页面11家公司当前赔率的中位附近代表值；各公司完整初盘/即时赔率在page_snapshot.odds_rows。胜负赔率未获取，不伪造。",
+      "opening": {
+        "home_spread": -1.5,
+        "total": 227.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.4590518560004947,
+        "home_cover": 0.5409481439995053,
+        "home_line": 5
+      },
+      "total": {
+        "line": 213.5,
+        "over": 0.6842295029826717,
+        "under": 0.3157704970173283
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.6235405923437022,
+      "home_win": 0.3764594076562978,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.6235405923437022,
+      "home_win": 0.3764594076562978,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 15.821247812151762
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "line_direction_note": "Titan007当前分析页原始让分字段按主队受让/让分展示：原始负值表示主队受让，原始正值表示主队让分。仓库NBA模型输入home_spread采用主队视角 signed handicap：主队受让为正、主队让分为负。因此对原始让分取反后传入模型。各公司原始行完整保留；初盘与即时盘方向变化存在分歧，采用11家公司中位数汇总。",
+      "missing_data": [
+        "胜负赔率子页面本轮未成功读取，未填造胜负赔率",
+        "本页提取文本未显示经确认的伤停名单和最终首发"
+      ],
+      "odds_rows": [
+        {
+          "company": "Crow",
+          "current": {
+            "away_odds": 1,
+            "home_odds": 0.88,
+            "over_odds": 0.96,
+            "raw_line": -5.5,
+            "total": 214.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.95,
+            "over_odds": 0.92,
+            "raw_line": -3.5,
+            "total": 214.5,
+            "under_odds": 0.92
+          }
+        },
+        {
+          "company": "澳",
+          "current": {
+            "away_odds": 0.93,
+            "home_odds": 0.79,
+            "over_odds": 0.89,
+            "raw_line": -5.5,
+            "total": 213.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.87,
+            "home_odds": 0.85,
+            "over_odds": 0.81,
+            "raw_line": -3.5,
+            "total": 214.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "易",
+          "current": {
+            "away_odds": 0.86,
+            "home_odds": 1.01,
+            "over_odds": 0.89,
+            "raw_line": -4.5,
+            "total": 213.5,
+            "under_odds": 1.02
+          },
+          "opening": {
+            "away_odds": 0.95,
+            "home_odds": 0.97,
+            "over_odds": 0.91,
+            "raw_line": -5.5,
+            "total": 213.5,
+            "under_odds": 0.96
+          }
+        },
+        {
+          "company": "36",
+          "current": {
+            "away_odds": 0.98,
+            "home_odds": 0.85,
+            "over_odds": 0.92,
+            "raw_line": -5.5,
+            "total": 213.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 229.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "伟",
+          "current": {
+            "away_odds": 0.8,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": -4.5,
+            "total": 213.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": 1.5,
+            "total": 228.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "威",
+          "current": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": -4.5,
+            "total": 213.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.87,
+            "home_odds": 0.95,
+            "over_odds": 0.87,
+            "raw_line": 1.5,
+            "total": 228.5,
+            "under_odds": 0.95
+          }
+        },
+        {
+          "company": "Interwet",
+          "current": {
+            "away_odds": 0.85,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": -4.5,
+            "total": 213.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_odds": 0.9,
+            "over_odds": 0.85,
+            "raw_line": -1.5,
+            "total": 216.5,
+            "under_odds": 0.85
+          }
+        },
+        {
+          "company": "立",
+          "current": {
+            "away_odds": 0.95,
+            "home_odds": 0.83,
+            "over_odds": 0.91,
+            "raw_line": -5.5,
+            "total": 213.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 227.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "12",
+          "current": {
+            "away_odds": 0.9,
+            "home_odds": 0.98,
+            "over_odds": 0.83,
+            "raw_line": -5,
+            "total": 213.5,
+            "under_odds": 1.03
+          },
+          "opening": {
+            "away_odds": 0.87,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": 1.5,
+            "total": 228.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "利",
+          "current": {
+            "away_odds": 0.97,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": -5,
+            "total": 213.5,
+            "under_odds": 0.95
+          },
+          "opening": {
+            "away_odds": 0.9,
+            "home_odds": 0.96,
+            "over_odds": 0.89,
+            "raw_line": -2.5,
+            "total": 214.5,
+            "under_odds": 0.95
+          }
+        },
+        {
+          "company": "BWi",
+          "current": {
+            "away_odds": 0.95,
+            "home_odds": 0.87,
+            "over_odds": 0.9,
+            "raw_line": -5.5,
+            "total": 213.5,
+            "under_odds": 0.93
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 227.5,
+            "under_odds": 0.91
+          }
+        }
+      ],
+      "page_sections": [
+        "fixture",
+        "league standings",
+        "odds table",
+        "head-to-head",
+        "recent results",
+        "scoring averages",
+        "technical stats",
+        "schedule",
+        "projected lineups",
+        "injuries"
+      ],
+      "page_title": "纽约尼克斯 VS 圣安东尼奥马刺(2026-2027赛季NBA)-数据分析",
+      "recent_form": {
+        "away_last6_summary": "5胜1负，场均108.5得分、101.0失分",
+        "home_last6_summary": "2胜4负，场均107.3得分、111.0失分"
+      },
+      "source_page_updated_at": null,
+      "team_records": {
+        "away": {
+          "away_record": "14-2",
+          "last6": "5-1",
+          "last6_pa": 101,
+          "last6_pf": 108.5,
+          "points_against": 105.7,
+          "points_for": 115.6,
+          "record": "26-6"
+        },
+        "home": {
+          "home_record": "7-7",
+          "last6": "2-4",
+          "last6_pa": 111,
+          "last6_pf": 107.3,
+          "points_against": 107.3,
+          "points_for": 109.2,
+          "record": "15-15"
+        }
+      },
+      "venue": "麦迪逊广场花园",
+      "verified_fixture": {
+        "away": "圣安东尼奥马刺",
+        "competition": "NBA",
+        "event_id": "728462",
+        "home": "纽约尼克斯",
+        "tipoff": "2026-12-26 01:00 +08:00"
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/728462.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 112.41837396119065,
+    "mean_home_score": 108.65391737355772,
+    "method": "monte_carlo_scoreline",
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T22:03:18+08:00",
+  "sport": "NBA"
+}
