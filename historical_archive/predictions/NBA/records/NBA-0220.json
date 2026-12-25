@@ -1,0 +1,542 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.5539216826955062,
+      "total": "OVER",
+      "total_probability": 0.6382763186895345,
+      "winner": "HOME",
+      "winner_probability": 0.59545
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T14:15:11+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729054.htm"
+  },
+  "canonical_id": "NBA-0220",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.5539216826955062,
+    "total": "OVER",
+    "total_probability": 0.6382763186895345,
+    "winner": "HOME",
+    "winner_probability": 0.59545
+  },
+  "decision_at": "2026-12-25T14:15:11+00:00",
+  "event_id": "729054",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 10,
+      "total": 10,
+      "winner": 10
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.003333,
+      "total": 1.006667,
+      "winner": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "Oklahoma City Thunder",
+    "canonical_id": "NBA-0220",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "明尼苏达森林狼",
+    "kickoff": "2026-12-26T09:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": -4.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -3.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 223.5,
+        "line_change": -6.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 229.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.5539216826955062,
+        "home_cover": 0.44607831730449377,
+        "home_line": -4.5,
+        "raw_home_cover": 0.4459
+      },
+      "total": {
+        "line": 223.5,
+        "over": 0.6382763186895345,
+        "raw_over": 0.63915,
+        "under": 0.3617236813104655
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -4.5,
+        "total": 223.5
+      },
+      "odds": {
+        "away_spread": 0.93,
+        "home_spread": 0.9,
+        "over": 0.9,
+        "under": 0.91
+      },
+      "odds_note": "取即时主流报价代表值；完整11家公司初盘与即时盘报价保存在page_snapshot.odds_rows。胜负赔率未从当前页面提取。",
+      "opening": {
+        "home_spread": -3.5,
+        "total": 229.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5541,
+        "home_cover": 0.4459,
+        "home_line": -4.5
+      },
+      "total": {
+        "line": 223.5,
+        "over": 0.63915,
+        "under": 0.36085
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.40454999999999997,
+      "home_win": 0.59545,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.40454999999999997,
+      "home_win": 0.59545,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 15.821247812151762
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "head_to_head_last10": {
+        "away_wins": 6,
+        "home_spread_cover_rate": 0.6,
+        "home_win_rate": 0.4,
+        "home_wins": 4,
+        "over_rate": 0.4
+      },
+      "injuries": {
+        "away": [
+          "Jalen Williams OUT - long-term leg/ankle injury",
+          "Ajay Mitchell OUT - season-ending knee injury",
+          "Chet Holmgren OUT - knee injury",
+          "Cason Wallace OUT - shoulder surgery",
+          "Thomas Sorber OUT - knee surgery",
+          "Jaylin Williams OUT - illness"
+        ],
+        "home": [
+          "Anthony Edwards OUT - right knee arthroscopy, 2026-12-24",
+          "Joan Beringer OUT - left knee sprain",
+          "Bones Hyland OUT - ankle injury",
+          "Terrence Shannon Jr OUT - wrist injury"
+        ]
+      },
+      "line_direction_note": "按仓库既有转换约定：正raw_line转换为主队负让分；负raw_line转换为主队正受让。当前11家公司盘口均显示raw_line=+4.5或+5.0，故主队森林狼让4.5至5分；模型home_spread=-4.5。初盘原始正负号有混杂，不能逐家视为同一方向；按原始值中位数+3.5转换，初盘基准home_spread=-3.5，同时保留全部原始行。 模型团队映射字段使用已支持的标准英文队名Oklahoma City Thunder，以避免中文简称别名缺字导致解析失败；比赛身份仍以页面中文队名为准。",
+      "market_dispersion_note": "初盘让分原始值方向混杂（正负均有），但即时盘全部转为森林狼让4.5/5；初盘总分中位数229.5，即时总分中位数223.5。页面胜负赔率子页面未提取，不提供市场胜负赔率。",
+      "odds_rows": [
+        {
+          "company": "Crow",
+          "current": {
+            "away_odds": 0.96,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.94
+          },
+          "opening": {
+            "away_odds": 0.93,
+            "home_odds": 0.93,
+            "over_odds": 0.92,
+            "raw_line": 4.5,
+            "total": 225.5,
+            "under_odds": 0.92
+          }
+        },
+        {
+          "company": "澳",
+          "current": {
+            "away_odds": 0.87,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.87
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.81,
+            "over_odds": 0.85,
+            "raw_line": 3.5,
+            "total": 226.5,
+            "under_odds": 0.87
+          }
+        },
+        {
+          "company": "易",
+          "current": {
+            "away_odds": 0.88,
+            "home_odds": 1.06,
+            "over_odds": 0.93,
+            "raw_line": 5,
+            "total": 223.5,
+            "under_odds": 0.98
+          },
+          "opening": {
+            "away_odds": 1.01,
+            "home_odds": 0.93,
+            "over_odds": 0.93,
+            "raw_line": 5,
+            "total": 223.5,
+            "under_odds": 0.97
+          }
+        },
+        {
+          "company": "36",
+          "current": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": -3.5,
+            "total": 229.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "伟",
+          "current": {
+            "away_odds": 0.9,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": -3.5,
+            "total": 233.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "威",
+          "current": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.87,
+            "home_odds": 0.95,
+            "over_odds": 0.87,
+            "raw_line": -3.5,
+            "total": 231.5,
+            "under_odds": 0.95
+          }
+        },
+        {
+          "company": "Interwet",
+          "current": {
+            "away_odds": 0.9,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_odds": 0.9,
+            "over_odds": 0.8,
+            "raw_line": 4.5,
+            "total": 225.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "立",
+          "current": {
+            "away_odds": 0.91,
+            "home_odds": 0.85,
+            "over_odds": 0.91,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": -4.5,
+            "total": 232.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "12",
+          "current": {
+            "away_odds": 0.97,
+            "home_odds": 0.91,
+            "over_odds": 0.94,
+            "raw_line": 4.5,
+            "total": 224,
+            "under_odds": 0.92
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.9,
+            "raw_line": -3.5,
+            "total": 232.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "利",
+          "current": {
+            "away_odds": 0.98,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.96
+          },
+          "opening": {
+            "away_odds": 1,
+            "home_odds": 0.86,
+            "over_odds": 0.94,
+            "raw_line": 3.5,
+            "total": 226.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "BWi",
+          "current": {
+            "away_odds": 0.93,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "raw_line": 4.5,
+            "total": 223.5,
+            "under_odds": 0.93
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": -4.5,
+            "total": 232.5,
+            "under_odds": 0.91
+          }
+        }
+      ],
+      "page_sections": [
+        "league standings",
+        "head-to-head",
+        "recent results",
+        "scoring averages",
+        "technical stats",
+        "schedule",
+        "projected lineups",
+        "injuries",
+        "opening and current odds"
+      ],
+      "page_title": "明尼苏达森林狼 VS 俄克拉荷马城雷霆(2026-2027赛季NBA)-数据分析",
+      "projected_lineups_page_unconfirmed": {
+        "away": [
+          "Kenrich Williams",
+          "Isaiah Hartenstein",
+          "Bennett Stirtz",
+          "Shai Gilgeous-Alexander",
+          "Jared McCain"
+        ],
+        "home": [
+          "Jaden McDaniels",
+          "Trey Lyles",
+          "Rudy Gobert",
+          "LaMelo Ball",
+          "Ayo Dosunmu"
+        ]
+      },
+      "recent_results": {
+        "away": [
+          "2026-12-24 @ New Orleans 108-98",
+          "2026-12-23 vs Detroit 117-127",
+          "2026-12-21 @ Atlanta 120-110"
+        ],
+        "home": [
+          "2026-12-24 @ Milwaukee 104-96",
+          "2026-12-22 vs Phoenix 113-119",
+          "2026-12-19 vs LA Lakers 116-131",
+          "2026-12-17 vs LA Lakers 118-121",
+          "2026-12-15 @ Utah 119-115",
+          "2026-12-13 @ Phoenix 131-119"
+        ]
+      },
+      "scoring_last10": {
+        "away": {
+          "away_split_pa": 107,
+          "away_split_pf": 114,
+          "home_split_pa": 115,
+          "home_split_pf": 114,
+          "points_against": 111,
+          "points_for": 114
+        },
+        "home": {
+          "away_split_pa": 111,
+          "away_split_pf": 116,
+          "home_split_pa": 119,
+          "home_split_pf": 113,
+          "points_against": 114,
+          "points_for": 115
+        }
+      },
+      "source_page_updated_at": "2026-12-25 20:00:00",
+      "standings": {
+        "away": {
+          "away_pa": 112.4,
+          "away_pf": 112.7,
+          "away_record": "8-9",
+          "last6": "4-2",
+          "last6_pa": 111.3,
+          "last6_pf": 113.8,
+          "net": 2.4,
+          "points_against": 110.8,
+          "points_for": 113.2,
+          "record": "16-14"
+        },
+        "home": {
+          "home_pa": 107.6,
+          "home_pf": 114.2,
+          "home_record": "10-7",
+          "last6": "3-3",
+          "last6_pa": 116.8,
+          "last6_pf": 116.8,
+          "net": 7,
+          "points_against": 108.5,
+          "points_for": 115.5,
+          "record": "21-10"
+        }
+      },
+      "team_stats": {
+        "away": {
+          "assists": 23.5,
+          "fg_pct": 46.9,
+          "last10_assists": 24.1,
+          "last10_fg_pct": 48.4,
+          "last10_rebounds": 43.8,
+          "last10_three_pct": 37,
+          "last10_turnovers": 12,
+          "rebounds": 44.6,
+          "steals": 7.7,
+          "three_pct": 36,
+          "turnovers": 11.7
+        },
+        "home": {
+          "assists": 25.8,
+          "fg_pct": 48,
+          "last10_assists": 25.8,
+          "last10_fg_pct": 47.3,
+          "last10_rebounds": 44.6,
+          "last10_three_pct": 39.1,
+          "last10_turnovers": 13.4,
+          "rebounds": 46.2,
+          "steals": 8.2,
+          "three_pct": 38.3,
+          "turnovers": 14.8
+        }
+      },
+      "verified_fixture": {
+        "away": "俄克拉荷马城雷霆",
+        "competition": "NBA",
+        "home": "明尼苏达森林狼",
+        "tipoff": "2026-12-26 09:00 +08:00",
+        "venue": "标靶中心球馆"
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/729054.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "home_cover_probability": 0.4459,
+    "home_win_probability": 0.59545,
+    "iterations": 20000,
+    "mean_away_score": 113.0590396985213,
+    "mean_home_score": 115.95619877069157,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "over_probability": 0.63915,
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T22:13:00+08:00",
+  "sport": "NBA"
+}
