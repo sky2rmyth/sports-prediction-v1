@@ -1,0 +1,537 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "HOME",
+      "handicap_probability": 0.8140561964858165,
+      "total": "OVER",
+      "total_probability": 0.675181041310697,
+      "winner": "HOME",
+      "winner_probability": 0.77955
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T14:12:22+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729053.htm"
+  },
+  "canonical_id": "NBA-0219",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "HOME",
+    "handicap_probability": 0.8140561964858165,
+    "total": "OVER",
+    "total_probability": 0.675181041310697,
+    "winner": "HOME",
+    "winner_probability": 0.77955
+  },
+  "decision_at": "2026-12-25T14:12:22+00:00",
+  "event_id": "729053",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 10,
+      "total": 10,
+      "winner": 10
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.003333,
+      "total": 1.006667,
+      "winner": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "费城76人",
+    "canonical_id": "NBA-0219",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "洛杉矶湖人",
+    "kickoff": "2026-12-26T06:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 1.5,
+        "line_change": 3.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "opening_home_signed_line": -1.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 219.5,
+        "line_change": -14.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 233.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.1859438035141835,
+        "home_cover": 0.8140561964858165,
+        "home_line": 1.5,
+        "raw_home_cover": 0.8148
+      },
+      "total": {
+        "line": 219.5,
+        "over": 0.675181041310697,
+        "raw_over": 0.67625,
+        "under": 0.324818958689303
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 1.5,
+        "total": 219.5
+      },
+      "odds": {
+        "away_spread": 0.95,
+        "home_spread": 0.85,
+        "over": 0.9,
+        "under": 0.91
+      },
+      "odds_note": "赔率取页面11家公司即时报价中位附近代表值；完整公司报价存入page_snapshot.odds_rows。胜负赔率未从当前页面提取。",
+      "opening": {
+        "home_spread": -1.5,
+        "total": 233.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.18520000000000003,
+        "home_cover": 0.8148,
+        "home_line": 1.5
+      },
+      "total": {
+        "line": 219.5,
+        "over": 0.67625,
+        "under": 0.32375
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.22045000000000003,
+      "home_win": 0.77955,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.22045000000000003,
+      "home_win": 0.77955,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 15.821247812151762
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "head_to_head_last10": {
+        "away_wins": 6,
+        "home_spread_cover_rate": 0.5,
+        "home_win_rate": 0.4,
+        "home_wins": 4,
+        "over_rate": 0.6
+      },
+      "injuries": {
+        "away": [
+          "Joel Embiid OUT - left ankle sprain, 2026-12-20",
+          "Ariel Hukporti OUT for season - Achilles surgery",
+          "LeBron James PROBABLE - back/sciatica (external official report)"
+        ],
+        "home": [
+          "Luka Doncic OUT - right quadriceps injury, 2026-12-25",
+          "Arthur Kaluma OUT - injury, 2026-12-25"
+        ]
+      },
+      "line_direction_note": "页面盘口原始值采用该仓库既有约定：负数原始值转换为主队正的受让分数；正数原始值转换为主队负的让分。故当前多数公司raw_line=-1.5，模型home_spread=+1.5，表示湖人受让1.5；初盘主流raw_line=+1.5，模型home_spread=-1.5，表示湖人让1.5。Crow即时raw_line=+1.5与其他公司相反，保留为异动报价。",
+      "market_dispersion_note": "页面初盘总分分布223.5至237.5，离散度异常；按全部11家公司中位数取初盘233.5。即时总分集中219.5至220.5，中位数219.5。胜负赔率子页面未在本次页面内容中提取，未伪造。",
+      "odds_rows": [
+        {
+          "company": "Crow",
+          "current": {
+            "away_odds": 0.86,
+            "home_odds": 1,
+            "over_odds": 0.98,
+            "raw_line": 1.5,
+            "total": 220.5,
+            "under_odds": 0.86
+          },
+          "opening": {
+            "away_odds": 0.98,
+            "home_odds": 0.88,
+            "over_odds": 0.96,
+            "raw_line": 3.5,
+            "total": 223.5,
+            "under_odds": 0.88
+          }
+        },
+        {
+          "company": "澳",
+          "current": {
+            "away_odds": 0.93,
+            "home_odds": 0.79,
+            "over_odds": 0.85,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.87
+          },
+          "opening": {
+            "away_odds": 0.89,
+            "home_odds": 0.83,
+            "over_odds": 0.82,
+            "raw_line": 7.5,
+            "total": 226.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "易",
+          "current": {
+            "away_odds": 1.02,
+            "home_odds": 0.94,
+            "over_odds": 0.92,
+            "raw_line": -1,
+            "total": 219.5,
+            "under_odds": 0.98
+          },
+          "opening": {
+            "away_odds": 0.99,
+            "home_odds": 0.92,
+            "over_odds": 0.93,
+            "raw_line": 3.5,
+            "total": 223.5,
+            "under_odds": 0.96
+          }
+        },
+        {
+          "company": "36",
+          "current": {
+            "away_odds": 0.98,
+            "home_odds": 0.85,
+            "over_odds": 0.89,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.93
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 234.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "伟",
+          "current": {
+            "away_odds": 0.95,
+            "home_odds": 0.8,
+            "over_odds": 0.9,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": 1.5,
+            "total": 237.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "威",
+          "current": {
+            "away_odds": 1,
+            "home_odds": 0.73,
+            "over_odds": 0.91,
+            "raw_line": -1.5,
+            "total": 220.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 0,
+            "total": 233.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "Interwet",
+          "current": {
+            "away_odds": 0.95,
+            "home_odds": 0.85,
+            "over_odds": 0.9,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "raw_line": 7.5,
+            "total": 226.5,
+            "under_odds": 0.85
+          }
+        },
+        {
+          "company": "立",
+          "current": {
+            "away_odds": 0.95,
+            "home_odds": 0.83,
+            "over_odds": 0.85,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 235.5,
+            "under_odds": 0.91
+          }
+        },
+        {
+          "company": "12",
+          "current": {
+            "away_odds": 0.97,
+            "home_odds": 0.91,
+            "over_odds": 0.95,
+            "raw_line": -1,
+            "total": 220,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.87,
+            "home_odds": 0.95,
+            "over_odds": 0.9,
+            "raw_line": 1.5,
+            "total": 235.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "利",
+          "current": {
+            "away_odds": 0.98,
+            "home_odds": 0.9,
+            "over_odds": 0.95,
+            "raw_line": -1,
+            "total": 220,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 1,
+            "home_odds": 0.86,
+            "over_odds": 0.94,
+            "raw_line": 6.5,
+            "total": 227.5,
+            "under_odds": 0.9
+          }
+        },
+        {
+          "company": "BWi",
+          "current": {
+            "away_odds": 0.93,
+            "home_odds": 0.8,
+            "over_odds": 0.9,
+            "raw_line": -1.5,
+            "total": 219.5,
+            "under_odds": 0.93
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_odds": 0.91,
+            "over_odds": 0.91,
+            "raw_line": 1.5,
+            "total": 235.5,
+            "under_odds": 0.91
+          }
+        }
+      ],
+      "page_sections": [
+        "league standings",
+        "head-to-head",
+        "recent results",
+        "scoring averages",
+        "technical stats",
+        "schedule",
+        "projected lineups",
+        "injuries",
+        "opening and current odds"
+      ],
+      "page_title": "洛杉矶湖人 VS 费城76人(2026-2027赛季NBA)-数据分析",
+      "projected_lineups_page_unconfirmed": {
+        "away": [
+          "Caleb Martin",
+          "Adem Bona",
+          "Jaylen Brown",
+          "Tyrese Maxey",
+          "Valdez Edgecombe"
+        ],
+        "home": [
+          "Walker Kessler",
+          "Jake LaRavia",
+          "Austin Reaves",
+          "Quentin Grimes",
+          "Matisse Thybulle"
+        ]
+      },
+      "recent_results": {
+        "away": [
+          "2026-12-24 vs Houston 97-124",
+          "2026-12-22 @ Charlotte 96-107",
+          "2026-12-18 vs Dallas 111-108"
+        ],
+        "home": [
+          "2026-12-24 vs Denver 110-132",
+          "2026-12-22 vs Indiana 109-108",
+          "2026-12-20 @ Denver 114-106",
+          "2026-12-19 @ Minnesota 131-116",
+          "2026-12-17 @ Minnesota 121-118",
+          "2026-12-15 vs New Orleans 111-103"
+        ]
+      },
+      "scoring_last10": {
+        "away": {
+          "away_split_pa": 120,
+          "away_split_pf": 97,
+          "home_split_pa": 110,
+          "home_split_pf": 104,
+          "points_against": 114,
+          "points_for": 101
+        },
+        "home": {
+          "away_split_pa": 114,
+          "away_split_pf": 120,
+          "home_split_pa": 116,
+          "home_split_pf": 112,
+          "points_against": 115,
+          "points_for": 117
+        }
+      },
+      "source_page_updated_at": "2026-12-25 20:00:00",
+      "standings": {
+        "away": {
+          "away_pa": 112.5,
+          "away_pf": 109.1,
+          "away_record": "8-5",
+          "last6": "1-5",
+          "last6_pa": 116.7,
+          "last6_pf": 99.7,
+          "net": -2.1,
+          "points_against": 112.4,
+          "points_for": 110.3,
+          "record": "19-11"
+        },
+        "home": {
+          "home_pa": 114.4,
+          "home_pf": 118.1,
+          "home_record": "10-4",
+          "last6": "5-1",
+          "last6_pa": 113.8,
+          "last6_pf": 116,
+          "net": 4.7,
+          "points_against": 112.4,
+          "points_for": 117.1,
+          "record": "23-7"
+        }
+      },
+      "team_stats": {
+        "away": {
+          "assists": 25.4,
+          "fg_pct": 45.8,
+          "last10_assists": 22.5,
+          "last10_fg_pct": 43.6,
+          "last10_rebounds": 36.4,
+          "last10_three_pct": 30.8,
+          "last10_turnovers": 11.1,
+          "rebounds": 40.3,
+          "steals": 8.4,
+          "three_pct": 34,
+          "turnovers": 11.4
+        },
+        "home": {
+          "assists": 24.5,
+          "fg_pct": 47.9,
+          "last10_assists": 25.5,
+          "last10_fg_pct": 47.6,
+          "last10_rebounds": 41.9,
+          "last10_three_pct": 36.3,
+          "last10_turnovers": 14.6,
+          "rebounds": 41.8,
+          "steals": 10.2,
+          "three_pct": 36.2,
+          "turnovers": 15.2
+        }
+      },
+      "verified_fixture": {
+        "away": "费城76人",
+        "competition": "NBA",
+        "home": "洛杉矶湖人",
+        "tipoff": "2026-12-26 06:00 +08:00",
+        "venue": "Crypto.com Arena"
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/729053.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "home_cover_probability": 0.8148,
+    "home_win_probability": 0.77955,
+    "iterations": 20000,
+    "mean_away_score": 108.68393164987317,
+    "mean_home_score": 117.94000771176212,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "over_probability": 0.67625,
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T22:11:00+08:00",
+  "sport": "NBA"
+}
