@@ -4,7 +4,7 @@ import re
 
 ALIASES = {
     "北京首钢":"Beijing Ducks", "北京鸭":"Beijing Ducks",
-    "新疆广汇":"Xinjiang Flying Tigers", "新疆飞虎":"Xinjiang Flying Tigers",
+    "新疆广汇":"Xinjiang Flying Tigers", "新疆广汇能源":"Xinjiang Flying Tigers", "新疆飞虎":"Xinjiang Flying Tigers",
     "八一":"Bayi Rockets", "八一火箭":"Bayi Rockets",
     "浙江广厦":"Zhejiang Guangsha Lions", "浙江浙商证券":"Zhejiang Guangsha Lions", "广厦":"Zhejiang Guangsha Lions",
     "广东宏远":"Guangdong Southern Tigers", "广东东莞大益":"Guangdong Southern Tigers", "广东东阳光":"Guangdong Southern Tigers",
