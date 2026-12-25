@@ -1,0 +1,414 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.5185082707094291,
+      "total": "UNDER",
+      "total_probability": 0.8366784139107596,
+      "winner": "HOME",
+      "winner_probability": 0.8007273629346982
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T09:19:21+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743795.htm"
+  },
+  "canonical_id": "CBA-0038",
+  "competition": "CBA常规赛",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.5185082707094291,
+    "total": "UNDER",
+    "total_probability": 0.8366784139107596,
+    "winner": "HOME",
+    "winner_probability": 0.8007273629346982
+  },
+  "decision_at": "2026-12-25T09:19:21+00:00",
+  "event_id": "titan007-743795",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 8,
+      "total": 8,
+      "winner": 8
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.017143,
+      "total": 1.02,
+      "winner": 1.002857
+    }
+  },
+  "identity": {
+    "away_team": "天津先行者",
+    "canonical_id": "CBA-0038",
+    "competition": "CBA常规赛",
+    "home_team": "辽宁本钢",
+    "kickoff": "2026-12-25T20:00:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -10.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -11.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 198.5,
+        "line_change": -1.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "opening_line": 199.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.5185082707094291,
+        "home_cover": 0.48149172929057094,
+        "home_line": -10.5,
+        "raw_home_cover": 0.4811747394137871
+      },
+      "total": {
+        "line": 198.5,
+        "over": 0.1633215860892404,
+        "raw_over": 0.15890568122520288,
+        "under": 0.8366784139107596
+      }
+    },
+    "page": {
+      "current": {
+        "home_displayed_handicap": 10.5,
+        "home_spread": -10.5,
+        "odds": {
+          "away_spread": 0.85,
+          "home_spread": 0.95,
+          "over": 0.8,
+          "under": 0.96
+        },
+        "total": 198.5
+      },
+      "displayed_books": {
+        "12*": {
+          "current": {
+            "away_odds": 0.92,
+            "home_displayed_handicap": 10,
+            "home_odds": 0.92,
+            "over_odds": 0.85,
+            "total": 199.5,
+            "under_odds": 0.97
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.91,
+            "over_odds": 0.9,
+            "total": 195.5,
+            "under_odds": 0.9
+          }
+        },
+        "36*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 197.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 195.5,
+            "under_odds": 0.83
+          }
+        },
+        "BWi*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.9,
+            "over_odds": 0.9,
+            "total": 197.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.9,
+            "over_odds": 0.87,
+            "total": 195.5,
+            "under_odds": 0.87
+          }
+        },
+        "Crow*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.95,
+            "over_odds": 0.8,
+            "total": 198.5,
+            "under_odds": 0.96
+          },
+          "opening": {
+            "away_odds": 0.9,
+            "home_displayed_handicap": 11.5,
+            "home_odds": 0.9,
+            "over_odds": 0.88,
+            "total": 199.5,
+            "under_odds": 0.88
+          }
+        },
+        "Interwet*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 197.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.85,
+            "over_odds": 0.9,
+            "total": 195.5,
+            "under_odds": 0.8
+          }
+        },
+        "伟*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.88,
+            "over_odds": 0.88,
+            "total": 197.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.85,
+            "over_odds": 0.8,
+            "total": 196.5,
+            "under_odds": 0.88
+          }
+        },
+        "利*": {
+          "current": {
+            "away_odds": 0.88,
+            "home_displayed_handicap": 10,
+            "home_odds": 0.86,
+            "over_odds": 0.87,
+            "total": 199.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.86,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.86,
+            "over_odds": 0.83,
+            "total": 199.5,
+            "under_odds": 0.87
+          }
+        },
+        "威*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 197.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.85,
+            "over_odds": 0.91,
+            "total": 195.5,
+            "under_odds": 0.8
+          }
+        },
+        "易*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.93,
+            "over_odds": 0.81,
+            "total": 198.5,
+            "under_odds": 0.98
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.86,
+            "over_odds": 0.87,
+            "total": 197.5,
+            "under_odds": 0.87
+          }
+        },
+        "澳*": {
+          "current": {
+            "away_odds": 0.78,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.88,
+            "over_odds": 0.85,
+            "total": 199.5,
+            "under_odds": 0.81
+          },
+          "opening": {
+            "away_odds": 0.82,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.84,
+            "over_odds": 0.85,
+            "total": 197.5,
+            "under_odds": 0.81
+          }
+        },
+        "立*": {
+          "current": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": 10.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 197.5,
+            "under_odds": 0.8
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": 9.5,
+            "home_odds": 0.85,
+            "over_odds": 0.83,
+            "total": 195.5,
+            "under_odds": 0.83
+          }
+        }
+      },
+      "odds": {
+        "away_spread": 0.85,
+        "home_spread": 0.95,
+        "over": 0.8,
+        "under": 0.96
+      },
+      "opening": {
+        "home_displayed_handicap": 11.5,
+        "home_spread": -11.5,
+        "odds": {
+          "away_spread": 0.9,
+          "home_spread": 0.9,
+          "over": 0.88,
+          "under": 0.88
+        },
+        "total": 199.5
+      },
+      "orientation_note": "CBA.predict signed-home-line convention: negative home_spread means home team gives points; positive means home receives points. Titan007 displayed home handicap 10.5 means Liaoning gives 10.5; normalized home_spread=-10.5.",
+      "page_source": "Titan007 selected match page",
+      "primary_book": "Crow*"
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5188252605862129,
+        "home_cover": 0.4811747394137871,
+        "home_line": -10.5
+      },
+      "total": {
+        "line": 198.5,
+        "over": 0.15890568122520288,
+        "under": 0.8410943187747971
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.19863934714783882,
+      "home_win": 0.8013606528521612,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.19927263706530185,
+      "home_win": 0.8007273629346982,
+      "tie": 0.0
+    },
+    "trained_games": 4359,
+    "uncertainty": {
+      "margin_sd": 11.748950943716176,
+      "total_sd": 16.146508647635105
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "{\"title\":\"辽宁本钢 VS 天津先行者(2026-2027赛季CBA)-数据分析-球探体育\",\"captured_from_selected_browser_tab\":true,\"page_match_id\":\"743795\",\"page_last_updated\":\"2026-12-25 16:00:05\",\"league\":\"CBA\",\"status_at_capture\":\"pre-match; score 0-0\",\"venue\":\"辽宁体育馆\",\"home_team\":\"辽宁本钢\",\"away_team\":\"天津先行者\",\"standings\":{\"home\":{\"played\":17,\"wins\":10,\"losses\":7,\"ppg\":97.2,\"opp_ppg\":93.6,\"rank\":7,\"win_pct\":58.8,\"home_played\":8,\"home_wins\":7,\"home_losses\":1,\"home_ppg\":100.6,\"home_opp_ppg\":89.9,\"away_played\":9,\"away_wins\":3,\"away_losses\":6,\"away_ppg\":94.1,\"away_opp_ppg\":96.9,\"last6_wins\":2,\"last6_losses\":4,\"last6_ppg\":99.5,\"last6_opp_ppg\":99.2},\"away\":{\"played\":17,\"wins\":5,\"losses\":12,\"ppg\":93.5,\"opp_ppg\":96.9,\"rank\":17,\"win_pct\":29.4,\"home_played\":9,\"home_wins\":4,\"home_losses\":5,\"home_ppg\":93.7,\"home_opp_ppg\":93,\"away_played\":8,\"away_wins\":1,\"away_losses\":7,\"away_ppg\":93.4,\"away_opp_ppg\":101.4,\"last6_wins\":1,\"last6_losses\":5,\"last6_ppg\":95.8,\"last6_opp_ppg\":103}},\"recent10_scoring\":{\"home\":{\"points_for\":98,\"points_against\":98},\"away\":{\"points_for\":94,\"points_against\":98}},\"recent_results\":{\"home\":[\"2026-12-23 辽宁本钢116-103福建晋江文旅\",\"2026-12-20 北京首钢94-84辽宁本钢\",\"2026-12-18 江苏肯帝亚95-87辽宁本钢\",\"2026-12-16 辽宁本钢89-96北京首钢\",\"2026-12-14 辽宁本钢126-102天津先行者\"],\"away\":[\"2026-12-23 天津先行者94-101深圳马可波罗\",\"2026-12-20 天津先行者87-93吉林长白山恩都里\",\"2026-12-18 天津先行者88-101北京首钢\"]},\"head_to_head\":[\"2026-12-14 辽宁本钢126-102天津先行者\",\"2026-12-10 天津先行者106-92辽宁本钢\"],\"lineups\":\"暂无数据\",\"injuries\":\"暂无数据\",\"page_data_note\":\"Structured extraction from selected Titan007 page; not byte-for-byte HTML.\"}",
+    "source_url": "https://nba.titan007.com/analysis/743795.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.4811747394137871,
+      "home_win": 0.8013606528521612,
+      "over": 0.15890568122520288
+    },
+    "counts": {
+      "away_cover": 10359,
+      "away_win": 4003,
+      "home_cover": 9641,
+      "home_win": 15997,
+      "over": 3169,
+      "under": 16831
+    },
+    "iterations": 20000,
+    "mean_away_score": 86.2025112494933,
+    "mean_home_score": 96.15228831339093,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.48205,
+      "home_win": 0.79985,
+      "over": 0.15845
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T16:00:05+08:00",
+  "sport": "CBA"
+}
