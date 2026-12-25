@@ -362,11 +362,11 @@
   },
   "markets": {
     "opening": {
-      "home_spread": -2.5,
+      "home_spread": 2.5,
       "total": 236.5
     },
     "current": {
-      "home_spread": -4.5,
+      "home_spread": 4.5,
       "total": 234.5
     },
     "odds": {
@@ -375,10 +375,19 @@
       "over": 0.91,
       "under": 0.9
     },
-    "odds_note": "代表性即时赔率；各公司完整初盘及即时盘报价见page_snapshot.odds_rows。胜负赔率未提取。"
+    "odds_note": "让分盘口已按Titan007约定转换为模型主队视角：页面原始负数代表客队让分，转换后主队受让为正数；完整原始公司报价保留在page_snapshot.odds_rows。"
   },
-  "home_spread": -4.5,
+  "home_spread": 4.5,
   "total_line": 234.5,
   "simulations": 20000,
-  "seed": 20261225
+  "seed": 20261225,
+  "request_correction": {
+    "correction": "Titan007 spread sign normalized to model home-team signed handicap",
+    "source_opening_raw_home_column": -2.5,
+    "source_current_raw_home_column": -4.5,
+    "model_opening_home_signed_line": 2.5,
+    "model_current_home_signed_line": 4.5,
+    "model_home_signed_line": 4.5,
+    "explanation": "Negative source spread indicates away team gives points; convert sign before passing to the model."
+  }
 }
