@@ -1,0 +1,501 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.5605940745600116,
+      "total": "OVER",
+      "total_probability": 0.6105897069807619,
+      "winner": "AWAY",
+      "winner_probability": 0.8879925525409915
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T08:55:24+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743790.htm"
+  },
+  "canonical_id": "CBA-0033",
+  "competition": "CBA常规赛",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.5605940745600116,
+    "total": "OVER",
+    "total_probability": 0.6105897069807619,
+    "winner": "AWAY",
+    "winner_probability": 0.8879925525409915
+  },
+  "decision_at": "2026-12-25T08:55:24+00:00",
+  "event_id": "titan007-743790",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 8,
+      "total": 8,
+      "winner": 8
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.017143,
+      "total": 1.02,
+      "winner": 1.002857
+    }
+  },
+  "identity": {
+    "away_team": "广州龙狮",
+    "canonical_id": "CBA-0033",
+    "competition": "CBA常规赛",
+    "home_team": "四川锦城",
+    "kickoff": "2026-12-25T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": 12.5,
+        "line_change": 2.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": 10.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 180.5,
+        "line_change": 2.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "opening_line": 178.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.5605940745600116,
+        "home_cover": 0.43940592543998835,
+        "home_line": 12.5,
+        "raw_home_cover": 0.43837762354105736
+      },
+      "total": {
+        "line": 180.5,
+        "over": 0.6105897069807619,
+        "raw_over": 0.6127265054721397,
+        "under": 0.38941029301923813
+      }
+    },
+    "page": {
+      "consensus_context": "Independent market summary: Guangzhou gives approximately 11.5 points; common current total 175.5. This differs from the selected Titan007 Crow* row and is retained as a source discrepancy, not substituted for the page's primary line.",
+      "current": {
+        "home_spread": 12.5,
+        "odds": {
+          "away_spread": 0.8,
+          "home_spread": 1,
+          "over": 0.88,
+          "under": 0.88
+        },
+        "total": 180.5
+      },
+      "displayed_books": {
+        "12*": {
+          "current": {
+            "away_odds": 0.94,
+            "home_displayed_handicap": -13.5,
+            "home_odds": 0.9,
+            "over_odds": 0.94,
+            "total": 181,
+            "under_odds": 0.88
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.91,
+            "over_odds": 0.9,
+            "total": 173.5,
+            "under_odds": 0.9
+          }
+        },
+        "36*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -10.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 178.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 173.5,
+            "under_odds": 0.83
+          }
+        },
+        "BWi*": {
+          "current": {
+            "away_odds": 0.87,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.87,
+            "over_odds": 0.8,
+            "total": 177.5,
+            "under_odds": 0.95
+          },
+          "opening": {
+            "away_odds": 0.9,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.87,
+            "total": 173.5,
+            "under_odds": 0.87
+          }
+        },
+        "Crow*": {
+          "current": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 1,
+            "over_odds": 0.88,
+            "total": 180.5,
+            "under_odds": 0.88
+          },
+          "opening": {
+            "away_odds": 0.9,
+            "home_displayed_handicap": -10.5,
+            "home_odds": 0.9,
+            "over_odds": 0.88,
+            "total": 178.5,
+            "under_odds": 0.88
+          }
+        },
+        "Interwet*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 180.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.9,
+            "over_odds": 0.8,
+            "total": 173.5,
+            "under_odds": 0.9
+          }
+        },
+        "伟*": {
+          "current": {
+            "away_odds": 0.78,
+            "home_displayed_handicap": -10.5,
+            "home_odds": 0.91,
+            "over_odds": 0.85,
+            "total": 180.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.83,
+            "over_odds": 0.85,
+            "total": 175.5,
+            "under_odds": 0.85
+          }
+        },
+        "利*": {
+          "current": {
+            "away_odds": 0.89,
+            "home_displayed_handicap": -13.5,
+            "home_odds": 0.85,
+            "over_odds": 0.86,
+            "total": 181,
+            "under_odds": 0.86
+          },
+          "opening": {
+            "away_odds": 0.88,
+            "home_displayed_handicap": -10.5,
+            "home_odds": 0.84,
+            "over_odds": 0.87,
+            "total": 176.5,
+            "under_odds": 0.83
+          }
+        },
+        "威*": {
+          "current": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.91,
+            "over_odds": 0.85,
+            "total": 180.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.8,
+            "total": 173.5,
+            "under_odds": 0.91
+          }
+        },
+        "易*": {
+          "current": {
+            "away_odds": 0.92,
+            "home_displayed_handicap": -13.5,
+            "home_odds": 0.87,
+            "over_odds": 0.89,
+            "total": 181,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.88,
+            "home_displayed_handicap": -10.5,
+            "home_odds": 0.84,
+            "over_odds": 0.9,
+            "total": 176.5,
+            "under_odds": 0.88
+          }
+        },
+        "澳*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -13.5,
+            "home_odds": 0.81,
+            "over_odds": 0.88,
+            "total": 181.5,
+            "under_odds": 0.78
+          },
+          "opening": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.83,
+            "over_odds": 0.9,
+            "total": 176.5,
+            "under_odds": 0.76
+          }
+        },
+        "立*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.83,
+            "over_odds": 0.75,
+            "total": 177.5,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.8,
+            "over_odds": 0.83,
+            "total": 173.5,
+            "under_odds": 0.83
+          }
+        }
+      },
+      "opening": {
+        "home_spread": 10.5,
+        "odds": {
+          "away_spread": 0.9,
+          "home_spread": 0.9,
+          "over": 0.88,
+          "under": 0.88
+        },
+        "total": 178.5
+      },
+      "orientation_note": "The source's negative displayed spread denotes Guangzhou as the giving/favorite side for this fixture; therefore the model's signed home handicap is positive (Sichuan receives points).",
+      "page_source": "Titan007 selected match page",
+      "primary_book": "Crow*"
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5616223764589426,
+        "home_cover": 0.43837762354105736,
+        "home_line": 12.5
+      },
+      "total": {
+        "line": 180.5,
+        "over": 0.6127265054721397,
+        "under": 0.3872734945278603
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.8885795327568147,
+      "home_win": 0.11142046724318533,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.8879925525409915,
+      "home_win": 0.11200744745900848,
+      "tie": 0.0
+    },
+    "trained_games": 4359,
+    "uncertainty": {
+      "margin_sd": 11.748950943716176,
+      "total_sd": 16.146508647635105
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "PARTIAL_MODEL_INPUT",
+    "missing_fields": [
+      "market_odds"
+    ],
+    "page_snapshot": {
+      "captured_from_selected_browser_tab": true,
+      "displayed_away_team": "广州智都集团",
+      "displayed_home_team": "四川锦城",
+      "injuries": "暂无数据",
+      "league": "CBA",
+      "lineups": "暂无数据",
+      "model_alias_away_team": "广州龙狮",
+      "page_last_updated": "2026-12-25 16:00:05",
+      "page_match_id": "743790",
+      "recent10_scoring": {
+        "away": {
+          "points_against": 95,
+          "points_for": 90
+        },
+        "home": {
+          "points_against": 94,
+          "points_for": 75
+        }
+      },
+      "recent_results": {
+        "away": [
+          "2026-12-23 广州智都集团101-105浙江浙商证券",
+          "2026-12-21 新疆广汇能源83-87广州智都集团",
+          "2026-12-18 山东高速98-92广州智都集团"
+        ],
+        "home": [
+          "2026-12-23 上海久事120-91四川锦城",
+          "2026-12-21 四川锦城70-86广东东阳光",
+          "2026-12-19 浙江浙商证券101-79四川锦城",
+          "2026-12-16 广州智都集团91-85四川锦城",
+          "2026-12-14 广东东阳光99-67四川锦城",
+          "2026-12-11 四川锦城62-86深圳马可波罗"
+        ]
+      },
+      "shooting": {
+        "away": {
+          "assists": 19.2,
+          "fg_pct": 43.7,
+          "rebounds": 38.8,
+          "three_pct": 35.3,
+          "turnovers": 13.1
+        },
+        "home": {
+          "assists": 14.7,
+          "fg_pct": 42.9,
+          "rebounds": 29.7,
+          "three_pct": 31.7,
+          "turnovers": 14.1
+        }
+      },
+      "standings": {
+        "away": {
+          "away_losses": 6,
+          "away_opp_ppg": 95.9,
+          "away_played": 9,
+          "away_ppg": 90,
+          "away_wins": 3,
+          "last6_losses": 3,
+          "last6_opp_ppg": 93,
+          "last6_ppg": 93.2,
+          "last6_wins": 3,
+          "losses": 10,
+          "net": -4.1,
+          "opp_ppg": 94.7,
+          "played": 17,
+          "ppg": 90.6,
+          "rank": 14,
+          "wins": 7
+        },
+        "home": {
+          "home_losses": 6,
+          "home_opp_ppg": 86.1,
+          "home_played": 7,
+          "home_ppg": 72.1,
+          "home_wins": 1,
+          "last6_losses": 6,
+          "last6_opp_ppg": 97.2,
+          "last6_ppg": 75.7,
+          "last6_wins": 0,
+          "losses": 15,
+          "net": -17.1,
+          "opp_ppg": 94.6,
+          "played": 17,
+          "ppg": 77.5,
+          "rank": 19,
+          "wins": 2
+        }
+      },
+      "status_at_capture": "pre-match; score 0-0",
+      "title": "四川锦城 VS 广州智都集团(2026-2027赛季CBA)-数据分析-新球体育-球探体育",
+      "venue": "温江体育馆"
+    },
+    "source_url": "https://nba.titan007.com/analysis/743790.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.43837762354105736,
+      "home_win": 0.11142046724318533,
+      "over": 0.6127265054721397
+    },
+    "counts": {
+      "away_cover": 11238,
+      "away_win": 17759,
+      "home_cover": 8762,
+      "home_win": 2241,
+      "over": 12306,
+      "under": 7694
+    },
+    "iterations": 20000,
+    "mean_away_score": 99.71358454699003,
+    "mean_home_score": 85.39590414950445,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.4381,
+      "home_win": 0.11205,
+      "over": 0.6153
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T16:54:00+08:00",
+  "sport": "CBA"
+}
