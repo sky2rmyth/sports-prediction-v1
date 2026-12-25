@@ -1,0 +1,509 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4359,
+  "elo_margin_factor": 0.021,
+  "home_team": "Ningbo Rockets",
+  "away_team": "Jiangsu Dragons",
+  "home_elo": 1166.16,
+  "away_elo": 1185.31,
+  "projected_home_score": 93.99,
+  "projected_away_score": 88.02,
+  "projected_total": 182.01,
+  "projected_home_margin": 5.97,
+  "probabilities": {
+    "home_win": 0.6938997104544823,
+    "away_win": 0.3061002895455177,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.6943961278919233,
+    "away_win": 0.3056038721080767,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.748950943716176,
+    "total_sd": 16.146508647635105
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261225,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 93.98347387107889,
+    "mean_away_score": 88.00650020964513,
+    "counts": {
+      "home_win": 13906,
+      "away_win": 6094,
+      "home_cover": 15296,
+      "away_cover": 4704,
+      "over": 15941,
+      "under": 4059
+    },
+    "analytic_reference": {
+      "home_win": 0.6943961278919233,
+      "home_cover": 0.7645868299670949,
+      "over": 0.7985425008375757
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.6953,
+      "home_cover": 0.7648,
+      "over": 0.79705
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 2.5,
+      "home_cover": 0.7609944826163119,
+      "away_cover": 0.23900551738368814,
+      "raw_home_cover": 0.7645868299670949
+    },
+    "total": {
+      "line": 168.5,
+      "over": 0.7941632461760174,
+      "under": 0.2058367538239826,
+      "raw_over": 0.7985425008375757
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.6943961278919233,
+    "away_win": 0.3056038721080767,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 2.5,
+      "home_cover": 0.7645868299670949,
+      "away_cover": 0.23541317003290507
+    },
+    "total": {
+      "line": 168.5,
+      "over": 0.7985425008375757,
+      "under": 0.20145749916242428
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.6943961278919233,
+    "away_win": 0.3056038721080767,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.002857,
+      "handicap": 1.017143,
+      "total": 1.02
+    },
+    "sample_count": 41,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 8,
+      "handicap": 8,
+      "total": 8
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.6938997104544823,
+    "handicap": "HOME",
+    "handicap_probability": 0.7609944826163119,
+    "total": "OVER",
+    "total_probability": 0.7941632461760174
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": {
+    "title": "宁波町渥 VS 江苏肯帝亚(2026-2027赛季CBA)-数据分析-新球体育-球探体育",
+    "captured_from_selected_browser_tab": true,
+    "page_match_id": "743791",
+    "page_last_updated": "2026-12-25 16:00:05",
+    "league": "CBA",
+    "status_at_capture": "pre-match; score 0-0",
+    "venue": "雅戈尔体育馆",
+    "displayed_home_team": "宁波町渥",
+    "model_home_team": "Ningbo Rockets",
+    "displayed_away_team": "江苏肯帝亚",
+    "model_away_team": "Jiangsu Dragons",
+    "standings": {
+      "home": {
+        "played": 17,
+        "wins": 1,
+        "losses": 16,
+        "ppg": 78.8,
+        "opp_ppg": 94.4,
+        "net": -15.6,
+        "rank": 20,
+        "home_played": 8,
+        "home_wins": 0,
+        "home_losses": 8,
+        "home_ppg": 78.8,
+        "home_opp_ppg": 94.6,
+        "last6_wins": 1,
+        "last6_losses": 5,
+        "last6_ppg": 75,
+        "last6_opp_ppg": 87.5
+      },
+      "away": {
+        "played": 17,
+        "wins": 6,
+        "losses": 11,
+        "ppg": 83.5,
+        "opp_ppg": 87.3,
+        "net": -3.8,
+        "rank": 16,
+        "home_played": 8,
+        "home_wins": 4,
+        "home_losses": 4,
+        "home_ppg": 86.4,
+        "home_opp_ppg": 84.6,
+        "away_played": 9,
+        "away_wins": 2,
+        "away_losses": 7,
+        "away_ppg": 80.9,
+        "away_opp_ppg": 89.7,
+        "last6_wins": 2,
+        "last6_losses": 4,
+        "last6_ppg": 83.5,
+        "last6_opp_ppg": 89.5
+      }
+    },
+    "recent_results": {
+      "home": [
+        "2026-12-23 宁波町渥66-75浙江稠州金租",
+        "2026-12-20 青岛崂山啤酒107-76宁波町渥",
+        "2026-12-18 新疆广汇能源79-85宁波町渥",
+        "2026-12-16 上海久事82-76宁波町渥",
+        "2026-12-13 宁波町渥63-94山东高速",
+        "2026-12-11 宁波町渥84-88江苏肯帝亚"
+      ],
+      "away": [
+        "2026-12-22 北京首钢98-86江苏肯帝亚",
+        "2026-12-20 上海久事87-72江苏肯帝亚",
+        "2026-12-18 江苏肯帝亚95-87辽宁本钢",
+        "2026-12-16 江苏肯帝亚77-87浙江广厦",
+        "2026-12-14 江苏肯帝亚83-94浙江稠州金租",
+        "2026-12-11 宁波町渥84-88江苏肯帝亚"
+      ]
+    },
+    "recent10_scoring": {
+      "home": {
+        "points_for": 79,
+        "points_against": 94
+      },
+      "away": {
+        "points_for": 86,
+        "points_against": 88
+      }
+    },
+    "shooting": {
+      "home": {
+        "fg_pct": 41.5,
+        "three_pct": 31.3,
+        "rebounds": 32,
+        "assists": 17.4,
+        "steals": 6.5,
+        "turnovers": 12.1
+      },
+      "away": {
+        "fg_pct": 46.6,
+        "three_pct": 35.5,
+        "rebounds": 32.9,
+        "assists": 18.4,
+        "steals": 5.8,
+        "turnovers": 12.2
+      }
+    },
+    "head_to_head": [
+      "2026-12-11 宁波町渥84-88江苏肯帝亚",
+      "2026-12-06 江苏肯帝亚95-80宁波町渥",
+      "2026-10-10 宁波町渥76-87江苏肯帝亚",
+      "2026-08-14 宁波町渥81-83江苏肯帝亚"
+    ],
+    "lineups": "暂无数据",
+    "injuries": "暂无数据"
+  },
+  "page_markets": {
+    "page_source": "Titan007 selected match page",
+    "primary_book": "Crow*",
+    "orientation_note": "Titan007 negative home display indicates away team gives points; signed home line is positive as home receives points.",
+    "opening": {
+      "home_displayed_handicap": -2.5,
+      "home_spread": 2.5,
+      "total": 167.5,
+      "odds": {
+        "home_spread": 0.9,
+        "away_spread": 0.9,
+        "over": 0.88,
+        "under": 0.88
+      }
+    },
+    "current": {
+      "home_displayed_handicap": -2.5,
+      "home_spread": 2.5,
+      "total": 168.5,
+      "odds": {
+        "home_spread": 0.95,
+        "away_spread": 0.85,
+        "over": 0.88,
+        "under": 0.88
+      }
+    },
+    "displayed_books": {
+      "Crow*": {
+        "opening": {
+          "home_displayed_handicap": -2.5,
+          "home_odds": 0.9,
+          "away_odds": 0.9,
+          "over_odds": 0.88,
+          "total": 167.5,
+          "under_odds": 0.88
+        },
+        "current": {
+          "home_displayed_handicap": -2.5,
+          "home_odds": 0.95,
+          "away_odds": 0.85,
+          "over_odds": 0.88,
+          "total": 168.5,
+          "under_odds": 0.88
+        }
+      },
+      "澳*": {
+        "opening": {
+          "home_displayed_handicap": -5.5,
+          "home_odds": 0.75,
+          "away_odds": 0.91,
+          "over_odds": 0.87,
+          "total": 168.5,
+          "under_odds": 0.79
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.81,
+          "away_odds": 0.85,
+          "over_odds": 0.85,
+          "total": 168.5,
+          "under_odds": 0.81
+        }
+      },
+      "易*": {
+        "opening": {
+          "home_displayed_handicap": -4,
+          "home_odds": 0.84,
+          "away_odds": 0.86,
+          "over_odds": 0.9,
+          "total": 168,
+          "under_odds": 0.89
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.88,
+          "away_odds": 0.88,
+          "over_odds": 0.98,
+          "total": 169,
+          "under_odds": 0.81
+        }
+      },
+      "36*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.83,
+          "away_odds": 0.83,
+          "over_odds": 0.83,
+          "total": 169.5,
+          "under_odds": 0.83
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.87,
+          "over_odds": 0.83,
+          "total": 168.5,
+          "under_odds": 0.83
+        }
+      },
+      "伟*": {
+        "opening": {
+          "home_displayed_handicap": -4.5,
+          "home_odds": 0.91,
+          "away_odds": 0.8,
+          "over_odds": 0.88,
+          "total": 168.5,
+          "under_odds": 0.8
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.91,
+          "over_odds": 0.85,
+          "total": 169.5,
+          "under_odds": 0.83
+        }
+      },
+      "威*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.85,
+          "away_odds": 0.85,
+          "over_odds": 0.85,
+          "total": 169.5,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.91,
+          "over_odds": 0.85,
+          "total": 168.5,
+          "under_odds": 0.85
+        }
+      },
+      "Interwet*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.85,
+          "away_odds": 0.85,
+          "over_odds": 0.85,
+          "total": 169.5,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.85,
+          "away_odds": 0.85,
+          "over_odds": 0.85,
+          "total": 168.5,
+          "under_odds": 0.85
+        }
+      },
+      "立*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.83,
+          "away_odds": 0.83,
+          "over_odds": 0.83,
+          "total": 169.5,
+          "under_odds": 0.83
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.75,
+          "away_odds": 0.95,
+          "over_odds": 0.83,
+          "total": 167.5,
+          "under_odds": 0.83
+        }
+      },
+      "12*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.91,
+          "away_odds": 0.91,
+          "over_odds": 0.9,
+          "total": 169.5,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.9,
+          "away_odds": 0.94,
+          "over_odds": 0.89,
+          "total": 168,
+          "under_odds": 0.93
+        }
+      },
+      "利*": {
+        "opening": {
+          "home_displayed_handicap": -3,
+          "home_odds": 0.86,
+          "away_odds": 0.86,
+          "over_odds": 0.87,
+          "total": 168,
+          "under_odds": 0.83
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.87,
+          "away_odds": 0.87,
+          "over_odds": 0.85,
+          "total": 168,
+          "under_odds": 0.87
+        }
+      },
+      "BWi*": {
+        "opening": {
+          "home_displayed_handicap": -7.5,
+          "home_odds": 0.87,
+          "away_odds": 0.87,
+          "over_odds": 0.87,
+          "total": 169.5,
+          "under_odds": 0.87
+        },
+        "current": {
+          "home_displayed_handicap": -3.5,
+          "home_odds": 0.78,
+          "away_odds": 0.98,
+          "over_odds": 0.87,
+          "total": 167.5,
+          "under_odds": 0.87
+        }
+      }
+    },
+    "market_consensus_external": {
+      "source": "Dongqiudi",
+      "current_spread": "Jiangsu -4.5 (away favorite)",
+      "current_total": 168.5,
+      "current_1x2_home_away_odds": [
+        2.43,
+        1.45
+      ],
+      "opening_1x2_home_away_odds": [
+        2.79,
+        1.37
+      ],
+      "note": "Independent source directionally agrees away favorite; its spread is two points larger than Titan007 Crow."
+    },
+    "one_x_two_page_link": "https://nba.titan007.com/1x2/oddslist/743791.htm"
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 2.5,
+        "current_home_signed_line": 2.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 167.5,
+        "current_line": 168.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0034",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0034.json",
+    "sha256": "e9aed43e33368df8e65c697cd15021af1e09369e17c4141325903201417e9015"
+  },
+  "request_file": "requests/predictions/CBA-titan007-743791.json",
+  "prediction_generated_at": "2026-12-25T08:59:45+00:00"
+}
