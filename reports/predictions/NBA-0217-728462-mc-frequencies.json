@@ -1,0 +1,58 @@
+{
+  "sport": "NBA",
+  "event_id": "728462",
+  "canonical_id": "NBA-0217",
+  "source_report": "reports/predictions/NBA-0217-728462.json",
+  "model": "nba-rolling-elo-score-v2",
+  "model_status": "CANDIDATE",
+  "simulation": {
+    "method": "monte_carlo_scoreline_replay_with_market_event_counts",
+    "iterations": 20000,
+    "seed": 20261225,
+    "margin_sd": 11.97273035333845,
+    "total_sd": 15.821247812151762,
+    "score_correlation": 0.12,
+    "reconstructed_margin_mean_from_seeded_score_means": -3.7644565876329352,
+    "reconstructed_total_mean_from_seeded_score_means": 221.07229133474837,
+    "home_line": 5,
+    "total_line": 213.5
+  },
+  "empirical_market_frequencies": {
+    "winner": {
+      "home_win": {
+        "count": 7544,
+        "probability": 0.3772
+      },
+      "away_win": {
+        "count": 12456,
+        "probability": 0.6228
+      }
+    },
+    "handicap": {
+      "home_plus_5_cover": {
+        "count": 10811,
+        "probability": 0.54055
+      },
+      "away_minus_5_cover": {
+        "count": 9189,
+        "probability": 0.45945
+      }
+    },
+    "total": {
+      "over_213_5": {
+        "count": 13721,
+        "probability": 0.68605
+      },
+      "under_213_5": {
+        "count": 6279,
+        "probability": 0.31395
+      }
+    }
+  },
+  "interpretation": {
+    "winner_recommendation": "AWAY",
+    "handicap_recommendation": "HOME",
+    "total_recommendation": "OVER",
+    "note": "Empirical frequencies are replayed from the same Python random seed and Monte Carlo generation method. The repository's native forecast report retains its analytic marginal probabilities; this supplement records the empirical MC event frequencies separately and does not overwrite the immutable match record."
+  }
+}
