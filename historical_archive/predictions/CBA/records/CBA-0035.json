@@ -1,0 +1,429 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.6297946797473144,
+      "total": "UNDER",
+      "total_probability": 0.5953530635850238,
+      "winner": "HOME",
+      "winner_probability": 0.7389510435385277
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-25T09:02:49+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743792.htm"
+  },
+  "canonical_id": "CBA-0035",
+  "competition": "CBA常规赛",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.6297946797473144,
+    "total": "UNDER",
+    "total_probability": 0.5953530635850238,
+    "winner": "HOME",
+    "winner_probability": 0.7389510435385277
+  },
+  "decision_at": "2026-12-25T09:02:49+00:00",
+  "event_id": "titan007-743792",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 8,
+      "total": 8,
+      "winner": 8
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 41,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.017143,
+      "total": 1.02,
+      "winner": 1.002857
+    }
+  },
+  "identity": {
+    "away_team": "山东高速",
+    "canonical_id": "CBA-0035",
+    "competition": "CBA常规赛",
+    "home_team": "上海久事",
+    "kickoff": "2026-12-25T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -11.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -12.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 183.5,
+        "line_change": -1.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "opening_line": 184.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.6297946797473144,
+        "home_cover": 0.3702053202526856,
+        "home_line": -11.5,
+        "raw_home_cover": 0.3680841201528291
+      },
+      "total": {
+        "line": 183.5,
+        "over": 0.4046469364149762,
+        "raw_over": 0.4027878334772601,
+        "under": 0.5953530635850238
+      }
+    },
+    "page": {
+      "current": {
+        "home_displayed_handicap": -11.5,
+        "home_spread": -11.5,
+        "odds": {
+          "away_spread": 0.8,
+          "home_spread": 1,
+          "over": 0.88,
+          "under": 0.88
+        },
+        "total": 183.5
+      },
+      "displayed_books": {
+        "12*": {
+          "current": {
+            "away_odds": 0.9,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.94,
+            "over_odds": 0.93,
+            "total": 183.5,
+            "under_odds": 0.89
+          },
+          "opening": {
+            "away_odds": 0.91,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.91,
+            "over_odds": 0.9,
+            "total": 182.5,
+            "under_odds": 0.9
+          }
+        },
+        "36*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 182.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 182.5,
+            "under_odds": 0.83
+          }
+        },
+        "BWi*": {
+          "current": {
+            "away_odds": 0.87,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.87,
+            "over_odds": 0.87,
+            "total": 184.5,
+            "under_odds": 0.87
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.9,
+            "over_odds": 0.85,
+            "total": 182.5,
+            "under_odds": 0.9
+          }
+        },
+        "Crow*": {
+          "current": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 1,
+            "over_odds": 0.88,
+            "total": 183.5,
+            "under_odds": 0.88
+          },
+          "opening": {
+            "away_odds": 0.9,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.9,
+            "over_odds": 0.88,
+            "total": 184.5,
+            "under_odds": 0.88
+          }
+        },
+        "Interwet*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.8,
+            "total": 182.5,
+            "under_odds": 0.9
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.85,
+            "over_odds": 0.9,
+            "total": 182.5,
+            "under_odds": 0.8
+          }
+        },
+        "伟*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.88,
+            "total": 183.5,
+            "under_odds": 0.8
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -9.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 181.5,
+            "under_odds": 0.85
+          }
+        },
+        "利*": {
+          "current": {
+            "away_odds": 0.87,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.87,
+            "over_odds": 0.84,
+            "total": 183,
+            "under_odds": 0.88
+          },
+          "opening": {
+            "away_odds": 0.86,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.86,
+            "over_odds": 0.85,
+            "total": 180.5,
+            "under_odds": 0.85
+          }
+        },
+        "威*": {
+          "current": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.85,
+            "over_odds": 0.85,
+            "total": 183.5,
+            "under_odds": 0.85
+          },
+          "opening": {
+            "away_odds": 0.85,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.85,
+            "over_odds": 0.8,
+            "total": 181.5,
+            "under_odds": 0.91
+          }
+        },
+        "易*": {
+          "current": {
+            "away_odds": 0.76,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 1.04,
+            "over_odds": 0.87,
+            "total": 183,
+            "under_odds": 0.91
+          },
+          "opening": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -14,
+            "home_odds": 0.89,
+            "over_odds": 0.87,
+            "total": 180.5,
+            "under_odds": 0.87
+          }
+        },
+        "澳*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -11.5,
+            "home_odds": 0.83,
+            "over_odds": 0.85,
+            "total": 183.5,
+            "under_odds": 0.81
+          },
+          "opening": {
+            "away_odds": 0.86,
+            "home_displayed_handicap": -9.5,
+            "home_odds": 0.8,
+            "over_odds": 0.82,
+            "total": 181.5,
+            "under_odds": 0.84
+          }
+        },
+        "立*": {
+          "current": {
+            "away_odds": 0.83,
+            "home_displayed_handicap": -12.5,
+            "home_odds": 0.83,
+            "over_odds": 0.83,
+            "total": 184.5,
+            "under_odds": 0.83
+          },
+          "opening": {
+            "away_odds": 0.8,
+            "home_displayed_handicap": -8.5,
+            "home_odds": 0.85,
+            "over_odds": 0.8,
+            "total": 182.5,
+            "under_odds": 0.85
+          }
+        }
+      },
+      "market_consensus_external": {
+        "current_1x2_home_away_odds": [
+          1.18,
+          3.97
+        ],
+        "current_spread": "Shanghai -9.5",
+        "current_total": 181.5,
+        "note": "7-company handicap and total consensus. Main spread Shanghai -9.5, main total 181.5.",
+        "opening_1x2_home_away_odds": [
+          1.2,
+          3.8
+        ],
+        "source": "Dongqiudi"
+      },
+      "odds": {
+        "away_spread": 0.8,
+        "home_spread": 1,
+        "over": 0.88,
+        "under": 0.88
+      },
+      "one_x_two_page_link": "https://nba.titan007.com/1x2/oddslist/743792.htm",
+      "opening": {
+        "home_displayed_handicap": -12.5,
+        "home_spread": -12.5,
+        "odds": {
+          "away_spread": 0.9,
+          "home_spread": 0.9,
+          "over": 0.88,
+          "under": 0.88
+        },
+        "total": 184.5
+      },
+      "orientation_note": "Titan007 handicap field interpreted in standard signed-home-line convention: negative value means the home team gives points; positive means home receives points. Current displayed home line -11.5 therefore means Shanghai lays 11.5. Cross-check: independent market consensus also lists Shanghai -9.5.",
+      "page_source": "Titan007 selected match page",
+      "primary_book": "Crow*"
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.6319158798471709,
+        "home_cover": 0.3680841201528291,
+        "home_line": -11.5
+      },
+      "total": {
+        "line": 183.5,
+        "over": 0.4027878334772601,
+        "under": 0.5972121665227399
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.2604759082797422,
+      "home_win": 0.7395240917202578,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.2610489564614723,
+      "home_win": 0.7389510435385277,
+      "tie": 0.0
+    },
+    "trained_games": 4359,
+    "uncertainty": {
+      "margin_sd": 11.748950943716176,
+      "total_sd": 16.146508647635105
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "{\"title\":\"上海久事 VS 山东高速(2026-2027赛季CBA)-数据分析-新球体育-球探体育\",\"captured_from_selected_browser_tab\":true,\"page_match_id\":\"743792\",\"page_last_updated\":\"2026-12-25 16:00:05\",\"league\":\"CBA\",\"status_at_capture\":\"pre-match; score 0-0\",\"venue\":\"上海体育馆\",\"displayed_home_team\":\"上海久事\",\"model_home_team\":\"Shanghai Sharks\",\"displayed_away_team\":\"山东高速\",\"model_away_team\":\"Shandong Heroes\",\"standings\":{\"home\":{\"played\":17,\"wins\":14,\"losses\":3,\"ppg\":96.6,\"opp_ppg\":87.8,\"net\":8.8,\"rank\":2,\"win_pct\":82.4,\"home_played\":9,\"home_wins\":9,\"home_losses\":0,\"home_ppg\":99.9,\"home_opp_ppg\":85.3,\"away_played\":8,\"away_wins\":5,\"away_losses\":3,\"away_ppg\":93,\"away_opp_ppg\":90.5,\"last6_wins\":6,\"last6_losses\":0,\"last6_ppg\":95.3,\"last6_opp_ppg\":82.8},\"away\":{\"played\":17,\"wins\":9,\"losses\":8,\"ppg\":91,\"opp_ppg\":89.5,\"net\":1.5,\"rank\":9,\"win_pct\":52.9,\"home_played\":10,\"home_wins\":6,\"home_losses\":4,\"home_ppg\":94,\"home_opp_ppg\":90.6,\"away_played\":7,\"away_wins\":3,\"away_losses\":4,\"away_ppg\":86.7,\"away_opp_ppg\":88,\"last6_wins\":4,\"last6_losses\":2,\"last6_ppg\":88.8,\"last6_opp_ppg\":79.3}},\"recent_results\":{\"home\":[\"2026-12-23 上海久事120-91四川锦城\",\"2026-12-20 上海久事87-72江苏肯帝亚\",\"2026-12-18 南京同曦宙光98-104上海久事\",\"2026-12-16 上海久事82-76宁波町渥\",\"2026-12-13 南京同曦宙光75-89上海久事\",\"2026-12-11 山东高速85-90上海久事\"],\"away\":[\"2026-12-22 吉林长白山恩都里85-80山东高速\",\"2026-12-20 山东高速92-65深圳马可波罗\",\"2026-12-18 山东高速98-92广州智都集团\",\"2026-12-16 山东高速? not fully listed in visible recent schedule\",\"2026-12-11 山东高速85-90上海久事\"]},\"recent10_scoring\":{\"home\":{\"points_for\":96,\"points_against\":89},\"away\":{\"points_for\":91,\"points_against\":87}},\"shooting\":{\"home\":{\"fg_pct\":48.6,\"three_pct\":36.7,\"rebounds\":38.6,\"assists\":22.8,\"steals\":6.4,\"turnovers\":10.6},\"away\":{\"fg_pct\":45.4,\"three_pct\":37,\"rebounds\":34.2,\"assists\":19.5,\"steals\":7.9,\"turnovers\":11.3}},\"head_to_head\":[\"2026-12-11 山东高速85-90上海久事\",\"2026-05-09 山东高速68-96上海久事\",\"2026-05-06 上海久事84-79山东高速\"],\"lineups\":\"暂无数据\",\"injuries\":\"暂无数据\"}",
+    "source_url": "https://nba.titan007.com/analysis/743792.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.3680841201528291,
+      "home_win": 0.7395240917202578,
+      "over": 0.4027878334772601
+    },
+    "counts": {
+      "away_cover": 12628,
+      "away_win": 5199,
+      "home_cover": 7372,
+      "home_win": 14801,
+      "over": 8042,
+      "under": 11958
+    },
+    "iterations": 20000,
+    "mean_away_score": 85.98227337851556,
+    "mean_home_score": 93.52806871799692,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.3686,
+      "home_win": 0.74005,
+      "over": 0.4021
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261225
+  },
+  "source_captured_at": "2026-12-25T16:00:05+08:00",
+  "sport": "CBA"
+}
