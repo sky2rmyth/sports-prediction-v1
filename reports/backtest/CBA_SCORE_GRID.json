@@ -31,25 +31,25 @@
   "elo_parameter_grid_size": 51,
   "selected_score_parameters": {
     "parameters": {
-      "league_points": 98.0,
-      "ewma_alpha": 0.34,
-      "home_advantage": 1.5,
+      "league_points": 94.0,
+      "ewma_alpha": 0.28,
+      "home_advantage": 0.0,
       "residual_alpha": 0.1,
       "elo_margin_factor": 0.021
     },
     "games": 608,
-    "total_mae": 15.448733552631573,
-    "total_bias_predicted_minus_actual": 1.89297697368421,
-    "per_team_mae": 9.549004934210528
+    "total_mae": 15.377911184210536,
+    "total_bias_predicted_minus_actual": 0.4609374999999989,
+    "per_team_mae": 9.48477796052633
   },
-  "score_parameter_grid_size": 100,
+  "score_parameter_grid_size": 295,
   "score_parameter_selection_objective": "calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts",
   "score_parameter_calibration_comparison": {
     "selected_candidate": {
       "games": 608,
-      "total_mae": 15.448733552631573,
-      "total_bias_predicted_minus_actual": 1.89297697368421,
-      "per_team_mae": 9.549004934210528
+      "total_mae": 15.377911184210536,
+      "total_bias_predicted_minus_actual": 0.4609374999999989,
+      "per_team_mae": 9.48477796052633
     },
     "baseline": {
       "games": 608,
@@ -61,9 +61,9 @@
   "out_of_sample_score_comparison": {
     "selected_candidate": {
       "games": 1307,
-      "total_mae": 15.4230374904361,
-      "total_bias_predicted_minus_actual": 1.9328003060443766,
-      "per_team_mae": 9.58144988523334
+      "total_mae": 15.26853098699314,
+      "total_bias_predicted_minus_actual": 0.4840780413159916,
+      "per_team_mae": 9.573446824789613
     },
     "baseline": {
       "games": 1307,
@@ -71,64 +71,64 @@
       "total_bias_predicted_minus_actual": 3.3238944146901286,
       "per_team_mae": 9.52008798775823
     },
-    "selected_minus_baseline_total_mae": -0.15233358837033428,
-    "selected_minus_baseline_per_team_mae": 0.061361897475110894
+    "selected_minus_baseline_total_mae": -0.3068400918132941,
+    "selected_minus_baseline_per_team_mae": 0.053358837031384
   },
   "out_of_sample_score_by_year": {
     "2022": {
       "games": 10,
-      "selected_total_mae": 22.650000000000002,
+      "selected_total_mae": 22.651000000000003,
       "baseline_total_mae": 21.819000000000003,
-      "delta_total_mae": 0.8309999999999995,
-      "selected_per_team_mae": 14.026,
+      "delta_total_mae": 0.8320000000000007,
+      "selected_per_team_mae": 13.8435,
       "baseline_per_team_mae": 14.1955,
-      "delta_per_team_mae": -0.16949999999999932
+      "delta_per_team_mae": -0.35199999999999854
     },
     "2023": {
       "games": 441,
-      "selected_total_mae": 14.847346938775518,
+      "selected_total_mae": 14.737188208616779,
       "baseline_total_mae": 14.772789115646264,
-      "delta_total_mae": 0.07455782312925407,
-      "selected_per_team_mae": 9.34294784580498,
+      "delta_total_mae": -0.03560090702948493,
+      "selected_per_team_mae": 9.342426303854875,
       "baseline_per_team_mae": 9.20800453514739,
-      "delta_per_team_mae": 0.13494331065759013
+      "delta_per_team_mae": 0.1344217687074849
     },
     "2024": {
       "games": 536,
-      "selected_total_mae": 15.526585820895546,
+      "selected_total_mae": 15.289533582089556,
       "baseline_total_mae": 15.45427238805968,
-      "delta_total_mae": 0.07231343283586611,
-      "selected_per_team_mae": 9.589654850746266,
+      "delta_total_mae": -0.16473880597012425,
+      "selected_per_team_mae": 9.57273320895523,
       "baseline_per_team_mae": 9.458554104477603,
-      "delta_per_team_mae": 0.13110074626866286
+      "delta_per_team_mae": 0.11417910447762658
     },
     "2025": {
       "games": 320,
-      "selected_total_mae": 15.817125000000004,
+      "selected_total_mae": 15.734906250000005,
       "baseline_total_mae": 16.68915625000001,
-      "delta_total_mae": -0.8720312500000063,
-      "selected_per_team_mae": 9.757500000000002,
+      "delta_total_mae": -0.9542500000000054,
+      "selected_per_team_mae": 9.759578125000004,
       "baseline_per_team_mae": 9.907140625000002,
-      "delta_per_team_mae": -0.14964062499999997
+      "delta_per_team_mae": -0.1475624999999976
     }
   },
   "out_of_sample_paired_bootstrap_total_mae_delta": {
     "iterations": 3000,
-    "mean_delta": -0.15233358837031388,
+    "mean_delta": -0.30684009181331284,
     "ci_95": [
-      -0.28726090283091,
-      -0.009732211170619674
+      -0.471055853098699,
+      -0.14506503442999175
     ],
     "interpretation": "negative favors selected candidate; interval crossing zero means no clear paired evidence of improvement"
   },
   "out_of_sample_metrics": {
     "CBA_model": {
       "games": 1307,
-      "accuracy": 0.7245600612088753,
-      "brier": 0.1826697493001855,
-      "log_loss": 0.5410495727866105,
-      "ece_10_bins": 0.08965882336256674,
-      "mean_home_probability": 0.5226860530428385
+      "accuracy": 0.7107880642693191,
+      "brier": 0.18835104417469295,
+      "log_loss": 0.5549759695469875,
+      "ece_10_bins": 0.12023781673954437,
+      "mean_home_probability": 0.49108582518853416
     },
     "fixed_training_prior": {
       "games": 1307,
@@ -138,17 +138,17 @@
       "ece_10_bins": 0.024152589296510985,
       "mean_home_probability": 0.5871710526315685
     },
-    "score_mae_per_team": 9.58144988523334
+    "score_mae_per_team": 9.573446824789613
   },
   "market_matched_games": 1227,
   "market_comparison_on_matched_games": {
     "CBA_model": {
       "games": 1227,
-      "accuracy": 0.7082314588427058,
-      "brier": 0.19283820102154606,
-      "log_loss": 0.5674661518974154,
-      "ece_10_bins": 0.09336320624702628,
-      "mean_home_probability": 0.5070737556492971
+      "accuracy": 0.6935615321923391,
+      "brier": 0.1986869728766919,
+      "log_loss": 0.5813149121387411,
+      "ece_10_bins": 0.12489644589153771,
+      "mean_home_probability": 0.4746885184362336
     },
     "closing_odds_no_vig": {
       "games": 1227,
@@ -164,9 +164,9 @@
   "final_model_games": 4347,
   "final_model_elo_margin_factor": 0.021,
   "final_model_score_parameters": {
-    "league_points": 98.0,
-    "ewma_alpha": 0.34,
-    "home_advantage": 1.5,
+    "league_points": 94.0,
+    "ewma_alpha": 0.28,
+    "home_advantage": 0.0,
     "residual_alpha": 0.1,
     "elo_margin_factor": 0.021
   },
