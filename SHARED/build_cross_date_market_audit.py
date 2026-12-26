@@ -150,6 +150,63 @@ def build_audit(samples: list[dict], provenance: dict) -> dict:
     for sport in SPORTS:
         output["by_sport"][sport] = {}
         sport_rows = [r for r in samples if r.get("sport") == sport]
+        score_rows = []
+        for row in sport_rows:
+            actual = row.get("actual", {}) or {}
+            projection = row.get("prediction", {}).get("score_projection") or {}
+            try:
+                actual_home = float(actual["home_score"])
+                actual_away = float(actual["away_score"])
+                predicted_home = float(projection["home_score"])
+                predicted_away = float(projection["away_score"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            actual_total = float(actual.get("total", actual_home + actual_away))
+            predicted_total = float(projection.get("total", predicted_home + predicted_away))
+            try:
+                market_total = float(row.get("market_lines", {}).get("total"))
+            except (TypeError, ValueError):
+                market_total = None
+            score_rows.append({
+                "canonical_id": row.get("canonical_id"),
+                "pregame_verified": row.get("pregame_verified") is True,
+                "actual_home": actual_home, "actual_away": actual_away,
+                "actual_total": actual_total,
+                "predicted_home": predicted_home, "predicted_away": predicted_away,
+                "predicted_total": predicted_total, "market_total": market_total,
+            })
+        def score_summary(items):
+            n = len(items)
+            market_items = [item for item in items if item["market_total"] is not None]
+            if not n:
+                return {"samples": 0, "pregame_verified_samples": 0,
+                        "mean_actual_minus_predicted_total": None,
+                        "mean_predicted_minus_actual_total": None,
+                        "model_total_mae": None, "model_per_team_mae": None,
+                        "market_line_samples": 0, "market_line_mae": None,
+                        "market_line_bias": None, "games": []}
+            return {
+                "samples": n,
+                "pregame_verified_samples": sum(item["pregame_verified"] for item in items),
+                "mean_actual_minus_predicted_total": round(sum(item["actual_total"] - item["predicted_total"] for item in items) / n, 4),
+                "mean_predicted_minus_actual_total": round(sum(item["predicted_total"] - item["actual_total"] for item in items) / n, 4),
+                "model_total_mae": round(sum(abs(item["predicted_total"] - item["actual_total"]) for item in items) / n, 4),
+                "model_per_team_mae": round(sum(abs(item["predicted_home"] - item["actual_home"]) + abs(item["predicted_away"] - item["actual_away"]) for item in items) / (2 * n), 4),
+                "market_line_samples": len(market_items),
+                "market_line_mae": round(sum(abs(item["market_total"] - item["actual_total"]) for item in market_items) / len(market_items), 4) if market_items else None,
+                "market_line_bias": round(sum(item["market_total"] - item["actual_total"] for item in market_items) / len(market_items), 4) if market_items else None,
+                "games": [{
+                    "canonical_id": item["canonical_id"],
+                    "actual_total": item["actual_total"],
+                    "predicted_total": item["predicted_total"],
+                    "actual_minus_predicted": round(item["actual_total"] - item["predicted_total"], 4),
+                    "market_total": item["market_total"],
+                } for item in items],
+            }
+        output["by_sport"][sport]["score_projection"] = {
+            "all_evaluable": score_summary(score_rows),
+            "pregame_verified": score_summary([item for item in score_rows if item["pregame_verified"]]),
+        }
         for market, (prob_key, result_key) in MARKETS.items():
             groups = {name: _new_bucket() for name in
                       ("ALIGNED", "CONFLICT", "NEUTRAL", "NOT_COMPARABLE")}
