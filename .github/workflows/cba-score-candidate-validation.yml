@@ -122,7 +122,13 @@ jobs:
             git add reports/backtest/CBA_CLEAN_REBUILD.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json artifacts/CBA/candidates/clean_rebuild_model.json
             if ! git diff --cached --quiet; then
               git commit -m "Record CBA score candidate grid validation"
-              git push
+              # Other audit workflows may commit to main while this backtest runs.
+              # Rebase the generated candidate report on the latest main before pushing.
+              git pull --rebase origin main
+              git push || {
+                git pull --rebase origin main
+                git push
+              }
             else
               echo "Candidate report and artifact are unchanged; no commit is needed."
             fi
