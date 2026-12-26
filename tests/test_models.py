@@ -167,3 +167,32 @@ def test_nba_score_parameter_search_scores_residual_alpha_by_distribution_qualit
         groups.setdefault(key, set()).add(row["margin_total_marginal_nll"])
     assert any(len(values) > 1 for values in groups.values())
     assert selected in grid
+
+
+def test_cba_residual_alpha_selection_uses_chronological_distribution_quality():
+    from CBA.backtest import _select_residual_alpha
+
+    games = []
+    for day in range(1, 61):
+        shock = 16 if day % 9 == 0 else (-11 if day % 7 == 0 else 0)
+        games.append({
+            "date": f"2026-{1 + (day-1)//28:02d}-{1 + (day-1)%28:02d}",
+            "home_team": "A" if day % 2 else "B",
+            "away_team": "B" if day % 2 else "A",
+            "home_score": 100 + (day % 5) * 3 + shock,
+            "away_score": 96 + (day % 4) * 2 - shock // 2,
+        })
+    mean_params = {
+        "league_points": 101.0,
+        "ewma_alpha": 0.22,
+        "home_advantage": 2.8,
+        "elo_margin_factor": 0.021,
+    }
+    selected, grid, baseline = _select_residual_alpha(
+        games[:35], games[35:], mean_params
+    )
+    assert len(grid) == 9
+    assert selected in grid
+    assert baseline["parameters"]["residual_alpha"] == 0.10
+    assert all("joint_margin_total_gaussian_nll" in row for row in grid)
+    assert all("within_1_96_sd" in row["total"] for row in grid)
