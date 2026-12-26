@@ -379,9 +379,12 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     def _joint_record_loss(row):
         actual_total = float(row["game"]["home_score"]) + float(row["game"]["away_score"])
         actual_margin = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        def marginal_nll(error, sigma):
+            sigma = max(1e-6, float(sigma))
+            return 0.5 * math.log(2.0 * math.pi * sigma * sigma) + float(error) ** 2 / (2.0 * sigma * sigma)
         return (
-            _normal_nll(actual_total - float(row["total_score_pred"]), row["total_sd"])
-            + _normal_nll(actual_margin - float(row["margin_pred"]), row["margin_sd"])
+            marginal_nll(actual_total - float(row["total_score_pred"]), row["total_sd"])
+            + marginal_nll(actual_margin - float(row["margin_pred"]), row["margin_sd"])
         )
     def _winner_record_loss(row):
         probability = min(1.0 - 1e-12, max(1e-12, float(row["model"])))
