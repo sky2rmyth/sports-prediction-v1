@@ -173,6 +173,29 @@ def _select_residual_alpha(fit_rows, calibration_rows, mean_params):
     return best, candidates, baseline
 
 
+def _paired_bootstrap_loss_delta(candidate_losses, baseline_losses, iterations=3000, seed=20261220):
+    """Paired bootstrap of per-fixture loss deltas; negative favors the candidate."""
+    if len(candidate_losses) != len(baseline_losses) or not candidate_losses:
+        raise ValueError("paired bootstrap requires equal non-empty loss arrays")
+    deltas = [float(candidate) - float(baseline)
+              for candidate, baseline in zip(candidate_losses, baseline_losses)]
+    rng = random.Random(seed)
+    n = len(deltas)
+    means = [
+        sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+        for _ in range(iterations)
+    ]
+    ordered = sorted(means)
+    return {
+        "games": n,
+        "iterations": iterations,
+        "mean_delta": sum(deltas) / n,
+        "ci_95": [ordered[int(iterations * 0.025)],
+                  ordered[min(iterations - 1, int(iterations * 0.975))]],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence",
+    }
+
+
 def _score_year_comparison(selected_records, baseline_records):
     baseline_by_id = {
         (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
@@ -353,6 +376,37 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
     production_model_probs=[r["model"] for r in production_test_predictions]
     production_market_model_probs=[r["model"] for r in production_market_records]
+    def _joint_record_loss(row):
+        actual_total = float(row["game"]["home_score"]) + float(row["game"]["away_score"])
+        actual_margin = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        return (
+            _normal_nll(actual_total - float(row["total_score_pred"]), row["total_sd"])
+            + _normal_nll(actual_margin - float(row["margin_pred"]), row["margin_sd"])
+        )
+    def _winner_record_loss(row):
+        probability = min(1.0 - 1e-12, max(1e-12, float(row["model"])))
+        actual = float(row["actual"])
+        return -(actual * math.log(probability) + (1.0 - actual) * math.log(1.0 - probability))
+    production_market_loss_rows = [
+        row for row in production_test_predictions if row["market"] is not None
+    ]
+    selected_market_loss_rows = [
+        row for row in production_residual_test_predictions if row["market"] is not None
+    ]
+    paired_residual_bootstrap = {
+        "joint_distribution_nll_delta": _paired_bootstrap_loss_delta(
+            [_joint_record_loss(row) for row in production_residual_test_predictions],
+            [_joint_record_loss(row) for row in production_test_predictions],
+        ),
+        "winner_log_loss_delta": _paired_bootstrap_loss_delta(
+            [_winner_record_loss(row) for row in production_residual_test_predictions],
+            [_winner_record_loss(row) for row in production_test_predictions],
+        ),
+        "market_matched_winner_log_loss_delta": _paired_bootstrap_loss_delta(
+            [_winner_record_loss(row) for row in selected_market_loss_rows],
+            [_winner_record_loss(row) for row in production_market_loss_rows],
+        ),
+    }
     prior=sum(_actual(g) for g in train)/len(train)
     prior_probs=[prior]*len(test_predictions)
     score_mae=sum(abs(r["home_score_pred"]-r["game"]["home_score"])
@@ -455,6 +509,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
           ),
           "interpretation": "negative favors residual-only candidate; score mean parameters are held at prior production values",
         },
+        "paired_bootstrap_3000": paired_residual_bootstrap,
         "candidate_artifact_path": production_residual_candidate_path,
         "candidate_artifact_games": production_residual_final_model.trained_games,
       },
