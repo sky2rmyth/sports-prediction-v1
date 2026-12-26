@@ -92,35 +92,68 @@ def _best_elo_factor(fit_rows, calibration_rows):
     best=min(results,key=lambda x:x["log_loss"])
     return best, results
 
+def _score_metrics(records):
+    if not records:
+        return {"games": 0, "total_mae": None, "total_bias_predicted_minus_actual": None, "per_team_mae": None}
+    total_errors = [
+        (r["home_score_pred"] + r["away_score_pred"]) -
+        (r["game"]["home_score"] + r["game"]["away_score"])
+        for r in records
+    ]
+    team_errors = [
+        abs(r["home_score_pred"] - r["game"]["home_score"])
+        + abs(r["away_score_pred"] - r["game"]["away_score"])
+        for r in records
+    ]
+    return {
+        "games": len(records),
+        "total_mae": sum(abs(x) for x in total_errors) / len(total_errors),
+        "total_bias_predicted_minus_actual": sum(total_errors) / len(total_errors),
+        "per_team_mae": sum(team_errors) / (2 * len(team_errors)),
+    }
+
+
+def _score_parameter_grid():
+    # residual_alpha controls uncertainty, not projected score means.
+    for league_points in (98.0, 99.5, 101.0, 102.5, 104.0):
+        for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34):
+            for home_advantage in (1.5, 2.8, 4.0, 5.2):
+                yield {
+                    "league_points": league_points,
+                    "ewma_alpha": ewma_alpha,
+                    "home_advantage": home_advantage,
+                }
+
+
+def _evaluate_score_candidate(fit_rows, calibration_rows, params):
+    model = CBAPregameModel(**params).fit(fit_rows)
+    predictions = _predict_period(model, calibration_rows)
+    return _score_metrics(predictions)
+
+
 def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
-    # The 2026-12-23 candidate changed CBA score dynamics to
-    # (EWMA=.32, home_advantage=2.0, residual_alpha=.05) and degraded the
-    # untouched chronological holdout. Restore the last retained settings
-    # until a candidate beats that holdout. residual_alpha updates residual
-    # variance, not projected score means, so it must not be presented as a
-    # score-MAE tuning dimension.
-    params = {
-        "elo_margin_factor": elo_factor,
+    results = []
+    baseline_params = {
+        "league_points": 101.0,
         "ewma_alpha": 0.22,
         "home_advantage": 2.8,
         "residual_alpha": 0.10,
+        "elo_margin_factor": elo_factor,
     }
-    model = CBAPregameModel(**params).fit(fit_rows)
-    errors = []
-    for date, it in groupby(calibration_rows, key=lambda x: x["date"]):
-        day = list(it)
-        for g in day:
-            pred = model.predict(
-                str(g["home_team"]), str(g["away_team"]),
-                simulations=1000, exact_probabilities=True
-            )
-            errors.extend((
-                abs(pred["projected_home_score"] - g["home_score"]),
-                abs(pred["projected_away_score"] - g["away_score"]),
-            ))
-        model.fit(day)
-    selected = {"parameters": params, "score_mae_per_team": sum(errors) / len(errors)}
-    return selected, [selected]
+    candidates = [baseline_params]
+    for grid in _score_parameter_grid():
+        params = {**grid, "residual_alpha": 0.10, "elo_margin_factor": elo_factor}
+        if params not in candidates:
+            candidates.append(params)
+    for params in candidates:
+        metrics = _evaluate_score_candidate(fit_rows, calibration_rows, params)
+        results.append({"parameters": params, **metrics})
+    # Tune on the earlier calibration period only. The later chronological
+    # holdout remains untouched and is used solely for final comparison.
+    best = min(results, key=lambda row: (row["total_mae"], row["per_team_mae"]))
+    baseline = next(row for row in results if row["parameters"] == baseline_params)
+    return best, results, baseline
+
 
 def run(input_path, report_path, model_path, warmup_fraction=.70,
         calibration_fraction=.20, seed=20261220, simulations=1000):
@@ -139,10 +172,17 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     if len(fit_rows)<100 or len(cal_rows)<100: raise ValueError("insufficient tuning split")
 
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
-    score_selected,score_grid=_select_score_parameters(fit_rows,cal_rows,best_factor["factor"])
+    score_selected,score_grid,score_baseline=_select_score_parameters(fit_rows,cal_rows,best_factor["factor"])
     selected_params=score_selected["parameters"]
     test_model=CBAPregameModel(**selected_params).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
+    baseline_params = dict(score_baseline["parameters"])
+    baseline_test_model = CBAPregameModel(**baseline_params).fit(train)
+    baseline_test_predictions = _predict_period(
+        baseline_test_model, test, seed+100000, simulations, run_simulation=False
+    )
+    selected_score_test_metrics = _score_metrics(test_predictions)
+    baseline_score_test_metrics = _score_metrics(baseline_test_predictions)
     simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
     if simulated_games != len(test_predictions):
         raise RuntimeError(
@@ -185,6 +225,17 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "elo_parameter_grid_size":len(factor_grid),
       "selected_score_parameters":score_selected,
       "score_parameter_grid_size":len(score_grid),
+      "score_parameter_selection_objective":"calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts",
+      "score_parameter_calibration_comparison":{
+        "selected_candidate":{k:v for k,v in score_selected.items() if k != "parameters"},
+        "baseline":{k:v for k,v in score_baseline.items() if k != "parameters"},
+      },
+      "out_of_sample_score_comparison":{
+        "selected_candidate":selected_score_test_metrics,
+        "baseline":baseline_score_test_metrics,
+        "selected_minus_baseline_total_mae":selected_score_test_metrics["total_mae"]-baseline_score_test_metrics["total_mae"],
+        "selected_minus_baseline_per_team_mae":selected_score_test_metrics["per_team_mae"]-baseline_score_test_metrics["per_team_mae"],
+      },
       "out_of_sample_metrics":{
         "CBA_model":_metrics(model_probs,outcomes),
         "fixed_training_prior":_metrics(prior_probs,outcomes),
