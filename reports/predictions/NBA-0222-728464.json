@@ -27,10 +27,16 @@
     "mean_home_score": 108.86047496773868,
     "mean_away_score": 114.42638554884391,
     "home_win_probability": 0.36295,
-    "home_cover_probability": null,
+    "home_cover_probability": 0.5241,
     "over_probability": 0.49665
   },
   "markets": {
+    "home_handicap": {
+      "home_line": 6.5,
+      "home_cover": 0.5238063727893902,
+      "away_cover": 0.47619362721060976,
+      "raw_home_cover": 0.5241
+    },
     "total": {
       "line": 223.5,
       "over": 0.4966773611156976,
@@ -44,6 +50,11 @@
     "tie": 0.0
   },
   "baseline_markets": {
+    "home_handicap": {
+      "home_line": 6.5,
+      "home_cover": 0.5241,
+      "away_cover": 0.4759
+    },
     "total": {
       "line": 223.5,
       "over": 0.49665,
@@ -60,6 +71,7 @@
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
       "winner": 1.008235,
+      "handicap": 1.012353,
       "total": 1.008235
     },
     "sample_count": 52,
@@ -69,10 +81,12 @@
     "forward_validation": true,
     "candidate_sources": {
       "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
       "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     },
     "candidate_fit_samples": {
       "winner": 14,
+      "handicap": 14,
       "total": 14
     },
     "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
@@ -81,6 +95,8 @@
   "recommendations": {
     "winner": "AWAY",
     "winner_probability": 0.6359868816237897,
+    "handicap": "HOME",
+    "handicap_probability": 0.5238063727893902,
     "total": "UNDER",
     "total_probability": 0.5033226388843024
   },
@@ -96,7 +112,7 @@
       "home": "11-20; 108.9 PF; 115.1 PA",
       "away": "17-13; 112.9 PF; 110.4 PA"
     },
-    "market_orientation": "Titan page's displayed home handicap conflicts with independent market sources listing Portland -5.5. Spread is deliberately excluded from model input pending authoritative orientation verification.",
+    "market_orientation": "本场盘口方向已核对：客队波特兰开拓者 -6.5（让6.5），主队华盛顿奇才 +6.5（受让6.5）；初盘开拓者 -5.5，现盘 -6.5。",
     "injuries": {
       "home": [
         "Anthony Davis questionable",
@@ -116,7 +132,7 @@
   },
   "page_markets": {
     "opening": {
-      "home_spread": null,
+      "home_spread": 5.5,
       "total": 223,
       "odds": {
         "home_spread": 0.95,
@@ -125,10 +141,10 @@
         "under": 0.95
       },
       "source": "Crow*",
-      "spread_status": "UNVERIFIED_CONFLICTING_SOURCE_ORIENTATION"
+      "spread_status": "VERIFIED_HOME_TEAM_RECEIVES"
     },
     "current": {
-      "home_spread": null,
+      "home_spread": 6.5,
       "total": 223.5,
       "odds": {
         "home_spread": 0.9,
@@ -137,12 +153,12 @@
         "under": 0.88
       },
       "source": "Crow*",
-      "spread_status": "UNVERIFIED_CONFLICTING_SOURCE_ORIENTATION"
+      "spread_status": "VERIFIED_HOME_TEAM_RECEIVES"
     },
     "cross_book_current": [
       {
         "book": "澳*",
-        "home_spread": -6.5,
+        "home_spread": 6.5,
         "total": 222.5,
         "home_spread_odds": 0.8,
         "away_spread_odds": 0.92,
@@ -151,7 +167,7 @@
       },
       {
         "book": "易*",
-        "home_spread": -6,
+        "home_spread": 6,
         "total": 223,
         "home_spread_odds": 1.02,
         "away_spread_odds": 0.93,
@@ -160,7 +176,7 @@
       },
       {
         "book": "36*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 223.5,
         "home_spread_odds": 0.94,
         "away_spread_odds": 0.89,
@@ -169,7 +185,7 @@
       },
       {
         "book": "伟*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 223.5,
         "home_spread_odds": 0.9,
         "away_spread_odds": 0.9,
@@ -178,7 +194,7 @@
       },
       {
         "book": "威*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 222.5,
         "home_spread_odds": 0.91,
         "away_spread_odds": 0.91,
@@ -187,7 +203,7 @@
       },
       {
         "book": "Interwet*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 222.5,
         "home_spread_odds": 0.9,
         "away_spread_odds": 0.9,
@@ -196,7 +212,7 @@
       },
       {
         "book": "立*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 223.5,
         "home_spread_odds": 0.95,
         "away_spread_odds": 0.83,
@@ -205,7 +221,7 @@
       },
       {
         "book": "12*",
-        "home_spread": -6.5,
+        "home_spread": 6.5,
         "total": 223,
         "home_spread_odds": 0.87,
         "away_spread_odds": 1.01,
@@ -214,7 +230,7 @@
       },
       {
         "book": "利*",
-        "home_spread": -6,
+        "home_spread": 6,
         "total": 223.5,
         "home_spread_odds": 0.98,
         "away_spread_odds": 0.9,
@@ -223,23 +239,27 @@
       },
       {
         "book": "BWi*",
-        "home_spread": -5.5,
+        "home_spread": 5.5,
         "total": 222.5,
         "home_spread_odds": 0.98,
         "away_spread_odds": 0.85,
         "over": 0.88,
         "under": 0.95
       }
-    ],
-    "conflict_note": "Independent current-market search lists Portland as favorite -5.5, opposite the Titan page home-Washington negative handicap. Do not treat page handicap orientation as verified consensus."
+    ]
   },
   "market_movement_diagnostics": {
     "status": "MARKET_MOVEMENT_CONFLICT",
-    "comparable_markets": 1,
-    "conflict_markets": 1,
+    "comparable_markets": 2,
+    "conflict_markets": 2,
     "markets": {
       "handicap": {
-        "status": "NOT_COMPARABLE"
+        "opening_home_signed_line": 5.5,
+        "current_home_signed_line": 6.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "conflict": true
       },
       "total": {
         "opening_line": 223.0,
@@ -255,10 +275,10 @@
   },
   "archive": {
     "canonical_id": "NBA-0222",
-    "revision_id": "forecast-001",
+    "revision_id": "forecast-002",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0222.json",
-    "sha256": "dafa97355480e95f678923d6cc5234beffe90b479153b07b57fc6c04d0c7e313"
+    "sha256": "be993083f626203b5acfd2040b2ccd164aea9616ee2153afd0ab677bcd77e819"
   },
   "request_file": "requests/predictions/NBA-728464.json",
-  "prediction_generated_at": "2026-12-26T14:22:13+00:00"
+  "prediction_generated_at": "2026-12-26T14:23:30+00:00"
 }
