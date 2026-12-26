@@ -173,10 +173,12 @@ def _paired_bootstrap_total_mae_delta(selected_records, baseline_records,
 
 def _score_parameter_grid():
     # residual_alpha controls uncertainty, not projected score means.
-    # The first grid selected its boundary values; widen the calibration-only search.
-    for league_points in (94.0, 96.0, 98.0, 100.0, 102.0, 104.0, 106.0):
+    # The previous calibration-only search again selected lower bounds for
+    # league_points and home_advantage. Widen both while retaining a
+    # non-negative home-court prior; include a broad EWMA decay range.
+    for league_points in (88.0, 90.0, 92.0, 94.0, 96.0, 98.0, 100.0):
         for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46):
-            for home_advantage in (0.0, 0.75, 1.5, 2.25, 3.0, 4.0):
+            for home_advantage in (0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0):
                 yield {
                     "league_points": league_points,
                     "ewma_alpha": ewma_alpha,
@@ -267,7 +269,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
     report={
       "sport":"CBA",
-      "validation":"date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; prior CBA score-dynamics parameters restored after 2026-12-23 candidate degraded untouched holdout; no same-date result leakage",
+      "validation":"date-grouped chronological holdout; Elo and score parameters selected only on earlier calibration period; final holdout is not used for parameter selection; no same-date result leakage",
       "source_rows_including_incomplete_regulation_ties":len(rows)+len(excluded_ties),
       "valid_completed_games_used":len(rows),
       "excluded_regulation_ties_without_overtime_final":len(excluded_ties),
