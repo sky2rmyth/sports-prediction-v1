@@ -1,6 +1,7 @@
 """CBA-only chronological Elo tuning and closing-odds benchmark."""
 from __future__ import annotations
 import argparse, csv, gzip, json, math, pickle
+import random
 from itertools import groupby
 from pathlib import Path
 from CBA.model import CBAPregameModel
@@ -173,6 +174,29 @@ def _select_residual_alpha(fit_rows, calibration_rows, mean_params):
     return best, candidates, baseline
 
 
+def _paired_bootstrap_loss_delta(candidate_losses, baseline_losses, iterations=3000, seed=20261220):
+    """Paired bootstrap of per-fixture loss deltas; negative favors the candidate."""
+    if len(candidate_losses) != len(baseline_losses) or not candidate_losses:
+        raise ValueError("paired bootstrap requires equal non-empty loss arrays")
+    deltas = [float(candidate) - float(baseline)
+              for candidate, baseline in zip(candidate_losses, baseline_losses)]
+    rng = random.Random(seed)
+    n = len(deltas)
+    means = [
+        sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+        for _ in range(iterations)
+    ]
+    ordered = sorted(means)
+    return {
+        "games": n,
+        "iterations": iterations,
+        "mean_delta": sum(deltas) / n,
+        "ci_95": [ordered[int(iterations * 0.025)],
+                  ordered[min(iterations - 1, int(iterations * 0.975))]],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence",
+    }
+
+
 def _score_year_comparison(selected_records, baseline_records):
     baseline_by_id = {
         (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
@@ -319,9 +343,22 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     production_test_predictions = _predict_period(
         production_test_model, test, seed+100000, simulations, run_simulation=False
     )
+    # Isolate uncertainty tuning while retaining the prior production score means.
+    production_residual_selected, production_residual_grid, production_residual_baseline = (
+        _select_residual_alpha(fit_rows, cal_rows, production_params)
+    )
+    production_residual_params = dict(production_residual_selected["parameters"])
+    production_residual_test_model = CBAPregameModel(**production_residual_params).fit(train)
+    production_residual_test_predictions = _predict_period(
+        production_residual_test_model, test, seed+100000, simulations, run_simulation=False
+    )
     selected_score_test_metrics = _score_metrics(test_predictions)
     baseline_score_test_metrics = _score_metrics(baseline_test_predictions)
     production_score_test_metrics = _score_metrics(production_test_predictions)
+    production_residual_score_test_metrics = _score_metrics(production_residual_test_predictions)
+    production_residual_market_records = [
+        r for r in production_residual_test_predictions if r["market"] is not None
+    ]
     simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
     if simulated_games != len(test_predictions):
         raise RuntimeError(
@@ -333,11 +370,47 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     market_records=[r for r in test_predictions if r["market"] is not None]
     market_probs=[r["market"] for r in market_records]
     market_outcomes=[r["actual"] for r in market_records]
+    if len(production_residual_market_records) != len(market_records):
+        raise RuntimeError("CBA production residual candidate market matching changed across identical test rows")
     production_market_records=[r for r in production_test_predictions if r["market"] is not None]
     if len(production_market_records) != len(market_records):
         raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
     production_model_probs=[r["model"] for r in production_test_predictions]
     production_market_model_probs=[r["model"] for r in production_market_records]
+    def _joint_record_loss(row):
+        actual_total = float(row["game"]["home_score"]) + float(row["game"]["away_score"])
+        actual_margin = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        def marginal_nll(error, sigma):
+            sigma = max(1e-6, float(sigma))
+            return 0.5 * math.log(2.0 * math.pi * sigma * sigma) + float(error) ** 2 / (2.0 * sigma * sigma)
+        return (
+            marginal_nll(actual_total - float(row["total_score_pred"]), row["total_sd"])
+            + marginal_nll(actual_margin - float(row["margin_pred"]), row["margin_sd"])
+        )
+    def _winner_record_loss(row):
+        probability = min(1.0 - 1e-12, max(1e-12, float(row["model"])))
+        actual = float(row["actual"])
+        return -(actual * math.log(probability) + (1.0 - actual) * math.log(1.0 - probability))
+    production_market_loss_rows = [
+        row for row in production_test_predictions if row["market"] is not None
+    ]
+    selected_market_loss_rows = [
+        row for row in production_residual_test_predictions if row["market"] is not None
+    ]
+    paired_residual_bootstrap = {
+        "joint_distribution_nll_delta": _paired_bootstrap_loss_delta(
+            [_joint_record_loss(row) for row in production_residual_test_predictions],
+            [_joint_record_loss(row) for row in production_test_predictions],
+        ),
+        "winner_log_loss_delta": _paired_bootstrap_loss_delta(
+            [_winner_record_loss(row) for row in production_residual_test_predictions],
+            [_winner_record_loss(row) for row in production_test_predictions],
+        ),
+        "market_matched_winner_log_loss_delta": _paired_bootstrap_loss_delta(
+            [_winner_record_loss(row) for row in selected_market_loss_rows],
+            [_winner_record_loss(row) for row in production_market_loss_rows],
+        ),
+    }
     prior=sum(_actual(g) for g in train)/len(train)
     prior_probs=[prior]*len(test_predictions)
     score_mae=sum(abs(r["home_score_pred"]-r["game"]["home_score"])
@@ -345,11 +418,18 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
                   for r in test_predictions)/(2*len(test_predictions))
 
     final_model=CBAPregameModel(**selected_params).fit(rows)
+    production_residual_final_model=CBAPregameModel(**production_residual_params).fit(rows)
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
     if str(model_path).lower().endswith(".json"):
         Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        production_residual_candidate_path = str(Path(model_path).with_name("production_mean_residual_candidate.json"))
+        Path(production_residual_candidate_path).write_text(
+            json.dumps(production_residual_final_model.to_dict(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
     else:
         with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
+        production_residual_candidate_path = None
     report={
       "sport":"CBA",
       "validation":"date-grouped chronological holdout; Elo and score parameters selected only on earlier calibration period; final holdout is not used for parameter selection; no same-date result leakage",
@@ -390,6 +470,52 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "out_of_sample_distribution_comparison": {
         "selected_candidate": _distribution_metrics(test_predictions),
         "baseline_same_mean_params_residual_alpha_0_10": _distribution_metrics(baseline_test_predictions),
+      },
+      "production_mean_residual_alpha_selection": {
+        "objective": "chronological calibration joint Gaussian NLL using prior production mean parameters; this candidate changes residual uncertainty only",
+        "candidate_grid_size": len(production_residual_grid),
+        "selected_candidate_calibration": {k:v for k,v in production_residual_selected.items() if k != "parameters"},
+        "baseline_calibration": {k:v for k,v in production_residual_baseline.items() if k != "parameters"},
+        "selected_parameters": production_residual_params,
+      },
+      "out_of_sample_production_residual_candidate_comparison": {
+        "production_mean_parameters_preserved": {
+          key: production_residual_params[key]
+          for key in ("league_points", "home_advantage", "ewma_alpha", "elo_margin_factor")
+        },
+        "selected_residual_alpha": production_residual_params["residual_alpha"],
+        "selected_candidate": {
+          "score": production_residual_score_test_metrics,
+          "winner": _metrics([r["model"] for r in production_residual_test_predictions], outcomes),
+          "distribution": _distribution_metrics(production_residual_test_predictions),
+          "market_matched_winner": _metrics([r["model"] for r in production_residual_market_records], market_outcomes),
+        },
+        "production_baseline": {
+          "score": production_score_test_metrics,
+          "winner": _metrics(production_model_probs, outcomes),
+          "distribution": _distribution_metrics(production_test_predictions),
+          "market_matched_winner": _metrics(production_market_model_probs, market_outcomes),
+        },
+        "candidate_minus_production_baseline": {
+          "total_mae": production_residual_score_test_metrics["total_mae"] - production_score_test_metrics["total_mae"],
+          "per_team_mae": production_residual_score_test_metrics["per_team_mae"] - production_score_test_metrics["per_team_mae"],
+          "joint_distribution_nll": (
+              _distribution_metrics(production_residual_test_predictions)["joint_margin_total_gaussian_nll"]
+              - _distribution_metrics(production_test_predictions)["joint_margin_total_gaussian_nll"]
+          ),
+          "winner_log_loss": (
+              _metrics([r["model"] for r in production_residual_test_predictions], outcomes)["log_loss"]
+              - _metrics(production_model_probs, outcomes)["log_loss"]
+          ),
+          "market_matched_winner_log_loss": (
+              _metrics([r["model"] for r in production_residual_market_records], market_outcomes)["log_loss"]
+              - _metrics(production_market_model_probs, market_outcomes)["log_loss"]
+          ),
+          "interpretation": "negative favors residual-only candidate; score mean parameters are held at prior production values",
+        },
+        "paired_bootstrap_3000": paired_residual_bootstrap,
+        "candidate_artifact_path": production_residual_candidate_path,
+        "candidate_artifact_games": production_residual_final_model.trained_games,
       },
       "out_of_sample_production_baseline_comparison": {
         "production_baseline_parameters": production_params,

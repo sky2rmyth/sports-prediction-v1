@@ -5,6 +5,7 @@ from CBA.backtest import (
     _score_parameter_grid,
     _select_score_parameters,
     _production_baseline_parameters,
+    _paired_bootstrap_loss_delta,
 )
 
 
@@ -113,3 +114,16 @@ def test_production_baseline_parameters_match_previous_cba_production():
         "residual_alpha": 0.10,
         "elo_margin_factor": 0.021,
     }
+
+
+
+def test_paired_bootstrap_loss_delta_preserves_paired_improvement():
+    result = _paired_bootstrap_loss_delta(
+        [0.10, 0.20, 0.30, 0.40],
+        [0.20, 0.30, 0.40, 0.50],
+        iterations=200,
+        seed=7,
+    )
+    assert result["games"] == 4
+    assert abs(result["mean_delta"] + 0.1) < 1e-12
+    assert all(abs(value + 0.1) < 1e-12 for value in result["ci_95"])
