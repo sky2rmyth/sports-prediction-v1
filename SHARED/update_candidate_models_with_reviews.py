@@ -101,8 +101,12 @@ def main():
             try:
                 prior = json.loads(prior_path.read_text(encoding="utf-8"))
                 for detail in prior.get("sports", {}).values():
-                    # Only canonical_ids prove a fixture was actually fitted.
+                    # canonical_ids were fitted by that run; already_applied_ids
+                    # were already present in the frozen training corpus. Both
+                    # sets must be excluded from later daily replays, otherwise
+                    # a result already in the base corpus can be fitted twice.
                     previously_applied.update(detail.get("canonical_ids", []))
+                    previously_applied.update(detail.get("already_applied_ids", []))
             except (OSError, json.JSONDecodeError):
                 raise ValueError(f"cannot read prior training ledger: {prior_path}")
 
