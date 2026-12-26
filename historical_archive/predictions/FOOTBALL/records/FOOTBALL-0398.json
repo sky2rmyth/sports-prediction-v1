@@ -1,0 +1,253 @@
+{
+  "canonical_id": "FOOTBALL-0398",
+  "sport": "FOOTBALL",
+  "competition": "Premier League 2026-2027, Round 17",
+  "event_id": "titan007-3004009",
+  "source_captured_at": "2026-12-26T18:48:00+08:00",
+  "decision_at": "2026-12-26T18:48:00+08:00",
+  "model_version": "fallback-poisson-monte-carlo-sample-v0",
+  "identity": {
+    "canonical_id": "FOOTBALL-0398",
+    "sport": "FOOTBALL",
+    "competition": "Premier League 2026-2027, Round 17",
+    "home_team": "Aston Villa",
+    "away_team": "Leeds United",
+    "kickoff": "2026-12-26T20:30:00+08:00",
+    "venue": "Villa Park",
+    "event_id": "titan007-3004009"
+  },
+  "page_extraction": {
+    "extraction_status": "PAGE_READ_FALLBACK_SAMPLE_ONLY",
+    "missing_fields": [
+      "official FOOTBALL production artifact was not executed in this session",
+      "raw full-page snapshot and all-bookmaker line history not persisted"
+    ],
+    "conflicts": [],
+    "source_url": "https://zq.titan007.com/analysis/3004009sb.htm",
+    "page_updated_at": "2026-12-26 10:50:03 (page display time; timezone not stated)",
+    "page_snapshot": {
+      "source": "Titan007 match analysis page 3004009",
+      "home_team": "阿斯顿维拉（主）",
+      "away_team": "利兹联（客）",
+      "competition": "英超 第17轮",
+      "kickoff_display": "2026-12-26 20:30",
+      "venue": "维拉公园球场",
+      "weather": "多云，7℃-8℃",
+      "reference_bookmaker": "Crown",
+      "opening": {
+        "european_1x2": {
+          "home": 2.27,
+          "draw": 3.6,
+          "away": 3.1
+        },
+        "asian_handicap_home": -0.25,
+        "asian_handicap_home_odds": 0.95,
+        "asian_handicap_away_odds": 0.9,
+        "total": 2.5,
+        "over_odds": 0.9,
+        "under_odds": 0.96
+      },
+      "current": {
+        "european_1x2": {
+          "home": 2.12,
+          "draw": 3.5,
+          "away": 3.5
+        },
+        "asian_handicap_home": -0.25,
+        "asian_handicap_home_odds": 0.85,
+        "asian_handicap_away_odds": 1,
+        "total": 2.75,
+        "over_odds": 1.04,
+        "under_odds": 0.85
+      },
+      "supporting_stats": {
+        "aston_villa_home_avg_goals_for": 1.38,
+        "aston_villa_home_avg_goals_against": 1.38,
+        "aston_villa_last_six_avg_goals_for": 2.5,
+        "aston_villa_last_six_avg_goals_against": 1,
+        "leeds_away_avg_goals_for": 0.88,
+        "leeds_away_avg_goals_against": 1,
+        "leeds_last_six_avg_goals_for": 2,
+        "leeds_last_six_avg_goals_against": 0.67
+      }
+    }
+  },
+  "markets": {
+    "page": {
+      "reference_bookmaker": "Crown",
+      "opening": {
+        "asian_handicap_home": -0.25,
+        "total": 2.5,
+        "european_1x2": {
+          "home": 2.27,
+          "draw": 3.6,
+          "away": 3.1
+        }
+      },
+      "current": {
+        "asian_handicap_home": -0.25,
+        "total": 2.75,
+        "european_1x2": {
+          "home": 2.12,
+          "draw": 3.5,
+          "away": 3.5
+        }
+      },
+      "odds": {
+        "home_handicap": 0.85,
+        "away_handicap": 1,
+        "over": 1.04,
+        "under": 0.85
+      }
+    },
+    "simulation": {
+      "asian_handicap_home": {
+        "home_line": -0.25,
+        "full_win": 0.462936,
+        "half_win": 0,
+        "push": 0,
+        "half_loss": 0.263333,
+        "full_loss": 0.273731
+      },
+      "asian_handicap_away": {
+        "away_line": 0.25,
+        "full_win": 0.273731,
+        "half_win": 0.263333,
+        "push": 0,
+        "half_loss": 0,
+        "full_loss": 0.462936
+      },
+      "total": {
+        "line": 2.75,
+        "over": {
+          "full_win": 0.241925,
+          "half_win": 0.213941,
+          "push": 0,
+          "half_loss": 0,
+          "full_loss": 0.544134
+        },
+        "under": {
+          "full_win": 0.544134,
+          "half_win": 0,
+          "push": 0,
+          "half_loss": 0.213941,
+          "full_loss": 0.241925
+        }
+      }
+    }
+  },
+  "context": {
+    "team_news_sources": [
+      "https://www.avfc.co.uk/news/2026/december/24/prematch-team-news-for-leeds-encounter/",
+      "https://www.sportsmole.co.uk/football/aston-villa/preview/aston-villa-vs-leeds-prediction-team-news-lineups_611728.html"
+    ],
+    "notes": [
+      "Villa: João Gomes suspended; Amadou Onana and Leon Goretzka unavailable; Victor Lindelöf not expected back for this match.",
+      "Leeds: Ethan Ampadu suspended; Brenden Aaronson and Mateo Joseph unavailable; other doubts noted by preview sources."
+    ]
+  },
+  "model": {
+    "model_name": "independent fallback Poisson scoreline Monte Carlo",
+    "model_status": "NON_PRODUCTION_SAMPLE",
+    "trained_games": 0,
+    "production_artifact_executed": false,
+    "lambdas": {
+      "home": 1.45,
+      "away": 1.05
+    },
+    "probabilities": {
+      "home_win": 0.462936,
+      "draw": 0.263333,
+      "away_win": 0.273731
+    },
+    "market_implied_no_vig": {
+      "home_win": 0.452196,
+      "draw": 0.273902,
+      "away_win": 0.273902
+    },
+    "expected_home_goals": 1.448877,
+    "expected_away_goals": 1.048669,
+    "expected_total_goals": 2.497546
+  },
+  "analysis": {
+    "model_status": "NON_PRODUCTION_SAMPLE",
+    "note": "A reproducible fallback simulation was executed from page-derived home/away scoring priors. This is not the repository's trained FOOTBALL candidate artifact and must not be treated as an official production-model forecast.",
+    "handicap_direction": "AWAY",
+    "handicap_label": "利兹联受让 +0.25",
+    "total_direction": "UNDER",
+    "total_line": 2.75,
+    "scoreline_modes": [
+      {
+        "score": "1-1",
+        "probability": 0.124941
+      },
+      {
+        "score": "1-0",
+        "probability": 0.119263
+      },
+      {
+        "score": "2-1",
+        "probability": 0.090444
+      }
+    ]
+  },
+  "simulation": {
+    "method": "independent Poisson Monte Carlo sampling",
+    "iterations": 1000000,
+    "seed": 20261226,
+    "lambda_home": 1.45,
+    "lambda_away": 1.05,
+    "sampled_mean_home_goals": 1.448877,
+    "sampled_mean_away_goals": 1.048669,
+    "sampled_mean_total_goals": 2.497546,
+    "one_x_two": {
+      "home_win": 0.462936,
+      "draw": 0.263333,
+      "away_win": 0.273731
+    },
+    "total_goals_2_75": {
+      "over_full_win": 0.241925,
+      "over_half_win": 0.213941,
+      "over_full_loss": 0.544134,
+      "under_full_win": 0.544134,
+      "under_half_loss": 0.213941,
+      "under_full_loss": 0.241925
+    }
+  },
+  "decision": {
+    "model_status": "NON_PRODUCTION_SAMPLE",
+    "one_x_two": "HOME_WIN",
+    "one_x_two_probabilities": {
+      "home_win": 0.462936,
+      "draw": 0.263333,
+      "away_win": 0.273731
+    },
+    "asian_handicap": "AWAY",
+    "asian_handicap_pick": "利兹联 +0.25 受让",
+    "asian_handicap_settlement_probabilities": {
+      "home_full_win": 0.462936,
+      "draw_half_loss_for_home": 0.263333,
+      "away_full_win": 0.273731
+    },
+    "total_goals": "UNDER",
+    "total_line": 2.75,
+    "total_settlement_probabilities": {
+      "under_full_win": 0.544134,
+      "under_half_loss": 0.213941,
+      "under_full_loss": 0.241925
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T18:48:00+08:00",
+    "source_url": "https://zq.titan007.com/analysis/3004009sb.htm",
+    "archive_status": "SAMPLE_ONLY_NOT_PRODUCTION_ARCHIVE"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "production_calibration_eligible": false,
+  "post_match": null
+}
