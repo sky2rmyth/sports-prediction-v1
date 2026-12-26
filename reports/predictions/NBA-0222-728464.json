@@ -27,16 +27,10 @@
     "mean_home_score": 108.86047496773868,
     "mean_away_score": 114.42638554884391,
     "home_win_probability": 0.36295,
-    "home_cover_probability": 0.2305,
+    "home_cover_probability": null,
     "over_probability": 0.49665
   },
   "markets": {
-    "home_handicap": {
-      "home_line": -6.5,
-      "home_cover": 0.23311939434033702,
-      "away_cover": 0.766880605659663,
-      "raw_home_cover": 0.2305
-    },
     "total": {
       "line": 223.5,
       "over": 0.4966773611156976,
@@ -50,11 +44,6 @@
     "tie": 0.0
   },
   "baseline_markets": {
-    "home_handicap": {
-      "home_line": -6.5,
-      "home_cover": 0.2305,
-      "away_cover": 0.7695
-    },
     "total": {
       "line": 223.5,
       "over": 0.49665,
@@ -71,7 +60,6 @@
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
       "winner": 1.008235,
-      "handicap": 1.012353,
       "total": 1.008235
     },
     "sample_count": 52,
@@ -81,12 +69,10 @@
     "forward_validation": true,
     "candidate_sources": {
       "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
-      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
       "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     },
     "candidate_fit_samples": {
       "winner": 14,
-      "handicap": 14,
       "total": 14
     },
     "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
@@ -95,8 +81,6 @@
   "recommendations": {
     "winner": "AWAY",
     "winner_probability": 0.6359868816237897,
-    "handicap": "AWAY",
-    "handicap_probability": 0.766880605659663,
     "total": "UNDER",
     "total_probability": 0.5033226388843024
   },
@@ -112,7 +96,7 @@
       "home": "11-20; 108.9 PF; 115.1 PA",
       "away": "17-13; 112.9 PF; 110.4 PA"
     },
-    "market_orientation": "Home team is Washington. Titan page handicap values are shown as home-team signed lines. This interpretation conflicts with external market listings and requires caution.",
+    "market_orientation": "Titan page's displayed home handicap conflicts with independent market sources listing Portland -5.5. Spread is deliberately excluded from model input pending authoritative orientation verification.",
     "injuries": {
       "home": [
         "Anthony Davis questionable",
@@ -132,7 +116,7 @@
   },
   "page_markets": {
     "opening": {
-      "home_spread": -5.5,
+      "home_spread": null,
       "total": 223,
       "odds": {
         "home_spread": 0.95,
@@ -140,10 +124,11 @@
         "over": 0.89,
         "under": 0.95
       },
-      "source": "Crow*"
+      "source": "Crow*",
+      "spread_status": "UNVERIFIED_CONFLICTING_SOURCE_ORIENTATION"
     },
     "current": {
-      "home_spread": -6.5,
+      "home_spread": null,
       "total": 223.5,
       "odds": {
         "home_spread": 0.9,
@@ -151,7 +136,8 @@
         "over": 0.96,
         "under": 0.88
       },
-      "source": "Crow*"
+      "source": "Crow*",
+      "spread_status": "UNVERIFIED_CONFLICTING_SOURCE_ORIENTATION"
     },
     "cross_book_current": [
       {
@@ -249,16 +235,11 @@
   },
   "market_movement_diagnostics": {
     "status": "MARKET_MOVEMENT_CONFLICT",
-    "comparable_markets": 2,
-    "conflict_markets": 2,
+    "comparable_markets": 1,
+    "conflict_markets": 1,
     "markets": {
       "handicap": {
-        "opening_home_signed_line": -5.5,
-        "current_home_signed_line": -6.5,
-        "line_change": -1.0,
-        "market_movement_direction": "HOME",
-        "model_direction": "AWAY",
-        "conflict": true
+        "status": "NOT_COMPARABLE"
       },
       "total": {
         "opening_line": 223.0,
@@ -274,9 +255,10 @@
   },
   "archive": {
     "canonical_id": "NBA-0222",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0222.json",
-    "sha256": "b0bdd452ffbb28f503a285bd11815a8149bfd613e2175db219dc5b3fcc5323b0"
+    "sha256": "dafa97355480e95f678923d6cc5234beffe90b479153b07b57fc6c04d0c7e313"
   },
   "request_file": "requests/predictions/NBA-728464.json",
-  "prediction_generated_at": "2026-12-26T14:21:47+00:00"
+  "prediction_generated_at": "2026-12-26T14:22:13+00:00"
 }
