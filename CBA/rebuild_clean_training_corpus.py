@@ -39,10 +39,19 @@ def _kickoff_date(record: dict) -> str:
     raw = identity.get("kickoff") or record.get("scheduled_start")
     if not raw:
         raise ValueError(f"{record.get('canonical_id')}: missing kickoff")
-    value = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-    if value.tzinfo is None:
-        raise ValueError(f"{record.get('canonical_id')}: kickoff must include timezone")
-    return value.date().isoformat()
+    normalized = raw.replace("Z", "+00:00")
+    try:
+        value = datetime.fromisoformat(normalized)
+        if value.tzinfo is None:
+            raise ValueError("timezone missing")
+        return value.date().isoformat()
+    except ValueError:
+        # Legacy canonical archives encode local CBA time with an IANA zone suffix.
+        if raw.endswith(("Asia/Shanghai", "Asia/Beijing")):
+            date_part = raw[:10]
+            datetime.strptime(date_part, "%Y-%m-%d")
+            return date_part
+        raise ValueError(f"{record.get('canonical_id')}: invalid or timezone-free kickoff: {raw}")
 
 
 def _team_names(record: dict) -> tuple[str, str]:
