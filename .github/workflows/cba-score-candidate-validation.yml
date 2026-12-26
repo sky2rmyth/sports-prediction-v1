@@ -74,8 +74,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/backtest/CBA_SCORE_GRID.json artifacts/CBA/candidates/score_grid_model.json
-          git commit -m "Record CBA score candidate grid validation"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Record CBA score candidate grid validation"
+            git push
+          else
+            echo "Candidate report and artifact are unchanged; no commit is needed."
+          fi
       - name: Upload candidate report and artifact
         uses: actions/upload-artifact@v4
         with:
