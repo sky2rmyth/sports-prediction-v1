@@ -1,3 +1,4 @@
+# Regression coverage for archived football expected-goals score residuals.
 import pytest
 
 from SHARED.build_review_dataset import build_one, latest_forecast_view
