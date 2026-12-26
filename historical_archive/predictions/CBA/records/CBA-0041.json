@@ -1,0 +1,413 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.7772307509485035,
+      "total": "UNDER",
+      "total_probability": 0.6330770879374039,
+      "winner": "AWAY",
+      "winner_probability": 0.585109955889741
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T10:43:54+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743798.htm"
+  },
+  "canonical_id": "CBA-0041",
+  "competition": "CBA 2026-27 Regular Season",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.7772307509485035,
+    "total": "UNDER",
+    "total_probability": 0.6330770879374039,
+    "winner": "AWAY",
+    "winner_probability": 0.585109955889741
+  },
+  "decision_at": "2026-12-26T10:43:54+00:00",
+  "event_id": "titan007-743798",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 15,
+      "total": 15,
+      "winner": 15
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012857,
+      "total": 1.038571,
+      "winner": 1.021429
+    }
+  },
+  "identity": {
+    "away_team": "青岛崂山啤酒",
+    "canonical_id": "CBA-0041",
+    "competition": "CBA 2026-27 Regular Season",
+    "home_team": "山西汾酒",
+    "kickoff": "2026-12-26T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": -7.5,
+        "line_change": -2.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -5.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 191.5,
+        "line_change": 4.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "opening_line": 187.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.7772307509485035,
+        "home_cover": 0.22276924905149653,
+        "home_line": -7.5,
+        "raw_home_cover": 0.21999990576553285
+      },
+      "total": {
+        "line": 191.5,
+        "over": 0.3669229120625961,
+        "raw_over": 0.3620497654748325,
+        "under": 0.6330770879374039
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -7.5,
+        "total": 191.5
+      },
+      "line_convention": "normalized_signed_home_line; source_raw_positive_means_home_favorite",
+      "odds": {
+        "away_spread": 0.95,
+        "home_spread": 0.85,
+        "odds_format": "Titan007 water values; not decimal odds",
+        "over": 0.88,
+        "selected_book": "Crow*",
+        "under": 0.88
+      },
+      "odds_rows": [
+        {
+          "company": "Crow*",
+          "current": {
+            "away_water": 0.9,
+            "home_water": 0.9,
+            "over_water": 0.75,
+            "source_raw_home_spread": 7.5,
+            "total": 191.5,
+            "under_water": 1.01
+          },
+          "opening": {
+            "away_water": 0.95,
+            "home_water": 0.85,
+            "over_water": 0.88,
+            "source_raw_home_spread": 5.5,
+            "total": 187.5,
+            "under_water": 0.88
+          }
+        },
+        {
+          "company": "澳*",
+          "current": {
+            "away_water": 0.85,
+            "home_water": 0.81,
+            "over_water": 0.84,
+            "source_raw_home_spread": 7.5,
+            "total": 191.5,
+            "under_water": 0.82
+          },
+          "opening": {
+            "away_water": 0.77,
+            "home_water": 0.89,
+            "over_water": 0.82,
+            "source_raw_home_spread": 6.5,
+            "total": 186.5,
+            "under_water": 0.84
+          }
+        },
+        {
+          "company": "易*",
+          "current": {
+            "away_water": 0.92,
+            "home_water": 0.87,
+            "over_water": 0.85,
+            "source_raw_home_spread": 7.5,
+            "total": 191.5,
+            "under_water": 0.93
+          },
+          "opening": {
+            "away_water": 0.84,
+            "home_water": 0.87,
+            "over_water": 0.89,
+            "source_raw_home_spread": 6,
+            "total": 186.5,
+            "under_water": 0.9
+          }
+        },
+        {
+          "company": "36*",
+          "current": {
+            "away_water": 0.83,
+            "home_water": 0.83,
+            "over_water": 0.83,
+            "source_raw_home_spread": 6.5,
+            "total": 191.5,
+            "under_water": 0.83
+          },
+          "opening": {
+            "away_water": 0.83,
+            "home_water": 0.83,
+            "over_water": 0.83,
+            "source_raw_home_spread": 2.5,
+            "total": 184.5,
+            "under_water": 0.83
+          }
+        },
+        {
+          "company": "伟*",
+          "current": {
+            "away_water": 0.91,
+            "home_water": 0.8,
+            "over_water": 0.83,
+            "source_raw_home_spread": 5.5,
+            "total": 188.5,
+            "under_water": 0.85
+          },
+          "opening": {
+            "away_water": 0.88,
+            "home_water": 0.8,
+            "over_water": 0.85,
+            "source_raw_home_spread": 5.5,
+            "total": 186.5,
+            "under_water": 0.83
+          }
+        },
+        {
+          "company": "威*",
+          "current": {
+            "away_water": 0.8,
+            "home_water": 0.91,
+            "over_water": 0.85,
+            "source_raw_home_spread": 6.5,
+            "total": 192.5,
+            "under_water": 0.85
+          },
+          "opening": {
+            "away_water": 0.85,
+            "home_water": 0.85,
+            "over_water": 0.85,
+            "source_raw_home_spread": 4.5,
+            "total": 184.5,
+            "under_water": 0.85
+          }
+        },
+        {
+          "company": "Interwet*",
+          "current": {
+            "away_water": 0.9,
+            "home_water": 0.8,
+            "over_water": 0.85,
+            "source_raw_home_spread": 5.5,
+            "total": 188.5,
+            "under_water": 0.85
+          },
+          "opening": {
+            "away_water": 0.8,
+            "home_water": 0.9,
+            "over_water": 0.8,
+            "source_raw_home_spread": 4.5,
+            "total": 184.5,
+            "under_water": 0.9
+          }
+        },
+        {
+          "company": "立*",
+          "current": {
+            "away_water": 0.83,
+            "home_water": 0.83,
+            "over_water": 0.83,
+            "source_raw_home_spread": 6.5,
+            "total": 190.5,
+            "under_water": 0.83
+          },
+          "opening": {
+            "away_water": 0.85,
+            "home_water": 0.8,
+            "over_water": 0.8,
+            "source_raw_home_spread": 4.5,
+            "total": 186.5,
+            "under_water": 0.85
+          }
+        },
+        {
+          "company": "12*",
+          "current": {
+            "away_water": 0.92,
+            "home_water": 0.92,
+            "over_water": 0.82,
+            "source_raw_home_spread": 7.5,
+            "total": 191.5,
+            "under_water": 1
+          },
+          "opening": {
+            "away_water": 0.91,
+            "home_water": 0.91,
+            "over_water": 0.89,
+            "source_raw_home_spread": 4,
+            "total": 184.5,
+            "under_water": 0.91
+          }
+        },
+        {
+          "company": "利*",
+          "current": {
+            "away_water": 0.89,
+            "home_water": 0.85,
+            "over_water": 0.87,
+            "source_raw_home_spread": 7.5,
+            "total": 191.5,
+            "under_water": 0.85
+          },
+          "opening": {
+            "away_water": 0.88,
+            "home_water": 0.84,
+            "over_water": 0.85,
+            "source_raw_home_spread": 5,
+            "total": 186.5,
+            "under_water": 0.85
+          }
+        },
+        {
+          "company": "BWi*",
+          "current": {
+            "away_water": 0.87,
+            "home_water": 0.87,
+            "over_water": 0.87,
+            "source_raw_home_spread": 6.5,
+            "total": 190.5,
+            "under_water": 0.87
+          },
+          "opening": {
+            "away_water": 0.91,
+            "home_water": 0.83,
+            "over_water": 0.85,
+            "source_raw_home_spread": 4.5,
+            "total": 186.5,
+            "under_water": 0.9
+          }
+        }
+      ],
+      "opening": {
+        "home_spread": -5.5,
+        "total": 187.5
+      },
+      "source_raw_current_home_spread": 7.5,
+      "source_raw_opening_home_spread": 5.5
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.7800000942344671,
+        "home_cover": 0.21999990576553285,
+        "home_line": -7.5
+      },
+      "total": {
+        "line": 191.5,
+        "over": 0.3620497654748325,
+        "under": 0.6379502345251675
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.5868972117743658,
+      "home_win": 0.4131027882256342,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.585109955889741,
+      "home_win": 0.414890044110259,
+      "tie": 0.0
+    },
+    "trained_games": 4366,
+    "uncertainty": {
+      "margin_sd": 13.571641354964273,
+      "total_sd": 22.43706131227103
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "{\"page_title\":\"山西汾酒 VS 青岛崂山啤酒 (2026-2027 CBA)\",\"source_url\":\"https://nba.titan007.com/analysis/743798.htm\",\"page_updated_at\":\"2026-12-26T18:10:59+08:00\",\"identity\":{\"competition\":\"CBA\",\"date\":\"2026-12-26\",\"kickoff\":\"19:35 +08:00\",\"home\":\"山西汾酒\",\"away\":\"青岛崂山啤酒\",\"venue\":\"山西省体育中心\",\"match_id\":\"743798\"},\"league_table\":{\"home\":{\"games\":17,\"wins\":12,\"losses\":5,\"points_for\":98.8,\"points_against\":92.2,\"rank\":5,\"home_record\":\"7-1\",\"home_points_for\":97.5,\"home_points_against\":88.1,\"last6\":\"4-2\",\"last6_points_for\":99.2,\"last6_points_against\":92.8},\"away\":{\"games\":17,\"wins\":9,\"losses\":8,\"points_for\":92.2,\"points_against\":87.1,\"rank\":10,\"away_record\":\"2-6\",\"away_points_for\":88.4,\"away_points_against\":90.9,\"last6\":\"4-2\",\"last6_points_for\":94.3,\"last6_points_against\":83.2}},\"opening_and_current_odds\":[{\"company\":\"Crow*\",\"opening\":{\"home_water\":0.85,\"source_raw_home_spread\":5.5,\"away_water\":0.95,\"over_water\":0.88,\"total\":187.5,\"under_water\":0.88},\"current\":{\"home_water\":0.9,\"source_raw_home_spread\":7.5,\"away_water\":0.9,\"over_water\":0.75,\"total\":191.5,\"under_water\":1.01}},{\"company\":\"澳*\",\"opening\":{\"home_water\":0.89,\"source_raw_home_spread\":6.5,\"away_water\":0.77,\"over_water\":0.82,\"total\":186.5,\"under_water\":0.84},\"current\":{\"home_water\":0.81,\"source_raw_home_spread\":7.5,\"away_water\":0.85,\"over_water\":0.84,\"total\":191.5,\"under_water\":0.82}},{\"company\":\"易*\",\"opening\":{\"home_water\":0.87,\"source_raw_home_spread\":6,\"away_water\":0.84,\"over_water\":0.89,\"total\":186.5,\"under_water\":0.9},\"current\":{\"home_water\":0.87,\"source_raw_home_spread\":7.5,\"away_water\":0.92,\"over_water\":0.85,\"total\":191.5,\"under_water\":0.93}},{\"company\":\"36*\",\"opening\":{\"home_water\":0.83,\"source_raw_home_spread\":2.5,\"away_water\":0.83,\"over_water\":0.83,\"total\":184.5,\"under_water\":0.83},\"current\":{\"home_water\":0.83,\"source_raw_home_spread\":6.5,\"away_water\":0.83,\"over_water\":0.83,\"total\":191.5,\"under_water\":0.83}},{\"company\":\"伟*\",\"opening\":{\"home_water\":0.8,\"source_raw_home_spread\":5.5,\"away_water\":0.88,\"over_water\":0.85,\"total\":186.5,\"under_water\":0.83},\"current\":{\"home_water\":0.8,\"source_raw_home_spread\":5.5,\"away_water\":0.91,\"over_water\":0.83,\"total\":188.5,\"under_water\":0.85}},{\"company\":\"威*\",\"opening\":{\"home_water\":0.85,\"source_raw_home_spread\":4.5,\"away_water\":0.85,\"over_water\":0.85,\"total\":184.5,\"under_water\":0.85},\"current\":{\"home_water\":0.91,\"source_raw_home_spread\":6.5,\"away_water\":0.8,\"over_water\":0.85,\"total\":192.5,\"under_water\":0.85}},{\"company\":\"Interwet*\",\"opening\":{\"home_water\":0.9,\"source_raw_home_spread\":4.5,\"away_water\":0.8,\"over_water\":0.8,\"total\":184.5,\"under_water\":0.9},\"current\":{\"home_water\":0.8,\"source_raw_home_spread\":5.5,\"away_water\":0.9,\"over_water\":0.85,\"total\":188.5,\"under_water\":0.85}},{\"company\":\"立*\",\"opening\":{\"home_water\":0.8,\"source_raw_home_spread\":4.5,\"away_water\":0.85,\"over_water\":0.8,\"total\":186.5,\"under_water\":0.85},\"current\":{\"home_water\":0.83,\"source_raw_home_spread\":6.5,\"away_water\":0.83,\"over_water\":0.83,\"total\":190.5,\"under_water\":0.83}},{\"company\":\"12*\",\"opening\":{\"home_water\":0.91,\"source_raw_home_spread\":4,\"away_water\":0.91,\"over_water\":0.89,\"total\":184.5,\"under_water\":0.91},\"current\":{\"home_water\":0.92,\"source_raw_home_spread\":7.5,\"away_water\":0.92,\"over_water\":0.82,\"total\":191.5,\"under_water\":1}},{\"company\":\"利*\",\"opening\":{\"home_water\":0.84,\"source_raw_home_spread\":5,\"away_water\":0.88,\"over_water\":0.85,\"total\":186.5,\"under_water\":0.85},\"current\":{\"home_water\":0.85,\"source_raw_home_spread\":7.5,\"away_water\":0.89,\"over_water\":0.87,\"total\":191.5,\"under_water\":0.85}},{\"company\":\"BWi*\",\"opening\":{\"home_water\":0.83,\"source_raw_home_spread\":4.5,\"away_water\":0.91,\"over_water\":0.85,\"total\":186.5,\"under_water\":0.9},\"current\":{\"home_water\":0.87,\"source_raw_home_spread\":6.5,\"away_water\":0.87,\"over_water\":0.87,\"total\":190.5,\"under_water\":0.87}}],\"line_direction_note\":\"The page displays a positive handicap number in the '让分' column. Project convention: raw positive means home lays points, raw negative means away lays points. Convert raw positive 7.5 to signed home_spread=-7.5: Shanxi home gives 7.5; Qingdao away receives +7.5. Keep raw book values unchanged in odds_rows.\",\"head_to_head_last10_summary\":{\"home_wins\":5,\"away_wins\":5,\"handicap_win_rate_home\":\"40%\",\"over_rate\":\"40%\",\"latest_regular_season\":\"2026-12-13 Shanxi 92-83 Qingdao; total175; market total185.5 under\"},\"recent_form\":{\"home\":[\"2026-12-23 Nanjing 86-98 Shanxi\",\"2026-12-21 Zhejiang 103-91 Shanxi\",\"2026-12-18 Shanxi 106-81 Jilin\",\"2026-12-16 Shanxi 105-113 Tianjin\",\"2026-12-13 Shanxi 92-83 Qingdao\",\"2026-12-11 Nanjing 91-103 Shanxi\",\"2026-12-09 Shanghai 105-92 Shanxi\",\"2026-12-07 Shanxi 91-84 Beijing Ducks\",\"2026-12-05 Fujian 102-107 Shanxi\"],\"away\":[\"2026-12-24 Beijing Royal Fighters 96-109 Qingdao\",\"2026-12-20 Qingdao 107-76 Ningbo\",\"2026-12-18 Qingdao 95-76 Shenzhen\"],\"note\":\"The page recent-form section contains additional older games; these are the visible recent rows summarized in this snapshot.\"},\"team_stats_recent10\":{\"home\":{\"overall_points_for\":97,\"overall_points_against\":93,\"home_points_for\":96,\"home_points_against\":89,\"field_goal_pct\":47.1,\"three_point_pct\":34.4,\"rebounds\":41.1,\"assists\":21.6,\"steals\":6,\"turnovers\":10.4},\"away\":{\"overall_points_for\":95,\"overall_points_against\":84,\"home_points_for\":97,\"home_points_against\":76,\"field_goal_pct\":46,\"three_point_pct\":35.5,\"rebounds\":35.1,\"assists\":18.9,\"steals\":7.5,\"turnovers\":10}},\"injuries\":\"Page says no data\",\"lineups\":\"Page says no data\",\"page_footer\":\"Updated 2026-12-26 18:10:59\"}",
+    "source_url": "https://nba.titan007.com/analysis/743798.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.21999990576553285,
+      "home_win": 0.4131027882256342,
+      "over": 0.3620497654748325
+    },
+    "counts": {
+      "away_cover": 15605,
+      "away_win": 11835,
+      "home_cover": 4395,
+      "home_win": 8165,
+      "over": 7354,
+      "under": 12646
+    },
+    "iterations": 20000,
+    "mean_away_score": 93.34718058846826,
+    "mean_home_score": 90.27097954349661,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.21975,
+      "home_win": 0.40825,
+      "over": 0.3677
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261226
+  },
+  "source_captured_at": "2026-12-26T18:10:59+08:00",
+  "sport": "CBA"
+}
