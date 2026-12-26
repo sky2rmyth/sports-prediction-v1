@@ -1,0 +1,274 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "HOME_WIN",
+      "1X2_probability": 0.36418601625639396,
+      "asian_handicap": "HOME",
+      "asian_handicap_away_conditional_win_probability": 0.3110196873828385,
+      "asian_handicap_home_conditional_win_probability": 0.6889803126171615,
+      "asian_handicap_positive_settlement_probability": 0.6889803126171619,
+      "asian_handicap_push_probability": 0.0,
+      "total_goals": "UNDER",
+      "total_over_conditional_win_probability": 0.13810275468787991,
+      "total_positive_settlement_probability": 0.7212397550493517,
+      "total_push_probability": 0.16319519644343708,
+      "total_under_conditional_win_probability": 0.8618972453121201
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T14:04:40+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004015sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0401",
+  "competition": "Premier League 2026-27 Round 17",
+  "context": {},
+  "decision": {
+    "1X2": "HOME_WIN",
+    "1X2_probability": 0.36418601625639396,
+    "asian_handicap": "HOME",
+    "asian_handicap_away_conditional_win_probability": 0.3110196873828385,
+    "asian_handicap_home_conditional_win_probability": 0.6889803126171615,
+    "asian_handicap_positive_settlement_probability": 0.6889803126171619,
+    "asian_handicap_push_probability": 0.0,
+    "total_goals": "UNDER",
+    "total_over_conditional_win_probability": 0.13810275468787991,
+    "total_positive_settlement_probability": 0.7212397550493517,
+    "total_push_probability": 0.16319519644343708,
+    "total_under_conditional_win_probability": 0.8618972453121201
+  },
+  "decision_at": "2026-12-26T14:04:40+00:00",
+  "event_id": "3004015",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "1x2": 11,
+      "handicap": 10,
+      "total": 10
+    },
+    "candidate_sources": {
+      "1x2": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "1x2": 0.996452,
+      "handicap": 1.033333,
+      "total": 1.016667
+    }
+  },
+  "identity": {
+    "away_team": "Brentford",
+    "canonical_id": "FOOTBALL-0401",
+    "competition": "Premier League 2026-27 Round 17",
+    "home_team": "Ipswich Town",
+    "kickoff": "2026-12-26T23:00:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": true,
+    "handicap": true,
+    "total": true,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 0.75,
+        "line_change": 0.25,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "opening_home_signed_line": 0.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 3.0,
+        "line_change": 0.25,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "opening_line": 2.75
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.10626632319433635,
+        "full_win": 0.6889803126171619,
+        "half_loss": 0.20475336418850226,
+        "half_win": 0.0,
+        "home_line": 0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.7212397550493517,
+        "full_win": 0.11556504850721161,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3,
+        "push": 0.16319519644343708
+      }
+    },
+    "page": {
+      "bookmaker_quotes": [
+        {
+          "company": "Crown",
+          "current": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.7,
+            "draw": 4.3,
+            "home_win": 4.5,
+            "total": 3
+          },
+          "opening": {
+            "asian_handicap_home": 0.5,
+            "away_win": 1.85,
+            "draw": 4.05,
+            "home_win": 3.95,
+            "total": 2.75
+          }
+        },
+        {
+          "company": "Macau",
+          "current": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.68,
+            "draw": 3.91,
+            "home_win": 3.78,
+            "total": 3
+          },
+          "opening": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.65,
+            "draw": 3.83,
+            "home_win": 4.1,
+            "total": 3
+          }
+        },
+        {
+          "company": "36",
+          "current": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.7,
+            "draw": 4.1,
+            "home_win": 4.5,
+            "total": 3
+          },
+          "opening": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.67,
+            "draw": 3.9,
+            "home_win": 4.33,
+            "total": 3
+          }
+        },
+        {
+          "company": "Easy",
+          "current": {
+            "asian_handicap_home": 0.75,
+            "away_win": 1.73,
+            "draw": 4.1,
+            "home_win": 4.4,
+            "total": 3
+          },
+          "opening": {
+            "asian_handicap_home": 0.5,
+            "away_win": 1.84,
+            "draw": 3.6,
+            "home_win": 3.7,
+            "total": 2.75
+          }
+        }
+      ],
+      "current": {
+        "asian_handicap_home": 0.75,
+        "total": 3
+      },
+      "odds": {
+        "away_handicap": 1.05,
+        "away_win": 1.7,
+        "draw": 4.3,
+        "home_handicap": 0.8,
+        "home_win": 4.5,
+        "over": 0.89,
+        "representative_bookmaker": "Crown",
+        "under": 1
+      },
+      "opening": {
+        "asian_handicap_home": 0.5,
+        "total": 2.75
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.1043350534962017,
+        "full_win": 0.6946327420953824,
+        "half_loss": 0.2010322044084163,
+        "half_win": 0.0,
+        "home_line": 0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.7242462239555082,
+        "full_win": 0.11255857960105506,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3,
+        "push": 0.16319519644343708
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.3023218217585094,
+      "draw": 0.333602811190983,
+      "home_win": 0.3640753670505077
+    },
+    "model_name": "football-dixon-coles-ewma-v1",
+    "probabilities": {
+      "away_win": 0.30221362852745937,
+      "draw": 0.3336003552161468,
+      "home_win": 0.36418601625639396
+    },
+    "trained_games": 90059,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-v1",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 match analysis page 3004015. Fixture: Ipswich Town (home) vs Brentford (away), Premier League 2026-27 Round 17, Portman Road, kickoff 2026-12-26 23:00 +08:00. Page displayed update 2026-12-26 18:50:11. Main market extraction (Crown representative): opening 1X2 home 3.95 draw 4.05 away 1.85; current 1X2 home 4.50 draw 4.30 away 1.70. Asian handicap is read from the HOME team's perspective: opening Ipswich +0.50 (away gives -0.50), current Ipswich +0.75 (away gives -0.75); current home AH odds 0.80, away AH odds 1.05. Total goals opening 2.75, current 3.00; current over odds 0.89, under odds 1.00. Other book snapshots on page show several companies moving from home +0.50/-0.75 away toward home +0.75/-0.75 away; total mostly 2.75 to 3.00. Team form/context page: Ipswich 19th, 12 points/16 games, scored 18 conceded 35, last six goals 3 for/15 against; Brentford 6th, 25 points/16 games, scored 29 conceded 17, away scored 12 conceded 8, last six scored 13 conceded 6. Injury/team-news page notes Ipswich Palacios and Furlong out, Philogene and Leif Davis doubtful; Brentford Schuster, Collins, Hickey, Wilson, Henry out and Kelleher suspended. The displayed odds and lines are copied from the currently selected page, not inferred from external odds. Full page is available in the selected browser tab.",
+    "source_url": "https://zq.titan007.com/analysis/3004015sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "one_x_two_counts": {
+      "away_win": 6192,
+      "draw": 6560,
+      "home_win": 7248
+    },
+    "seed": 20261226
+  },
+  "source_captured_at": "2026-12-26T22:03:00+08:00",
+  "sport": "FOOTBALL"
+}
