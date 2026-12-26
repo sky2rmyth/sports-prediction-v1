@@ -1,0 +1,153 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40500,
+  "elo_margin_factor": 0.015,
+  "home_team": "1610612737",
+  "away_team": "1610612766",
+  "home_elo": 1617.55,
+  "away_elo": 1516.3,
+  "projected_home_score": 112.35,
+  "projected_away_score": 108.21,
+  "projected_total": 220.56,
+  "projected_home_margin": 4.15,
+  "probabilities": {
+    "home_win": 0.6046638036270549,
+    "away_win": 0.39533619637294515,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 16.252917472376698,
+    "total_sd": 14.216698805551665
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 728465,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "mean_home_score": 112.4683985260146,
+    "mean_away_score": 108.24635261092726,
+    "home_win_probability": 0.6055,
+    "home_cover_probability": 0.46915,
+    "over_probability": 0.66745
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -5.5,
+      "home_cover": 0.46952550117673353,
+      "away_cover": 0.5304744988232665,
+      "raw_home_cover": 0.46915
+    },
+    "total": {
+      "line": 214.5,
+      "over": 0.666185787382043,
+      "under": 0.33381421261795696,
+      "raw_over": 0.66745
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.6055,
+    "away_win": 0.39449999999999996,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -5.5,
+      "home_cover": 0.46915,
+      "away_cover": 0.53085
+    },
+    "total": {
+      "line": 214.5,
+      "over": 0.66745,
+      "under": 0.33255
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.6055,
+    "away_win": 0.39449999999999996,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.6046638036270549,
+    "handicap": "AWAY",
+    "handicap_probability": 0.5304744988232665,
+    "total": "OVER",
+    "total_probability": 0.666185787382043
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": "球探页面完整提取摘要；比赛：NBA，主队亚特兰大老鹰，客队夏洛特黄蜂；开赛2026-12-27 04:30 +08。\n让分符号按主队视角：初盘主队老鹰让4.5（home_spread=-4.5），当前主流主队老鹰让5.5（home_spread=-5.5），易*即时老鹰让6.5；客队黄蜂为受让方+5.5。\n总分初盘主流215.0；当前主流214.5，部分公司215.5。\nCrow初盘主让4.5，主/客赔率0.92/0.94，总分215，大/小0.90/0.94；即时主让5.5，主/客赔率0.93/0.93，总分214.5，大/小0.94/0.90。\n澳*初盘主让4.5，主/客赔率0.85/0.87，总分215.5，大/小0.89/0.83；即时主让5.5，主/客赔率0.85/0.87，总分214.5，大/小0.85/0.87。\n易*初盘主让5.0，主/客赔率0.93/1.00，总分215，大/小0.95/0.96；即时主让6.5，主/客赔率1.07/0.79，总分214.5，大/小0.90/0.95。\n36*初盘主让4.5，主/客赔率0.92/0.90，总分214.5，大/小0.94/0.88；即时主让5.5，主/客赔率0.93/0.89，总分214.5，大/小0.91/0.91。\n伟*初盘主让4.5，主/客赔率0.90/0.90，总分214.5，大/小0.80/0.95；即时主让5.5，主/客赔率0.90/0.90，总分215.5，大/小0.90/0.90。\n威*初盘主让4.5，主/客赔率0.91/0.91，总分215.5，大/小0.91/0.91；即时主让5.5，主/客赔率0.91/0.91，总分215.5，大/小0.95/0.80。\nInterwet*初盘主让4.5，主/客赔率0.85/0.85，总分215.5，大/小0.85/0.85；即时主让5.5，主/客赔率0.90/0.90，总分214.5，大/小0.85/0.95。\n球队数据：老鹰29场18胜11负，场均114.2得分、111.4失分；主场14场8胜6负，场均114.4得112.9；近6场4胜2负，场均114.5得111.0。黄蜂29场11胜18负，场均104.8得分、108.7失分；客场12场3胜9负，场均102.4得106.5；近6场5胜1负，场均114.0得103.8。\n页面伤停：老鹰CJ·麦科勒姆（左小腿拉伤）、杰伦-约翰逊（左脚踝扭伤）、阿隆-维金斯（跟腱伤）、穆罕默德-盖伊（左足骨折）、亨利·维萨尔（赛季报销）、阿萨-纽厄尔（赛季存疑）；黄蜂康·克尼佩尔（腿筋伤）、科比-怀特（左小腿拉伤）、穆萨-迪亚巴特（脑震荡）。页面伤停状态仅按抓取时页面展示，未作独立官方确认。\n历史交锋页面显示近10场老鹰7胜3负；最近一次2026-11-21老鹰111-97黄蜂。\n注意：本预测仅使用仓库训练模型及该页面捕获输入；候选模型状态需如实标注。",
+  "page_markets": {
+    "opening": {
+      "home_spread": -4.5,
+      "total": 215
+    },
+    "current": {
+      "home_spread": -5.5,
+      "total": 214.5
+    },
+    "odds": {
+      "home_spread": 0.93,
+      "away_spread": 0.93,
+      "over": 0.94,
+      "under": 0.9
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -4.5,
+        "current_home_signed_line": -5.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 215.0,
+        "current_line": 214.5,
+        "line_change": -0.5,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0223",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0223.json",
+    "sha256": "51f6f1ab8ca3503bd972b492c8001d4c691888e4c90cf3f18c05d26eca821fd6"
+  },
+  "request_file": "requests/predictions/728465.json",
+  "prediction_generated_at": "2026-12-26T14:28:55+00:00"
+}
