@@ -306,3 +306,60 @@ def test_legacy_cba_nested_market_probabilities_follow_selected_sides():
     assert sample["prediction"]["handicap_probability"] == 0.70
     assert sample["prediction"]["total"] == "UNDER"
     assert sample["prediction"]["total_probability"] == 0.80
+
+
+def test_review_uses_latest_immutable_forecast_revision(tmp_path):
+    import json
+    from pathlib import Path
+    from SHARED.build_review_dataset import load_record, build_one
+
+    record = {
+        "canonical_id": "NBA-9998",
+        "sport": "NBA",
+        "identity": {
+            "home_team": "Golden State Warriors",
+            "away_team": "Denver Nuggets",
+            "kickoff": "2026-12-26T11:30:00+08:00",
+        },
+        "decision_at": "2026-12-25T14:17:42+00:00",
+        "decision": {"handicap": "AWAY", "handicap_probability": 0.6327,
+                     "total": "UNDER", "total_probability": 0.5165},
+        "markets": {"model": {
+            "home_handicap": {"home_line": -4.5, "home_cover": 0.3673, "away_cover": 0.6327},
+            "total": {"line": 234.5, "over": 0.4835, "under": 0.5165},
+        }},
+        "revisions": [{
+            "created_at": "2026-12-25T14:22:22+00:00",
+            "reason": "corrected signed handicap line",
+            "source_url": "https://example.test/game",
+            "forecast": {
+                "model": "nba-rolling-elo-score-v2",
+                "probabilities": {"home_win": 0.51375, "away_win": 0.48625, "tie": 0.0},
+                "recommendations": {"handicap": "HOME", "handicap_probability": 0.6603,
+                                    "total": "UNDER", "total_probability": 0.5165,
+                                    "winner": "HOME", "winner_probability": 0.51375},
+                "markets": {
+                    "home_handicap": {"home_line": 4.5, "home_cover": 0.6603, "away_cover": 0.3397},
+                    "total": {"line": 234.5, "over": 0.4835, "under": 0.5165},
+                },
+                "page_markets": {"opening": {"home_spread": 2.5, "total": 236.5},
+                                 "current": {"home_spread": 4.5, "total": 234.5}},
+                "simulation": {"iterations": 20000, "mean_home_score": 115.0,
+                               "mean_away_score": 112.0, "seed": 20261225},
+            },
+        }],
+    }
+    records_dir = tmp_path / "NBA" / "records"
+    records_dir.mkdir(parents=True)
+    (records_dir / "NBA-9998.json").write_text(json.dumps(record), encoding="utf-8")
+
+    latest = load_record(tmp_path, "NBA-9998")
+    assert latest["decision"]["handicap"] == "HOME"
+    assert latest["markets"]["model"]["home_handicap"]["home_line"] == 4.5
+    assert latest["markets"]["page"]["current"]["home_spread"] == 4.5
+    assert latest["decision_at"] == "2026-12-25T14:22:22+00:00"
+
+    sample = build_one(latest, {"home_score": 120, "away_score": 110})
+    assert sample["prediction"]["handicap"] == "HOME"
+    assert sample["market_lines"]["handicap"] == 4.5
+
