@@ -303,8 +303,14 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     baseline_test_predictions = _predict_period(
         baseline_test_model, test, seed+100000, simulations, run_simulation=False
     )
+    production_params = _production_baseline_parameters(best_factor["factor"])
+    production_test_model = CBAPregameModel(**production_params).fit(train)
+    production_test_predictions = _predict_period(
+        production_test_model, test, seed+100000, simulations, run_simulation=False
+    )
     selected_score_test_metrics = _score_metrics(test_predictions)
     baseline_score_test_metrics = _score_metrics(baseline_test_predictions)
+    production_score_test_metrics = _score_metrics(production_test_predictions)
     simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
     if simulated_games != len(test_predictions):
         raise RuntimeError(
@@ -316,6 +322,11 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     market_records=[r for r in test_predictions if r["market"] is not None]
     market_probs=[r["market"] for r in market_records]
     market_outcomes=[r["actual"] for r in market_records]
+    production_market_records=[r for r in production_test_predictions if r["market"] is not None]
+    if len(production_market_records) != len(market_records):
+        raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
+    production_model_probs=[r["model"] for r in production_test_predictions]
+    production_market_model_probs=[r["model"] for r in production_market_records]
     prior=sum(_actual(g) for g in train)/len(train)
     prior_probs=[prior]*len(test_predictions)
     score_mae=sum(abs(r["home_score_pred"]-r["game"]["home_score"])
@@ -367,7 +378,39 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       },
       "out_of_sample_distribution_comparison": {
         "selected_candidate": _distribution_metrics(test_predictions),
-        "baseline": _distribution_metrics(baseline_test_predictions),
+        "baseline_same_mean_params_residual_alpha_0_10": _distribution_metrics(baseline_test_predictions),
+      },
+      "out_of_sample_production_baseline_comparison": {
+        "production_baseline_parameters": production_params,
+        "selected_candidate": {
+          "score": selected_score_test_metrics,
+          "winner": _metrics(model_probs, outcomes),
+          "distribution": _distribution_metrics(test_predictions),
+          "market_matched_winner": _metrics([r["model"] for r in market_records], market_outcomes),
+        },
+        "production_baseline": {
+          "score": production_score_test_metrics,
+          "winner": _metrics(production_model_probs, outcomes),
+          "distribution": _distribution_metrics(production_test_predictions),
+          "market_matched_winner": _metrics(production_market_model_probs, market_outcomes),
+        },
+        "candidate_minus_production_baseline": {
+          "total_mae": selected_score_test_metrics["total_mae"] - production_score_test_metrics["total_mae"],
+          "per_team_mae": selected_score_test_metrics["per_team_mae"] - production_score_test_metrics["per_team_mae"],
+          "joint_distribution_nll": (
+              _distribution_metrics(test_predictions)["joint_margin_total_gaussian_nll"]
+              - _distribution_metrics(production_test_predictions)["joint_margin_total_gaussian_nll"]
+          ),
+          "winner_log_loss": (
+              _metrics(model_probs, outcomes)["log_loss"]
+              - _metrics(production_model_probs, outcomes)["log_loss"]
+          ),
+          "market_matched_winner_log_loss": (
+              _metrics([r["model"] for r in market_records], market_outcomes)["log_loss"]
+              - _metrics(production_market_model_probs, market_outcomes)["log_loss"]
+          ),
+          "interpretation": "negative favors the selected candidate; this comparison is on the untouched chronological holdout and does not validate ATS/O-U markets",
+        },
       },
       "out_of_sample_score_by_year":_score_year_comparison(test_predictions,baseline_test_predictions),
       "out_of_sample_paired_bootstrap_total_mae_delta":_paired_bootstrap_total_mae_delta(test_predictions,baseline_test_predictions),
