@@ -15,7 +15,7 @@
       "winner_evaluable_samples": 4,
       "winner_correct": 1,
       "winner_accuracy": 0.25,
-      "handicap_full_or_half_wins": 2,
+      "handicap_full_or_half_wins": 3,
       "total_full_or_half_wins": 2,
       "probability_diagnostics": {
         "winner": {
@@ -28,10 +28,10 @@
         },
         "handicap": {
           "samples": 4,
-          "brier": 0.3844027526186206,
-          "log_loss": 1.0064409248240178,
-          "mean_confidence": 0.6346118227825621,
-          "observed_positive_rate": 0.5,
+          "brier": 0.3091246785483111,
+          "log_loss": 0.8509437511000503,
+          "mean_confidence": 0.627718201484719,
+          "observed_positive_rate": 0.75,
           "high_confidence_misses_ge_75": 1
         },
         "total": {
@@ -142,6 +142,11 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "LATEST_VALID_REVISION_APPLIED",
+        "rejected_newer_revisions": [],
+        "selected_revision_id": "forecast-001"
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
@@ -229,6 +234,9 @@
         "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
@@ -316,6 +324,9 @@
         "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
@@ -392,7 +403,7 @@
     {
       "canonical_id": "NBA-0221",
       "sport": "NBA",
-      "decision_at": "2026-12-25T14:22:22+00:00",
+      "decision_at": "2026-12-25T14:17:42+00:00",
       "kickoff": "2026-12-26T11:30:00+08:00",
       "pregame_verified": true,
       "production_calibration_eligible": true,
@@ -403,17 +414,27 @@
         "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
+      "revision_validation": {
+        "status": "ALL_REVISIONS_REJECTED_FALLBACK_TO_ORIGINAL",
+        "rejected_revisions": [
+          {
+            "revision_id": "forecast-001",
+            "created_at": "2026-12-25T14:22:22+00:00",
+            "reason": "raw_bookmaker_home_line_sign_conflict: adjusted_median=-4.5, page_home_line=4.5; note=所有盘口按主队视角记录：负数=主队让分，正数=主队受让。即时11家公司主让4.5至5.5，主流基准主让4.5；初盘主流基准主让2.5。不得把主队让分误读为受让。"
+          }
+        ]
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
         "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "opening_home_signed_line": 2.5,
-            "current_home_signed_line": 4.5,
-            "line_change": 2.0,
-            "market_movement_direction": "AWAY",
-            "model_direction": "HOME",
+            "opening_home_signed_line": -2.5,
+            "current_home_signed_line": -4.5,
+            "line_change": -2.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
             "conflict": true
           },
           "total": {
@@ -433,9 +454,9 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.51375,
-        "handicap": "HOME",
-        "handicap_probability": 0.6603032862599856,
-        "handicap_positive_settlement_probability": 0.6603032862599856,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6327288010686131,
+        "handicap_positive_settlement_probability": 0.6327288010686131,
         "total": "UNDER",
         "total_probability": 0.5164901407684881,
         "total_positive_settlement_probability": 0.5164901407684881,
@@ -466,11 +487,11 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": "full_loss",
+        "handicap_result": "full_win",
         "total_result": "full_win"
       },
       "market_lines": {
-        "handicap": 4.5,
+        "handicap": -4.5,
         "total": 234.5
       },
       "sample_role": "post_match_supervised_evaluation_and_error_analysis",
@@ -490,6 +511,11 @@
         "total": false
       },
       "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "revision_validation": {
+        "status": "LATEST_VALID_REVISION_APPLIED",
+        "rejected_newer_revisions": [],
+        "selected_revision_id": "forecast-001"
+      },
       "market_movement_diagnostics": {
         "status": "NO_DIRECTIONAL_CONFLICT",
         "comparable_markets": 2,
@@ -577,6 +603,11 @@
         "total": false
       },
       "production_eligibility_basis": "PAGE_EXTRACTION_NOT_VERIFIED",
+      "revision_validation": {
+        "status": "LATEST_VALID_REVISION_APPLIED",
+        "rejected_newer_revisions": [],
+        "selected_revision_id": "forecast-001"
+      },
       "market_movement_diagnostics": {
         "status": "NO_DIRECTIONAL_CONFLICT",
         "comparable_markets": 2,
@@ -664,6 +695,9 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "NO_DIRECTIONAL_CONFLICT",
         "comparable_markets": 2,
@@ -751,6 +785,9 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
@@ -838,6 +875,9 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "MARKET_MOVEMENT_CONFLICT",
         "comparable_markets": 2,
@@ -925,6 +965,9 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "NO_DIRECTIONAL_CONFLICT",
         "comparable_markets": 2,
@@ -1012,6 +1055,9 @@
         "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
       "market_movement_diagnostics": {
         "status": "NO_DIRECTIONAL_CONFLICT",
         "comparable_markets": 2,
@@ -1105,17 +1151,17 @@
         },
         "CONFLICT": {
           "samples": 3,
-          "full_wins": 1,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 2,
-          "decisive_win_rate": 0.3333,
+          "full_losses": 1,
+          "decisive_win_rate": 0.6667,
           "probability_samples": 3,
-          "brier": 0.432558,
-          "log_loss": 1.117582,
-          "mean_predicted_probability": 0.676094,
-          "observed_win_rate": 0.333333
+          "brier": 0.332187,
+          "log_loss": 0.910252,
+          "mean_predicted_probability": 0.666902,
+          "observed_win_rate": 0.666667
         },
         "NEUTRAL": {
           "samples": 0,
