@@ -25,6 +25,7 @@ on:
       - "tests/test_cba_score_grid.py"
       - "tests/test_cba_clean_rebuild.py"
       - "requests/run-cba-score-grid.trigger"
+      - ".github/workflows/cba-score-candidate-validation.yml"
 
 permissions:
   contents: write
@@ -119,7 +120,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add reports/backtest/CBA_CLEAN_REBUILD.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json artifacts/CBA/candidates/clean_rebuild_model.json
+            git add reports/backtest/CBA_CLEAN_REBUILD.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json artifacts/CBA/candidates/clean_rebuild_model.json artifacts/CBA/candidates/production_mean_residual_candidate.json
             if ! git diff --cached --quiet; then
               git commit -m "Record CBA score candidate grid validation"
               # Other audit workflows may commit to main while this backtest runs.
@@ -141,6 +142,7 @@ jobs:
             reports/backtest/CBA_CLEAN_REBUILD.json
             reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json
             artifacts/CBA/candidates/clean_rebuild_model.json
+            artifacts/CBA/candidates/production_mean_residual_candidate.json
             historical_archive/CBA/normalized/clean_completed_games.csv.gz
           if-no-files-found: error
           retention-days: 30
