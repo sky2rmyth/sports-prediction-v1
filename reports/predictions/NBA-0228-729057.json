@@ -1,0 +1,154 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40500,
+  "elo_margin_factor": 0.015,
+  "home_team": "1610612742",
+  "away_team": "1610612756",
+  "home_elo": 1524.69,
+  "away_elo": 1573.9,
+  "projected_home_score": 116.1,
+  "projected_away_score": 112.96,
+  "projected_total": 229.06,
+  "projected_home_margin": 3.13,
+  "probabilities": {
+    "home_win": 0.5740839966853453,
+    "away_win": 0.42591600331465473,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 16.252917472376698,
+    "total_sd": 14.216698805551665
+  },
+  "simulation": {
+    "iterations": 200000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "mean_home_score": 116.05886787837504,
+    "mean_away_score": 112.97727363091563,
+    "home_win_probability": 0.574685,
+    "home_cover_probability": 0.48949,
+    "over_probability": 0.701055
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.4896182087185772,
+      "away_cover": 0.5103817912814228,
+      "raw_home_cover": 0.48949
+    },
+    "total": {
+      "line": 221.5,
+      "over": 0.69959397427163,
+      "under": 0.30040602572837005,
+      "raw_over": 0.701055
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.574685,
+    "away_win": 0.425315,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.48949,
+      "away_cover": 0.51051
+    },
+    "total": {
+      "line": 221.5,
+      "over": 0.701055,
+      "under": 0.298945
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.574685,
+    "away_win": 0.425315,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.5740839966853453,
+    "handicap": "AWAY",
+    "handicap_probability": 0.5103817912814228,
+    "total": "OVER",
+    "total_probability": 0.69959397427163
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": "SOURCE PAGE: https://nba.titan007.com/analysis/729057.htm\nPAGE TITLE: 达拉斯独行侠 VS 菲尼克斯太阳 (2026-2027 NBA) 数据分析\nCAPTURED: 2026-12-26T22:41:00+08:00. PAGE DISPLAY UPDATED: 2026-12-26 20:04:34.\nFIXTURE: NBA regular season 2026-27; HOME Dallas Mavericks (达拉斯独行侠); AWAY Phoenix Suns (菲尼克斯太阳); tipoff 2026-12-27 09:00 Asia/Kuala_Lumpur / China Standard Time; venue American Airlines Center.\nSOURCE EVENT ID: 729057.\nHANDICAP ORIENTATION: Titan007 raw positive handicap in this fixture means HOME Dallas is giving points. Normalize to signed-home-spread convention by NEGATING raw value. Therefore raw +3.5 => model home_spread -3.5; Dallas Mavericks -3.5 are the favorite/giving side, Phoenix Suns +3.5 are receiving/underdog. Never describe Phoenix as giving points.\nBOOKMAKER ROWS: opening home-price/raw-handicap/away-price/over-price/total/under-price => current home-price/raw-handicap/away-price/over-price/total/under-price.\nCrow*: 0.94/+4/0.92/0.94/222.5/0.90 => 0.86/+2.5/1.00/0.96/221.5/0.88.\n澳*: 0.95/+4.5/0.77/0.93/223.5/0.79 => 0.91/+3.5/0.81/0.83/221.5/0.89.\n易*: 0.93/+3.5/0.97/0.99/222/0.92 => 1.04/+3.5/0.87/0.98/222/0.93.\n36*: 0.89/+3.5/0.93/0.92/223.5/0.90 => 0.94/+3.5/0.88/0.91/221.5/0.91.\n伟*: 0.80/+3.5/0.95/0.90/223.5/0.90 => 0.80/+2.5/0.95/0.90/221.5/0.90.\n威*: 0.73/+3.5/1.00/0.91/223.5/0.91 => 1.00/+3.5/0.73/0.80/221.5/0.95.\nInterwet*: 0.80/+3.5/0.90/0.85/223.5/0.85 => 0.95/+3.5/0.85/0.85/221.5/0.95.\n立*: 0.85/+3.5/0.91/0.91/223.5/0.85 => 0.91/+3.5/0.85/0.85/221.5/0.91.\n12*: 0.92/+4/0.90/0.90/223.5/0.90 => 0.96/+3/0.92/0.93/221.5/0.93.\n利*: 0.93/+4/0.93/0.94/224/0.90 => 0.96/+3/0.92/0.95/222/0.91.\nBWi*: 0.87/+3.5/0.95/0.95/223.5/0.88 => 0.95/+3.5/0.88/0.90/221.5/0.93.\nTitan007 current raw spread median +3.5, opening median +3.5; normalized signed-home spread opening/current -3.5. Current raw total median 221.5, opening median 223.5. Representative current Crow* total 221.5 and home line raw +2.5; market consensus current handicap predominantly +3.5, used model home spread -3.5 (signed home convention). Current totals clustered 221.5, with two outliers 222.\nTEAM RECORDS: Dallas 18-11, points for 114.3, against 111.9, net +2.4; home 10-5, 115.3 scored / 107.8 allowed; last six 5-1, 120.7 scored / 111.5 allowed. Phoenix 15-15, 112.0 scored / 113.6 allowed, net -1.6; home 7-9, away 8-6 with 112.2 scored /112.6 allowed; last six 5-1, 111.5 scored /107.8 allowed.\nRECENT RESULTS: Dallas last listed games include Dec 24 win 117-111 at Sacramento, Dec 23 win 128-118 at Golden State, Dec 20 win 128-107 vs Chicago. Phoenix last listed results include Dec 24 loss 82-111 vs Indiana; recent form shown 5 wins in last six.\nH2H: page's last 10 summary Dallas 3 wins, Phoenix 7; recent Nov 28 Phoenix 109-113 Dallas (Dallas win by 4).\nINJURIES ON PAGE: Dallas P.J. Washington out (finger), Jett Howard out (knee), Dereck Lively II out (foot surgery), Kyrie Irving out (knee). Phoenix Dillon Brooks out (knee), Mark Williams out (shoulder surgery), Koa Peat out (ankle). Independent injury report also lists Collin Gillespie questionable; page roster/context should not be interpreted as a model feature.\nMARKET CROSS-CHECK: independent market sources report Dallas -3.5, Phoenix +3.5, total 221.5/222.5; moneyline approximately Dallas -155 to -175, Phoenix +131 to +150. Moneyline odds not fully captured in Titan007 current page; use these as external cross-check only, not as Titan opening/current prices.\nDATA LIMITATION: persisted NBA candidate model has no player-level injury input; injuries are context only unless model architecture explicitly supports them.",
+  "page_markets": {
+    "opening": {
+      "home_spread": -3.5,
+      "total": 223.5
+    },
+    "current": {
+      "home_spread": -3.5,
+      "total": 221.5
+    },
+    "odds": {
+      "home_spread": 0.86,
+      "away_spread": 1,
+      "over": 0.96,
+      "under": 0.88
+    },
+    "odds_source": "Titan007 Crow* current row; cross-check sources separately show Dallas -3.5 and total 221.5/222.5; no full Titan moneyline table"
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -3.5,
+        "current_home_signed_line": -3.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 223.5,
+        "current_line": 221.5,
+        "line_change": -2.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0228",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0228.json",
+    "sha256": "9b7e9176c118065bd4004ef1932abe3fe60f30e0b53954fa7a1152ad7b382ae8"
+  },
+  "request_file": "requests/predictions/NBA-729057-20261226.json",
+  "prediction_generated_at": "2026-12-26T14:42:36+00:00"
+}
