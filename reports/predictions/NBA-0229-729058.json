@@ -1,0 +1,154 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40500,
+  "elo_margin_factor": 0.015,
+  "home_team": "1610612746",
+  "away_team": "1610612763",
+  "home_elo": 1477.9,
+  "away_elo": 1528.14,
+  "projected_home_score": 110.11,
+  "projected_away_score": 112.78,
+  "projected_total": 222.89,
+  "projected_home_margin": -2.67,
+  "probabilities": {
+    "home_win": 0.43437908504430556,
+    "away_win": 0.5656209149556944,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 16.252917472376698,
+    "total_sd": 14.216698805551665
+  },
+  "simulation": {
+    "iterations": 200000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "mean_home_score": 110.07436947457568,
+    "mean_away_score": 112.79236605738154,
+    "home_win_probability": 0.433845,
+    "home_cover_probability": 0.63876,
+    "over_probability": 0.59418
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.6371535915912184,
+      "away_cover": 0.3628464084087816,
+      "raw_home_cover": 0.63876
+    },
+    "total": {
+      "line": 219.5,
+      "over": 0.5934288685634178,
+      "under": 0.4065711314365822,
+      "raw_over": 0.59418
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.433845,
+    "away_win": 0.566155,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.63876,
+      "away_cover": 0.36124
+    },
+    "total": {
+      "line": 219.5,
+      "over": 0.59418,
+      "under": 0.40581999999999996
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.433845,
+    "away_win": 0.566155,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.5656209149556944,
+    "handicap": "HOME",
+    "handicap_probability": 0.6371535915912184,
+    "total": "OVER",
+    "total_probability": 0.5934288685634178
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": "SOURCE PAGE: https://nba.titan007.com/analysis/729058.htm\nPAGE TITLE: 洛杉矶快船 VS 孟菲斯灰熊 (2026-2027赛季NBA)-数据分析\nCAPTURED: 2026-12-26T22:41:00+08:00. PAGE DISPLAY UPDATED: 2026-12-26 20:04:35.\nFIXTURE: NBA Regular Season 2026-27; HOME LA Clippers (洛杉矶快船); AWAY Memphis Grizzlies (孟菲斯灰熊); scheduled tipoff 2026-12-27 11:30 Asia/Kuala_Lumpur / China Standard Time; venue Intuit Dome.\nSOURCE EVENT ID: 729058.\nHANDICAP ORIENTATION (USER-DEFINED TITAN007 CONVERSION): raw Titan007 home handicap is negative -8.5. Under the established rule, raw negative means the AWAY team is giving points. Therefore Memphis Grizzlies -8.5 are the favorite/giving side and LA Clippers +8.5 are receiving/underdog. Convert to signed-home-spread convention for NBA model: home_spread=+8.5. Do not invert.\nBOOKMAKER HANDICAP OPENING: main consensus raw -8.5 (home signed +8.5). CURRENT: most companies raw -8.5; some raw -9 and -9.5. Representative Crow* current row: home odds 0.98, raw home handicap -8.5, away odds 0.88. Aomen*, Y*, 36*, Li*, BWi* mostly -8.5; Wei* and Interwetten* -9.5; 12* and another Li* -9.\nTOTALS: opening range 219.5-221.5, representative Crow* opening 221.0; current page consensus clustered at 219.5 (some 220), representative Crow* current 219.5. Crow* opening over/under odds 0.94/0.90; current 0.98/0.86. Model input current total 219.5, opening total 221.0. Independent sportsbook cross-check reports consensus total 220.5; retain separately, do not overwrite Titan007 page line.\nTEAM RECORDS / SEASON: Clippers 6-23, 108.3 points for, 115.8 against, net -7.5; home 5-9, 112.8 scored /116.9 allowed; away 1-14, 104.2 scored /114.9 allowed. Grizzlies 21-11, 115.5 points for, 108.8 against, net +6.7; away 12-3, 113.6 scored /105.6 allowed.\nRECENT FORM: Clippers last six 1-5, 104.0 scored /117.3 allowed; last-ten FG 43.9%, 3P 37.9%, rebounds 41.6, assists 24.8, turnovers 15.2. Grizzlies last six 4-2, 115.2 scored /110.8 allowed; last-ten FG 46.3%, 3P 37.7%, rebounds 46.4, assists 25.3, turnovers 16.8.\nHEAD-TO-HEAD: last ten summary Clippers 4 wins, Grizzlies 6 wins.\nRECENT RESULTS: Clippers recent listed results include 114-109 vs Warriors, 88-126 vs Nuggets, 124-132 vs Pacers. Grizzlies recent listed results include 141-104 vs Raptors, 102-90 vs Pelicans.\nREST: both teams last played 2026-12-24; approximately three days between games.\nPAGE INJURIES: Clippers Darius Garland left ankle sprain (out about one week), Isaiah Jackson illness (out about one week), Bradley Beal knee long-term, Jordan Miller shoulder surgery long-term. Grizzlies Ty Jerome hamstring, Karim Lopez hamstring, Richie Saunders knee surgery, GG Jackson foot injury, Quinten Post left ankle sprain.\nOFFICIAL NBA INJURY REPORT 2026-12-25 10:00 PM ET: Memphis GG Jackson OUT (left fifth metatarsal fracture), Ty Jerome OUT (right hamstring strain), Karim Lopez OUT (right hamstring strain), Quinten Post OUT (left ankle sprain), Richie Saunders OUT (right knee surgery); LA Clippers Bradley Beal OUT (right knee injury management), Darius Garland OUT (left ankle sprain), Isaiah Jackson OUT (illness), Jordan Miller OUT (left rotator cuff surgery).\nINDEPENDENT MARKET CROSS-CHECK: TeamRankings / OneTab / FanDuel / Tempo odds sources report Memphis Grizzlies -8.5 and LA Clippers +8.5; independent total consensus 220.5. These confirm handicap orientation, but independent prices are not substituted for Titan007 opening/current prices.\nMODEL INPUT NORMALIZATION: NBA model expects signed home-team spread. Current home signed line +8.5; current total 219.5. The model artifact does not include player-level injury features; injuries are contextual risk flags, not direct model inputs.\nDATA LIMITATIONS: Titan007 current moneyline table not extracted; no moneyline price supplied to model. Starting lineup page data appears inconsistent and is not used. Page odds are available for spread and total only.",
+  "page_markets": {
+    "opening": {
+      "home_spread": 8.5,
+      "total": 221
+    },
+    "current": {
+      "home_spread": 8.5,
+      "total": 219.5
+    },
+    "odds": {
+      "home_spread": 0.98,
+      "away_spread": 0.88,
+      "over": 0.98,
+      "under": 0.86
+    },
+    "odds_source": "Titan007 Crow* current row; handicap normalized to signed home-team convention. Independent sportsbook consensus: Memphis -8.5 / Clippers +8.5; total 220.5."
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 8.5,
+        "current_home_signed_line": 8.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 221.0,
+        "current_line": 219.5,
+        "line_change": -1.5,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0229",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0229.json",
+    "sha256": "fa1ad2e91defa63855d81be0c25fdcfbc4ad29741d574bc06850291446088729"
+  },
+  "request_file": "requests/predictions/NBA-729058-20261226.json",
+  "prediction_generated_at": "2026-12-26T14:46:39+00:00"
+}
