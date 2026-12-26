@@ -39,3 +39,13 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
     assert result["recommendations"]["1X2"] in ("HOME_WIN", "DRAW", "AWAY_WIN")
     assert result["recommendations"]["asian_handicap"] in ("HOME", "AWAY")
     assert result["recommendations"]["total_goals"] in ("OVER", "UNDER")
+
+
+
+def test_cba_production_artifact_uses_clean_verified_residual_candidate():
+    model = load_cba(CBA_MODEL)
+    assert model.trained_games == 4366
+    assert model.ewma_alpha == 0.22
+    assert model.home_advantage == 2.8
+    assert model.elo_margin_factor == 0.021
+    assert model.residual_alpha == 0.02

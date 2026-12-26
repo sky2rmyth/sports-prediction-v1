@@ -1,0 +1,55 @@
+{
+  "deployment_id": "CBA-RESIDUAL-UNCERTAINTY-2026-12-26",
+  "status": "CANDIDATE_DEPLOYMENT_REVIEW",
+  "sport": "CBA",
+  "production_artifact": "artifacts/CBA/model.json",
+  "source_candidate": "artifacts/CBA/candidates/production_mean_residual_candidate.json",
+  "source_candidate_git_blob_sha": "99a9ddcf6e05e8ff873ba1fea79a1270deb747e4",
+  "clean_training_manifest": "reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json",
+  "clean_training_manifest_git_blob_sha": "d4b1f29357821272ce252156968aac51efc0010d",
+  "backtest_report": "reports/backtest/CBA_CLEAN_REBUILD.json",
+  "backtest_report_git_blob_sha": "db2daf46783c1d653f2329dace5d75063e80fa0f",
+  "training_games": 4366,
+  "parameters": {
+    "league_points": 101,
+    "ewma_alpha": 0.22,
+    "home_advantage": 2.8,
+    "elo_margin_factor": 0.021,
+    "residual_alpha": 0.02
+  },
+  "previous_production": {
+    "git_blob_sha": "aad990b2a102a5fbb5057bebf4d21d2010fda0ff",
+    "training_games": 4372,
+    "residual_alpha": 0.1,
+    "ewma_alpha": 0.22,
+    "home_advantage": 2.8,
+    "elo_margin_factor": 0.021
+  },
+  "validation": {
+    "chronological_holdout_games": 1312,
+    "closing_moneyline_matched_games": 1214,
+    "score_total_mae_candidate": 15.53375,
+    "score_total_mae_previous": 15.53375,
+    "winner_accuracy_candidate": 0.7484756097560976,
+    "winner_accuracy_previous": 0.7484756097560976,
+    "winner_log_loss_candidate": 0.516994378434445,
+    "winner_log_loss_previous": 0.5191075908270854,
+    "joint_distribution_nll_candidate": 8.411520981722465,
+    "joint_distribution_nll_previous": 8.44944902501014,
+    "paired_bootstrap_iterations": 3000,
+    "joint_distribution_nll_delta_ci95": [
+      -0.054159935634504254,
+      -0.022004298753445645
+    ],
+    "winner_log_loss_delta_ci95": [
+      -0.005763566544105091,
+      0.0012056614398584377
+    ],
+    "market_matched_winner_log_loss_delta_ci95": [
+      -0.006119395290378649,
+      0.001091022005077161
+    ],
+    "ats_ou_market_validation": "NOT_AVAILABLE: historical CBA handicap and totals lines are not present in the verified 4,347-game base corpus; do not infer ATS/O-U improvement from score-distribution NLL"
+  },
+  "deployment_policy": "Preserves the prior production score-mean parameters and changes only residual uncertainty after a clean rebuild that removes duplicated replay rows. Candidate improves joint score-distribution NLL on the untouched chronological holdout; winner log-loss point estimate improves slightly but its paired 95% interval crosses zero. Production artifact must pass the full model test suite before merge."
+}
