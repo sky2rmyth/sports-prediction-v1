@@ -1,0 +1,96 @@
+{
+  "status": "CLEAN_REBUILD_READY_FOR_CHRONOLOGICAL_VALIDATION",
+  "base_source": "historical_archive/CBA/normalized/completed_games.csv.gz",
+  "base_games": 4347,
+  "frozen_cutoff": "2025-12-31",
+  "unique_verified_cba_result_ids": 19,
+  "duplicate_ledger_entries_deduplicated": [
+    {
+      "canonical_id": "CBA-0039",
+      "ledger": "verified_results_2026-12-26.json"
+    },
+    {
+      "canonical_id": "CBA-0007",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0008",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0009",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0010",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0011",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0018",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0019",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0020",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0021",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0022",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0023",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0024",
+      "ledger": "verified_results_rebuild_2026-12-23.json"
+    }
+  ],
+  "verified_post_cutoff_games_added": 19,
+  "final_training_games": 4366,
+  "included_canonical_ids": [
+    "CBA-0007",
+    "CBA-0008",
+    "CBA-0009",
+    "CBA-0010",
+    "CBA-0011",
+    "CBA-0018",
+    "CBA-0019",
+    "CBA-0020",
+    "CBA-0021",
+    "CBA-0022",
+    "CBA-0023",
+    "CBA-0024",
+    "CBA-0033",
+    "CBA-0034",
+    "CBA-0035",
+    "CBA-0036",
+    "CBA-0037",
+    "CBA-0038",
+    "CBA-0039"
+  ],
+  "included_training_roles": {
+    "score_training_only_no_pregame_forecast": 6,
+    "verified_pregame_forecast_review_and_score_training": 7,
+    "verified_result": 6
+  },
+  "excluded": [],
+  "output": {
+    "path": "historical_archive/CBA/normalized/clean_completed_games.csv.gz",
+    "sha256": "e04f291743d364581604fecf5cf477e4cfe6107f2619bb14003035e9b5fa8871",
+    "bytes": 56391
+  },
+  "policy": "Rebuild only from the frozen 2015-2025 base plus one row per unique verified post-cutoff result. Duplicate ledger appearances are deduplicated by canonical ID; archive score conflicts, duplicate fixtures, missing archives, and unknown teams fail closed. Score-only legacy verified results may train score state; diagnostic-only and pending samples do not."
+}
