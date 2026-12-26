@@ -51,18 +51,62 @@ def inverse_bucket(value: str) -> str:
             "half_loss":"half_win", "full_loss":"full_win"}[value]
 
 
+def latest_forecast_view(record: dict) -> dict:
+    """Project the newest immutable forecast revision for review, without altering the archive."""
+    revisions = record.get("revisions", [])
+    if not isinstance(revisions, list):
+        return record
+    valid = [item for item in revisions
+             if isinstance(item, dict) and isinstance(item.get("forecast"), dict)
+             and item.get("created_at")]
+    if not valid:
+        return record
+    revision = max(valid, key=lambda item: str(item.get("created_at", "")))
+    forecast = revision["forecast"]
+    view = dict(record)
+    recommendations = forecast.get("recommendations") or forecast.get("decision")
+    if isinstance(recommendations, dict):
+        view["decision"] = recommendations
+    if isinstance(forecast.get("markets"), dict):
+        view["markets"] = {
+            "model": forecast["markets"],
+            "page": forecast.get("page_markets", record.get("markets", {}).get("page", {})),
+        }
+    if isinstance(forecast.get("page_snapshot"), dict):
+        view["page_snapshot"] = forecast["page_snapshot"]
+    if isinstance(forecast.get("simulation"), dict):
+        view["simulation"] = forecast["simulation"]
+    probabilities = forecast.get("probabilities")
+    if isinstance(probabilities, dict):
+        prior_model = record.get("model", {})
+        view["model"] = {
+            **(prior_model if isinstance(prior_model, dict) else {}),
+            "probabilities": probabilities,
+            "projected_home_score": forecast.get("projected_home_score"),
+            "projected_away_score": forecast.get("projected_away_score"),
+            "model_name": forecast.get("model"),
+        }
+    decision_at = revision["created_at"]
+    view["decision_at"] = decision_at
+    archive = dict(record.get("archive", {}))
+    archive["decision_at"] = decision_at
+    if revision.get("source_url"):
+        archive["source_url"] = revision["source_url"]
+    view["archive"] = archive
+    return view
+
+
 def load_record(root: Path, canonical_id: str) -> dict:
     sport = canonical_id.split("-", 1)[0]
     if sport not in SPORTS:
-        raise ValueError(f"unknown sport in ID: {canonical_id}")
+        raise ValueError(f"unknown sport in ID: {sport}")
     path = root / sport / "records" / f"{canonical_id}.json"
     if not path.is_file():
         raise FileNotFoundError(f"missing canonical forecast: {path}")
     record = json.loads(path.read_text(encoding="utf-8"))
     if record.get("canonical_id") != canonical_id or record.get("sport") != sport:
         raise ValueError(f"canonical identity mismatch: {canonical_id}")
-    return record
-
+    return latest_forecast_view(record)
 
 def extract_decision(record: dict, sport: str) -> dict:
     if sport == "CBA":
