@@ -1,13 +1,13 @@
 {
   "review_date": "2026-12-26",
   "scope": "All canonical forecasts created on 2026-12-25 (4 NBA + 7 CBA)",
-  "source": "Generated from SHARED.build_review_dataset output; latest immutable revision selected by maximum revision timestamp.",
+  "source": "Authoritative per-game outcomes and revision validation are taken from reports/review_samples_2026-12-26.json; this diagnostic was reconciled after detecting a stale NBA-0221 handicap direction.",
   "summary": {
     "NBA": {
       "games": 4,
       "winner_correct": 1,
       "winner_accuracy": 0.25,
-      "handicap_full_or_half_wins": 2,
+      "handicap_full_or_half_wins": 3,
       "total_full_or_half_wins": 2,
       "score_mae_per_team": 11.278609833450666,
       "mean_total_error_actual_minus_predicted": -6.910768900102283
@@ -40,10 +40,10 @@
       },
       "handicap": {
         "samples": 4,
-        "brier": 0.3844027526186206,
-        "log_loss": 1.0064409248240178,
-        "mean_confidence": 0.6346118227825621,
-        "observed_positive_rate": 0.5,
+        "brier": 0.3091246785483111,
+        "log_loss": 0.8509437511000503,
+        "mean_confidence": 0.627718201484719,
+        "observed_positive_rate": 0.75,
         "high_confidence_misses_ge_75": 1
       },
       "total": {
@@ -217,30 +217,30 @@
       "actual_score": "108-116",
       "prediction": {
         "winner": "HOME",
-        "handicap": "HOME",
+        "handicap": "AWAY",
         "total": "UNDER"
       },
       "market_lines": {
-        "handicap": 4.5,
+        "handicap": -4.5,
         "total": 234.5
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": "full_loss",
+        "handicap_result": "full_win",
         "total_result": "full_win"
       },
       "score_projection": {
         "home_score": 117.13999205117602,
         "away_score": 116.72853903818496,
         "total": 233.868531089361,
-        "margin": 0.4114530129910605,
+        "margin": 0.41145301282106,
         "source": "simulation.mean_scores"
       },
       "score_error": {
         "home": -9.139992051176023,
         "away": -0.7285390381849624,
         "total": -9.868531089360985,
-        "margin": -8.41145301299106
+        "margin": -8.41145301282106
       },
       "production_calibration_eligible": true,
       "market_calibration_eligibility": {
@@ -547,12 +547,13 @@
     }
   ],
   "optimization_findings": [
-    "NBA-0221 latest revision is HOME handicap (home +4.5), not the stale/older AWAY direction. The official review pipeline selected the max-timestamp revision and settled it as full_loss.",
+    "NBA-0221 revision forecast-001 was rejected: its +4.5 signed home line contradicts the archived bookmaker median of -4.5 under the documented home-team sign convention. The immutable original AWAY handicap forecast was retained and settled full_win. The earlier manual diagnostic incorrectly selected the latest timestamp and has been corrected against reports/review_samples_2026-12-26.json.",
     "CBA total market was only 1/7; mean total error actual-minus-projected is -7.66 points. CBA total probability mean confidence is 69.06% while observed positive rate is 14.29%, with two misses at confidence >=75%.",
     "NBA winner accuracy is 1/4; mean winner confidence is 65.11% against 25% observed positive rate.",
     "Market movement conflicts are present in several NBA games; the archive pipeline records them diagnostically but does not adjust probabilities. Revisit whether conflict handling should become a pregame decision gate.",
     "CBA-0033 and CBA-0034 are excluded from market calibration because page extraction is not verified, despite their score outcomes being available for score-model incremental learning.",
-    "Do not lower or raise production temperatures from this single-day cohort; the per-market minimum remains 30 eligible samples."
+    "Do not lower or raise production temperatures from this single-day cohort; the per-market minimum remains 30 eligible samples.",
+    "Corrected NBA handicap cohort for 2026-12-25 forecasts: 3/4 positive settlements (75.0%); Brier 0.3091, LogLoss 0.8509. One high-confidence miss remains (NBA-0219, 81.41%). This four-game cohort is diagnostic only and does not justify changing production calibration."
   ],
   "training_update": "reports/review_training_update_2026-12-26.json"
 }
