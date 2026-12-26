@@ -1,0 +1,312 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "AWAY",
+      "handicap_probability": 0.766880605659663,
+      "total": "UNDER",
+      "total_probability": 0.5033226388843024,
+      "winner": "AWAY",
+      "winner_probability": 0.6359868816237897
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T14:21:47+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728464.htm"
+  },
+  "canonical_id": "NBA-0222",
+  "competition": "NBA 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "AWAY",
+    "handicap_probability": 0.766880605659663,
+    "total": "UNDER",
+    "total_probability": 0.5033226388843024,
+    "winner": "AWAY",
+    "winner_probability": 0.6359868816237897
+  },
+  "decision_at": "2026-12-26T14:21:47+00:00",
+  "event_id": "728464",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "Portland Trail Blazers",
+    "canonical_id": "NBA-0222",
+    "competition": "NBA 2026-27",
+    "home_team": "Washington Wizards",
+    "kickoff": "2026-12-27T02:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": -6.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -5.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 223.5,
+        "line_change": 0.5,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "opening_line": 223.0
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.766880605659663,
+        "home_cover": 0.23311939434033702,
+        "home_line": -6.5,
+        "raw_home_cover": 0.2305
+      },
+      "total": {
+        "line": 223.5,
+        "over": 0.4966773611156976,
+        "raw_over": 0.49665,
+        "under": 0.5033226388843024
+      }
+    },
+    "page": {
+      "conflict_note": "Independent current-market search lists Portland as favorite -5.5, opposite the Titan page home-Washington negative handicap. Do not treat page handicap orientation as verified consensus.",
+      "cross_book_current": [
+        {
+          "away_spread_odds": 0.92,
+          "book": "澳*",
+          "home_spread": -6.5,
+          "home_spread_odds": 0.8,
+          "over": 0.83,
+          "total": 222.5,
+          "under": 0.89
+        },
+        {
+          "away_spread_odds": 0.93,
+          "book": "易*",
+          "home_spread": -6,
+          "home_spread_odds": 1.02,
+          "over": 0.96,
+          "total": 223,
+          "under": 0.93
+        },
+        {
+          "away_spread_odds": 0.89,
+          "book": "36*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.94,
+          "over": 0.96,
+          "total": 223.5,
+          "under": 0.86
+        },
+        {
+          "away_spread_odds": 0.9,
+          "book": "伟*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.9,
+          "over": 0.9,
+          "total": 223.5,
+          "under": 0.9
+        },
+        {
+          "away_spread_odds": 0.91,
+          "book": "威*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.91,
+          "over": 0.8,
+          "total": 222.5,
+          "under": 0.95
+        },
+        {
+          "away_spread_odds": 0.9,
+          "book": "Interwet*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.9,
+          "over": 0.85,
+          "total": 222.5,
+          "under": 0.95
+        },
+        {
+          "away_spread_odds": 0.83,
+          "book": "立*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.95,
+          "over": 0.91,
+          "total": 223.5,
+          "under": 0.85
+        },
+        {
+          "away_spread_odds": 1.01,
+          "book": "12*",
+          "home_spread": -6.5,
+          "home_spread_odds": 0.87,
+          "over": 0.95,
+          "total": 223,
+          "under": 0.91
+        },
+        {
+          "away_spread_odds": 0.9,
+          "book": "利*",
+          "home_spread": -6,
+          "home_spread_odds": 0.98,
+          "over": 0.96,
+          "total": 223.5,
+          "under": 0.9
+        },
+        {
+          "away_spread_odds": 0.85,
+          "book": "BWi*",
+          "home_spread": -5.5,
+          "home_spread_odds": 0.98,
+          "over": 0.88,
+          "total": 222.5,
+          "under": 0.95
+        }
+      ],
+      "current": {
+        "home_spread": -6.5,
+        "odds": {
+          "away_spread": 0.96,
+          "home_spread": 0.9,
+          "over": 0.96,
+          "under": 0.88
+        },
+        "source": "Crow*",
+        "total": 223.5
+      },
+      "opening": {
+        "home_spread": -5.5,
+        "odds": {
+          "away_spread": 0.91,
+          "home_spread": 0.95,
+          "over": 0.89,
+          "under": 0.95
+        },
+        "source": "Crow*",
+        "total": 223
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.7695,
+        "home_cover": 0.2305,
+        "home_line": -6.5
+      },
+      "total": {
+        "line": 223.5,
+        "over": 0.49665,
+        "under": 0.50335
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.63705,
+      "home_win": 0.36295,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.6359868816237897,
+      "home_win": 0.3640131183762103,
+      "tie": 0.0
+    },
+    "trained_games": 40500,
+    "uncertainty": {
+      "margin_sd": 16.252917472376698,
+      "total_sd": 14.216698805551665
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "PARTIAL_MODEL_INPUT",
+    "missing_fields": [
+      "market_odds"
+    ],
+    "page_snapshot": {
+      "extraction": "Selected browser tab extraction",
+      "injuries": {
+        "away": [
+          "Damian Lillard out",
+          "Shaedon Sharpe out",
+          "Vit Krejci out",
+          "Ja Morant available"
+        ],
+        "home": [
+          "Anthony Davis questionable",
+          "Kyshawn George questionable",
+          "Tristan Vukcevic out",
+          "Justin Champagnie out",
+          "Jamir Watkins out"
+        ]
+      },
+      "market_orientation": "Home team is Washington. Titan page handicap values are shown as home-team signed lines. This interpretation conflicts with external market listings and requires caution.",
+      "page_title": "华盛顿奇才 VS 波特兰开拓者(2026-2027赛季NBA)-数据分析-新球体育-球探体育",
+      "records": {
+        "away": "17-13; 112.9 PF; 110.4 PA",
+        "home": "11-20; 108.9 PF; 115.1 PA"
+      },
+      "source_updated": "2026-12-26 20:04:34",
+      "teams": {
+        "away": "波特兰开拓者",
+        "home": "华盛顿奇才"
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/728464.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "home_cover_probability": 0.2305,
+    "home_win_probability": 0.36295,
+    "iterations": 20000,
+    "mean_away_score": 114.42638554884391,
+    "mean_home_score": 108.86047496773868,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "over_probability": 0.49665,
+    "seed": 20261226
+  },
+  "source_captured_at": "2026-12-26T22:21:00+08:00",
+  "sport": "NBA"
+}
