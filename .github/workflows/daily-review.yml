@@ -10,6 +10,8 @@ on:
   push:
     paths:
       - "historical_archive/reviews/verified_results_*.json"
+      - ".github/workflows/daily-review.yml"
+      - "SHARED/build_cross_date_market_audit.py"
 
 concurrency:
   group: daily-incremental-review
