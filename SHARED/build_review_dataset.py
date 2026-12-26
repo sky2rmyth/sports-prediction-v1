@@ -64,6 +64,8 @@ def latest_forecast_view(record: dict) -> dict:
     revision = max(valid, key=lambda item: str(item.get("created_at", "")))
     forecast = revision["forecast"]
     view = dict(record)
+    # Mark the projected view so legacy extraction cannot prefer stale top-level fields.
+    view["_latest_revision_applied"] = True
     recommendations = forecast.get("recommendations") or forecast.get("decision")
     if isinstance(recommendations, dict):
         view["decision"] = recommendations
@@ -109,6 +111,11 @@ def load_record(root: Path, canonical_id: str) -> dict:
     return latest_forecast_view(record)
 
 def extract_decision(record: dict, sport: str) -> dict:
+    # A revision-projected view is authoritative for every sport. CBA legacy
+    # archives may retain stale analysis.recommendations at the top level.
+    if record.get("_latest_revision_applied") is True:
+        decision = record.get("decision")
+        return decision if isinstance(decision, dict) else {}
     if sport == "CBA":
         return (record.get("analysis", {}).get("recommendations")
                 or record.get("prediction") or record.get("decision") or {})
