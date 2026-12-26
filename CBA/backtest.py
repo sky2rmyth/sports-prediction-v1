@@ -335,8 +335,6 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     production_residual_market_records = [
         r for r in production_residual_test_predictions if r["market"] is not None
     ]
-    if len(production_residual_market_records) != len(market_records):
-        raise RuntimeError("CBA production residual candidate market matching changed across identical test rows")
     simulated_games=sum(r["simulation_iterations"] == simulations for r in test_predictions)
     if simulated_games != len(test_predictions):
         raise RuntimeError(
@@ -348,6 +346,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     market_records=[r for r in test_predictions if r["market"] is not None]
     market_probs=[r["market"] for r in market_records]
     market_outcomes=[r["actual"] for r in market_records]
+    if len(production_residual_market_records) != len(market_records):
+        raise RuntimeError("CBA production residual candidate market matching changed across identical test rows")
     production_market_records=[r for r in production_test_predictions if r["market"] is not None]
     if len(production_market_records) != len(market_records):
         raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
