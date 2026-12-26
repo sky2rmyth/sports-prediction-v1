@@ -1,0 +1,127 @@
+{
+  "sport": "CBA",
+  "validation": "date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; prior CBA score-dynamics parameters restored after 2026-12-23 candidate degraded untouched holdout; no same-date result leakage",
+  "source_rows_including_incomplete_regulation_ties": 4532,
+  "valid_completed_games_used": 4347,
+  "excluded_regulation_ties_without_overtime_final": 185,
+  "initial_training_games": 3040,
+  "parameter_tuning_games": 608,
+  "out_of_sample_games": 1307,
+  "monte_carlo_iterations_per_game": 1000,
+  "simulation_games_with_nonzero_iterations": 1307,
+  "simulation_iterations_total": 1307000,
+  "training_date_range": [
+    "2015-10-31",
+    "2022-12-29"
+  ],
+  "tuning_date_range": [
+    "2021-04-03",
+    "2022-12-29"
+  ],
+  "test_date_range": [
+    "2022-12-30",
+    "2025-12-31"
+  ],
+  "selected_elo_margin_factor": {
+    "factor": 0.021,
+    "log_loss": 0.5320459186908988,
+    "brier": 0.17488314212841125,
+    "accuracy": 0.7450657894736842
+  },
+  "elo_parameter_grid_size": 51,
+  "selected_score_parameters": {
+    "parameters": {
+      "league_points": 98.0,
+      "ewma_alpha": 0.34,
+      "home_advantage": 1.5,
+      "residual_alpha": 0.1,
+      "elo_margin_factor": 0.021
+    },
+    "games": 608,
+    "total_mae": 15.448733552631573,
+    "total_bias_predicted_minus_actual": 1.89297697368421,
+    "per_team_mae": 9.549004934210528
+  },
+  "score_parameter_grid_size": 100,
+  "score_parameter_selection_objective": "calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts",
+  "score_parameter_calibration_comparison": {
+    "selected_candidate": {
+      "games": 608,
+      "total_mae": 15.448733552631573,
+      "total_bias_predicted_minus_actual": 1.89297697368421,
+      "per_team_mae": 9.549004934210528
+    },
+    "baseline": {
+      "games": 608,
+      "total_mae": 15.634999999999987,
+      "total_bias_predicted_minus_actual": 3.5001644736842117,
+      "per_team_mae": 9.63583881578947
+    }
+  },
+  "out_of_sample_score_comparison": {
+    "selected_candidate": {
+      "games": 1307,
+      "total_mae": 15.4230374904361,
+      "total_bias_predicted_minus_actual": 1.9328003060443766,
+      "per_team_mae": 9.58144988523334
+    },
+    "baseline": {
+      "games": 1307,
+      "total_mae": 15.575371078806434,
+      "total_bias_predicted_minus_actual": 3.3238944146901286,
+      "per_team_mae": 9.52008798775823
+    },
+    "selected_minus_baseline_total_mae": -0.15233358837033428,
+    "selected_minus_baseline_per_team_mae": 0.061361897475110894
+  },
+  "out_of_sample_metrics": {
+    "CBA_model": {
+      "games": 1307,
+      "accuracy": 0.7245600612088753,
+      "brier": 0.1826697493001855,
+      "log_loss": 0.5410495727866105,
+      "ece_10_bins": 0.08965882336256674,
+      "mean_home_probability": 0.5226860530428385
+    },
+    "fixed_training_prior": {
+      "games": 1307,
+      "accuracy": 0.6113236419280795,
+      "brier": 0.23819039431759548,
+      "log_loss": 0.6693631124781149,
+      "ece_10_bins": 0.024152589296510985,
+      "mean_home_probability": 0.5871710526315685
+    },
+    "score_mae_per_team": 9.58144988523334
+  },
+  "market_matched_games": 1227,
+  "market_comparison_on_matched_games": {
+    "CBA_model": {
+      "games": 1227,
+      "accuracy": 0.7082314588427058,
+      "brier": 0.19283820102154606,
+      "log_loss": 0.5674661518974154,
+      "ece_10_bins": 0.09336320624702628,
+      "mean_home_probability": 0.5070737556492971
+    },
+    "closing_odds_no_vig": {
+      "games": 1227,
+      "accuracy": 0.7473512632436837,
+      "brier": 0.17153863521358464,
+      "log_loss": 0.5149599905252183,
+      "ece_10_bins": 0.04619873207826363,
+      "mean_home_probability": 0.5580565144689961
+    }
+  },
+  "closing_odds_coverage_in_test": 0.9387911247130833,
+  "market_note": "Decimal closing 1X2 odds with both sides >1.01 and <100; implied probabilities normalized to remove overround. Spread and total markets remain unvalidated.",
+  "final_model_games": 4347,
+  "final_model_elo_margin_factor": 0.021,
+  "final_model_score_parameters": {
+    "league_points": 98.0,
+    "ewma_alpha": 0.34,
+    "home_advantage": 1.5,
+    "residual_alpha": 0.1,
+    "elo_margin_factor": 0.021
+  },
+  "final_model_path": "artifacts/CBA/candidates/score_grid_model.json"
+}
