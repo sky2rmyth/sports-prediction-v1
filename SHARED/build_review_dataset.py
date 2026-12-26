@@ -5,6 +5,7 @@ calibration. A one-day sample must never be used both to tune and score a model.
 """
 from __future__ import annotations
 import argparse, json, math
+from statistics import median
 from datetime import datetime
 from pathlib import Path
 
@@ -51,6 +52,73 @@ def inverse_bucket(value: str) -> str:
             "half_loss":"half_win", "full_loss":"full_win"}[value]
 
 
+def _revision_handicap_validation_reason(record: dict, forecast: dict) -> str | None:
+    """Fail closed on basketball revisions whose signed home handicap contradicts its source page."""
+    sport = str(record.get("sport", "")).upper()
+    if sport not in ("NBA", "CBA"):
+        return None
+    model_markets = forecast.get("markets", {})
+    handicap = model_markets.get("home_handicap") or model_markets.get("spread") or {}
+    model_line = handicap.get("home_line", handicap.get("line_home"))
+    page_markets = forecast.get("page_markets")
+    if not isinstance(page_markets, dict):
+        page_markets = record.get("markets", {}).get("page", {})
+    current = page_markets.get("current", {}) if isinstance(page_markets, dict) else {}
+    page_line = current.get("home_spread", current.get("current_spread_home", current.get("current_spread")))
+    try:
+        model_line = float(model_line) if model_line is not None else None
+        page_line = float(page_line) if page_line is not None else None
+    except (TypeError, ValueError):
+        return "non_numeric_signed_home_handicap"
+    if model_line is not None and page_line is not None and abs(model_line - page_line) > 0.25:
+        return f"model_line_{model_line}_does_not_match_page_home_line_{page_line}"
+
+    snapshot = forecast.get("page_snapshot")
+    if not isinstance(snapshot, dict):
+        snapshot = record.get("page_snapshot")
+    if not isinstance(snapshot, dict):
+        snapshot = record.get("page_extraction", {}).get("page_snapshot", {})
+    if not isinstance(snapshot, dict):
+        return None
+    note = str(snapshot.get("line_direction_note", ""))
+    rows = snapshot.get("odds_rows", [])
+    if not isinstance(rows, list) or page_line is None or len(rows) < 3:
+        return None
+    raw_lines = []
+    for row in rows:
+        current_row = row.get("current", {}) if isinstance(row, dict) else {}
+        raw = current_row.get("home_spread")
+        try:
+            raw = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(raw):
+            raw_lines.append(raw)
+    if len(raw_lines) < 3:
+        return None
+    # Some older page adapters store raw bookmaker signs opposite to the
+    # canonical home-team convention. Only invert when the archived note
+    # explicitly documents that conversion; otherwise require same-sign rows.
+    inverse_raw_sign = (
+        "负数原始值转换为主队正" in note
+        or "负数raw_line转换为主队正" in note
+        or "negative raw line" in note.lower() and "positive home" in note.lower()
+    )
+    adjusted_median = float(median(raw_lines)) * (-1.0 if inverse_raw_sign else 1.0)
+    if (adjusted_median * page_line < 0
+            and abs(adjusted_median) >= 1.0 and abs(page_line) >= 1.0):
+        return (
+            f"raw_bookmaker_home_line_sign_conflict: adjusted_median={adjusted_median}, "
+            f"page_home_line={page_line}; note={note}"
+        )
+    if abs(adjusted_median - page_line) > 1.0:
+        return (
+            f"raw_bookmaker_home_line_median_mismatch: adjusted_median={adjusted_median}, "
+            f"page_home_line={page_line}; note={note}"
+        )
+    return None
+
+
 def latest_forecast_view(record: dict) -> dict:
     """Project the newest immutable forecast revision for review, without altering the archive."""
     revisions = record.get("revisions", [])
@@ -61,11 +129,37 @@ def latest_forecast_view(record: dict) -> dict:
              and item.get("created_at")]
     if not valid:
         return record
-    revision = max(valid, key=lambda item: str(item.get("created_at", "")))
+    ordered = sorted(valid, key=lambda item: str(item.get("created_at", "")), reverse=True)
+    rejected = []
+    revision = None
+    for candidate in ordered:
+        reason = _revision_handicap_validation_reason(record, candidate["forecast"])
+        if reason is None:
+            revision = candidate
+            break
+        rejected.append({
+            "revision_id": candidate.get("revision_id"),
+            "created_at": candidate.get("created_at"),
+            "reason": reason,
+        })
+    if revision is None:
+        # Preserve the immutable original forecast when every later revision
+        # contradicts its own archived signed-line evidence.
+        view = dict(record)
+        view["_revision_validation"] = {
+            "status": "ALL_REVISIONS_REJECTED_FALLBACK_TO_ORIGINAL",
+            "rejected_revisions": rejected,
+        }
+        return view
     forecast = revision["forecast"]
     view = dict(record)
     # Mark the projected view so legacy extraction cannot prefer stale top-level fields.
     view["_latest_revision_applied"] = True
+    view["_revision_validation"] = {
+        "status": "LATEST_VALID_REVISION_APPLIED",
+        "rejected_newer_revisions": rejected,
+        "selected_revision_id": revision.get("revision_id"),
+    }
     recommendations = forecast.get("recommendations") or forecast.get("decision")
     if isinstance(recommendations, dict):
         view["decision"] = recommendations
@@ -498,6 +592,7 @@ def build_one(record: dict, result: dict) -> dict:
             "EXPLICIT_ARCHIVE_FLAG" if stored_production_eligible
             else evidence_status
         ),
+        "revision_validation": record.get("_revision_validation", {"status": "NO_REVISION_VALIDATION_REQUIRED"}),
         "market_movement_diagnostics": movement_diagnostics,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
