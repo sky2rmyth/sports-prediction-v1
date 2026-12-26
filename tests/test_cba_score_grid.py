@@ -126,4 +126,4 @@ def test_paired_bootstrap_loss_delta_preserves_paired_improvement():
     )
     assert result["games"] == 4
     assert abs(result["mean_delta"] + 0.1) < 1e-12
-    assert result["ci_95"] == [-0.1, -0.1]
+    assert all(abs(value + 0.1) < 1e-12 for value in result["ci_95"])
