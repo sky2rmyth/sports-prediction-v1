@@ -1,0 +1,87 @@
+name: cba-score-candidate-validation
+
+concurrency:
+  group: cba-score-candidate-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "CBA/backtest.py"
+      - "tests/test_cba_score_grid.py"
+      - "requests/run-cba-score-grid.trigger"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore verified CBA historical dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50609544919
+          path: /tmp/cba-bootstrap
+      - name: Verify source corpus and install private research data
+        run: |
+          set -euo pipefail
+          src=/tmp/cba-bootstrap/historical_archive/CBA
+          test -s "$src/normalized/completed_games.csv.gz"
+          test -s "$src/bootstrap_manifest.json"
+          mkdir -p historical_archive/CBA/normalized
+          cp "$src/normalized/completed_games.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/normalized/excluded_regulation_ties.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/bootstrap_manifest.json" historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          from pathlib import Path
+          root=Path("historical_archive/CBA")
+          manifest=json.loads((root/"bootstrap_manifest.json").read_text())
+          target=root/"normalized/completed_games.csv.gz"
+          actual=hashlib.sha256(target.read_bytes()).hexdigest()
+          expected=manifest["normalized_file"]["sha256"]
+          if actual != expected:
+              raise SystemExit(f"dataset checksum mismatch: {actual} != {expected}")
+          with gzip.open(target,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          if len(rows) < 4000:
+              raise SystemExit(f"insufficient verified CBA rows: {len(rows)}")
+          print(f"Verified CBA corpus: {len(rows)} games")
+          PY
+      - name: Run CBA chronological candidate parameter search
+        run: |
+          python -m CBA.backtest \
+            --input historical_archive/CBA/normalized/completed_games.csv.gz \
+            --report reports/backtest/CBA_SCORE_GRID.json \
+            --model artifacts/CBA/candidates/score_grid_model.json \
+            --simulations 1000
+      - name: Ensure production model was not changed
+        run: git diff --exit-code -- artifacts/CBA/model.json
+      - name: Persist candidate-only artifacts and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/CBA_SCORE_GRID.json artifacts/CBA/candidates/score_grid_model.json
+          git commit -m "Record CBA score candidate grid validation"
+          git push
+      - name: Upload candidate report and artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cba-score-grid-candidate-validation
+          path: |
+            reports/backtest/CBA_SCORE_GRID.json
+            artifacts/CBA/candidates/score_grid_model.json
+          if-no-files-found: error
+          retention-days: 30
