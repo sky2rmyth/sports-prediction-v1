@@ -279,8 +279,6 @@
     "model_canonical_away_label": "Newcastle United Jets",
     "competition": "澳超 第10轮",
     "venue": "帕拉玛特球场",
-    "weather": "大致天晴",
-    "temperature_c": "20-21",
     "reference_bookmaker": "Crown",
     "opening": {
       "european_1x2": {
@@ -288,9 +286,10 @@
         "draw": 4.65,
         "away": 3.8
       },
-      "asian_handicap_home": -0.5,
-      "home_handicap_odds": 0.75,
-      "away_handicap_odds": 1.1,
+      "asian_handicap_home": -0.75,
+      "home_handicap_odds": 0.92,
+      "away_handicap_odds": 0.96,
+      "euro_converted_asian_handicap_home": -0.5,
       "total": 3.5,
       "over_odds": 0.84,
       "under_odds": 1.02
@@ -304,6 +303,7 @@
       "asian_handicap_home": -0.75,
       "home_handicap_odds": 0.96,
       "away_handicap_odds": 0.93,
+      "euro_converted_asian_handicap_home": -0.5,
       "total": 4,
       "over_odds": 0.98,
       "under_odds": 0.9
@@ -341,11 +341,11 @@
         ]
       }
     },
-    "note": "Structured extraction of match identity, market lines and supporting stats from selected page. Other bookmakers show differing lines/prices; Crown retained as explicit reference. The source page labels the away team Newcastle Jets; model corpus canonical label is Newcastle United Jets."
+    "extraction_correction": "Asian handicap values are taken from the page's actual latest Asian odds column, not the separate European-odds-converted handicap column. Crown actual Asian handicap was -0.75 at both opening and current capture."
   },
   "page_markets": {
     "opening": {
-      "asian_handicap_home": -0.5,
+      "asian_handicap_home": -0.75,
       "total": 3.5
     },
     "current": {
@@ -353,8 +353,12 @@
       "total": 4
     },
     "odds": {
+      "home_handicap_open": 0.92,
+      "away_handicap_open": 0.96,
       "home_handicap": 0.96,
       "away_handicap": 0.93,
+      "over_open": 0.84,
+      "under_open": 1.02,
       "over": 0.98,
       "under": 0.9,
       "home_win": 1.76,
@@ -368,10 +372,10 @@
     "conflict_markets": 1,
     "markets": {
       "handicap": {
-        "opening_home_signed_line": -0.5,
+        "opening_home_signed_line": -0.75,
         "current_home_signed_line": -0.75,
-        "line_change": -0.25,
-        "market_movement_direction": "HOME",
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
         "model_direction": "HOME",
         "conflict": false
       },
@@ -389,9 +393,10 @@
   },
   "archive": {
     "canonical_id": "FOOTBALL-0397",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/FOOTBALL/records/FOOTBALL-0397.json",
-    "sha256": "8c2b96bada9fda0bdca8848b7a243a1476d82e4c952af22b477ca1cc3b60c4c1"
+    "sha256": "f059b5440a55cb14f5a869c72d4f7f09de00486d1ee6de20a1dfcad27b2c7e5f"
   },
   "request_file": "requests/predictions/titan007-3041419.json",
-  "prediction_generated_at": "2026-12-26T08:12:31+00:00"
+  "prediction_generated_at": "2026-12-26T08:14:38+00:00"
 }
