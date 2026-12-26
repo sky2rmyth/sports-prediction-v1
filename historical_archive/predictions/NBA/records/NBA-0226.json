@@ -1,0 +1,181 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "HOME",
+      "handicap_probability": 0.5223739900619654,
+      "total": "OVER",
+      "total_probability": 0.6239223243918586,
+      "winner": "HOME",
+      "winner_probability": 0.6052097148343285
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T14:38:02+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728467.htm"
+  },
+  "canonical_id": "NBA-0226",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "HOME",
+    "handicap_probability": 0.5223739900619654,
+    "total": "OVER",
+    "total_probability": 0.6239223243918586,
+    "winner": "HOME",
+    "winner_probability": 0.6052097148343285
+  },
+  "decision_at": "2026-12-26T14:38:02+00:00",
+  "event_id": "728467",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "多伦多猛龙",
+    "canonical_id": "NBA-0226",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "奥兰多魔术",
+    "kickoff": "2026-12-27T08:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -3.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "opening_home_signed_line": -3.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 215.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "opening_line": 215.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.4776260099380346,
+        "home_cover": 0.5223739900619654,
+        "home_line": -3.5,
+        "raw_home_cover": 0.52265
+      },
+      "total": {
+        "line": 215.5,
+        "over": 0.6239223243918586,
+        "raw_over": 0.6249,
+        "under": 0.3760776756081414
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -3.5,
+        "total": 215.5
+      },
+      "odds": {
+        "away_spread": 0.96,
+        "home_spread": 0.9,
+        "over": 0.92,
+        "under": 0.92
+      },
+      "opening": {
+        "home_spread": -3.5,
+        "total": 215.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.47735000000000005,
+        "home_cover": 0.52265,
+        "home_line": -3.5
+      },
+      "total": {
+        "line": 215.5,
+        "over": 0.6249,
+        "under": 0.3751
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.39395,
+      "home_win": 0.60605,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.3947902851656715,
+      "home_win": 0.6052097148343285,
+      "tie": 0.0
+    },
+    "trained_games": 40500,
+    "uncertainty": {
+      "margin_sd": 16.252917472376698,
+      "total_sd": 14.216698805551665
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "SOURCE PAGE: https://nba.titan007.com/analysis/728467.htm\nPAGE TITLE: 奥兰多魔术 VS 多伦多猛龙 (2026-2027赛季NBA)-数据分析\nPAGE DISPLAY UPDATED: 2026-12-26 20:04:34.\nCAPTURED: 2026-12-26T22:36:00+08:00.\nFIXTURE: NBA regular season 2026-27; home Orlando Magic (奥兰多魔术); away Toronto Raptors (多伦多猛龙); tipoff 2026-12-27 08:00 Asia/Kuala_Lumpur / China Standard Time; venue 安利球馆 (Amway Arena).\nSOURCE EVENT ID: 728467.\nTITAN007 HANDICAP ORIENTATION: The source row's positive raw value +3.5 means home team Orlando Magic is the giving/favorite side by 3.5; Toronto Raptors receive +3.5. The repository NBA model uses signed home spread with favorite home team negative. Normalize raw Titan007 +3.5 to model home_spread -3.5. Do not reverse the favorite: Orlando lays points, Toronto receives.\nBOOKMAKER ROWS (opening home price / raw handicap / away price / over price / total / under price => current home price / raw handicap / away price / over price / total / under price):\nCrow*: 0.93 / +3.5 / 0.93 / 0.92 / 215.5 / 0.92 => 0.90 / +3.5 / 0.96 / 0.92 / 215.5 / 0.92.\n澳*: 0.85 / +3.5 / 0.87 / 0.85 / 215.5 / 0.87 => 0.81 / +3.5 / 0.91 / 0.89 / 216.5 / 0.83.\n易*: 0.96 / +3.5 / 0.95 / 0.95 / 215.5 / 0.95 => 1.04 / +4.5 / 0.81 / 0.93 / 215.5 / 0.98.\n36*: 0.93 / +3.5 / 0.89 / 0.93 / 215.5 / 0.89 => 0.90 / +3.5 / 0.92 / 0.92 / 215.5 / 0.90.\n伟*: 0.90 / +3.5 / 0.90 / 0.90 / 215.5 / 0.90 => 0.90 / +3.5 / 0.90 / 0.90 / 215.5 / 0.90.\n威*: 0.91 / +3.5 / 0.91 / 0.91 / 215.5 / 0.91 => 0.91 / +3.5 / 0.91 / 0.95 / 216.5 / 0.80.\nInterwet*: 0.85 / +3.5 / 0.85 / 0.85 / 215.5 / 0.85 => 0.90 / +3.5 / 0.90 / 0.90 / 215.5 / 0.90.\n立*: 0.91 / +3.5 / 0.85 / 0.91 / 216.5 / 0.85 => 0.85 / +3.5 / 0.91 / 0.85 / 215.5 / 0.91.\n12*: 0.91 / +3.5 / 0.91 / 0.90 / 215.5 / 0.90 => 0.90 / +3.5 / 0.98 / 0.91 / 215.5 / 0.95.\n利*: 0.85 / +3.0 / 1.01 / 0.92 / 215.5 / 0.92 => 0.90 / +3.5 / 0.98 / 0.90 / 215.5 / 0.96.\nBWi*: 0.93 / +3.5 / 0.90 / 0.93 / 216.5 / 0.90 => 0.88 / +3.5 / 0.95 / 0.88 / 215.5 / 0.95.\nCONSENSUS: raw spread opening +3.5, current +3.5; normalized signed home spread opening -3.5, current -3.5. One bookmaker (易*) moved to raw +4.5 / model -4.5. Raw totals opening median 215.5, current median 215.5; current book totals range 215.5-216.5. Crow* representative current spread prices 0.90/0.96 and total prices 0.92/0.92. Full moneyline odds subpage not captured; do not infer or fabricate moneyline odds.\nTEAM TABLE: Orlando Magic 15-14 overall, 109.6 points scored, 109.2 allowed; home 3-9? PAGE TABLE: home 12 games, 3 wins 9 losses, 109.5 scored, 112.6 allowed; away 17 games, 12 wins 5 losses, 109.6 scored, 106.9 allowed; last six 3-3, 114.5 scored, 109.8 allowed. Toronto Raptors 12-18 overall, 111.3 scored, 112.4 allowed; home 15 games 7-8, 111.2 scored, 107.3 allowed; away 15 games 5-10, 111.4 scored, 117.5 allowed; last six 2-4, 103.5 scored, 114.0 allowed.\nRECENT FORM: Orlando Dec 24 lost 114-129 Charlotte; Dec 22 beat Sacramento 136-103; Dec 20 lost 91-99 Atlanta. Toronto Dec 24 lost 104-141 Memphis; Dec 23 lost 102-109 Washington; Dec 21 beat Houston 108-106.\nH2H: latest listed Oct 31 Toronto 114-121 Orlando; Oct 29 Toronto 129-99 Orlando; last 10 Orlando 3 wins, Toronto 7 wins.\nPAGE EXPECTED LINEUPS: Orlando Silva, Vucevic, Carter, Bane, Suggs; Toronto Allen Graves, Quickley, Barrett, Murray-Boyles, Shead. Treat as projected, not confirmed starters.\nPAGE INJURIES: Orlando Jonathan Isaac (knee), Goga Bitadze (shoulder, season-ending), Franz Wagner (ankle), Paolo Banchero (ankle), Izaiyah Nelson (ankle surgery), Noah Penda (hamstring). Toronto Kawhi Leonard (knee surgery), Trayce Jackson-Davis (ankle), Scottie Barnes (knee), Jakob Poeltl (injury). Official NBA injury report 2026-12-26 08:00 AM ET lists Toronto Scottie Barnes OUT, Jamison Battle QUESTIONABLE, Jaden Bradley assignment, Trayce Jackson-Davis OUT, Kawhi Leonard OUT, Jakob Poeltl QUESTIONABLE; Orlando Paolo Banchero OUT and Goga Bitadze OUT. Franz Wagner and other page-listed Orlando statuses were not present in that official report snapshot; preserve as page-only status, not official confirmation.\nMODEL INPUTS: signed home spread -3.5; total line 215.5. Use only repository NBA model artifact. Injury/lineup data are context only; do not claim the persisted model mathematically adjusts for player injuries.",
+    "source_url": "https://nba.titan007.com/analysis/728467.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "home_cover_probability": 0.52265,
+    "home_win_probability": 0.60605,
+    "iterations": 20000,
+    "mean_away_score": 107.8046161583137,
+    "mean_home_score": 112.23719263932847,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "over_probability": 0.6249,
+    "seed": 728467
+  },
+  "source_captured_at": "2026-12-26T22:36:00+08:00",
+  "sport": "NBA"
+}
