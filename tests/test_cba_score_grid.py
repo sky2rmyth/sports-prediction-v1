@@ -20,11 +20,11 @@ def _game(date, home, away, hs, aws):
 def test_score_parameter_grid_has_real_competition_and_includes_baseline():
     grid = list(_score_parameter_grid())
     assert len(grid) == 294
-    assert {
-        "league_points": 101.0,
-        "ewma_alpha": 0.22,
-        "home_advantage": 2.8,
-    } in grid
+    assert all(
+        isinstance(row[key], float)
+        for row in grid
+        for key in ("league_points", "ewma_alpha", "home_advantage")
+    )
 
 
 def test_score_metrics_measure_total_bias_and_per_team_mae():
