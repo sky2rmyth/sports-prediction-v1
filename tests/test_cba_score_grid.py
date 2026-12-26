@@ -19,7 +19,7 @@ def _game(date, home, away, hs, aws):
 
 def test_score_parameter_grid_has_real_competition_and_includes_baseline():
     grid = list(_score_parameter_grid())
-    assert len(grid) == 343
+    assert len(grid) == 49
     assert all(
         isinstance(row[key], float)
         for row in grid
@@ -61,7 +61,7 @@ def test_score_parameter_search_selects_only_from_chronological_calibration():
     best, results, baseline = _select_score_parameters(
         fit_rows, calibration_rows, elo_factor=0.021
     )
-    assert len(results) == 344
+    assert len(results) == 50
     assert best["total_mae"] == min(row["total_mae"] for row in results)
     assert baseline["parameters"]["league_points"] == 101.0
     assert best["parameters"]["elo_margin_factor"] == 0.021
@@ -85,3 +85,18 @@ def test_score_year_and_paired_bootstrap_compare_same_games():
     boot = _paired_bootstrap_total_mae_delta(selected, baseline, iterations=200)
     assert boot["mean_delta"] == 1.0
     assert len(boot["ci_95"]) == 2
+
+def test_league_points_is_redundant_after_team_state_warmup():
+    from CBA.model import CBAPregameModel
+
+    games = [
+        _game(f"2020-01-{(i % 28) + 1:02d}", "A", "B",
+              98 + (i % 5), 94 + (i % 7))
+        for i in range(60)
+    ]
+    baseline = CBAPregameModel(league_points=101.0).fit(games)
+    shifted = CBAPregameModel(league_points=90.0).fit(games)
+    base_scores = baseline._means("A", "B")
+    shifted_scores = shifted._means("A", "B")
+    assert abs(base_scores[0] - shifted_scores[0]) < 1e-6
+    assert abs(base_scores[1] - shifted_scores[1]) < 1e-6
