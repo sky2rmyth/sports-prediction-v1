@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import median
 import re
 from typing import Any
 
@@ -149,6 +150,83 @@ def _production_eligibility(sport: str, result: dict, source_url: str | None,
     return any(flags.values()), flags
 
 
+def _finite_number(value: Any) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _validate_basketball_market_consistency(sport: str, result: dict[str, Any]) -> None:
+    """Reject signed-line, market-line, or recommendation contradictions before archiving."""
+    if sport not in ("NBA", "CBA"):
+        return
+
+    recommendations = result.get("recommendations", {})
+    markets = result.get("markets", {})
+    handicap = markets.get("home_handicap", {})
+    total = markets.get("total", {})
+    page_markets = result.get("page_markets", {})
+    current = page_markets.get("current", {}) if isinstance(page_markets, dict) else {}
+
+    model_line = _finite_number(handicap.get("home_line"))
+    page_line = _finite_number(current.get("home_spread"))
+    if model_line is not None and page_line is not None and abs(model_line - page_line) > 0.25:
+        raise ValueError(
+            f"{sport} handicap line mismatch: model home_line={model_line}, "
+            f"page current home_spread={page_line}; both must use the signed home-team convention"
+        )
+
+    snapshot = result.get("page_snapshot")
+    if isinstance(snapshot, dict) and page_line is not None:
+        rows = snapshot.get("odds_rows", [])
+        raw_lines = []
+        if isinstance(rows, list):
+            for row in rows:
+                current_row = row.get("current", {}) if isinstance(row, dict) else {}
+                value = _finite_number(current_row.get("home_spread"))
+                if value is not None:
+                    raw_lines.append(value)
+        if len(raw_lines) >= 3:
+            source_median = float(median(raw_lines))
+            sign_conflict = (
+                source_median * page_line < 0
+                and abs(source_median) >= 1.0
+                and abs(page_line) >= 1.0
+            )
+            if sign_conflict or abs(source_median - page_line) > 1.0:
+                raise ValueError(
+                    f"{sport} signed handicap conflicts with raw bookmaker rows: "
+                    f"page current home_spread={page_line}, raw-row median={source_median}; "
+                    "check whether the home/away handicap orientation was reversed"
+                )
+
+    home_cover = _finite_number(handicap.get("home_cover"))
+    if home_cover is not None and recommendations.get("handicap") in ("HOME", "AWAY"):
+        expected = "HOME" if home_cover >= 0.5 else "AWAY"
+        if recommendations.get("handicap") != expected:
+            raise ValueError(
+                f"{sport} handicap recommendation contradicts home_cover={home_cover}: "
+                f"expected {expected}, got {recommendations.get('handicap')!r}"
+            )
+        probability = _finite_number(recommendations.get("handicap_probability"))
+        if probability is not None and abs(probability - max(home_cover, 1.0 - home_cover)) > 1e-6:
+            raise ValueError(f"{sport} handicap_probability does not match the selected-side probability")
+
+    over = _finite_number(total.get("over"))
+    if over is not None and recommendations.get("total") in ("OVER", "UNDER"):
+        expected = "OVER" if over >= 0.5 else "UNDER"
+        if recommendations.get("total") != expected:
+            raise ValueError(
+                f"{sport} total recommendation contradicts over={over}: "
+                f"expected {expected}, got {recommendations.get('total')!r}"
+            )
+        probability = _finite_number(recommendations.get("total_probability"))
+        if probability is not None and abs(probability - max(over, 1.0 - over)) > 1e-6:
+            raise ValueError(f"{sport} total_probability does not match the selected-side probability")
+
+
 def archive_forecast(
     root: str | Path,
     *,
@@ -165,6 +243,7 @@ def archive_forecast(
     """Append one complete prediction envelope; never overwrite an existing ID."""
     if sport not in ALLOWED_SPORTS:
         raise ValueError(f"unsupported sport: {sport!r}")
+    _validate_basketball_market_consistency(sport, result)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     captured = source_captured_at or now
     decision_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
