@@ -173,9 +173,10 @@ def _paired_bootstrap_total_mae_delta(selected_records, baseline_records,
 
 def _score_parameter_grid():
     # residual_alpha controls uncertainty, not projected score means.
-    for league_points in (98.0, 99.5, 101.0, 102.5, 104.0):
-        for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34):
-            for home_advantage in (1.5, 2.8, 4.0, 5.2):
+    # The first grid selected its boundary values; widen the calibration-only search.
+    for league_points in (94.0, 96.0, 98.0, 100.0, 102.0, 104.0, 106.0):
+        for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46):
+            for home_advantage in (0.0, 0.75, 1.5, 2.25, 3.0, 4.0):
                 yield {
                     "league_points": league_points,
                     "ewma_alpha": ewma_alpha,
