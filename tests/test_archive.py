@@ -50,3 +50,88 @@ def test_detects_tampering(tmp_path):
     path.write_text(path.read_text().replace("event-1", "event-2"), encoding="utf-8")
     with pytest.raises(ValueError, match="hash mismatch"):
         read_records(path)
+
+
+
+def _basketball_archive_result():
+    return {
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.6,
+            "handicap": "AWAY", "handicap_probability": 0.6,
+            "total": "UNDER", "total_probability": 0.6,
+        },
+        "probabilities": {"home_win": 0.6, "away_win": 0.4, "tie": 0.0},
+        "markets": {
+            "home_handicap": {"home_line": -4.5, "home_cover": 0.4, "away_cover": 0.6},
+            "total": {"line": 220.5, "over": 0.4, "under": 0.6},
+        },
+        "page_markets": {
+            "opening": {"home_spread": -2.5, "total": 221.5},
+            "current": {"home_spread": -4.5, "total": 220.5},
+            "odds": {"home_spread": 0.9, "away_spread": 0.9, "over": 0.9, "under": 0.9},
+        },
+        "page_snapshot": {
+            "odds_rows": [
+                {"current": {"home_spread": -4.5}},
+                {"current": {"home_spread": -5.5}},
+                {"current": {"home_spread": -4.5}},
+                {"current": {"home_spread": -3.5}},
+                {"current": {"home_spread": -4.5}},
+            ]
+        },
+    }
+
+
+def test_prediction_archive_accepts_consistent_signed_home_handicap(tmp_path):
+    from SHARED.prediction_archive import archive_forecast
+
+    result = _basketball_archive_result()
+    archived = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=result,
+    )
+    assert archived["canonical_id"] == "NBA-0001"
+
+
+def test_prediction_archive_rejects_handicap_sign_conflict_with_raw_bookmaker_rows(tmp_path):
+    import pytest
+    from SHARED.prediction_archive import archive_forecast
+
+    result = _basketball_archive_result()
+    result["page_markets"]["current"]["home_spread"] = 4.5
+    result["markets"]["home_handicap"]["home_line"] = 4.5
+    result["recommendations"]["handicap"] = "HOME"
+    result["recommendations"]["handicap_probability"] = 0.6
+    result["markets"]["home_handicap"]["home_cover"] = 0.6
+    result["markets"]["home_handicap"]["away_cover"] = 0.4
+    with pytest.raises(ValueError, match="orientation was reversed"):
+        archive_forecast(
+            tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+            result=result,
+        )
+
+
+def test_prediction_archive_rejects_model_line_different_from_page_line(tmp_path):
+    import pytest
+    from SHARED.prediction_archive import archive_forecast
+
+    result = _basketball_archive_result()
+    result["markets"]["home_handicap"]["home_line"] = 4.5
+    with pytest.raises(ValueError, match="handicap line mismatch"):
+        archive_forecast(
+            tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+            result=result,
+        )
+
+
+def test_prediction_archive_rejects_handicap_direction_probability_mismatch(tmp_path):
+    import pytest
+    from SHARED.prediction_archive import archive_forecast
+
+    result = _basketball_archive_result()
+    result["recommendations"]["handicap"] = "HOME"
+    with pytest.raises(ValueError, match="contradicts home_cover"):
+        archive_forecast(
+            tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+            result=result,
+        )
