@@ -273,6 +273,17 @@ def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
     return best, results, baseline
 
 
+def _production_baseline_parameters(elo_factor):
+    """Reconstruct the previous CBA production settings on the same clean corpus."""
+    return {
+        "league_points": 101.0,
+        "home_advantage": 2.8,
+        "ewma_alpha": 0.22,
+        "residual_alpha": 0.10,
+        "elo_margin_factor": float(elo_factor),
+    }
+
+
 def run(input_path, report_path, model_path, warmup_fraction=.70,
         calibration_fraction=.20, seed=20261220, simulations=1000):
     rows, excluded_ties=load_games(input_path)
