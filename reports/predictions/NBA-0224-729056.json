@@ -1,0 +1,153 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40500,
+  "elo_margin_factor": 0.015,
+  "home_team": "1610612762",
+  "away_team": "1610612754",
+  "home_elo": 1336.75,
+  "away_elo": 1444.21,
+  "projected_home_score": 114.41,
+  "projected_away_score": 118.71,
+  "projected_total": 233.12,
+  "projected_home_margin": -4.3,
+  "probabilities": {
+    "home_win": 0.38992652114530557,
+    "away_win": 0.6100734788546944,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 16.252917472376698,
+    "total_sd": 14.216698805551665
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261226,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "mean_home_score": 114.36184189587405,
+    "mean_away_score": 118.77530630503571,
+    "home_win_probability": 0.38905,
+    "home_cover_probability": 0.45025,
+    "over_probability": 0.5058
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 2.5,
+      "home_cover": 0.4508531208259011,
+      "away_cover": 0.5491468791740989,
+      "raw_home_cover": 0.45025
+    },
+    "total": {
+      "line": 233,
+      "over": 0.505752631313559,
+      "under": 0.49424736868644104,
+      "raw_over": 0.5058
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.38905,
+    "away_win": 0.61095,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 2.5,
+      "home_cover": 0.45025,
+      "away_cover": 0.54975
+    },
+    "total": {
+      "line": 233,
+      "over": 0.5058,
+      "under": 0.4942
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.38905,
+    "away_win": 0.61095,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.6100734788546944,
+    "handicap": "AWAY",
+    "handicap_probability": 0.5491468791740989,
+    "total": "OVER",
+    "total_probability": 0.505752631313559
+  },
+  "model_status": "CANDIDATE",
+  "page_snapshot": "SOURCE PAGE: https://nba.titan007.com/analysis/729056.htm\nPAGE UPDATED: 2026-12-26 20:04:34 (page local display; before tipoff).\nFIXTURE: NBA regular season 2026-27; home Utah Jazz; away Indiana Pacers; tipoff 2026-12-27 06:00 Asia/Shanghai (2026-12-26 17:00 ET); venue EnergySolutions Arena / Delta Center (page text: 能量体育馆).\nCRITICAL TITAN007 HANDICAP ORIENTATION: raw table handicap values are shown in the home/away handicap column. For this fixture the raw negative values correspond to Indiana as the road favorite and Utah as the home underdog. Normalize to the model's signed-home-spread convention by NEGATING the raw Titan007 handicap: raw -3.0 => model home_spread +3.0; raw -2.5 => model home_spread +2.5. Therefore Pacers are the giving/favorite side, Jazz are receiving/underdog. Do not label Utah as laying points.\nTITAN007 BOOKMAKER ROWS; each row order: opening home-price/raw-handicap/away-price/over-price/total/under-price => current home-price/raw-handicap/away-price/over-price/total/under-price.\nCrow*: 0.94/-3/0.92/0.93/233/0.91 => 0.89/-2.5/0.97/0.92/233.5/0.92.\n澳*: 0.80/-3.5/0.92/0.90/233.5/0.82 => 0.80/-3.5/0.92/0.84/232.5/0.88.\n易*: 0.98/-3/0.95/0.97/233/0.94 => 0.89/-3/1.06/0.93/233/1.00.\n36*: 0.87/-3.5/0.95/0.91/233.5/0.91 => 0.95/-2.5/0.87/0.89/232.5/0.94.\n伟*: 0.95/-2.5/0.80/0.90/233.5/0.90 => 0.95/-2.5/0.80/0.90/232.5/0.90.\n威*: 0.91/-2.5/0.91/0.80/232.5/0.95 => 1.00/-2.5/0.73/0.80/232.5/0.95.\nInterwet*: 0.90/-2.5/0.80/0.80/232.5/0.90 => 0.95/-2.5/0.85/0.85/232.5/0.95.\n立*: 0.95/-2.5/0.83/0.85/232.5/0.91 => 0.95/-2.5/0.83/0.91/233.5/0.85.\n12*: 0.91/-3/0.91/0.89/233/0.91 => 0.96/-2.5/0.92/0.93/233.5/0.93.\n利*: 0.93/-3/0.93/0.90/233/0.94 => 0.96/-2.5/0.92/0.95/233.5/0.91.\nBWi*: 0.98/-2.5/0.85/0.90/232.5/0.93 => 0.98/-2.5/0.87/0.93/233.5/0.90.\nRaw Titan007 handicap median: opening -3.0, current -2.5. Model-normalized home signed handicap: opening +3.0, current +2.5. Pacers remain favorite; the market narrows their edge from about 3 to 2.5 points on the Titan page.\nRaw total median: opening 233.0, current 233.0; current book totals range 232.5 to 233.5. Representative current total used for simulation: 233.0.\nCrow* representative odds: opening home/away spread 0.94/0.92; over/under 0.93/0.91; total 233. Current home/away spread 0.89/0.97; over/under 0.92/0.92; total 233.5.\nTEAM RECORDS: Utah 8-23, points for 111.4, points against 117.3; home 3-12, 111.7 scored, 117.0 allowed; last six 1-5, 117.5 scored, 127.3 allowed. Indiana 13-17, 113.8 scored, 112.7 allowed; away 7-9, 117.4 scored, 114.9 allowed; last six 4-2, 117.0 scored, 106.2 allowed.\nRECENT FORM: Utah last listed results include win over New York 127-114 on Dec 24, losses to Cleveland 115-119 Dec 21 and Boston 129-144 Dec 19. Indiana last listed results include win over Phoenix 111-82 Dec 24, loss to Lakers 108-109 Dec 22, win over Clippers 132-124 Dec 21.\nHEAD TO HEAD: page says last 10 Utah wins 5, Indiana wins 5; Utah spread cover rate 60%, over rate 70%.\nINJURIES SHOWN ON PAGE: Utah Josh Green (ankle), Darryn Peterson (groin); Indiana Ben Sheppard (knee), Quenton Jackson (foot), Tyrese Haliburton (hamstring). Latest public pregame reporting also lists Lauri Markkanen and Jusuf Nurkic questionable; model artifact itself does not accept per-player injury inputs, so do not claim injury adjustments were mathematically applied.\nEXPECTED LINEUPS shown by page: Utah Jaren Jackson Jr., Lauri Markkanen, Jusuf Nurkic, Keyonte George, Ace Bailey; Indiana Pascal Siakam, Obi Toppin, J. Slawson, Andrew Nembhard, Aaron Nesmith.\nDATA LIMITATIONS: page does not provide a complete moneyline odds table in the captured section; winner probabilities are model outputs, not odds-derived. Model artifact is the repository's NBA-only candidate artifact.",
+  "page_markets": {
+    "opening": {
+      "home_spread": 3,
+      "total": 233
+    },
+    "current": {
+      "home_spread": 2.5,
+      "total": 233
+    },
+    "odds": {
+      "home_spread": 0.89,
+      "away_spread": 0.97,
+      "over": 0.92,
+      "under": 0.92
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 3.0,
+        "current_home_signed_line": 2.5,
+        "line_change": -0.5,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 233.0,
+        "current_line": 233.0,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0224",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0224.json",
+    "sha256": "4f833f0fe3ac79aeb103581428b776c79a31c99e155d454c22870002fda6063e"
+  },
+  "request_file": "requests/predictions/NBA-729056.json",
+  "prediction_generated_at": "2026-12-26T14:32:23+00:00"
+}
