@@ -12,7 +12,7 @@ ALIASES = {
     "江苏龙":"Jiangsu Dragons", "江苏肯帝亚":"Jiangsu Dragons",
     "福建浔兴":"Fujian Sturgeons", "福建鲟":"Fujian Sturgeons", "福建晋江文旅":"Fujian Sturgeons",
     "辽宁本钢":"Liaoning Flying Leopards", "辽宁飞豹":"Liaoning Flying Leopards",
-    "青岛国信":"Qingdao Eagles", "青岛雄鹰":"Qingdao Eagles",
+    "青岛国信":"Qingdao Eagles", "青岛国信制药":"Qingdao Eagles", "青岛崂山啤酒":"Qingdao Eagles", "青岛雄鹰":"Qingdao Eagles",
     "上海大鲨鱼":"Shanghai Sharks", "上海久事":"Shanghai Sharks",
     "浙江稠州":"Zhejiang Golden Bulls", "浙江稠州金租":"Zhejiang Golden Bulls", "浙江金牛":"Zhejiang Golden Bulls",
     "深圳烈豹":"Shenzhen Leopards", "深圳马可波罗":"Shenzhen Leopards",
@@ -21,9 +21,9 @@ ALIASES = {
     "南京同曦":"Nanjing Monkey Kings", "南京同曦宙光":"Nanjing Monkey Kings", "同曦":"Nanjing Monkey Kings",
     "天津先行者":"Tianjin Pioneers", "天津荣钢":"Tianjin Pioneers",
     "山西汾酒":"Shanxi Loongs", "山西猛龙":"Shanxi Loongs",
-    "吉林东北虎":"Jilin Northeast Tigers", "吉林男篮":"Jilin Northeast Tigers",
+    "吉林东北虎":"Jilin Northeast Tigers", "吉林长白山恩都里":"Jilin Northeast Tigers", "吉林男篮":"Jilin Northeast Tigers",
     "北京北控":"Beijing Royal Fighters", "北京控股":"Beijing Royal Fighters", "北控":"Beijing Royal Fighters",
-    "宁波富邦":"Ningbo Rockets", "宁波火箭":"Ningbo Rockets",
+    "宁波富邦":"Ningbo Rockets", "宁波町渥":"Ningbo Rockets", "宁波火箭":"Ningbo Rockets",
 }
 
 def _norm(value: str) -> str:
