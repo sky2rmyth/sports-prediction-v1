@@ -1,5 +1,7 @@
 from CBA.backtest import (
     _score_metrics,
+    _score_year_comparison,
+    _paired_bootstrap_total_mae_delta,
     _score_parameter_grid,
     _select_score_parameters,
 )
@@ -63,3 +65,23 @@ def test_score_parameter_search_selects_only_from_chronological_calibration():
     assert best["total_mae"] == min(row["total_mae"] for row in results)
     assert baseline["parameters"]["league_points"] == 101.0
     assert best["parameters"]["elo_margin_factor"] == 0.021
+
+def test_score_year_and_paired_bootstrap_compare_same_games():
+    selected = [
+        {"game": {"date": "2024-01-01", "home_team": "A", "away_team": "B",
+                  "home_score": 100.0, "away_score": 90.0},
+         "home_score_pred": 99.0, "away_score_pred": 89.0},
+        {"game": {"date": "2025-01-01", "home_team": "B", "away_team": "A",
+                  "home_score": 90.0, "away_score": 80.0},
+         "home_score_pred": 95.0, "away_score_pred": 85.0},
+    ]
+    baseline = [
+        {"game": selected[0]["game"], "home_score_pred": 105.0, "away_score_pred": 95.0},
+        {"game": selected[1]["game"], "home_score_pred": 90.0, "away_score_pred": 80.0},
+    ]
+    years = _score_year_comparison(selected, baseline)
+    assert years["2024"]["delta_total_mae"] == -10.0
+    assert years["2025"]["delta_total_mae"] == 10.0
+    boot = _paired_bootstrap_total_mae_delta(selected, baseline, iterations=200)
+    assert boot["mean_delta"] == 0.0
+    assert len(boot["ci_95"]) == 2
