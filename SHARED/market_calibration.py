@@ -350,6 +350,9 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
         if all(key in probabilities for key in ("home_win", "draw", "away_win")):
             result["probabilities_raw_market_calibration"] = dict(probabilities)
             result["probabilities"] = _apply_multiclass_temperature(probabilities, one_x_two_temp)
+            # Keep the public calibrated-probability alias synchronized with the
+            # final distribution after shared market-level calibration.
+            result["probabilities_calibrated"] = dict(result["probabilities"])
             applied["1x2"] = one_x_two_temp
         ah = markets.get("asian_handicap_home")
         if ah is not None:
