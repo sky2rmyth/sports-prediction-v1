@@ -1,3 +1,5 @@
+import pytest
+
 from SHARED.build_review_dataset import build_one, latest_forecast_view
 
 
@@ -71,7 +73,7 @@ def test_football_expected_goals_are_preserved_and_evaluated_in_review():
         "margin": 0.9,
         "source": "archived_expected_goals",
     }
-    assert sample["score_error"]["home"] == 0.2
-    assert sample["score_error"]["away"] == 0.1
-    assert sample["score_error"]["total"] == 0.3
-    assert sample["score_error"]["margin"] == 0.1
+    assert sample["score_error"]["home"] == pytest.approx(0.2)
+    assert sample["score_error"]["away"] == pytest.approx(0.1)
+    assert sample["score_error"]["total"] == pytest.approx(0.3)
+    assert sample["score_error"]["margin"] == pytest.approx(0.1)
