@@ -1,6 +1,7 @@
 """CBA-only chronological Elo tuning and closing-odds benchmark."""
 from __future__ import annotations
 import argparse, csv, gzip, json, math, pickle
+import random
 from itertools import groupby
 from pathlib import Path
 from CBA.model import CBAPregameModel
