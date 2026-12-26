@@ -75,6 +75,10 @@ def _predict_period(model, rows, seed=20261220, simulations=1000, run_simulation
             records.append({"game":g,"model":p,"market":market,"actual":_actual(g),
                             "home_score_pred":pred["projected_home_score"],
                             "away_score_pred":pred["projected_away_score"],
+                            "total_score_pred":pred["projected_total"],
+                            "margin_pred":pred["projected_home_margin"],
+                            "total_sd":pred["uncertainty"]["total_sd"],
+                            "margin_sd":pred["uncertainty"]["margin_sd"],
                             "simulation_iterations":pred.get("simulation",{}).get("iterations",0)})
             updates.append(g)
         # All same-date games are forecast from the same pre-date state.
@@ -111,6 +115,62 @@ def _score_metrics(records):
         "total_bias_predicted_minus_actual": sum(total_errors) / len(total_errors),
         "per_team_mae": sum(team_errors) / (2 * len(team_errors)),
     }
+
+
+def _distribution_metrics(records):
+    """Gaussian residual diagnostics for total and margin uncertainty.
+
+    This is a score-distribution proxy, not ATS/O-U market validation.
+    """
+    if not records:
+        return {"games": 0}
+    eps = 1e-12
+    out = {"games": len(records)}
+    for key, pred_key, sd_key in (
+        ("total", "total_score_pred", "total_sd"),
+        ("margin", "margin_pred", "margin_sd"),
+    ):
+        residuals = [
+            (float(r["game"]["home_score"]) + float(r["game"]["away_score"])
+             if key == "total" else
+             float(r["game"]["home_score"]) - float(r["game"]["away_score"]))
+            - float(r[pred_key])
+            for r in records
+        ]
+        sigmas = [max(eps, float(r[sd_key])) for r in records]
+        z = [e / s for e, s in zip(residuals, sigmas)]
+        nll = sum(0.5 * math.log(2 * math.pi * s * s) + 0.5 * (e / s) ** 2
+                  for e, s in zip(residuals, sigmas)) / len(records)
+        out[key] = {
+            "gaussian_nll": nll,
+            "mean_residual_actual_minus_predicted": sum(residuals) / len(residuals),
+            "mean_standardized_residual": sum(z) / len(z),
+            "within_1_sd": sum(abs(v) <= 1.0 for v in z) / len(z),
+            "within_1_96_sd": sum(abs(v) <= 1.96 for v in z) / len(z),
+            "mean_sd": sum(sigmas) / len(sigmas),
+        }
+    out["joint_margin_total_gaussian_nll"] = (
+        out["total"]["gaussian_nll"] + out["margin"]["gaussian_nll"]
+    )
+    return out
+
+
+def _select_residual_alpha(fit_rows, calibration_rows, mean_params):
+    """Select uncertainty update speed on chronological calibration residuals."""
+    candidates = []
+    for alpha in (0.02, 0.04, 0.06, 0.08, 0.10, 0.14, 0.18, 0.24, 0.32):
+        params = {**mean_params, "residual_alpha": alpha}
+        model = CBAPregameModel(**params).fit(fit_rows)
+        predictions = _predict_period(model, calibration_rows)
+        metrics = _distribution_metrics(predictions)
+        candidates.append({"parameters": params, **metrics})
+    baseline = next(row for row in candidates
+                    if abs(row["parameters"]["residual_alpha"] - 0.10) < 1e-12)
+    best = min(candidates, key=lambda row: (
+        row["joint_margin_total_gaussian_nll"],
+        row["total"]["gaussian_nll"],
+    ))
+    return best, candidates, baseline
 
 
 def _score_year_comparison(selected_records, baseline_records):
@@ -231,10 +291,14 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
 
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
     score_selected,score_grid,score_baseline=_select_score_parameters(fit_rows,cal_rows,best_factor["factor"])
-    selected_params=score_selected["parameters"]
+    mean_params = dict(score_selected["parameters"])
+    residual_selected, residual_grid, residual_baseline = _select_residual_alpha(
+        fit_rows, cal_rows, mean_params
+    )
+    selected_params = dict(residual_selected["parameters"])
     test_model=CBAPregameModel(**selected_params).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
-    baseline_params = dict(score_baseline["parameters"])
+    baseline_params = {**mean_params, "residual_alpha": 0.10}
     baseline_test_model = CBAPregameModel(**baseline_params).fit(train)
     baseline_test_predictions = _predict_period(
         baseline_test_model, test, seed+100000, simulations, run_simulation=False
@@ -283,7 +347,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "elo_parameter_grid_size":len(factor_grid),
       "selected_score_parameters":score_selected,
       "score_parameter_grid_size":len(score_grid),
-      "score_parameter_selection_objective":"calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts",
+      "score_parameter_selection_objective":"calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts. Residual uncertainty is tuned separately using chronological Gaussian NLL.",
       "score_parameter_calibration_comparison":{
         "selected_candidate":{k:v for k,v in score_selected.items() if k != "parameters"},
         "baseline":{k:v for k,v in score_baseline.items() if k != "parameters"},
@@ -293,6 +357,17 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "baseline":baseline_score_test_metrics,
         "selected_minus_baseline_total_mae":selected_score_test_metrics["total_mae"]-baseline_score_test_metrics["total_mae"],
         "selected_minus_baseline_per_team_mae":selected_score_test_metrics["per_team_mae"]-baseline_score_test_metrics["per_team_mae"],
+      },
+      "residual_uncertainty_selection": {
+        "objective": "chronological calibration joint Gaussian NLL of total and margin residuals; does not claim ATS/O-U market validation",
+        "candidate_grid_size": len(residual_grid),
+        "selected_candidate_calibration": {k:v for k,v in residual_selected.items() if k != "parameters"},
+        "baseline_calibration": {k:v for k,v in residual_baseline.items() if k != "parameters"},
+        "selected_parameters": selected_params,
+      },
+      "out_of_sample_distribution_comparison": {
+        "selected_candidate": _distribution_metrics(test_predictions),
+        "baseline": _distribution_metrics(baseline_test_predictions),
       },
       "out_of_sample_score_by_year":_score_year_comparison(test_predictions,baseline_test_predictions),
       "out_of_sample_paired_bootstrap_total_mae_delta":_paired_bootstrap_total_mae_delta(test_predictions,baseline_test_predictions),
