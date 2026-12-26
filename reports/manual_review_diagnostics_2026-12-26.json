@@ -1,253 +1,558 @@
 {
   "review_date": "2026-12-26",
-  "scope": "11 canonical pregame forecasts generated 2026-12-25",
-  "source_ledger": "historical_archive/reviews/verified_results_2026-12-26.json",
-  "status": "MANUAL_SETTLEMENT_DIAGNOSTICS; production workflow still required for canonical review samples and model updates",
+  "scope": "All canonical forecasts created on 2026-12-25 (4 NBA + 7 CBA)",
+  "source": "Generated from SHARED.build_review_dataset output; latest immutable revision selected by maximum revision timestamp.",
   "summary": {
     "NBA": {
       "games": 4,
-      "winner": {
-        "correct": 1,
-        "total": 4,
-        "rate": 0.25
-      },
-      "handicap": {
-        "correct": 3,
-        "total": 4,
-        "rate": 0.75
-      },
-      "total": {
-        "correct": 2,
-        "total": 4,
-        "rate": 0.5
-      }
+      "winner_correct": 1,
+      "winner_accuracy": 0.25,
+      "handicap_full_or_half_wins": 2,
+      "total_full_or_half_wins": 2,
+      "score_mae_per_team": 11.278609833450666,
+      "mean_total_error_actual_minus_predicted": -6.910768900102283
     },
     "CBA": {
       "games": 7,
-      "winner": {
-        "correct": 4,
-        "total": 7,
-        "rate": 0.5714
-      },
-      "handicap": {
-        "correct": 5,
-        "total": 7,
-        "rate": 0.7143
-      },
-      "total": {
-        "correct": 1,
-        "total": 7,
-        "rate": 0.1429
-      }
+      "winner_correct": 4,
+      "winner_accuracy": 0.5714285714285714,
+      "handicap_full_or_half_wins": 5,
+      "total_full_or_half_wins": 1,
+      "score_mae_per_team": 14.012466440709634,
+      "mean_total_error_actual_minus_predicted": -7.66006178759877
     },
     "all": {
       "games": 11,
+      "winner_correct": 5,
+      "handicap_full_or_half_wins": 7,
+      "total_full_or_half_wins": 3
+    }
+  },
+  "probability_diagnostics": {
+    "NBA": {
       "winner": {
-        "correct": 5,
-        "total": 11,
-        "rate": 0.4545
+        "samples": 4,
+        "brier": 0.326770331875,
+        "log_loss": 0.8681826548258832,
+        "mean_confidence": 0.6510875,
+        "observed_positive_rate": 0.25,
+        "high_confidence_misses_ge_75": 1
       },
       "handicap": {
-        "correct": 8,
-        "total": 11,
-        "rate": 0.7273
+        "samples": 4,
+        "brier": 0.3844027526186206,
+        "log_loss": 1.0064409248240178,
+        "mean_confidence": 0.6346118227825621,
+        "observed_positive_rate": 0.5,
+        "high_confidence_misses_ge_75": 1
       },
       "total": {
-        "correct": 3,
-        "total": 11,
-        "rate": 0.2727
+        "samples": 4,
+        "brier": 0.2604416350250732,
+        "log_loss": 0.7134717512587034,
+        "mean_confidence": 0.5932902121362581,
+        "observed_positive_rate": 0.5,
+        "high_confidence_misses_ge_75": 0
+      }
+    },
+    "CBA": {
+      "winner": {
+        "samples": 7,
+        "brier": 0.316012383949115,
+        "log_loss": 0.8824306461467327,
+        "mean_confidence": 0.7982287382219412,
+        "observed_positive_rate": 0.5714285714285714,
+        "high_confidence_misses_ge_75": 2
+      },
+      "handicap": {
+        "samples": 7,
+        "brier": 0.15229742621316888,
+        "log_loss": 0.4524679690226054,
+        "mean_confidence": 0.7009074678522548,
+        "observed_positive_rate": 0.7142857142857143,
+        "high_confidence_misses_ge_75": 0
+      },
+      "total": {
+        "samples": 7,
+        "brier": 0.4057727798422919,
+        "log_loss": 1.052006097531414,
+        "mean_confidence": 0.6905596578269231,
+        "observed_positive_rate": 0.14285714285714285,
+        "high_confidence_misses_ge_75": 2
       }
     }
   },
-  "score_prediction_mae": {
-    "total_points": 18.57,
-    "point_margin": 16.37,
-    "home_points": 12.61,
-    "away_points": 13.43
-  },
   "games": [
     {
-      "id": "NBA-0218",
-      "league": "NBA",
-      "home": "凯尔特人",
-      "away": "热火",
-      "score": "131-85",
-      "winner": "HOME",
-      "winner_hit": true,
-      "handicap_pick": "HOME -6.5",
-      "handicap_hit": true,
-      "total_pick": "OVER 227.5",
-      "total_hit": false,
-      "predicted_score": "118.0-111.2",
-      "actual_total": 216,
-      "actual_margin": 46
+      "canonical_id": "NBA-0218",
+      "sport": "NBA",
+      "home": "波士顿凯尔特人",
+      "away": "迈阿密热火",
+      "actual_score": "131-85",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "HOME",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": -6.5,
+        "total": 227.5
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 117.96412711800743,
+        "away_score": 111.17123956219255,
+        "total": 229.13536668019998,
+        "margin": 6.792887555814872,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": 13.035872881992574,
+        "away": -26.171239562192554,
+        "total": -13.13536668019998,
+        "margin": 39.20711244418513
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "NBA-0219",
-      "league": "NBA",
-      "home": "湖人",
-      "away": "76人",
-      "score": "104-126",
-      "winner": "HOME",
-      "winner_hit": false,
-      "handicap_pick": "HOME +1.5",
-      "handicap_hit": false,
-      "total_pick": "OVER 219.5",
-      "total_hit": true,
-      "predicted_score": "117.9-108.7",
-      "actual_total": 230,
-      "actual_margin": -22
+      "canonical_id": "NBA-0219",
+      "sport": "NBA",
+      "home": "洛杉矶湖人",
+      "away": "费城76人",
+      "actual_score": "104-126",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "HOME",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": 1.5,
+        "total": 219.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
+      },
+      "score_projection": {
+        "home_score": 117.94000771176212,
+        "away_score": 108.68393164987317,
+        "total": 226.62393936163528,
+        "margin": 9.256076061888947,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -13.94000771176212,
+        "away": 17.316068350126827,
+        "total": 3.376060638364706,
+        "margin": -31.256076061888947
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "NBA-0220",
-      "league": "NBA",
-      "home": "森林狼",
-      "away": "雷霆",
-      "score": "107-114",
-      "winner": "HOME",
-      "winner_hit": false,
-      "handicap_pick": "AWAY +4.5",
-      "handicap_hit": true,
-      "total_pick": "OVER 223.5",
-      "total_hit": false,
-      "predicted_score": "116.0-113.1",
-      "actual_total": 221,
-      "actual_margin": -7
+      "canonical_id": "NBA-0220",
+      "sport": "NBA",
+      "home": "明尼苏达森林狼",
+      "away": "Oklahoma City Thunder",
+      "actual_score": "107-114",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "AWAY",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": -4.5,
+        "total": 223.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 115.95619877069157,
+        "away_score": 113.0590396985213,
+        "total": 229.01523846921287,
+        "margin": 2.8971590721702682,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -8.956198770691572,
+        "away": 0.9409603014786967,
+        "total": -8.015238469212875,
+        "margin": -9.897159072170268
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "NBA-0221",
-      "league": "NBA",
-      "home": "勇士",
-      "away": "掘金",
-      "score": "108-116",
-      "winner": "HOME",
-      "winner_hit": false,
-      "handicap_pick": "AWAY -4.5",
-      "handicap_hit": true,
-      "total_pick": "UNDER 234.5",
-      "total_hit": true,
-      "predicted_score": "117.1-116.7",
-      "actual_total": 224,
-      "actual_margin": -8
+      "canonical_id": "NBA-0221",
+      "sport": "NBA",
+      "home": "Golden State Warriors",
+      "away": "Denver Nuggets",
+      "actual_score": "108-116",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "HOME",
+        "total": "UNDER"
+      },
+      "market_lines": {
+        "handicap": 4.5,
+        "total": 234.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
+      },
+      "score_projection": {
+        "home_score": 117.13999205117602,
+        "away_score": 116.72853903818496,
+        "total": 233.868531089361,
+        "margin": 0.4114530129910605,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -9.139992051176023,
+        "away": -0.7285390381849624,
+        "total": -9.868531089360985,
+        "margin": -8.41145301299106
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "CBA-0033",
-      "league": "CBA",
-      "home": "四川",
-      "away": "广州",
-      "score": "97-82",
-      "winner": "AWAY",
-      "winner_hit": false,
-      "handicap_pick": "AWAY -12.5 (home +12.5)",
-      "handicap_hit": false,
-      "total_pick": "OVER 180.5",
-      "total_hit": false,
-      "predicted_score": "85.4-99.7",
-      "actual_total": 179,
-      "actual_margin": 15
+      "canonical_id": "CBA-0033",
+      "sport": "CBA",
+      "home": "四川锦城",
+      "away": "广州龙狮",
+      "actual_score": "97-82",
+      "prediction": {
+        "winner": "AWAY",
+        "handicap": "AWAY",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": 12.5,
+        "total": 180.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 85.39590414950445,
+        "away_score": 99.71358454699003,
+        "total": 185.10948869649448,
+        "margin": -14.317680397485589,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": 11.604095850495554,
+        "away": -17.713584546990035,
+        "total": -6.109488696494481,
+        "margin": 29.31768039748559
+      },
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "market_movement_status": "NO_DIRECTIONAL_CONFLICT"
     },
     {
-      "id": "CBA-0034",
-      "league": "CBA",
-      "home": "宁波",
-      "away": "江苏",
-      "score": "104-98",
-      "winner": "HOME",
-      "winner_hit": true,
-      "handicap_pick": "HOME +2.5",
-      "handicap_hit": true,
-      "total_pick": "OVER 168.5",
-      "total_hit": true,
-      "predicted_score": "94.0-88.0",
-      "actual_total": 202,
-      "actual_margin": 6
+      "canonical_id": "CBA-0034",
+      "sport": "CBA",
+      "home": "Ningbo Rockets",
+      "away": "江苏肯帝亚",
+      "actual_score": "104-98",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "HOME",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": 2.5,
+        "total": 168.5
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "score_projection": {
+        "home_score": 93.98347387107889,
+        "away_score": 88.00650020964513,
+        "total": 181.989974080724,
+        "margin": 5.97697366143376,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": 10.016526128921114,
+        "away": 9.993499790354875,
+        "total": 20.01002591927599,
+        "margin": 0.0230263385662397
+      },
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "market_movement_status": "NO_DIRECTIONAL_CONFLICT"
     },
     {
-      "id": "CBA-0035",
-      "league": "CBA",
-      "home": "上海",
-      "away": "山东",
-      "score": "92-96",
-      "winner": "HOME",
-      "winner_hit": false,
-      "handicap_pick": "AWAY +11.5",
-      "handicap_hit": true,
-      "total_pick": "UNDER 183.5",
-      "total_hit": false,
-      "predicted_score": "93.5-86.0",
-      "actual_total": 188,
-      "actual_margin": -4
+      "canonical_id": "CBA-0035",
+      "sport": "CBA",
+      "home": "上海久事",
+      "away": "山东高速",
+      "actual_score": "92-96",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "AWAY",
+        "total": "UNDER"
+      },
+      "market_lines": {
+        "handicap": -11.5,
+        "total": 183.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 93.52806871799692,
+        "away_score": 85.98227337851556,
+        "total": 179.5103420965125,
+        "margin": 7.545795339481359,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -1.5280687179969163,
+        "away": 10.017726621484442,
+        "total": 8.489657903487526,
+        "margin": -11.545795339481359
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "NO_DIRECTIONAL_CONFLICT"
     },
     {
-      "id": "CBA-0036",
-      "league": "CBA",
-      "home": "南京",
-      "away": "浙江稠州",
-      "score": "66-83",
-      "winner": "AWAY",
-      "winner_hit": true,
-      "handicap_pick": "AWAY +8.5",
-      "handicap_hit": true,
-      "total_pick": "OVER 170.5",
-      "total_hit": false,
-      "predicted_score": "88.8-95.2",
-      "actual_total": 149,
-      "actual_margin": -17
+      "canonical_id": "CBA-0036",
+      "sport": "CBA",
+      "home": "南京同曦宙光",
+      "away": "浙江稠州金租",
+      "actual_score": "66-83",
+      "prediction": {
+        "winner": "AWAY",
+        "handicap": "AWAY",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": -8.5,
+        "total": 170.5
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 88.79189849364758,
+        "away_score": 95.17976070191753,
+        "total": 183.9716591955651,
+        "margin": -6.387862208269951,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -22.79189849364758,
+        "away": -12.17976070191753,
+        "total": -34.97165919556511,
+        "margin": -10.61213779173005
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "CBA-0037",
-      "league": "CBA",
-      "home": "深圳",
-      "away": "浙江浙商",
-      "score": "69-70",
-      "winner": "AWAY",
-      "winner_hit": true,
-      "handicap_pick": "AWAY +5.5",
-      "handicap_hit": true,
-      "total_pick": "OVER 173.5",
-      "total_hit": false,
-      "predicted_score": "81.2-100.6",
-      "actual_total": 139,
-      "actual_margin": -1
+      "canonical_id": "CBA-0037",
+      "sport": "CBA",
+      "home": "深圳马可波罗",
+      "away": "浙江浙商证券",
+      "actual_score": "69-70",
+      "prediction": {
+        "winner": "AWAY",
+        "handicap": "AWAY",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": -5.5,
+        "total": 173.5
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 81.19299562141433,
+        "away_score": 100.5832645239147,
+        "total": 181.77626014532905,
+        "margin": -19.39026890250038,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -12.192995621414326,
+        "away": -30.583264523914707,
+        "total": -42.77626014532903,
+        "margin": 18.39026890250038
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "MARKET_MOVEMENT_CONFLICT"
     },
     {
-      "id": "CBA-0038",
-      "league": "CBA",
-      "home": "辽宁",
-      "away": "天津",
-      "score": "109-103",
-      "winner": "HOME",
-      "winner_hit": true,
-      "handicap_pick": "AWAY +10.5",
-      "handicap_hit": true,
-      "total_pick": "UNDER 198.5",
-      "total_hit": false,
-      "predicted_score": "96.2-86.2",
-      "actual_total": 212,
-      "actual_margin": 6
+      "canonical_id": "CBA-0038",
+      "sport": "CBA",
+      "home": "辽宁本钢",
+      "away": "天津先行者",
+      "actual_score": "109-103",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "AWAY",
+        "total": "UNDER"
+      },
+      "market_lines": {
+        "handicap": -10.5,
+        "total": 198.5
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 96.15228831339093,
+        "away_score": 86.2025112494933,
+        "total": 182.35479956288424,
+        "margin": 9.949777063897628,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": 12.847711686609074,
+        "away": 16.7974887505067,
+        "total": 29.645200437115776,
+        "margin": -3.9497770638976277
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "NO_DIRECTIONAL_CONFLICT"
     },
     {
-      "id": "CBA-0039",
-      "league": "CBA",
-      "home": "新疆",
-      "away": "福建",
-      "score": "74-81",
-      "winner": "HOME",
-      "winner_hit": false,
-      "handicap_pick": "HOME -8.5",
-      "handicap_hit": false,
-      "total_pick": "OVER 182.5",
-      "total_hit": false,
-      "predicted_score": "96.7-86.2",
-      "actual_total": 155,
-      "actual_margin": -7
+      "canonical_id": "CBA-0039",
+      "sport": "CBA",
+      "home": "新疆广汇能源",
+      "away": "福建晋江文旅",
+      "actual_score": "74-81",
+      "prediction": {
+        "winner": "HOME",
+        "handicap": "HOME",
+        "total": "OVER"
+      },
+      "market_lines": {
+        "handicap": -8.5,
+        "total": 182.5
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "score_projection": {
+        "home_score": 96.6691552386876,
+        "away_score": 86.23875349699446,
+        "total": 182.90790873568204,
+        "margin": 10.430401741693132,
+        "source": "simulation.mean_scores"
+      },
+      "score_error": {
+        "home": -22.669155238687594,
+        "away": -5.2387534969944625,
+        "total": -27.907908735682057,
+        "margin": -17.43040174169313
+      },
+      "production_calibration_eligible": true,
+      "market_calibration_eligibility": {
+        "winner": true,
+        "football_1x2": false,
+        "handicap": true,
+        "total": true
+      },
+      "market_movement_status": "NO_DIRECTIONAL_CONFLICT"
     }
   ],
-  "findings": [
-    "CBA totals: 1/7 correct; realized totals diverged materially from model expectations. Do not adjust production calibration temperature from this one-day sample.",
-    "CBA winner: 4/7; handicap: 5/7. Handicap results use signed home-line convention: negative = home lays, positive = home receives.",
-    "NBA winner: 1/4; handicap: 3/4; totals: 2/4.",
-    "Scoreline errors are material: total-point MAE 18.57 and point-margin MAE 16.37 across 11 games.",
-    "This one-day diagnostic cohort is insufficient to establish durable parameter changes or market calibration."
-  ]
+  "optimization_findings": [
+    "NBA-0221 latest revision is HOME handicap (home +4.5), not the stale/older AWAY direction. The official review pipeline selected the max-timestamp revision and settled it as full_loss.",
+    "CBA total market was only 1/7; mean total error actual-minus-projected is -7.66 points. CBA total probability mean confidence is 69.06% while observed positive rate is 14.29%, with two misses at confidence >=75%.",
+    "NBA winner accuracy is 1/4; mean winner confidence is 65.11% against 25% observed positive rate.",
+    "Market movement conflicts are present in several NBA games; the archive pipeline records them diagnostically but does not adjust probabilities. Revisit whether conflict handling should become a pregame decision gate.",
+    "CBA-0033 and CBA-0034 are excluded from market calibration because page extraction is not verified, despite their score outcomes being available for score-model incremental learning.",
+    "Do not lower or raise production temperatures from this single-day cohort; the per-market minimum remains 30 eligible samples."
+  ],
+  "training_update": "reports/review_training_update_2026-12-26.json"
 }
