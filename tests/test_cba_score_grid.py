@@ -1,0 +1,65 @@
+from CBA.backtest import (
+    _score_metrics,
+    _score_parameter_grid,
+    _select_score_parameters,
+)
+
+
+def _game(date, home, away, hs, aws):
+    return {
+        "date": date,
+        "home_team": home,
+        "away_team": away,
+        "home_score": float(hs),
+        "away_score": float(aws),
+    }
+
+
+def test_score_parameter_grid_has_real_competition_and_includes_baseline():
+    grid = list(_score_parameter_grid())
+    assert len(grid) == 100
+    assert {
+        "league_points": 101.0,
+        "ewma_alpha": 0.22,
+        "home_advantage": 2.8,
+    } in grid
+
+
+def test_score_metrics_measure_total_bias_and_per_team_mae():
+    records = [
+        {
+            "home_score_pred": 100.0,
+            "away_score_pred": 90.0,
+            "game": {"home_score": 95.0, "away_score": 85.0},
+        },
+        {
+            "home_score_pred": 90.0,
+            "away_score_pred": 80.0,
+            "game": {"home_score": 100.0, "away_score": 90.0},
+        },
+    ]
+    metrics = _score_metrics(records)
+    assert metrics["games"] == 2
+    assert metrics["total_mae"] == 10.0
+    assert metrics["total_bias_predicted_minus_actual"] == -5.0
+    assert metrics["per_team_mae"] == 5.0
+
+
+def test_score_parameter_search_selects_only_from_chronological_calibration():
+    fit_rows = [
+        _game("2020-01-01", "A", "B", 101, 95),
+        _game("2020-01-02", "B", "C", 88, 91),
+        _game("2020-01-03", "C", "A", 97, 103),
+        _game("2020-01-04", "A", "C", 105, 99),
+    ]
+    calibration_rows = [
+        _game("2020-02-01", "A", "B", 99, 92),
+        _game("2020-02-02", "B", "C", 94, 96),
+    ]
+    best, results, baseline = _select_score_parameters(
+        fit_rows, calibration_rows, elo_factor=0.021
+    )
+    assert len(results) == 100
+    assert best["total_mae"] == min(row["total_mae"] for row in results)
+    assert baseline["parameters"]["league_points"] == 101.0
+    assert best["parameters"]["elo_margin_factor"] == 0.021
