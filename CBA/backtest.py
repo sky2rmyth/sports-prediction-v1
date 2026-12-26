@@ -113,6 +113,64 @@ def _score_metrics(records):
     }
 
 
+def _score_year_comparison(selected_records, baseline_records):
+    baseline_by_id = {
+        (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
+        for r in baseline_records
+    }
+    years = sorted({r["game"]["date"][:4] for r in selected_records})
+    output = {}
+    for year in years:
+        selected = [r for r in selected_records if r["game"]["date"].startswith(year)]
+        baseline = [
+            baseline_by_id[(r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"])]
+            for r in selected
+        ]
+        sm, bm = _score_metrics(selected), _score_metrics(baseline)
+        output[year] = {
+            "games": sm["games"],
+            "selected_total_mae": sm["total_mae"],
+            "baseline_total_mae": bm["total_mae"],
+            "delta_total_mae": sm["total_mae"] - bm["total_mae"],
+            "selected_per_team_mae": sm["per_team_mae"],
+            "baseline_per_team_mae": bm["per_team_mae"],
+            "delta_per_team_mae": sm["per_team_mae"] - bm["per_team_mae"],
+        }
+    return output
+
+
+def _paired_bootstrap_total_mae_delta(selected_records, baseline_records,
+                                      seed=20261226, iterations=3000):
+    import random
+    baseline_by_id = {
+        (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
+        for r in baseline_records
+    }
+    deltas = []
+    for row in selected_records:
+        key = (row["game"]["date"], row["game"]["home_team"], row["game"]["away_team"])
+        base = baseline_by_id[key]
+        actual = row["game"]["home_score"] + row["game"]["away_score"]
+        selected_error = abs(row["home_score_pred"] + row["away_score_pred"] - actual)
+        baseline_error = abs(base["home_score_pred"] + base["away_score_pred"] - actual)
+        deltas.append(selected_error - baseline_error)
+    if not deltas:
+        return {"iterations": 0, "mean_delta": None, "ci_95": [None, None]}
+    rng = random.Random(seed)
+    n = len(deltas)
+    samples = sorted(
+        sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+        for _ in range(iterations)
+    )
+    return {
+        "iterations": iterations,
+        "mean_delta": sum(deltas) / n,
+        "ci_95": [samples[int(0.025 * iterations)],
+                  samples[min(iterations - 1, int(0.975 * iterations))]],
+        "interpretation": "negative favors selected candidate; interval crossing zero means no clear paired evidence of improvement",
+    }
+
+
 def _score_parameter_grid():
     # residual_alpha controls uncertainty, not projected score means.
     for league_points in (98.0, 99.5, 101.0, 102.5, 104.0):
@@ -236,6 +294,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "selected_minus_baseline_total_mae":selected_score_test_metrics["total_mae"]-baseline_score_test_metrics["total_mae"],
         "selected_minus_baseline_per_team_mae":selected_score_test_metrics["per_team_mae"]-baseline_score_test_metrics["per_team_mae"],
       },
+      "out_of_sample_score_by_year":_score_year_comparison(test_predictions,baseline_test_predictions),
+      "out_of_sample_paired_bootstrap_total_mae_delta":_paired_bootstrap_total_mae_delta(test_predictions,baseline_test_predictions),
       "out_of_sample_metrics":{
         "CBA_model":_metrics(model_probs,outcomes),
         "fixed_training_prior":_metrics(prior_probs,outcomes),
