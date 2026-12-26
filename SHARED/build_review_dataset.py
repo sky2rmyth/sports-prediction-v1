@@ -178,8 +178,17 @@ def latest_forecast_view(record: dict) -> dict:
         view["model"] = {
             **(prior_model if isinstance(prior_model, dict) else {}),
             "probabilities": probabilities,
-            "projected_home_score": forecast.get("projected_home_score"),
-            "projected_away_score": forecast.get("projected_away_score"),
+            "projected_home_score": (
+                forecast.get("projected_home_score")
+                if forecast.get("projected_home_score") is not None
+                else forecast.get("expected_home_goals")
+            ),
+            "projected_away_score": (
+                forecast.get("projected_away_score")
+                if forecast.get("projected_away_score") is not None
+                else forecast.get("expected_away_goals")
+            ),
+            "expected_total_goals": forecast.get("expected_total_goals"),
             "model_name": forecast.get("model"),
         }
     decision_at = revision["created_at"]
@@ -531,15 +540,19 @@ def build_one(record: dict, result: dict) -> dict:
                       else simulation.get("mean_away_score", model_payload.get("projected_away_score")))
     score_projection = None
     score_error = None
-    if sport in ("NBA", "CBA") and projected_home is not None and projected_away is not None:
+    if projected_home is not None and projected_away is not None:
         projected_home, projected_away = float(projected_home), float(projected_away)
+        score_source = (
+            "simulation.mean_scores" if simulation.get("mean_home_score") is not None
+            else "archived_expected_goals" if sport == "FOOTBALL"
+            else "archived_projected_scores"
+        )
         score_projection = {
             "home_score": projected_home,
             "away_score": projected_away,
             "total": projected_home + projected_away,
             "margin": projected_home - projected_away,
-            "source": ("simulation.mean_scores" if simulation.get("mean_home_score") is not None
-                       else "archived_projected_scores")
+            "source": score_source
         }
         score_error = {
             "home": hs - projected_home,
