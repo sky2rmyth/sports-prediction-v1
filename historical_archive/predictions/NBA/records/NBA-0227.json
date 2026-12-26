@@ -1,0 +1,181 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "HOME",
+      "handicap_probability": 0.5114091130626556,
+      "total": "OVER",
+      "total_probability": 0.5044136554588237,
+      "winner": "AWAY",
+      "winner_probability": 0.572263335064331
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T14:40:12+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728468.htm"
+  },
+  "canonical_id": "NBA-0227",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "HOME",
+    "handicap_probability": 0.5114091130626556,
+    "total": "OVER",
+    "total_probability": 0.5044136554588237,
+    "winner": "AWAY",
+    "winner_probability": 0.572263335064331
+  },
+  "decision_at": "2026-12-26T14:40:12+00:00",
+  "event_id": "728468",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "Detroit Pistons",
+    "canonical_id": "NBA-0227",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "Chicago Bulls",
+    "kickoff": "2026-12-27T09:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": 3.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "opening_home_signed_line": 3.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 225.5,
+        "line_change": -1.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 226.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.4885908869373444,
+        "home_cover": 0.5114091130626556,
+        "home_line": 3.5,
+        "raw_home_cover": 0.51155
+      },
+      "total": {
+        "line": 225.5,
+        "over": 0.5044136554588237,
+        "raw_over": 0.50445,
+        "under": 0.49558634454117634
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 3.5,
+        "total": 225.5
+      },
+      "odds": {
+        "away_spread": 0.95,
+        "home_spread": 0.91,
+        "over": 0.94,
+        "under": 0.9
+      },
+      "opening": {
+        "home_spread": 3.5,
+        "total": 226.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.48845000000000005,
+        "home_cover": 0.51155,
+        "home_line": 3.5
+      },
+      "total": {
+        "line": 225.5,
+        "over": 0.50445,
+        "under": 0.49555000000000005
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.5728500000000001,
+      "home_win": 0.42715,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.572263335064331,
+      "home_win": 0.427736664935669,
+      "tie": 0.0
+    },
+    "trained_games": 40500,
+    "uncertainty": {
+      "margin_sd": 16.252917472376698,
+      "total_sd": 14.216698805551665
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "SOURCE URL: https://nba.titan007.com/analysis/728468.htm\nPAGE TITLE: 芝加哥公牛 VS 底特律活塞 (2026-2027赛季NBA)-数据分析\nPAGE UPDATED: 2026-12-26 20:04:34 (page display).\nCAPTURED: 2026-12-26T22:39:00+08:00.\nFIXTURE: NBA regular season 2026-27; HOME Chicago Bulls (芝加哥公牛); AWAY Detroit Pistons (底特律活塞); tipoff 2026-12-27 09:00 Asia/Kuala_Lumpur; venue United Center.\nSOURCE EVENT ID: 728468.\nHANDICAP ORIENTATION AUDIT: Titan007 raw handicap is normalized to signed-home-spread by negating the raw number, consistent with existing NBA archive records. This page shows raw -3.5. Therefore normalized model home_spread = +3.5: Chicago Bulls are receiving +3.5; Detroit Pistons are giving -3.5. DO NOT call Chicago the favorite or Detroit the receiving side.\nBOOKMAKER TABLE (opening home-price / raw handicap / away-price / over-price / total / under-price => current home-price / raw handicap / away-price / over-price / total / under-price):\nCrow*: 0.96 / -3.5 / 0.90 / 0.92 / 226.5 / 0.92 => 0.91 / -3.5 / 0.95 / 0.94 / 225.5 / 0.90.\n澳*: 0.90 / -3.5 / 0.82 / 0.91 / 227.5 / 0.81 => 0.91 / -3.5 / 0.81 / 0.88 / 225.5 / 0.84.\n易*: 0.96 / -3.5 / 0.93 / 0.93 / 226.5 / 0.93 => 0.98 / -3.5 / 0.94 / 0.91 / 225.0 / 1.01.\n36*: 0.94 / -3.5 / 0.88 / 0.91 / 226.5 / 0.91 => 0.95 / -3.5 / 0.87 / 0.94 / 225.5 / 0.89.\n伟*: 0.90 / -3.5 / 0.90 / 0.90 / 226.5 / 0.90 => 0.90 / -3.5 / 0.90 / 0.90 / 225.5 / 0.90.\n威*: 0.91 / -3.5 / 0.91 / 0.91 / 226.5 / 0.91 => 0.91 / -3.5 / 0.91 / 0.91 / 225.5 / 0.91.\nInterwet*: 0.80 / -3.5 / 0.90 / 0.85 / 226.5 / 0.85 => 0.90 / -3.5 / 0.90 / 0.90 / 225.5 / 0.90.\n立*: 0.91 / -3.5 / 0.91 / 0.91 / 227.5 / 0.85 => 0.91 / -3.5 / 0.85 / 0.85 / 225.5 / 0.91.\n12*: 0.89 / -3.5 / 0.93 / 0.90 / 227.0 / 0.90 => 0.96 / -3.5 / 0.92 / 0.93 / 225.5 / 0.93.\n利*: 0.86 / -3.5 / 1.00 / 0.84 / 225.5 / 1.00 => 0.96 / -3.5 / 0.92 / 0.98 / 226.0 / 0.88.\nBWi*: 0.93 / -3.5 / 0.90 / 0.95 / 227.5 / 0.88 => 0.93 / -3.5 / 0.90 / 0.90 / 225.5 / 0.93.\nMARKET CONSENSUS: handicap unchanged at raw -3.5 (Detroit giving 3.5, Chicago receiving 3.5); normalized signed home spread +3.5. Opening total mostly 226.5 (range 225.5-227.5); current total mostly 225.5 (range 225.0-226.0), downward move about 1 point. Use representative current total 225.5.\nTEAM RECORDS: Chicago 13-17 overall, 115.9 scored/118.9 allowed; home 6-9, 117.7/117.9; last six 3-3, 122.3/115.7. Detroit 17-13 overall, 111.3 scored/108.3 allowed; away 10-6, 113.5/109.4; last six 2-4, 112.7/116.8.\nRECENT FORM: Bulls Dec 20 lost Dallas 107-128; Dec 22 lost Miami 122-128; Dec 24 beat Miami 143-110. Pistons Dec 21 lost Boston 115-118; Dec 23 beat Oklahoma City 127-117; Dec 24 lost Atlanta 102-129.\nHEAD-TO-HEAD listed 10: Chicago 3 wins, Detroit 7; Chicago spread cover 30%; over rate 50%.\nPAGE RECENT SCORING: Chicago last 10 average 115 scored/114 allowed; home last five 112/112. Detroit last 10 average 109/112; away last five 112/116.\nTEAM STATS: Chicago regular-season FG 46.4%, 3P 35.7%, rebounds 42.7, assists 28.4, steals 8.1, turnovers 15.1; last 10 FG 47.7%, 3P 39.1%, rebounds 42.5, assists 28.2, steals 8.5, turnovers 14.6. Detroit regular-season FG 46.4%, 3P 36.9%, rebounds 40.5, assists 27.9, steals 9.3, turnovers 13.4; last 10 FG 46.3%, 3P 36.7%, rebounds 36.7, assists 27.9, steals 8.3, turnovers 13.3.\nINJURIES PAGE: Chicago Jalen Smith left calf strain, out one week. Detroit Taurean Prince right knee surgery long-term; Cade Cunningham knee injury short-term; Jalen Duren left ankle sprain, out one week. Projected lineups shown on page are not confirmed starters.\nMARKET DATA LIMITATION: captured analysis page includes spread and total odds but not a complete moneyline odds table. Winner probabilities must be model-derived, not described as market-implied. Injury data are contextual only; persisted NBA artifact has no player-level injury feature input.",
+    "source_url": "https://nba.titan007.com/analysis/728468.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "home_cover_probability": 0.51155,
+    "home_win_probability": 0.42715,
+    "iterations": 20000,
+    "mean_away_score": 114.2808527569961,
+    "mean_home_score": 111.31096008234397,
+    "method": "monte_carlo_scoreline_and_market_frequencies",
+    "over_probability": 0.50445,
+    "seed": 728468
+  },
+  "source_captured_at": "2026-12-26T22:39:00+08:00",
+  "sport": "NBA"
+}
