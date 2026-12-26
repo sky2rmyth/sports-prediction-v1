@@ -259,6 +259,402 @@
   },
   "post_match": null,
   "production_calibration_eligible": true,
+  "revisions": [
+    {
+      "created_at": "2026-12-26T14:06:12+00:00",
+      "forecast": {
+        "away_team": "Brentford",
+        "baseline_markets": {
+          "asian_handicap_home": {
+            "full_loss": 0.6390291855233274,
+            "full_win": 0.13556458982154493,
+            "half_loss": 0.0,
+            "half_win": 0.2254062246551282,
+            "home_line": -0.75,
+            "push": 0.0
+          },
+          "total": {
+            "full_loss": 0.7242462239555082,
+            "full_win": 0.11255857960105506,
+            "half_loss": 0.0,
+            "half_win": 0.0,
+            "line": 3,
+            "push": 0.16319519644343708
+          }
+        },
+        "baseline_probabilities": {
+          "away_win": 0.3023218217585094,
+          "draw": 0.333602811190983,
+          "home_win": 0.3640753670505077
+        },
+        "expected_away_goals": 0.861,
+        "expected_home_goals": 0.963,
+        "expected_total_goals": 1.824,
+        "home_team": "Ipswich Town",
+        "market_calibration": {
+          "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+          "baseline_preserved": true,
+          "candidate_fit_samples": {
+            "1x2": 11,
+            "handicap": 10,
+            "total": 10
+          },
+          "candidate_sources": {
+            "1x2": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+            "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+            "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+          },
+          "forward_validation": true,
+          "insufficient_sample_policy": "identity_temperature_no_adjustment",
+          "method": "regularized_temperature_scaling_with_multiclass_1x2",
+          "minimum_samples_per_market": 30,
+          "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+          "sample_count": 52,
+          "status": "APPLIED",
+          "temperatures": {
+            "1x2": 0.996452,
+            "handicap": 1.033333,
+            "total": 1.016667
+          }
+        },
+        "market_movement_diagnostics": {
+          "comparable_markets": 2,
+          "conflict_markets": 2,
+          "markets": {
+            "handicap": {
+              "conflict": true,
+              "current_home_signed_line": -0.75,
+              "line_change": -0.25,
+              "market_movement_direction": "HOME",
+              "model_direction": "AWAY",
+              "opening_home_signed_line": -0.5
+            },
+            "total": {
+              "conflict": true,
+              "current_line": 3.0,
+              "line_change": 0.25,
+              "market_movement_direction": "OVER",
+              "model_direction": "UNDER",
+              "opening_line": 2.75
+            }
+          },
+          "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+          "probabilities_adjusted": false,
+          "status": "MARKET_MOVEMENT_CONFLICT"
+        },
+        "markets": {
+          "asian_handicap_home": {
+            "full_loss": 0.6347684859370549,
+            "full_win": 0.13716471916331244,
+            "half_loss": 0.0,
+            "half_win": 0.22806679489963308,
+            "home_line": -0.75,
+            "push": 0.0
+          },
+          "total": {
+            "full_loss": 0.7212397550493517,
+            "full_win": 0.11556504850721161,
+            "half_loss": 0.0,
+            "half_win": 0.0,
+            "line": 3,
+            "push": 0.16319519644343708
+          }
+        },
+        "model": "football-dixon-coles-ewma-v1",
+        "model_status": "CANDIDATE",
+        "page_markets": {
+          "bookmaker_quotes": [
+            {
+              "company": "Crown",
+              "current": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.7,
+                "draw": 4.3,
+                "home_win": 4.5,
+                "total": 3
+              },
+              "opening": {
+                "asian_handicap_home": -0.5,
+                "away_win": 1.85,
+                "draw": 4.05,
+                "home_win": 3.95,
+                "total": 2.75
+              }
+            },
+            {
+              "company": "Macau",
+              "current": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.68,
+                "draw": 3.91,
+                "home_win": 3.78,
+                "total": 3
+              },
+              "opening": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.65,
+                "draw": 3.83,
+                "home_win": 4.1,
+                "total": 3
+              }
+            },
+            {
+              "company": "36",
+              "current": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.7,
+                "draw": 4.1,
+                "home_win": 4.5,
+                "total": 3
+              },
+              "opening": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.67,
+                "draw": 3.9,
+                "home_win": 4.33,
+                "total": 3
+              }
+            },
+            {
+              "company": "Easy",
+              "current": {
+                "asian_handicap_home": -0.75,
+                "away_win": 1.73,
+                "draw": 4.1,
+                "home_win": 4.4,
+                "total": 3
+              },
+              "opening": {
+                "asian_handicap_home": -0.5,
+                "away_win": 1.84,
+                "draw": 3.6,
+                "home_win": 3.7,
+                "total": 2.75
+              }
+            }
+          ],
+          "current": {
+            "asian_handicap_home": -0.75,
+            "total": 3
+          },
+          "odds": {
+            "away_handicap": 1.05,
+            "away_win": 1.7,
+            "draw": 4.3,
+            "home_handicap": 0.8,
+            "home_win": 4.5,
+            "over": 0.89,
+            "representative_bookmaker": "Crown",
+            "under": 1
+          },
+          "opening": {
+            "asian_handicap_home": -0.5,
+            "total": 2.75
+          }
+        },
+        "page_snapshot": "CORRECTED EXTRACTION from selected Titan007 page 3004015: Ipswich Town home vs Brentford away, Premier League Round 17, 2026-12-26 23:00 +08:00, Portman Road. The asterisked Asian handicap is on the home/giving side: *半球 = Ipswich -0.5, *半/一 = Ipswich -0.75. Thus Crown opening home AH -0.5 and current -0.75; home-side odds current 0.80 and away-side odds 1.05. Current 1X2 Crown 4.50/4.30/1.70; opening 3.95/4.05/1.85. Total opening 2.5/3 (2.75), current 3.0, current over odds 0.89, under 1.00. Other page companies show current home giving -0.75 in the main rows; some companies have split/alternate lines. Team form: Ipswich 19th, 12 points after 16 matches, 18 goals scored/35 conceded, last six 3 scored/15 conceded; Brentford 6th, 25 points, 29 scored/17 conceded, away 12 scored/8 conceded, last six 13 scored/6 conceded. Injuries: Ipswich Palacios and Furlong out, Philogene and Leif Davis doubtful; Brentford Schuster, Collins, Hickey, Wilson, Henry out and Kelleher suspended. The earlier queued request incorrectly interpreted the asterisked handicap as home +0.75; this corrected request uses the actual home giving line -0.75 and must supersede that earlier forecast revision.",
+        "probabilities": {
+          "away_win": 0.30221362852745937,
+          "draw": 0.3336003552161468,
+          "home_win": 0.36418601625639396
+        },
+        "probabilities_calibrated": {
+          "away_win": 0.30221362852745937,
+          "draw": 0.3336003552161468,
+          "home_win": 0.36418601625639396
+        },
+        "probabilities_exact_score_matrix": {
+          "away_win": 0.305367257904618,
+          "draw": 0.3336619276187092,
+          "home_win": 0.360970814476673
+        },
+        "probabilities_raw_market_calibration": {
+          "away_win": 0.3023218217585094,
+          "draw": 0.333602811190983,
+          "home_win": 0.3640753670505077
+        },
+        "probabilities_raw_score_matrix": {
+          "away_win": 0.305367257904618,
+          "draw": 0.3336619276187092,
+          "home_win": 0.360970814476673
+        },
+        "recommendations": {
+          "1X2": "HOME_WIN",
+          "1X2_probability": 0.36418601625639396,
+          "asian_handicap": "AWAY",
+          "asian_handicap_away_conditional_win_probability": 0.6347684859370546,
+          "asian_handicap_home_conditional_win_probability": 0.36523151406294535,
+          "asian_handicap_positive_settlement_probability": 0.6347684859370549,
+          "asian_handicap_push_probability": 0.0,
+          "total_goals": "UNDER",
+          "total_over_conditional_win_probability": 0.13810275468787991,
+          "total_positive_settlement_probability": 0.7212397550493517,
+          "total_push_probability": 0.16319519644343708,
+          "total_under_conditional_win_probability": 0.8618972453121201
+        },
+        "score_matrix": [
+          [
+            0.1654291,
+            0.1349208,
+            0.0597927,
+            0.0171551,
+            0.0036915,
+            0.0006355,
+            9.12e-05,
+            1.12e-05,
+            1.2e-06,
+            1e-07,
+            0.0
+          ],
+          [
+            0.1514361,
+            0.1378146,
+            0.0575831,
+            0.0165212,
+            0.0035551,
+            0.000612,
+            8.78e-05,
+            1.08e-05,
+            1.2e-06,
+            1e-07,
+            0.0
+          ],
+          [
+            0.0748528,
+            0.0644281,
+            0.0277276,
+            0.0079553,
+            0.0017118,
+            0.0002947,
+            4.23e-05,
+            5.2e-06,
+            6e-07,
+            1e-07,
+            0.0
+          ],
+          [
+            0.0240289,
+            0.0206824,
+            0.008901,
+            0.0025538,
+            0.0005495,
+            9.46e-05,
+            1.36e-05,
+            1.7e-06,
+            2e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0057852,
+            0.0049795,
+            0.002143,
+            0.0006149,
+            0.0001323,
+            2.28e-05,
+            3.3e-06,
+            4e-07,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0011143,
+            0.0009591,
+            0.0004128,
+            0.0001184,
+            2.55e-05,
+            4.4e-06,
+            6e-07,
+            1e-07,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0001789,
+            0.0001539,
+            6.63e-05,
+            1.9e-05,
+            4.1e-06,
+            7e-07,
+            1e-07,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.46e-05,
+            2.12e-05,
+            9.1e-06,
+            2.6e-06,
+            6e-07,
+            1e-07,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3e-06,
+            2.5e-06,
+            1.1e-06,
+            3e-07,
+            1e-07,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            3e-07,
+            3e-07,
+            1e-07,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "simulation": {
+          "iterations": 20000,
+          "method": "monte_carlo_scoreline_sampling",
+          "one_x_two_counts": {
+            "away_win": 6192,
+            "draw": 6560,
+            "home_win": 7248
+          },
+          "seed": 20261226
+        },
+        "sport": "FOOTBALL",
+        "trained_games": 90059
+      },
+      "reason": "new pregame forecast for an already archived fixture",
+      "revision_id": "forecast-001",
+      "source_url": "https://zq.titan007.com/analysis/3004015sb.htm"
+    }
+  ],
   "simulation": {
     "iterations": 20000,
     "method": "monte_carlo_scoreline_sampling",
