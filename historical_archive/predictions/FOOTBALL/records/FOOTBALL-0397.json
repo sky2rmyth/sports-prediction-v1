@@ -1,0 +1,276 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "HOME_WIN",
+      "1X2_probability": 0.5349001128063428,
+      "asian_handicap": "HOME",
+      "asian_handicap_away_conditional_win_probability": 0.48696048105716305,
+      "asian_handicap_home_conditional_win_probability": 0.5130395189428368,
+      "asian_handicap_positive_settlement_probability": 0.5130395189428371,
+      "asian_handicap_push_probability": 0.0,
+      "total_goals": "UNDER",
+      "total_over_conditional_win_probability": 0.17146870350341334,
+      "total_positive_settlement_probability": 0.7031629378458609,
+      "total_push_probability": 0.15131396868270533,
+      "total_under_conditional_win_probability": 0.8285312964965866
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T08:12:30+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3041419sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0397",
+  "competition": "A-League Men 2026-2027, Round 10",
+  "context": {},
+  "decision": {
+    "1X2": "HOME_WIN",
+    "1X2_probability": 0.5349001128063428,
+    "asian_handicap": "HOME",
+    "asian_handicap_away_conditional_win_probability": 0.48696048105716305,
+    "asian_handicap_home_conditional_win_probability": 0.5130395189428368,
+    "asian_handicap_positive_settlement_probability": 0.5130395189428371,
+    "asian_handicap_push_probability": 0.0,
+    "total_goals": "UNDER",
+    "total_over_conditional_win_probability": 0.17146870350341334,
+    "total_positive_settlement_probability": 0.7031629378458609,
+    "total_push_probability": 0.15131396868270533,
+    "total_under_conditional_win_probability": 0.8285312964965866
+  },
+  "decision_at": "2026-12-26T08:12:30+00:00",
+  "event_id": "titan007-3041419",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "1x2": 11,
+      "handicap": 10,
+      "total": 10
+    },
+    "candidate_sources": {
+      "1x2": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "1x2": 0.996452,
+      "handicap": 1.033333,
+      "total": 1.016667
+    }
+  },
+  "identity": {
+    "away_team": "Newcastle United Jets",
+    "canonical_id": "FOOTBALL-0397",
+    "competition": "A-League Men 2026-2027, Round 10",
+    "home_team": "Western Sydney Wanderers",
+    "kickoff": "2026-12-26T16:40:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -0.75,
+        "line_change": -0.25,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "opening_home_signed_line": -0.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 4.0,
+        "line_change": 0.5,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "opening_line": 3.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.4869604810571633,
+        "full_win": 0.2784279454064735,
+        "half_loss": 0.0,
+        "half_win": 0.2346115735363636,
+        "home_line": -0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.7031629378458609,
+        "full_win": 0.14552309347143377,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 4,
+        "push": 0.15131396868270533
+      }
+    },
+    "page": {
+      "current": {
+        "asian_handicap_home": -0.75,
+        "total": 4
+      },
+      "odds": {
+        "away_handicap": 0.93,
+        "away_win": 3.85,
+        "draw": 4.5,
+        "home_handicap": 0.96,
+        "home_win": 1.76,
+        "over": 0.98,
+        "under": 0.9
+      },
+      "opening": {
+        "asian_handicap_home": -0.5,
+        "total": 3.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.4865260418329683,
+        "full_win": 0.2786637167576665,
+        "half_loss": 0.0,
+        "half_win": 0.23481024140936546,
+        "home_line": -0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.7063012355587746,
+        "full_win": 0.14238479575852012,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 4,
+        "push": 0.15131396868270533
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.22623111124876424,
+      "draw": 0.23960373524648065,
+      "home_win": 0.5341651535047551
+    },
+    "model_name": "football-dixon-coles-ewma-v1",
+    "probabilities": {
+      "away_win": 0.2258504239483831,
+      "draw": 0.2392494632452741,
+      "home_win": 0.5349001128063428
+    },
+    "trained_games": 90059,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-v1",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "competition": "澳超 第10轮",
+      "current": {
+        "asian_handicap_home": -0.75,
+        "away_handicap_odds": 0.93,
+        "european_1x2": {
+          "away": 3.85,
+          "draw": 4.5,
+          "home": 1.76
+        },
+        "home_handicap_odds": 0.96,
+        "over_odds": 0.98,
+        "total": 4,
+        "under_odds": 0.9
+      },
+      "model_canonical_away_label": "Newcastle United Jets",
+      "note": "Structured extraction of match identity, market lines and supporting stats from selected page. Other bookmakers show differing lines/prices; Crown retained as explicit reference. The source page labels the away team Newcastle Jets; model corpus canonical label is Newcastle United Jets.",
+      "opening": {
+        "asian_handicap_home": -0.5,
+        "away_handicap_odds": 1.1,
+        "european_1x2": {
+          "away": 3.8,
+          "draw": 4.65,
+          "home": 1.75
+        },
+        "home_handicap_odds": 0.75,
+        "over_odds": 0.84,
+        "total": 3.5,
+        "under_odds": 1.02
+      },
+      "original_page_labels": {
+        "away": "纽卡斯尔喷气机",
+        "home": "西悉尼流浪者"
+      },
+      "other_page_data": {
+        "newcastle_jets": {
+          "away_avg_goals_against": 1.75,
+          "away_avg_goals_for": 1.25,
+          "away_record": "0-2-2",
+          "goals_against": 11,
+          "goals_for": 6,
+          "last_six_goals_against": 11,
+          "last_six_goals_for": 6,
+          "last_six_under_3_5": 6,
+          "season_record": "0-3-3"
+        },
+        "unavailable_players": {
+          "newcastle_jets": [
+            "Kennedy",
+            "Aquilina",
+            "Grant (suspended)"
+          ],
+          "western_sydney": [
+            "Pantosopoulos"
+          ]
+        },
+        "western_sydney": {
+          "goals_against": 12,
+          "goals_for": 15,
+          "home_avg_goals_against": 2.5,
+          "home_avg_goals_for": 2.75,
+          "home_record": "3-0-1",
+          "last_six_goals_against": 10,
+          "last_six_goals_for": 10,
+          "season_record": "4-2-2"
+        }
+      },
+      "page_updated_at": "2026/12/26 10:50:03",
+      "reference_bookmaker": "Crown",
+      "source": "Titan007 match analysis page 3041419",
+      "temperature_c": "20-21",
+      "venue": "帕拉玛特球场",
+      "weather": "大致天晴"
+    },
+    "source_url": "https://zq.titan007.com/analysis/3041419sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "one_x_two_counts": {
+      "away_win": 4754,
+      "draw": 4946,
+      "home_win": 10300
+    },
+    "seed": 3041419
+  },
+  "source_captured_at": "2026-12-26T16:11:00+08:00",
+  "sport": "FOOTBALL"
+}
