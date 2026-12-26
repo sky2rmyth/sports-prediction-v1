@@ -10,14 +10,20 @@ on:
     paths:
       - "CBA/backtest.py"
       - "CBA/model.py"
+      - "CBA/team_aliases.py"
+      - "CBA/rebuild_clean_training_corpus.py"
       - "tests/test_cba_score_grid.py"
+      - "tests/test_cba_clean_rebuild.py"
       - "tests/test_models.py"
       - ".github/workflows/cba-score-candidate-validation.yml"
   push:
     branches: [main]
     paths:
       - "CBA/backtest.py"
+      - "CBA/team_aliases.py"
+      - "CBA/rebuild_clean_training_corpus.py"
       - "tests/test_cba_score_grid.py"
+      - "tests/test_cba_clean_rebuild.py"
       - "requests/run-cba-score-grid.trigger"
 
 permissions:
@@ -67,12 +73,42 @@ jobs:
               raise SystemExit(f"insufficient verified CBA rows: {len(rows)}")
           print(f"Verified CBA corpus: {len(rows)} games")
           PY
-      - name: Run CBA chronological candidate parameter search
+      - name: Rebuild clean CBA corpus from unique verified post-cutoff results
+        run: |
+          python -m CBA.rebuild_clean_training_corpus \
+            --base historical_archive/CBA/normalized/completed_games.csv.gz \
+            --reviews-dir historical_archive/reviews \
+            --archive-root historical_archive/predictions/CBA \
+            --output historical_archive/CBA/normalized/clean_completed_games.csv.gz \
+            --manifest reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json
+      - name: Assert the clean corpus count and unique verified replay
+        run: |
+          python - <<'PY'
+          import csv, gzip, json
+          manifest=json.load(open("reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json",encoding="utf-8"))
+          path="historical_archive/CBA/normalized/clean_completed_games.csv.gz"
+          with gzip.open(path,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          print(json.dumps({
+              "base_games":manifest["base_games"],
+              "verified_post_cutoff_games_added":manifest["verified_post_cutoff_games_added"],
+              "final_training_games":len(rows),
+              "included_ids":manifest["included_canonical_ids"],
+              "duplicate_ledger_entries":manifest["duplicate_ledger_entries_deduplicated"],
+          },ensure_ascii=False,indent=2))
+          if len(rows) != manifest["final_training_games"]:
+              raise SystemExit("clean corpus manifest/count mismatch")
+          if manifest["verified_post_cutoff_games_added"] != len(set(manifest["included_canonical_ids"])):
+              raise SystemExit("duplicate canonical IDs in clean replay")
+          if manifest["base_games"] != 4347 or len(rows) != 4366:
+              raise SystemExit(f"unexpected clean CBA corpus size: base={manifest['base_games']}, final={len(rows)}")
+          PY
+      - name: Run CBA chronological candidate parameter search on clean corpus
         run: |
           python -m CBA.backtest \
-            --input historical_archive/CBA/normalized/completed_games.csv.gz \
-            --report reports/backtest/CBA_SCORE_GRID.json \
-            --model artifacts/CBA/candidates/score_grid_model.json \
+            --input historical_archive/CBA/normalized/clean_completed_games.csv.gz \
+            --report reports/backtest/CBA_CLEAN_REBUILD.json \
+            --model artifacts/CBA/candidates/clean_rebuild_model.json \
             --simulations 1000
       - name: Ensure production model was not changed
         run: git diff --exit-code -- artifacts/CBA/model.json
@@ -83,7 +119,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add reports/backtest/CBA_SCORE_GRID.json artifacts/CBA/candidates/score_grid_model.json
+            git add reports/backtest/CBA_CLEAN_REBUILD.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json artifacts/CBA/candidates/clean_rebuild_model.json
             if ! git diff --cached --quiet; then
               git commit -m "Record CBA score candidate grid validation"
               git push
@@ -96,7 +132,9 @@ jobs:
         with:
           name: cba-score-grid-candidate-validation
           path: |
-            reports/backtest/CBA_SCORE_GRID.json
-            artifacts/CBA/candidates/score_grid_model.json
+            reports/backtest/CBA_CLEAN_REBUILD.json
+            reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json
+            artifacts/CBA/candidates/clean_rebuild_model.json
+            historical_archive/CBA/normalized/clean_completed_games.csv.gz
           if-no-files-found: error
           retention-days: 30
