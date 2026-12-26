@@ -1,0 +1,218 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "HOME_WIN",
+      "1X2_probability": 0.3567818431020594,
+      "asian_handicap": "AWAY",
+      "asian_handicap_away_conditional_win_probability": 0.6411395128626459,
+      "asian_handicap_home_conditional_win_probability": 0.3588604871373541,
+      "asian_handicap_positive_settlement_probability": 0.6411395128626459,
+      "asian_handicap_push_probability": 0.0,
+      "total_goals": "UNDER",
+      "total_over_conditional_win_probability": 0.3922934990253626,
+      "total_positive_settlement_probability": 0.6077065009746374,
+      "total_push_probability": 0.0,
+      "total_under_conditional_win_probability": 0.6077065009746374
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-26T14:11:05+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004018sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0402",
+  "competition": "English Premier League 2026-2027 Round 17",
+  "context": {},
+  "decision": {
+    "1X2": "HOME_WIN",
+    "1X2_probability": 0.3567818431020594,
+    "asian_handicap": "AWAY",
+    "asian_handicap_away_conditional_win_probability": 0.6411395128626459,
+    "asian_handicap_home_conditional_win_probability": 0.3588604871373541,
+    "asian_handicap_positive_settlement_probability": 0.6411395128626459,
+    "asian_handicap_push_probability": 0.0,
+    "total_goals": "UNDER",
+    "total_over_conditional_win_probability": 0.3922934990253626,
+    "total_positive_settlement_probability": 0.6077065009746374,
+    "total_push_probability": 0.0,
+    "total_under_conditional_win_probability": 0.6077065009746374
+  },
+  "decision_at": "2026-12-26T14:11:05+00:00",
+  "event_id": "3004018",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "1x2": 11,
+      "handicap": 10,
+      "total": 10
+    },
+    "candidate_sources": {
+      "1x2": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "1x2": 0.996452,
+      "handicap": 1.033333,
+      "total": 1.016667
+    }
+  },
+  "identity": {
+    "away_team": "Bournemouth",
+    "canonical_id": "FOOTBALL-0402",
+    "competition": "English Premier League 2026-2027 Round 17",
+    "home_team": "Tottenham Hotspur",
+    "kickoff": "2026-12-26T23:00:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": true,
+    "handicap": true,
+    "total": true,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -0.25,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -0.25
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 2.75,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "opening_line": 2.75
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.34770838500799706,
+        "full_win": 0.3588604871373541,
+        "half_loss": 0.29343112785464887,
+        "half_win": 0.0,
+        "home_line": -0.25,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.6077065009746374,
+        "full_win": 0.19133571181143721,
+        "half_loss": 0.0,
+        "half_win": 0.2009577872139254,
+        "line": 2.75,
+        "push": 0.0
+      }
+    },
+    "page": {
+      "current": {
+        "asian_handicap_home": -0.25,
+        "one_x_two": {
+          "away": 3.3,
+          "draw": 3.5,
+          "home": 2.21
+        },
+        "total": 2.75
+      },
+      "odds": {
+        "away_handicap": 0.98,
+        "format": "Hong Kong",
+        "home_handicap": 0.91,
+        "one_x_two_away": 3.3,
+        "one_x_two_draw": 3.5,
+        "one_x_two_home": 2.21,
+        "opening_away_handicap": 0.96,
+        "opening_home_handicap": 0.92,
+        "opening_over": 1.01,
+        "opening_under": 0.85,
+        "over": 0.97,
+        "under": 0.92
+      },
+      "opening": {
+        "asian_handicap_home": -0.25,
+        "one_x_two": {
+          "away": 3.15,
+          "draw": 3.75,
+          "home": 2.19
+        },
+        "total": 2.75
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.35011540789650686,
+        "full_win": 0.3544221774826906,
+        "half_loss": 0.29546241462080247,
+        "half_win": 0.0,
+        "home_line": -0.25,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.6094442131969685,
+        "full_win": 0.1904881667825005,
+        "half_loss": 0.0,
+        "half_win": 0.20006762002053113,
+        "line": 2.75,
+        "push": 0.0
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.3518881528653276,
+      "draw": 0.29141089037681056,
+      "home_win": 0.3567009567578618
+    },
+    "model_name": "football-dixon-coles-ewma-v1",
+    "probabilities": {
+      "away_win": 0.3519509239018462,
+      "draw": 0.2912672329960944,
+      "home_win": 0.3567818431020594
+    },
+    "trained_games": 90059,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-v1",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "{\"provider\":\"Titan007\",\"page_title\":\"托特纳姆热刺 VS 伯恩茅斯(2026-2027赛季英超)-数据分析\",\"event_id\":\"3004018\",\"competition\":\"英超第17轮\",\"kickoff\":\"2026-12-26 23:00 +08:00\",\"venue\":\"托特纳姆热刺球场\",\"home_team\":\"托特纳姆热刺\",\"away_team\":\"伯恩茅斯\",\"capture_page_updated_at\":\"2026-12-26 18:50:11 +08:00\",\"bookmaker_reference\":\"Crown full index\",\"odds_format\":\"Hong Kong odds\",\"opening\":{\"one_x_two\":{\"home\":2.19,\"draw\":3.75,\"away\":3.15},\"asian_handicap\":{\"home_signed_line\":-0.25,\"home_odds\":0.92,\"away_odds\":0.96},\"total\":{\"line\":2.75,\"over_odds\":1.01,\"under_odds\":0.85}},\"current\":{\"one_x_two\":{\"home\":2.21,\"draw\":3.5,\"away\":3.3},\"asian_handicap\":{\"home_signed_line\":-0.25,\"home_odds\":0.91,\"away_odds\":0.98},\"total\":{\"line\":2.75,\"over_odds\":0.97,\"under_odds\":0.92}},\"page_team_stats\":{\"tottenham_home_goals_per_game\":1.38,\"tottenham_home_conceded_per_game\":1,\"bournemouth_away_goals_per_game\":1.71,\"bournemouth_away_conceded_per_game\":2.14,\"tottenham_recent_six_goals_for\":7,\"tottenham_recent_six_goals_against\":6,\"bournemouth_recent_six_goals_for\":6,\"bournemouth_recent_six_goals_against\":8},\"extraction_note\":\"Structured capture of the selected page's visible fixture, benchmark odds rows and team-stat sections; not a byte-for-byte raw HTML archive.\"}",
+    "source_url": "https://zq.titan007.com/analysis/3004018sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "one_x_two_counts": {
+      "away_win": 7073,
+      "draw": 5852,
+      "home_win": 7075
+    },
+    "seed": 20261226
+  },
+  "source_captured_at": "2026-12-26T18:50:11+08:00",
+  "sport": "FOOTBALL"
+}
