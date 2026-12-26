@@ -1,6 +1,6 @@
 {
   "deployment_id": "CBA-RESIDUAL-UNCERTAINTY-2026-12-26",
-  "status": "CANDIDATE_DEPLOYMENT_REVIEW",
+  "status": "DEPLOYED_PRODUCTION_SMOKE_TEST_PASSED",
   "sport": "CBA",
   "production_artifact": "artifacts/CBA/model.json",
   "source_candidate": "artifacts/CBA/candidates/production_mean_residual_candidate.json",
@@ -51,5 +51,12 @@
     ],
     "ats_ou_market_validation": "NOT_AVAILABLE: historical CBA handicap and totals lines are not present in the verified 4,347-game base corpus; do not infer ATS/O-U improvement from score-distribution NLL"
   },
-  "deployment_policy": "Preserves the prior production score-mean parameters and changes only residual uncertainty after a clean rebuild that removes duplicated replay rows. Candidate improves joint score-distribution NLL on the untouched chronological holdout; winner log-loss point estimate improves slightly but its paired 95% interval crosses zero. Production artifact must pass the full model test suite before merge."
+  "deployment_policy": "Preserves the prior production score-mean parameters and changes only residual uncertainty after a clean rebuild that removes duplicated replay rows. Candidate improves joint score-distribution NLL on the untouched chronological holdout; winner log-loss point estimate improves slightly but its paired 95% interval crosses zero. Production artifact must pass the full model test suite before merge.",
+  "production_commit_sha": "c30142aa05f1244ad3e678042a1a0d707065f9cd",
+  "deployed_model_git_blob_sha": "99a9ddcf6e05e8ff873ba1fea79a1270deb747e4",
+  "post_merge_smoke_test": {
+    "workflow_run_id": 51917792027,
+    "conclusion": "success",
+    "scope": "full model test suite including CBA production artifact load, prediction, and all-market direction checks"
+  }
 }
