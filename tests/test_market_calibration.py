@@ -224,6 +224,7 @@ def test_small_sample_research_fit_is_shrunk_and_applied_to_football_markets(tmp
     result = {
         "sport": "FOOTBALL",
         "probabilities": {"home_win": 0.50, "draw": 0.25, "away_win": 0.25},
+        "probabilities_calibrated": {"home_win": 0.50, "draw": 0.25, "away_win": 0.25},
         "markets": {
             "asian_handicap_home": {
                 "full_win": 0.30, "half_win": 0.10, "push": 0.10,
@@ -237,6 +238,8 @@ def test_small_sample_research_fit_is_shrunk_and_applied_to_football_markets(tmp
     }
     mc.apply_market_calibration(result, production)
 
+    assert result["probabilities_calibrated"] == result["probabilities"]
+    assert abs(sum(result["probabilities_calibrated"].values()) - 1.0) < 1e-12
     assert result["market_calibration"]["candidate_sources"]["handicap"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     assert result["market_calibration"]["candidate_sources"]["total"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     assert result["market_calibration"]["temperatures"]["handicap"] == 1.033333
