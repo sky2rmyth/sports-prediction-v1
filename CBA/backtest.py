@@ -172,18 +172,15 @@ def _paired_bootstrap_total_mae_delta(selected_records, baseline_records,
 
 
 def _score_parameter_grid():
-    # residual_alpha controls uncertainty, not projected score means.
-    # The previous calibration-only search again selected lower bounds for
-    # league_points and home_advantage. Widen both while retaining a
-    # non-negative home-court prior; include a broad EWMA decay range.
-    for league_points in (88.0, 90.0, 92.0, 94.0, 96.0, 98.0, 100.0):
-        for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46):
-            for home_advantage in (0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0):
-                yield {
-                    "league_points": league_points,
-                    "ewma_alpha": ewma_alpha,
-                    "home_advantage": home_advantage,
-                }
+    # league_points is algebraically redundant after team-state warmup:
+    # a baseline shift is offset by the EWMA attack/defense deviations.
+    # Keep it fixed at the production baseline; search identifiable inputs.
+    for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46):
+        for home_advantage in (-1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0):
+            yield {
+                "ewma_alpha": ewma_alpha,
+                "home_advantage": home_advantage,
+            }
 
 
 def _evaluate_score_candidate(fit_rows, calibration_rows, params):
