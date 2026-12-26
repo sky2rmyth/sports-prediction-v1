@@ -100,6 +100,8 @@ jobs:
           python -m SHARED.append_verified_post_match \
             --samples "reports/review_samples_$REVIEW_DATE.json" \
             --ledger "historical_archive/reviews/verified_results_$REVIEW_DATE.json"
+      - name: Rebuild deduplicated cross-date market diagnostics
+        run: python -m SHARED.build_cross_date_market_audit
       - name: Fit isolated handicap and totals calibrators from verified archives
         run: python -m SHARED.market_calibration --reports reports --output artifacts/market_calibration.json
       - name: Verify production artifacts and simulations
@@ -113,6 +115,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl artifacts/market_calibration.json
           git add "reports/review_samples_$REVIEW_DATE.json" "reports/review_training_update_$REVIEW_DATE.json"
+          git add reports/cross_date_market_audit.json
           git add historical_archive/predictions/NBA/records/*.json historical_archive/predictions/CBA/records/*.json historical_archive/predictions/FOOTBALL/records/*.json
           if ! git diff --cached --quiet; then
             git commit -m "Review and incrementally update models for $REVIEW_DATE"
