@@ -100,3 +100,15 @@ def test_league_points_is_redundant_after_team_state_warmup():
     shifted_scores = shifted._means("A", "B")
     assert abs(base_scores[0] - shifted_scores[0]) < 1e-5
     assert abs(base_scores[1] - shifted_scores[1]) < 1e-5
+
+
+
+def test_production_baseline_parameters_match_previous_cba_production():
+    params = _production_baseline_parameters(0.021)
+    assert params == {
+        "league_points": 101.0,
+        "home_advantage": 2.8,
+        "ewma_alpha": 0.22,
+        "residual_alpha": 0.10,
+        "elo_margin_factor": 0.021,
+    }
