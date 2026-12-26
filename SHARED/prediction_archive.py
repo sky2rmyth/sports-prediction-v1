@@ -203,7 +203,7 @@ def _validate_basketball_market_consistency(sport: str, result: dict[str, Any]) 
                 )
 
     home_cover = _finite_number(handicap.get("home_cover"))
-    if home_cover is not None:
+    if home_cover is not None and recommendations.get("handicap") in ("HOME", "AWAY"):
         expected = "HOME" if home_cover >= 0.5 else "AWAY"
         if recommendations.get("handicap") != expected:
             raise ValueError(
@@ -215,7 +215,7 @@ def _validate_basketball_market_consistency(sport: str, result: dict[str, Any]) 
             raise ValueError(f"{sport} handicap_probability does not match the selected-side probability")
 
     over = _finite_number(total.get("over"))
-    if over is not None:
+    if over is not None and recommendations.get("total") in ("OVER", "UNDER"):
         expected = "OVER" if over >= 0.5 else "UNDER"
         if recommendations.get("total") != expected:
             raise ValueError(
