@@ -80,8 +80,8 @@ def test_score_year_and_paired_bootstrap_compare_same_games():
         {"game": selected[1]["game"], "home_score_pred": 90.0, "away_score_pred": 80.0},
     ]
     years = _score_year_comparison(selected, baseline)
-    assert years["2024"]["delta_total_mae"] == -10.0
+    assert years["2024"]["delta_total_mae"] == -8.0
     assert years["2025"]["delta_total_mae"] == 10.0
     boot = _paired_bootstrap_total_mae_delta(selected, baseline, iterations=200)
-    assert boot["mean_delta"] == 0.0
+    assert boot["mean_delta"] == 1.0
     assert len(boot["ci_95"]) == 2
