@@ -64,7 +64,7 @@ def test_football_expected_goals_are_preserved_and_evaluated_in_review():
     assert projected["model"]["expected_total_goals"] == 2.7
 
     sample = build_one(projected, {"home_score": 2, "away_score": 1})
-    assert sample["score_projection"] == {
+    assert sample["prediction"]["score_projection"] == {
         "home_score": 1.8,
         "away_score": 0.9,
         "total": 2.7,
