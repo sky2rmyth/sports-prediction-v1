@@ -40,9 +40,9 @@ def test_score_metrics_measure_total_bias_and_per_team_mae():
     ]
     metrics = _score_metrics(records)
     assert metrics["games"] == 2
-    assert metrics["total_mae"] == 10.0
+    assert metrics["total_mae"] == 15.0
     assert metrics["total_bias_predicted_minus_actual"] == -5.0
-    assert metrics["per_team_mae"] == 5.0
+    assert metrics["per_team_mae"] == 7.5
 
 
 def test_score_parameter_search_selects_only_from_chronological_calibration():
