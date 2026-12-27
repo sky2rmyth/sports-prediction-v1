@@ -70,6 +70,7 @@ class MarketValidationTests(unittest.TestCase):
         )
         self.assertFalse(report["publish_blocked"])
         self.assertEqual(report["market_checks"][-1]["status"], "VALID")
+        self.assertEqual(report["market_checks"][-1]["company_home_signed_lines"], [-4.5, -5.0, -4.0])
 
     def test_fixture_identity_rejects_same_team(self):
         with self.assertRaisesRegex(ValueError, "must be different"):
