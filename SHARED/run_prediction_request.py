@@ -48,7 +48,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result)
+        result = add_recommendations(result, page_markets=request.get("markets"))
     elif sport == "FOOTBALL":
         from FOOTBALL.predict import DEFAULT_MODEL, add_recommendations, load_model
         from FOOTBALL.team_aliases import resolve_team
