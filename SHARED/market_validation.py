@@ -157,7 +157,14 @@ def forecast_quality_gate(
         report["market_checks"].append(
             validate_consensus_direction(home_signed_line, company_lines)
         )
-        if report["market_checks"][-1]["publish_blocked"]:
-            raise ValueError("MARKET_CONSENSUS_GATE_BLOCKED: selected line conflicts with company consensus")
+        consensus = report["market_checks"][-1]
+        if consensus["status"] == "INSUFFICIENT_COMPANY_LINES":
+            raise ValueError(
+                "COMPANY_CONSENSUS_INSUFFICIENT: at least three valid company lines are required"
+            )
+        if consensus["publish_blocked"]:
+            raise ValueError(
+                "MARKET_CONSENSUS_GATE_BLOCKED: selected line conflicts with company consensus"
+            )
     report["publish_blocked"] = False
     return report
