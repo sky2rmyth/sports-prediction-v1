@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse, json, math
 from statistics import median
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
@@ -408,18 +409,34 @@ def _historical_market_evidence(record: dict, sport: str, decision: dict,
         )
     return flags, "VERIFIED_ARCHIVE_EVIDENCE" if any(flags.values()) else "MARKET_OUTPUT_INCOMPLETE"
 
+def parse_kickoff_datetime(value: str) -> datetime:
+    """Parse ISO timestamps and legacy '<local time> <IANA zone>' archive values."""
+    raw = str(value).strip()
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        parts = raw.rsplit(" ", 1)
+        if len(parts) != 2:
+            raise
+        try:
+            parsed = datetime.fromisoformat(parts[0]).replace(tzinfo=ZoneInfo(parts[1]))
+        except (ValueError, ZoneInfoNotFoundError):
+            raise ValueError(f"unsupported kickoff timestamp: {raw}")
+    if parsed.tzinfo is None:
+        raise ValueError(f"timezone missing in kickoff timestamp: {raw}")
+    return parsed
+
+
 def validate_review_ledger_date(record: dict, review_date: str) -> None:
     """Prevent fixtures from leaking into a review day different from kickoff's local date."""
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     if not kickoff:
         raise ValueError(f"{record.get('canonical_id')}: missing kickoff; cannot assign review date")
     try:
-        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        kickoff_dt = parse_kickoff_datetime(kickoff)
         expected_date = datetime.fromisoformat(str(review_date)).date()
     except ValueError as exc:
         raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
-    if kickoff_dt.tzinfo is None:
-        raise ValueError(f"{record.get('canonical_id')}: kickoff timezone is missing")
     if kickoff_dt.date() != expected_date:
         raise ValueError(
             f"{record.get('canonical_id')}: kickoff local date {kickoff_dt.date()} "
