@@ -3,169 +3,223 @@
   "sport": "FOOTBALL",
   "competition": "英超 2026-2027 第17轮",
   "event_id": "titan007-3004016",
-  "source_captured_at": "2026-12-27T21:53:00+08:00",
-  "decision_at": "2026-12-27T21:53:00+08:00",
-  "production_calibration_eligible": false,
-  "market_calibration_eligibility": {
-    "football_1x2": false,
-    "handicap": false,
-    "total": false
-  },
-  "model_version": "FOOTBALL_PAGE_STATS_POISSON_MC_FALLBACK",
-  "model_status": "FALLBACK_ONLY_NOT_OFFICIAL_CANDIDATE_MODEL",
-  "exclude_from_training": true,
   "identity": {
-    "canonical_id": "FOOTBALL-0407",
-    "sport": "FOOTBALL",
-    "competition": "英超 2026-2027 第17轮",
     "home_team": "曼联",
     "away_team": "诺丁汉森林",
     "kickoff": "2026-12-28T00:30:00+08:00",
     "venue": "老特拉福德"
   },
-  "page_extraction": {
-    "extraction_status": "PARTIAL_PAGE_CAPTURE",
-    "source_url": "https://zq.titan007.com/analysis/3004016sb.htm",
-    "source_event_id": "3004016",
-    "source_page_updated_at": "2026-12-27 15:20:18",
-    "page_snapshot": "球探页面已读取。比赛：曼联主场对诺丁汉森林，英超第17轮，2026-12-28 00:30+08:00。赛季主队主场均进1.86、均失2.29；客队客场均进1.13、均失1.75。代表公司盘口变化：澳门亚盘平/半维持；Crow由平/半升半球；36维持半球；易胜由平/半维持平/半；伟*由半球降平/半；明*由平/半升半球。主流大小球初盘2.5/3，即时主要2.5/3，部分公司到3或2.5。代表欧赔约2.06/3.64/3.33。",
-    "missing_fields": [
-      "完整逐公司全部初盘/即时盘原始快照未保存",
-      "未取得本次运行时可执行的仓库模型运行环境和训练模型载入结果",
-      "盘口各公司HK赔率配对完整性未验证"
-    ]
-  },
-  "page_markets": {
-    "opening": {
-      "asian_handicap_home_range": [
-        -0.25,
-        -0.5
-      ],
-      "total_line": 2.75
-    },
-    "current": {
-      "asian_handicap_home_consensus": -0.25,
-      "asian_handicap_home_range": [
-        -0.25,
-        -0.5
-      ],
-      "total_line_consensus": 2.75,
-      "total_line_range": [
-        2.5,
-        3
-      ]
-    },
-    "odds": {
-      "representative_1x2_decimal": {
-        "home": 2.06,
-        "draw": 3.64,
-        "away": 3.33
+  "model_version": "FOOTBALL_PAGE_STATS_POISSON_MC_FALLBACK",
+  "model_status": "FALLBACK_ONLY_NOT_OFFICIAL_CANDIDATE_MODEL",
+  "production_calibration_eligible": false,
+  "exclude_from_training": true,
+  "original_forecast_preserved": true,
+  "revisions": [
+    {
+      "revision_id": "forecast-002",
+      "reason": "Corrected source-page extraction, reran 200,000 Monte Carlo simulations, corrected Asian settlement calculations, and separated modal 1X2 outcome from Asian-handicap value selection.",
+      "source_url": "https://zq.titan007.com/analysis/3004016sb.htm",
+      "source_page_updated_at": "2026-12-27 15:20:18",
+      "captured_at": "2026-12-27T22:10:00+08:00",
+      "page_snapshot": {
+        "identity": "曼联主场 vs 诺丁汉森林，英超第17轮，2026-12-28 00:30，老特拉福德",
+        "home_stats": {
+          "home_goals_per_game": 1.86,
+          "home_conceded_per_game": 2.29,
+          "home_record": "2胜2平3负"
+        },
+        "away_stats": {
+          "away_goals_per_game": 1.13,
+          "away_conceded_per_game": 1.75,
+          "away_record": "1胜4平3负"
+        },
+        "opening_and_current": {
+          "36": {
+            "opening_home_handicap": -0.5,
+            "current_home_handicap": -0.5,
+            "current_total": 3
+          },
+          "Macau": {
+            "opening_home_handicap": -0.5,
+            "current_home_handicap": -0.25,
+            "current_1x2_decimal": [
+              2.06,
+              3.55,
+              2.87
+            ],
+            "current_ah_hk": {
+              "home": 0.79,
+              "away": 1.05
+            },
+            "current_total": 2.75
+          },
+          "Crow": {
+            "opening_home_handicap": -0.25,
+            "current_home_handicap": -0.5,
+            "current_1x2_decimal": [
+              2.06,
+              3.7,
+              3.5
+            ],
+            "current_ah_hk": {
+              "home": 1.06,
+              "away": 0.83
+            },
+            "current_total": 2.75,
+            "current_total_hk": {
+              "over": 0.8,
+              "under": 1.09
+            }
+          },
+          "易胜": {
+            "opening_home_handicap": -0.25,
+            "current_home_handicap": -0.25,
+            "current_total_open": 2.75,
+            "current_total_current": 3
+          },
+          "伟*": {
+            "opening_home_handicap": -0.5,
+            "current_home_handicap": -0.25,
+            "current_total_open": 3,
+            "current_total_current": 2.75
+          },
+          "明*": {
+            "opening_home_handicap": -0.25,
+            "current_home_handicap": -0.5,
+            "current_total_open": 2.5,
+            "current_total_current": 2.75
+          }
+        }
       },
-      "crow_latest_asian_handicap_home_line": -0.5,
-      "crow_latest_home_handicap_hk": 1.06,
-      "crow_latest_away_handicap_hk": 0.83
+      "inputs": {
+        "lambda_method": "geometric_mean(home scoring rate, away conceding rate) and geometric_mean(away scoring rate, home conceding rate)",
+        "lambda_home": 1.8041618553,
+        "lambda_away": 1.60863296
+      },
+      "model": {
+        "model_name": "independent football page-statistics Poisson fallback; repository fitted artifact was not executable in this run",
+        "expected_home_goals": 1.8042,
+        "expected_away_goals": 1.6086,
+        "expected_total_goals": 3.4128,
+        "probabilities": {
+          "home_win": 0.42755,
+          "draw": 0.22442,
+          "away_win": 0.34803
+        },
+        "top_scorelines": [
+          {
+            "score": "1-1",
+            "count": 19153,
+            "probability": 0.095765
+          },
+          {
+            "score": "2-1",
+            "count": 17329,
+            "probability": 0.086645
+          },
+          {
+            "score": "1-2",
+            "count": 15190,
+            "probability": 0.07595
+          },
+          {
+            "score": "2-2",
+            "count": 13807,
+            "probability": 0.069035
+          }
+        ]
+      },
+      "simulation": {
+        "method": "numpy independent Poisson goal sampling",
+        "iterations": 200000,
+        "seed": 20261227,
+        "counts": {
+          "home_win": 85510,
+          "draw": 44884,
+          "away_win": 69606
+        },
+        "probabilities": {
+          "home_win": 0.42755,
+          "draw": 0.22442,
+          "away_win": 0.34803
+        },
+        "mean_scores": {
+          "home": 1.796075,
+          "away": 1.604715,
+          "total": 3.40079
+        },
+        "asian_handicap": {
+          "home_minus_0_25": {
+            "full_win": 0.42755,
+            "half_loss": 0.22442,
+            "full_loss": 0.34803
+          },
+          "away_plus_0_25": {
+            "full_win": 0.34803,
+            "half_win": 0.22442,
+            "full_loss": 0.42755
+          },
+          "home_minus_0_5": {
+            "full_win": 0.42755,
+            "full_loss": 0.57245
+          },
+          "away_plus_0_5": {
+            "full_win": 0.57245,
+            "full_loss": 0.42755
+          }
+        },
+        "totals": {
+          "over_2_5": {
+            "full_win": 0.65958,
+            "full_loss": 0.34042
+          },
+          "over_2_75": {
+            "full_win": 0.44161,
+            "half_win": 0.21797,
+            "full_loss": 0.34042
+          },
+          "over_3_0": {
+            "full_win": 0.44161,
+            "push": 0.21797,
+            "full_loss": 0.34042
+          }
+        }
+      },
+      "market_value_checks": {
+        "Macau_forest_plus_0_25_hk_1_05": {
+          "expected_return_per_unit_stake": 0.055702
+        },
+        "Crow_forest_plus_0_5_hk_0_83": {
+          "expected_return_per_unit_stake": 0.0475835
+        },
+        "Crow_over_2_75_hk_0_80": {
+          "expected_return_per_unit_stake": 0.100056
+        },
+        "note": "EV is computed from model simulation settlement buckets and the page's paired HK prices; no 1X2 bet is identified as positive EV from the Macau 1X2 prices."
+      },
+      "decision": {
+        "1X2_modal_outcome": "HOME_WIN",
+        "1X2_probabilities": {
+          "home": 0.42755,
+          "draw": 0.22442,
+          "away": 0.34803
+        },
+        "1X2_betting_value": "No positive expected value identified at Macau 2.06/3.55/2.87",
+        "asian_handicap_value_pick": "Nottingham Forest +0.25 (Macau)",
+        "asian_handicap_settlement_probabilities": {
+          "full_win": 0.34803,
+          "half_win": 0.22442,
+          "full_loss": 0.42755
+        },
+        "total_pick": "Over 2.75 (Crow)",
+        "total_settlement_probabilities": {
+          "full_win": 0.44161,
+          "half_win": 0.21797,
+          "full_loss": 0.34042
+        },
+        "single_match_summary": "The most likely single 1X2 outcome remains a narrow Manchester United win, but this is not a positive-EV 1X2 bet. The Asian handicap value side is Forest +0.25 because draw counts as a half-win and away win as a full-win. These are different event definitions; do not combine them as two best-bet recommendations."
+      },
+      "post_match": null
     }
-  },
-  "inputs": {
-    "home_home_goals_per_game": 1.86,
-    "home_home_conceded_per_game": 2.29,
-    "away_away_goals_per_game": 1.13,
-    "away_away_conceded_per_game": 1.75,
-    "lambda_method": "geometric_mean_attack_vs_opponent_concession",
-    "lambda_home": 1.8,
-    "lambda_away": 1.61
-  },
-  "model": {
-    "model_name": "independent football page-statistics Poisson fallback; not repository fitted artifact",
-    "trained_games": null,
-    "probabilities": {
-      "home_win": 0.426415,
-      "draw": 0.22405,
-      "away_win": 0.349535
-    },
-    "expected_home_goals": 1.8,
-    "expected_away_goals": 1.61,
-    "expected_total_goals": 3.41,
-    "recommendations": {
-      "1X2": "HOME_WIN",
-      "asian_handicap": "AWAY",
-      "asian_handicap_line_away": "+0.25",
-      "total_goals": "OVER",
-      "total_line": 2.75
-    },
-    "model_status": "NOT_OFFICIAL_MODEL_RUN"
-  },
-  "simulation": {
-    "method": "numpy_poisson_independent_goal_sampling",
-    "iterations": 200000,
-    "seed": 20261227,
-    "mean_home_goals": 1.79153,
-    "mean_away_goals": 1.606,
-    "mean_total_goals": 3.39753,
-    "one_x_two_counts": {
-      "home_win": 85283,
-      "draw": 44810,
-      "away_win": 69907
-    },
-    "asian_handicap_home_minus_0_25": {
-      "full_win": 85283,
-      "half_win": 0,
-      "push": 0,
-      "half_loss": 44810,
-      "full_loss": 69907
-    },
-    "asian_handicap_away_plus_0_25": {
-      "full_win": 69907,
-      "half_win": 44810,
-      "push": 0,
-      "half_loss": 0,
-      "full_loss": 85283
-    },
-    "total_over_2_75": {
-      "full_win": 87987,
-      "half_win": 44259,
-      "push": 0,
-      "half_loss": 0,
-      "full_loss": 67754
-    },
-    "total_under_2_75": {
-      "full_win": 67754,
-      "half_win": 0,
-      "push": 0,
-      "half_loss": 44259,
-      "full_loss": 87987
-    },
-    "top_scorelines": [
-      {
-        "score": "1-1",
-        "count": 19042
-      },
-      {
-        "score": "2-1",
-        "count": 17482
-      },
-      {
-        "score": "1-2",
-        "count": 15489
-      },
-      {
-        "score": "2-2",
-        "count": 13567
-      }
-    ]
-  },
-  "decision": {
-    "one_x_two": "主胜",
-    "one_x_two_probability": 0.426415,
-    "asian_handicap": "诺丁汉森林受让+0.25",
-    "asian_handicap_conditional_probability": 0.573585,
-    "total": "大2.75",
-    "total_over_win_or_half_win_probability": 0.66123
-  },
-  "archive": {
-    "created_at": "2026-12-27T21:53:00+08:00",
-    "source_url": "https://zq.titan007.com/analysis/3004016sb.htm",
-    "note": "Explicit fallback-only record. Excluded from model training and production calibration; must not be represented as a forecast generated by FOOTBALL/predict.py."
-  },
-  "post_match": null
+  ]
 }
