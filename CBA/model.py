@@ -32,10 +32,10 @@ class CBAPregameModel:
     elo_k: float = 20.0
     margin_sigma: float = 13.8
     total_sigma: float = 19.5
-    residual_alpha: float = 0.10
+    residual_alpha: float = 0.02
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
-    elo_margin_factor: float = 0.0
+    elo_margin_factor: float = 0.021
     score_bias: float = 0.0
     score_bias_alpha: float = 0.10
     total_probability_shrinkage: float = 0.50
