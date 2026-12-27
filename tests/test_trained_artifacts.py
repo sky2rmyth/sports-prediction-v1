@@ -12,8 +12,8 @@ def test_real_cba_artifact_loads_and_returns_all_market_directions():
         home, away, home_spread=-2.5, total_line=200.5, simulations=1000, seed=12
     ))
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
-    assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
-    assert result["recommendations"]["total"] in ("OVER", "UNDER")
+    assert result["recommendations"]["handicap"] == "NO_PAIRED_ODDS"
+    assert result["recommendations"]["total"] == "NO_PAIRED_ODDS"
 
 
 def test_real_nba_artifact_loads_and_returns_all_market_directions():
@@ -24,8 +24,8 @@ def test_real_nba_artifact_loads_and_returns_all_market_directions():
         home, away, home_spread=-2.5, total_line=220.5, simulations=1000, seed=12
     ))
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
-    assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
-    assert result["recommendations"]["total"] in ("OVER", "UNDER")
+    assert result["recommendations"]["handicap"] == "NO_PAIRED_ODDS"
+    assert result["recommendations"]["total"] == "NO_PAIRED_ODDS"
 
 
 def test_real_football_artifact_loads_and_returns_all_market_directions():

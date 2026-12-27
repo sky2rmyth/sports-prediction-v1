@@ -16,8 +16,10 @@ def test_trained_cba_v1_artifact_loads_and_predicts():
     assert 0.0 <= result["markets"]["home_handicap"]["home_cover"] <= 1.0
     assert 0.0 <= result["markets"]["total"]["over"] <= 1.0
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
-    assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
-    assert result["recommendations"]["total"] in ("OVER", "UNDER")
+    assert result["recommendations"]["handicap_lean"] in ("HOME", "AWAY")
+    assert result["recommendations"]["handicap"] == "NO_PAIRED_ODDS"
+    assert result["recommendations"]["total_lean"] in ("OVER", "UNDER")
+    assert result["recommendations"]["total"] == "NO_PAIRED_ODDS"
 
 
 
