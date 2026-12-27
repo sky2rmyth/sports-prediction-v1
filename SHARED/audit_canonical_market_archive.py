@@ -168,7 +168,7 @@ def main():
                                    or record.get("archive", {}).get("created_at"))
             kickoff = parse_dt((record.get("identity") or {}).get("kickoff")
                                or record.get("kickoff") or record.get("event_time"))
-            pregame = bool(decision_at and kickoff and decision_at < kickoff)
+            # Only compare timestamps when both carry explicit timezone offsets.\n            # Naive legacy timestamps are retained as evidence but fail closed.\n            pregame = bool(decision_at and kickoff and decision_at.tzinfo is not None\n                           and kickoff.tzinfo is not None and decision_at < kickoff)
             counts["with_decision_timestamp"] += bool(decision_at)
             counts["with_kickoff_timestamp"] += bool(kickoff)
             counts["pregame_timestamp_verified"] += pregame
