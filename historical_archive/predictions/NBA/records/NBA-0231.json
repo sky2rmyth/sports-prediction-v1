@@ -1,0 +1,241 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.5861022114122327,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5732914062805718,
+      "winner": "HOME",
+      "winner_probability": 0.7152251675523567
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:06:45+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728469.htm"
+  },
+  "canonical_id": "NBA-0231",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5861022114122327,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5732914062805718,
+    "winner": "HOME",
+    "winner_probability": 0.7152251675523567
+  },
+  "decision_at": "2026-12-27T14:06:45+00:00",
+  "event_id": "728469",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "Charlotte Hornets",
+    "canonical_id": "NBA-0231",
+    "competition": "NBA",
+    "home_team": "Miami Heat",
+    "kickoff": "2026-12-28T07:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -9.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -9.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 219.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "opening_line": 218.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.5861022114122327,
+        "home_cover": 0.41389778858776727,
+        "home_line": -9.5,
+        "raw_home_cover": 0.4128557088009045
+      },
+      "total": {
+        "line": 219.5,
+        "over": 0.5732914062805718,
+        "raw_over": 0.5738861716896209,
+        "under": 0.42670859371942815
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -9.5,
+        "total": 219.5
+      },
+      "odds": {
+        "away_spread": 0.97,
+        "home_spread": 0.89,
+        "over": 0.96,
+        "under": 0.88
+      },
+      "opening": {
+        "home_spread": -9.5,
+        "total": 218.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5871442911990955,
+        "home_cover": 0.4128557088009045,
+        "home_line": -9.5
+      },
+      "total": {
+        "line": 219.5,
+        "over": 0.5738861716896209,
+        "under": 0.42611382831037914
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.2832327433570654,
+      "home_win": 0.7167672566429346,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.28477483244764334,
+      "home_win": 0.7152251675523567,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "fixture": "NBA；主队迈阿密热火；客队夏洛特黄蜂；页面开赛时间2026-12-28 07:00 +08:00",
+      "injuries": {
+        "away": [
+          {
+            "player": "Kon Knueppel",
+            "reason": "hamstring",
+            "status": "short-term out"
+          },
+          {
+            "player": "Coby White",
+            "reason": "groin",
+            "status": "expected out"
+          },
+          {
+            "player": "Moussa Diabate",
+            "reason": "injury",
+            "status": "expected out"
+          }
+        ],
+        "home": []
+      },
+      "market_snapshot": "Crow* opening home spread -9.5 at home odds 0.92 / away 0.94; current home spread -9.5 at home odds 0.89 / away 0.97. Opening total 218.5, over 0.93 / under 0.91; current total 219.5, over 0.96 / under 0.88. Other listed firms mostly show home -9.5; totals currently 218.5 to 219.5.",
+      "recent_form": {
+        "away_last10_points_against": 105,
+        "away_last10_points_for": 111,
+        "home_last10_points_against": 117,
+        "home_last10_points_for": 114
+      },
+      "rest_context": "页面赛程显示黄蜂12月27日比赛后背靠背；热火12月26日比赛，间隔约2天。",
+      "source": "球探体育比赛分析页面，读取于2026-12-27 22:05 +08:00",
+      "standings": {
+        "away": {
+          "away_points_against": 106.5,
+          "away_points_for": 103.1,
+          "away_record": "4-9",
+          "last6_points_against": 105.2,
+          "last6_points_for": 114.2,
+          "overall_points_against": 108.6,
+          "overall_points_for": 105,
+          "record": "12-18"
+        },
+        "home": {
+          "home_points_against": 116.1,
+          "home_points_for": 122.1,
+          "home_record": "13-4",
+          "last6_points_against": 120.3,
+          "last6_points_for": 110.8,
+          "overall_points_against": 117.2,
+          "overall_points_for": 117.4,
+          "record": "20-11"
+        }
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/728469.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 107.89798071257691,
+    "mean_home_score": 114.8081506066979,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.4148,
+      "home_win": 0.7204,
+      "over": 0.57815
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261220
+  },
+  "source_captured_at": "2026-12-27T22:05:00+08:00",
+  "sport": "NBA"
+}
