@@ -208,9 +208,9 @@ jobs:
       - name: Append each date-validated result batch to canonical forecast records
         run: |
           for samples in reports/review_batches/samples_*.json; do
-            day="\${samples#reports/review_batches/samples_}"
-            day="\${day%.json}"
-            ledger="reports/review_batches/ledger_\${day}.json"
+            day="${samples#reports/review_batches/samples_}"
+            day="${day%.json}"
+            ledger="reports/review_batches/ledger_${day}.json"
             python -m SHARED.append_verified_post_match --samples "$samples" --ledger "$ledger"
           done
       - name: Verify production artifacts, simulation outputs and calibrated probabilities
