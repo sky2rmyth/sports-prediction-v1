@@ -1,0 +1,311 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.6504519899584362,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5333811284899019,
+      "winner": "AWAY",
+      "winner_probability": 0.60403599132309
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:31:11+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729063.htm"
+  },
+  "canonical_id": "NBA-0239",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.6504519899584362,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5333811284899019,
+    "winner": "AWAY",
+    "winner_probability": 0.60403599132309
+  },
+  "decision_at": "2026-12-27T14:31:11+00:00",
+  "event_id": "729063",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "明尼苏达森林狼",
+    "canonical_id": "NBA-0239",
+    "competition": "NBA",
+    "home_team": "金州勇士",
+    "kickoff": "2026-12-28T09:30:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -1.5,
+        "line_change": 0.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -2.0
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 227.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "opening_line": 226.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.6504519899584362,
+        "home_cover": 0.3495480100415638,
+        "home_line": -1.5,
+        "raw_home_cover": 0.3478057956242705
+      },
+      "total": {
+        "line": 227.5,
+        "over": 0.5333811284899019,
+        "raw_over": 0.5336551944142224,
+        "under": 0.46661887151009807
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -1.5,
+        "total": 227.5
+      },
+      "odds": {
+        "away_spread": 0.93,
+        "home_spread": 0.93,
+        "over": 0.88,
+        "under": 0.96
+      },
+      "odds_rows": [
+        {
+          "company": "Crow",
+          "current": {
+            "home_spread": -1.5,
+            "total": 227.5
+          },
+          "opening": {
+            "home_spread": -2,
+            "total": 226.5
+          }
+        },
+        {
+          "company": "澳*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 227.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 226.5
+          }
+        },
+        {
+          "company": "易*",
+          "current": {
+            "home_spread": -2,
+            "total": 228
+          },
+          "opening": {
+            "home_spread": -2,
+            "total": 226
+          }
+        },
+        {
+          "company": "36*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 226.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 223.5
+          }
+        },
+        {
+          "company": "伟*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 225.5
+          },
+          "opening": {
+            "home_spread": -1.5,
+            "total": 223.5
+          }
+        },
+        {
+          "company": "威*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 226.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 224.5
+          }
+        },
+        {
+          "company": "Interwetten",
+          "current": {
+            "home_spread": -1.5,
+            "total": 225.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 224.5
+          }
+        },
+        {
+          "company": "立*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 226.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 224.5
+          }
+        },
+        {
+          "company": "12*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 228
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 223.5
+          }
+        },
+        {
+          "company": "利*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 227.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 225.5
+          }
+        },
+        {
+          "company": "BWi*",
+          "current": {
+            "home_spread": -1.5,
+            "total": 226.5
+          },
+          "opening": {
+            "home_spread": -2.5,
+            "total": 224.5
+          }
+        }
+      ],
+      "opening": {
+        "home_spread": -2,
+        "total": 226.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.6521942043757295,
+        "home_cover": 0.3478057956242705,
+        "home_line": -1.5
+      },
+      "total": {
+        "line": 227.5,
+        "over": 0.5336551944142224,
+        "under": 0.4663448055857776
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.604867480182731,
+      "home_win": 0.39513251981726905,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.60403599132309,
+      "home_win": 0.39596400867690995,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 页面729063。NBA，2026-12-28 09:30，北京时间；主队金州勇士，客队明尼苏达森林狼，场地大通中心。球队赛季：勇士31场15胜16负，场均得113.1失113.8；主场14场10胜4负，场均得117.4失108.0；近6场1胜5负。森林狼32场21胜11负，场均得115.3失108.6；客场14场11胜3负，场均得117.1失109.4；近6场2胜4负。近10场场均：勇士118得/118失；森林狼114得/115失。常规赛投篮/三分：勇士45.5%/35.8%，森林狼47.9%/38.4%；近10场勇士47.6%/36%，森林狼47.5%/39%。页面伤停：勇士Melton、Butler、Porzingis、Moody缺阵；森林狼Edwards、Clark、Beringer、DiVincenzo、Hyland、Shannon缺阵。NBA官方12/27伤病报告另列Stephen Curry Probable、Jonathan Kuminga Questionable。盘口Crow初盘：勇士主让-2，主水0.94，客水0.92；总分226.5，大0.92，小0.92。Crow即时：勇士主让-1.5，主水0.93，客水0.93；总分227.5，大0.88，小0.96。其他公司初盘勇士主让-1.5至-2.5，即时多数退至-1.5；总分初盘223.5至226.5，即时225.5至228。主队让分方向已统一为home_signed负数。",
+    "source_url": "https://nba.titan007.com/analysis/729063.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 115.98232339762335,
+    "mean_home_score": 112.80340518961921,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.34685,
+      "home_win": 0.39695,
+      "over": 0.52995
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T20:00:18+08:00",
+  "sport": "NBA"
+}
