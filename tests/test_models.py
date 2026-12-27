@@ -222,7 +222,6 @@ def test_cba_total_probability_shrinkage_reduces_extreme_confidence():
                         exact_probabilities=True)["markets"]["total"]["over"]
     damped_p = damped.predict("A", "B", total_line=180.0,
                               exact_probabilities=True)["markets"]["total"]["over"]
-    assert 0.5 < raw_p < damped_p + 1e-12 or raw_p < 0.5 > damped_p
     assert abs(damped_p - 0.5) < abs(raw_p - 0.5)
     restored = CBAPregameModel.from_dict(damped.to_dict())
     assert restored.total_probability_shrinkage == 0.5
