@@ -54,12 +54,12 @@ class FootballPregameModel:
     """Independent football attack/defence Poisson model."""
     league_home_goals: float = 1.42
     league_away_goals: float = 1.16
-    home_advantage_log: float = 0.08
-    ewma_alpha: float = 0.16
-    dc_rho: float = -0.06
-    probability_temperature: float = 1.0
+    home_advantage_log: float = 0.04
+    ewma_alpha: float = 0.08
+    dc_rho: float = -0.03
+    probability_temperature: float = 0.9
     max_goals: int = 12
-    goal_dispersion: float | None = None  # None preserves the Poisson baseline
+    goal_dispersion: float | None = 20.0  # selected negative-binomial dispersion from chronological tuning
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
     baseline_games: int = 100  # pseudo-count anchoring the initial scoring prior
