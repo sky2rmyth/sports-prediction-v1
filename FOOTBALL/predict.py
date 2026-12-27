@@ -29,45 +29,143 @@ def _conditional_directional_probabilities(positive: float, negative: float) -> 
     return float(positive) / decisive_mass, float(negative) / decisive_mass
 
 
-def add_recommendations(result: dict) -> dict:
+def _current_market_odds(page_markets: dict | None) -> dict:
+    """Read the current market's paired prices without guessing missing values."""
+    page = page_markets if isinstance(page_markets, dict) else {}
+    if isinstance(page.get("page"), dict):
+        page = page["page"]
+    current = page.get("current") if isinstance(page.get("current"), dict) else page
+    aliases = {
+        "home_handicap": ("home_handicap_odds", "home_handicap", "home_asian_odds"),
+        "away_handicap": ("away_handicap_odds", "away_handicap", "away_asian_odds"),
+        "over": ("over_odds", "over", "big_odds"),
+        "under": ("under_odds", "under", "small_odds"),
+    }
+    out = {}
+    for market, keys in aliases.items():
+        for key in keys:
+            value = current.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if 0 < float(value) < 100:
+                    out[market] = float(value)
+                    break
+    raw_format = str(current.get("odds_format", page.get("odds_format", "auto"))).lower()
+    out["odds_format"] = raw_format
+    return out
+
+
+def _net_odds(price: float, odds_format: str) -> float:
+    """Convert decimal or Hong Kong odds to net profit per unit stake."""
+    if odds_format == "decimal":
+        if price <= 1.0:
+            raise ValueError("decimal odds must be greater than 1.0")
+        return price - 1.0
+    if odds_format == "hong_kong":
+        if price <= 0.0:
+            raise ValueError("Hong Kong odds must be positive")
+        return price
+    # Auto mode: prices above one are treated as decimal; sub-one prices
+    # match the Hong Kong odds used by the source-page captures.
+    return price - 1.0 if price > 1.0 else price
+
+
+def _expected_roi(win: float, half_win: float, loss: float, half_loss: float,
+                  price: float, odds_format: str) -> float:
+    profit = _net_odds(price, odds_format)
+    return (win + 0.5 * half_win) * profit - loss - 0.5 * half_loss
+
+
+def add_recommendations(
+    result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
+) -> dict:
+    """Recommend only a side with positive, price-adjusted expected value.
+
+    Without paired current odds, retain probabilities for analysis but do not
+    manufacture a directional bet. EV is computed from Asian settlement buckets,
+    so quarter-lines, half-wins, half-losses and pushes are handled explicitly.
+    """
     result = apply_market_calibration(result)
     probs = result["probabilities"]
     recommendations = {
         "1X2": max(probs, key=probs.get).upper(),
         "1X2_probability": max(probs.values()),
     }
-    markets = result.get("markets", {})
-    if "asian_handicap_home" in markets:
-        ah = markets["asian_handicap_home"]
-        home_positive = float(ah.get("full_win", 0.0)) + float(ah.get("half_win", 0.0))
-        away_positive = float(ah.get("full_loss", 0.0)) + float(ah.get("half_loss", 0.0))
-        home_p, away_p = _conditional_directional_probabilities(home_positive, away_positive)
-        recommendations["asian_handicap"] = (
-            "HOME" if home_positive > away_positive else
-            "AWAY" if away_positive > home_positive else
-            "UNAVAILABLE" if home_p is None else "HOME"
+    odds = _current_market_odds(page_markets)
+    odds_format = odds.get("odds_format", "auto")
+    value_checks = {}
+
+    ah = result.get("markets", {}).get("asian_handicap_home")
+    if ah is not None:
+        home_win = float(ah.get("full_win", 0.0))
+        home_half_win = float(ah.get("half_win", 0.0))
+        away_win = float(ah.get("full_loss", 0.0))
+        away_half_win = float(ah.get("half_loss", 0.0))
+        home_p, away_p = _conditional_directional_probabilities(
+            home_win + home_half_win, away_win + away_half_win
         )
         recommendations["asian_handicap_home_conditional_win_probability"] = home_p
         recommendations["asian_handicap_away_conditional_win_probability"] = away_p
-        recommendations["asian_handicap_positive_settlement_probability"] = max(home_positive, away_positive)
         recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
-    if "total" in markets:
-        total = markets["total"]
-        over_positive = float(total.get("full_win", 0.0)) + float(total.get("half_win", 0.0))
-        under_positive = float(total.get("full_loss", 0.0)) + float(total.get("half_loss", 0.0))
-        over_p, under_p = _conditional_directional_probabilities(over_positive, under_positive)
-        recommendations["total_goals"] = (
-            "OVER" if over_positive > under_positive else
-            "UNDER" if under_positive > over_positive else
-            "UNAVAILABLE" if over_p is None else "OVER"
+        home_price, away_price = odds.get("home_handicap"), odds.get("away_handicap")
+        if home_price is not None and away_price is not None:
+            home_ev = _expected_roi(home_win, home_half_win, away_win, away_half_win,
+                                    home_price, odds_format)
+            away_ev = _expected_roi(away_win, away_half_win, home_win, home_half_win,
+                                    away_price, odds_format)
+            value_checks["asian_handicap"] = {
+                "home_expected_roi": home_ev, "away_expected_roi": away_ev,
+                "home_odds": home_price, "away_odds": away_price,
+                "odds_format": odds_format,
+            }
+            best_side, best_ev = ("HOME", home_ev) if home_ev >= away_ev else ("AWAY", away_ev)
+            recommendations["asian_handicap"] = (
+                best_side if best_ev >= min_expected_roi else "NO_VALUE"
+            )
+            recommendations["asian_handicap_expected_roi"] = best_ev
+        else:
+            recommendations["asian_handicap"] = "NO_ODDS"
+            value_checks["asian_handicap"] = {"status": "MISSING_PAIRED_CURRENT_ODDS"}
+
+    total = result.get("markets", {}).get("total")
+    if total is not None:
+        over_win = float(total.get("full_win", 0.0))
+        over_half_win = float(total.get("half_win", 0.0))
+        under_win = float(total.get("full_loss", 0.0))
+        under_half_win = float(total.get("half_loss", 0.0))
+        over_p, under_p = _conditional_directional_probabilities(
+            over_win + over_half_win, under_win + under_half_win
         )
         recommendations["total_over_conditional_win_probability"] = over_p
         recommendations["total_under_conditional_win_probability"] = under_p
-        recommendations["total_positive_settlement_probability"] = max(over_positive, under_positive)
         recommendations["total_push_probability"] = float(total.get("push", 0.0))
-    result["recommendations"] = recommendations
-    return result
+        over_price, under_price = odds.get("over"), odds.get("under")
+        if over_price is not None and under_price is not None:
+            over_ev = _expected_roi(over_win, over_half_win, under_win, under_half_win,
+                                    over_price, odds_format)
+            under_ev = _expected_roi(under_win, under_half_win, over_win, over_half_win,
+                                     under_price, odds_format)
+            value_checks["total_goals"] = {
+                "over_expected_roi": over_ev, "under_expected_roi": under_ev,
+                "over_odds": over_price, "under_odds": under_price,
+                "odds_format": odds_format,
+            }
+            best_side, best_ev = ("OVER", over_ev) if over_ev >= under_ev else ("UNDER", under_ev)
+            recommendations["total_goals"] = (
+                best_side if best_ev >= min_expected_roi else "NO_VALUE"
+            )
+            recommendations["total_goals_expected_roi"] = best_ev
+        else:
+            recommendations["total_goals"] = "NO_ODDS"
+            value_checks["total_goals"] = {"status": "MISSING_PAIRED_CURRENT_ODDS"}
 
+    recommendations["minimum_expected_roi"] = min_expected_roi
+    recommendations["value_checks"] = value_checks
+    result["recommendations"] = recommendations
+    result["recommendation_policy"] = (
+        "price_adjusted_expected_value; no directional pick without paired current odds; "
+        f"minimum_expected_roi={min_expected_roi:.4f}"
+    )
+    return result
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Football pregame prediction")
@@ -82,6 +180,10 @@ def main() -> None:
     p.add_argument("--total-line", type=float, default=None,
                    help="Actual match total-goals line")
     p.add_argument("--simulations", type=int, default=20000)
+    p.add_argument("--min-expected-roi", type=float, default=0.02,
+                   help="Minimum expected net return per unit stake required to recommend a market side")
+    p.add_argument("--market-odds-json", type=Path, default=None,
+                   help="JSON file with paired current odds and optional odds_format")
     p.add_argument("--seed", type=int, default=20261220)
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--competition", default="UNSPECIFIED")
@@ -104,7 +206,9 @@ def main() -> None:
     result = model.predict(
         home_team, away_team, asian_handicap_home=a.asian_handicap_home,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
-    result = add_recommendations(result)
+    page_markets = json.loads(a.market_odds_json.read_text(encoding="utf-8")) if a.market_odds_json else None
+    result = add_recommendations(result, page_markets=page_markets,
+                                  min_expected_roi=a.min_expected_roi)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:
