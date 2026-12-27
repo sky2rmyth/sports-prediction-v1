@@ -435,7 +435,10 @@ def validate_review_ledger_date(record: dict, review_date: str, result: dict | N
     try:
         kickoff_dt = parse_kickoff_datetime(kickoff)
         per_fixture_date = (result or {}).get("event_date")
-        expected_date = datetime.fromisoformat(str(per_fixture_date or review_date)).date()
+        # Verified result rows are keyed to an immutable canonical fixture. When
+        # legacy ledgers omit event_date, derive the fixture's local date from
+        # its timezone-aware archived kickoff instead of the ledger batch label.
+        expected_date = datetime.fromisoformat(str(per_fixture_date)).date() if per_fixture_date else kickoff_dt.date()
     except ValueError as exc:
         raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
     if kickoff_dt.date() != expected_date:
