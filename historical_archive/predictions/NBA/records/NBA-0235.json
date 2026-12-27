@@ -1,0 +1,268 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.576938238888998,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.6578310051907315,
+      "winner": "HOME",
+      "winner_probability": 0.5048873635184934
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:16:39+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729060.htm"
+  },
+  "canonical_id": "NBA-0235",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.576938238888998,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.6578310051907315,
+    "winner": "HOME",
+    "winner_probability": 0.5048873635184934
+  },
+  "decision_at": "2026-12-27T14:16:39+00:00",
+  "event_id": "729060",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "Utah Jazz",
+    "canonical_id": "NBA-0235",
+    "competition": "NBA",
+    "home_team": "Sacramento Kings",
+    "kickoff": "2026-12-28T07:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -2.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -2.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 234.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "opening_line": 233.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.576938238888998,
+        "home_cover": 0.423061761111002,
+        "home_line": -2.5,
+        "raw_home_cover": 0.4221266943057993
+      },
+      "total": {
+        "line": 234.5,
+        "over": 0.34216899480926855,
+        "raw_over": 0.34095842575446156,
+        "under": 0.6578310051907315
+      }
+    },
+    "page": {
+      "bookmaker": "Crow*",
+      "bookmaker_market_range": {
+        "current_home_spread": [
+          "-1.5",
+          "-2",
+          "-2.5"
+        ],
+        "current_total": [
+          "233.5",
+          "234",
+          "234.5",
+          "235.5"
+        ]
+      },
+      "current": {
+        "home_spread": -2.5,
+        "total": 234.5
+      },
+      "line_movements": "Crow*: home spread -2.5 unchanged; total 233.5 to 234.5. Across listed books home spread mostly -2 to -2.5, some -1.5; total current 233.5-235.5.",
+      "odds": {
+        "away_spread": 2,
+        "home_spread": 1.86,
+        "over": 1.9,
+        "under": 1.94
+      },
+      "opening": {
+        "home_spread": -2.5,
+        "total": 233.5
+      },
+      "source_odds_format": "Crow* HK odds converted to decimal odds; original source HK prices: opening home spread 0.96/away 0.90, over 0.91/under 0.93; current 0.86/1.00, over 0.90/under 0.94."
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5778733056942007,
+        "home_cover": 0.4221266943057993,
+        "home_line": -2.5
+      },
+      "total": {
+        "line": 234.5,
+        "over": 0.34095842575446156,
+        "under": 0.6590415742455384
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.49507239163836947,
+      "home_win": 0.5049276083616305,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.4951126364815066,
+      "home_win": 0.5048873635184934,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "injuries_as_listed_by_page": {
+        "away": [
+          "Josh Green OUT ankle",
+          "Darryn Peterson short-term OUT groin"
+        ],
+        "home": [
+          "Leaky Black OUT ankle",
+          "Keegan Murray OUT ankle",
+          "Ben Simmons OUT season Achilles"
+        ]
+      },
+      "page_as_of": "2026-12-27 20:00:18",
+      "page_fixture": "NBA; 2026-12-28 Monday 07:00 MYT; Sacramento Kings home vs Utah Jazz away; venue ARCO Arena (as labeled by source)",
+      "page_title": "萨克拉门托国王 VS 犹他爵士(2026-2027赛季NBA)-数据分析-新球体育-球探体育",
+      "recent10_scoring": {
+        "away": {
+          "away_points_against": 124,
+          "away_points_for": 116,
+          "points_against": 123,
+          "points_for": 118
+        },
+        "home": {
+          "home_points_against": 115,
+          "home_points_for": 109,
+          "points_against": 117,
+          "points_for": 107
+        }
+      },
+      "recent_form": {
+        "away": [
+          "L 114-118 IND (Dec 27)",
+          "W 127-114 NYK (Dec 24)",
+          "L 115-119 CLE (Dec 21)"
+        ],
+        "home": [
+          "L 111-117 DAL (Dec 24)",
+          "L 103-136 ORL (Dec 22)",
+          "L 107-119 MIA (Dec 21)",
+          "W 123-112 NOP (Dec 19)",
+          "L 102-113 OKC (Dec 17)"
+        ]
+      },
+      "source_warning": "Source page lists game as Dec 28 07:00 MYT. External US schedule reports Dec 27 6pm ET, corresponding to Dec 28 07:00 MYT. Utah injury report status was not yet submitted in latest NBA official report.",
+      "standings": {
+        "away": {
+          "away_record": "5-11",
+          "last6": "1-5",
+          "last6_opp_ppg": 124.2,
+          "last6_ppg": 116,
+          "opp_ppg": 117.3,
+          "ppg": 111.4,
+          "record": "8-24"
+        },
+        "home": {
+          "home_record": "2-14",
+          "last6": "1-5",
+          "last6_opp_ppg": 119.8,
+          "last6_ppg": 109.3,
+          "opp_ppg": 118.7,
+          "ppg": 106.8,
+          "record": "4-25"
+        }
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/729060.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 113.9413797775691,
+    "mean_home_score": 114.13589319222693,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.42415,
+      "home_win": 0.5044,
+      "over": 0.3454
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261220
+  },
+  "source_captured_at": "2026-12-27T22:15:00+08:00",
+  "sport": "NBA"
+}
