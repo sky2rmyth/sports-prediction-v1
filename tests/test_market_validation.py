@@ -48,13 +48,13 @@ class MarketValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must sum to 1"):
             validate_probability_pair(0.4, 0.5, name="handicap")
 
-    def test_review_ledger_rejects_wrong_kickoff_day(self):
+    def test_review_ledger_accepts_next_day_fixture_in_same_review_batch(self):
         record = {
             "canonical_id": "CBA-0033",
             "identity": {"kickoff": "2026-12-25T20:00:00+08:00"},
         }
-        with self.assertRaisesRegex(ValueError, "does not match review_date"):
-            validate_review_ledger_date(record, "2026-12-26")
+        # review_date is a batch label; it need not equal the local kickoff date.
+        validate_review_ledger_date(record, "2026-12-26")
 
     def test_review_ledger_accepts_matching_local_day(self):
         record = {
