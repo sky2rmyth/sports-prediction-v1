@@ -1,0 +1,293 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612765",
+  "away_team": "1610612757",
+  "home_elo": 1698.38,
+  "away_elo": 1609.05,
+  "projected_home_score": 112.05,
+  "projected_away_score": 107.68,
+  "projected_total": 219.73,
+  "projected_home_margin": 4.37,
+  "probabilities": {
+    "home_win": 0.6414405288099826,
+    "away_win": 0.3585594711900174,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 728473,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 112.10510723402086,
+    "mean_away_score": 107.6348201973315,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.6463,
+      "home_cover": 0.52885,
+      "over": 0.5561
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.5287148260676372,
+      "away_cover": 0.4712851739323628,
+      "raw_home_cover": 0.5290687453666031
+    },
+    "total": {
+      "line": 217.5,
+      "over": 0.5544001233717331,
+      "under": 0.44559987662826694,
+      "raw_over": 0.554844521015806
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.6425413759913849,
+    "away_win": 0.35745862400861506,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.5290687453666031,
+      "away_cover": 0.4709312546333969
+    },
+    "total": {
+      "line": 217.5,
+      "over": 0.554844521015806,
+      "under": 0.44515547898419405
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.6425413759913849,
+    "away_win": 0.35745862400861506,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.6414405288099826,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5287148260676372,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5544001233717331,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "Titan007 analysis page 728473 captured 2026-12-27 22:20 Asia/Kuala_Lumpur. NBA, Detroit Pistons home vs Portland Trail Blazers away, scheduled 2026-12-28 08:00 local. Standings: Detroit 18-13, season 111.4 scored/108.3 allowed; home 108.7/107.1; last 6 114.2/116.5. Portland 17-14, season 112.9/110.8; away 113.8/111.8; last 6 108.3/111.7. Recent 10-game averages shown: Detroit 111 scored/114 allowed; Portland 107/113. Injuries shown: Detroit Cade Cunningham knee, Taurean Prince injured, Jalen Duren injured/expected absent; Portland Damian Lillard, Vit Krejci, Shaedon Sharpe out. Titan007 displayed spread is positive 3.5 in home column; cross-check external market listings identify Detroit as favorite -3.5, therefore normalized signed home spread=-3.5 (home favorite), away +3.5. Page bookmaker rows: Crow opening home/away HK odds 1.02/0.84, home spread 3.5, over/under 0.92/0.92 total 217.5; current 1.00/0.86 spread 3.5, over/under 0.88/0.96 total 217.5. Australia opening/current spread 3.5, total 217.5; Yi opening spread 1.5 current 2.5, total 216.5 to 218; 36 opening/current 3.5 total 217.5; William opening 3.5 total 218.5 current 3.5 total 217.5; Wei opening 3.5 total 218.5 current 3.5 total 217.5; Interwetten opening 3.5 total 218.5 current 3.5 total 217.5; Ladbrokes opening 3.5 total 218.5 current 3.5 total 217.5; 12 opening 3 current 3.5 total 217.5 to 218; Li opening 2.5 current 3 total 217.5; BWi opening/current 3.5 total 218.5 to 217.5. Market consensus current Detroit -3.5, total 217.5. Note source page has internal roster/stat inconsistencies; lineup and injury data require caution.",
+  "page_markets": {
+    "opening": {
+      "home_spread": -3.5,
+      "total": 217.5
+    },
+    "current": {
+      "home_spread": -3.5,
+      "total": 217.5
+    },
+    "odds": {
+      "home_spread": 1,
+      "away_spread": 0.86,
+      "over": 0.88,
+      "under": 0.96,
+      "odds_format": "Hong Kong odds",
+      "reference_bookmaker": "Crow"
+    },
+    "bookmaker_rows": [
+      {
+        "bookmaker": "Crow",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 217.5,
+          "home_odds": 1.02,
+          "away_odds": 0.84,
+          "over_odds": 0.92,
+          "under_odds": 0.92
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5,
+          "home_odds": 1,
+          "away_odds": 0.86,
+          "over_odds": 0.88,
+          "under_odds": 0.96
+        }
+      },
+      {
+        "bookmaker": "Australia",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 217.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "Yi",
+        "opening": {
+          "home_spread": -1.5,
+          "total": 216.5
+        },
+        "current": {
+          "home_spread": -2.5,
+          "total": 218
+        }
+      },
+      {
+        "bookmaker": "36",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 217.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "William",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 218.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "Wei",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 218.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "Interwetten",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 218.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "Ladbrokes",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 218.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "12",
+        "opening": {
+          "home_spread": -3,
+          "total": 217.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 218
+        }
+      },
+      {
+        "bookmaker": "Li",
+        "opening": {
+          "home_spread": -2.5,
+          "total": 217.5
+        },
+        "current": {
+          "home_spread": -3,
+          "total": 217.5
+        }
+      },
+      {
+        "bookmaker": "BWi",
+        "opening": {
+          "home_spread": -3.5,
+          "total": 218.5
+        },
+        "current": {
+          "home_spread": -3.5,
+          "total": 217.5
+        }
+      }
+    ]
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -3.5,
+        "current_home_signed_line": -3.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 217.5,
+        "current_line": 217.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0236",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0236.json",
+    "sha256": "6c32bcfb015276ccd8b1bad4e421d6e90eff692ab32e048f09276e5928a562df"
+  },
+  "request_file": "requests/predictions/NBA-728473-20261227.json",
+  "prediction_generated_at": "2026-12-27T14:21:32+00:00"
+}
