@@ -63,3 +63,20 @@ def test_football_returns_no_value_when_both_sides_fail_roi_threshold(monkeypatc
     out = add_recommendations(_forecast(), page_markets=page, min_expected_roi=0.02)
     assert out["recommendations"]["total_goals"] == "NO_VALUE"
     assert out["recommendations"]["asian_handicap"] == "NO_VALUE"
+
+
+def test_titan007_current_hk_odds_schema_is_used(monkeypatch):
+    monkeypatch.setattr("FOOTBALL.predict.apply_market_calibration", lambda result: result)
+    page = {
+        "opening": {"asian_handicap_home": 0.75, "total": 3.25},
+        "current": {"asian_handicap_home": 0.5, "total": 3.0},
+        "odds": {
+            "current_asian_handicap_hk": {"home": 1.0, "away": 0.85},
+            "current_total_hk": {"over": 1.0, "under": 0.85},
+        },
+    }
+    out = add_recommendations(_forecast(), page_markets=page, min_expected_roi=0.02)
+    rec = out["recommendations"]
+    assert rec["total_goals"] == "OVER"
+    assert rec["asian_handicap"] == "HOME"
+    assert rec["value_checks"]["total_goals"]["odds_format"] == "hong_kong"
