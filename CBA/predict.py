@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_calibration import apply_market_calibration
+from SHARED.market_validation import forecast_quality_gate
 from CBA.model import CBAPregameModel
 from CBA.team_aliases import resolve_team
 
@@ -45,6 +46,10 @@ def main() -> None:
     p.add_argument("--away-team", required=True)
     p.add_argument("--home-spread", type=float, default=None,
                    help="Home team signed handicap line, e.g. -4.5")
+    p.add_argument("--source-raw-home-line", type=float, default=None,
+                   help="Unnormalized source line; requires --source-line-convention")
+    p.add_argument("--source-line-convention", choices=("home_signed", "favorite_signed"), default=None,
+                   help="Explicit source sign convention; never inferred")
     p.add_argument("--total-line", type=float, default=None)
     p.add_argument("--simulations", type=int, default=20000)
     p.add_argument("--seed", type=int, default=20261220)
@@ -56,6 +61,13 @@ def main() -> None:
     p.add_argument("--source-captured-at", default=None)
     p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
     a = p.parse_args()
+    if a.source_raw_home_line is not None or a.source_line_convention is not None:
+        forecast_quality_gate(
+            home_team=a.home_team, away_team=a.away_team,
+            home_signed_line=a.home_spread,
+            source_raw_line=a.source_raw_home_line,
+            source_convention=a.source_line_convention,
+        )
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
     away_team = resolve_team(model, a.away_team)
