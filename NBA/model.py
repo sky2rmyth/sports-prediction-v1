@@ -34,6 +34,8 @@ class NBAPregameModel:
     total_sigma: float = 18.0
     residual_alpha: float = 0.08
     elo_margin_factor: float = 0.0
+    score_bias: float = 0.0
+    score_bias_alpha: float = 0.10
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
 
@@ -50,7 +52,7 @@ class NBAPregameModel:
         home_pts += 0.5 * a.defense_allowed * shrink_a + self.home_advantage
         away_pts = self.league_points + 0.5 * a.attack * shrink_a
         away_pts += 0.5 * h.defense_allowed * shrink_h
-        return max(70.0, home_pts), max(70.0, away_pts)
+        return max(70.0, home_pts + self.score_bias), max(70.0, away_pts + self.score_bias)
 
     def fit(self, games: Iterable[dict]) -> "NBAPregameModel":
         rows = sorted(games, key=lambda x: x["date"])
@@ -64,6 +66,8 @@ class NBAPregameModel:
             pred_a = max(70.0, pred_a - elo_adjustment / 2.0)
             err_margin = (hs - aws) - (pred_h - pred_a)
             err_total = (hs + aws) - (pred_h + pred_a)
+            self.score_bias = ((1.0 - self.score_bias_alpha) * self.score_bias
+                               + self.score_bias_alpha * err_total / 2.0)
             a = self.residual_alpha
             self.margin_sigma = sqrt(max(25.0, (1-a)*self.margin_sigma**2 + a*err_margin**2))
             self.total_sigma = sqrt(max(49.0, (1-a)*self.total_sigma**2 + a*err_total**2))
@@ -76,10 +80,11 @@ class NBAPregameModel:
             aw.elo -= change
 
             alpha = self.ewma_alpha
-            h.attack = (1-alpha)*h.attack + alpha*(hs-self.league_points)
-            h.defense_allowed = (1-alpha)*h.defense_allowed + alpha*(aws-self.league_points)
-            aw.attack = (1-alpha)*aw.attack + alpha*(aws-self.league_points)
-            aw.defense_allowed = (1-alpha)*aw.defense_allowed + alpha*(hs-self.league_points)
+            baseline = self.league_points + self.score_bias
+            h.attack = (1-alpha)*h.attack + alpha*(hs-baseline)
+            h.defense_allowed = (1-alpha)*h.defense_allowed + alpha*(aws-baseline)
+            aw.attack = (1-alpha)*aw.attack + alpha*(aws-baseline)
+            aw.defense_allowed = (1-alpha)*aw.defense_allowed + alpha*(hs-baseline)
             h.games += 1
             aw.games += 1
             self.trained_games += 1
@@ -141,6 +146,7 @@ class NBAPregameModel:
             "sport": "NBA", "model": "nba-rolling-elo-score-v2",
             "trained_games": self.trained_games,
             "elo_margin_factor": self.elo_margin_factor,
+            "score_bias": self.score_bias,
             "home_team": home_team, "away_team": away_team,
             "home_elo": round(h.elo, 2), "away_elo": round(a.elo, 2),
             "projected_home_score": round(home_mean, 2),
