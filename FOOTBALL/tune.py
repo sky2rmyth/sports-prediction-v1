@@ -103,15 +103,17 @@ def tune_parameters(path):
         raise ValueError("score-likelihood tuning lacks adequate exact-score coverage")
 
     candidates = []
-    for alpha, home_adv, rho in product(
+    for alpha, home_adv, rho, dispersion in product(
         (0.08, 0.16, 0.24),
         (0.04, 0.08, 0.12),
         (-0.03, -0.06, -0.09),
+        (None, 5.0, 10.0, 20.0, 50.0),
     ):
         params = {
             "ewma_alpha": alpha,
             "home_advantage_log": home_adv,
             "dc_rho": rho,
+            "goal_dispersion": dispersion,
         }
         outputs = _evaluate(train, tune, params)
         one_x_two = _loss(outputs)
@@ -150,7 +152,7 @@ def tune_parameters(path):
             "parameter selection, 7% independent 1X2 temperature calibration, "
             "final 30% reserved for outer walk-forward"
         ),
-        "objective": "equal-weight mean of candidate/baseline relative 1X2 log-loss and exact-score log-loss",
+        "objective": "equal-weight mean of candidate/baseline relative 1X2 log-loss and exact-score log-loss; includes Poisson vs NB2 goal-dispersion search",
         "training_games": len(train),
         "parameter_selection_games": len(tune),
         "calibration_games": len(calibration),
