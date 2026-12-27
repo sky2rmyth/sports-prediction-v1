@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse, csv, gzip, json, math, pickle
 from collections import defaultdict
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 from NBA.model import NBAPregameModel
@@ -31,16 +32,19 @@ def kickoff_date(record: dict) -> str:
     raw = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     if not raw:
         raise ValueError(f"{record.get('canonical_id')}: missing kickoff timestamp")
-    normalized = raw.replace("Z", "+00:00")
     try:
-        dt = datetime.fromisoformat(normalized)
+        normalized = str(raw).replace("Z", "+00:00")
+        try:
+            dt = datetime.fromisoformat(normalized)
+        except ValueError:
+            parts = str(raw).rsplit(" ", 1)
+            if len(parts) != 2:
+                raise
+            dt = datetime.fromisoformat(parts[0]).replace(tzinfo=ZoneInfo(parts[1]))
         if dt.tzinfo is None:
             raise ValueError("timezone missing")
         return dt.date().isoformat()
-    except ValueError:
-        # Legacy CBA archive stores an IANA zone label after the local timestamp.
-        if "Asia/Shanghai" in raw or "Asia/Beijing" in raw:
-            return raw[:10]
+    except (ValueError, ZoneInfoNotFoundError):
         raise ValueError(f"{record.get('canonical_id')}: invalid or timezone-free kickoff: {raw}")
 
 
