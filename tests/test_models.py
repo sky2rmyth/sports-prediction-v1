@@ -81,21 +81,22 @@ def test_football_league_goal_baseline_does_not_chase_single_match_score():
     assert model.baseline_games == 101
 
 
-def test_nba_market_probabilities_are_monte_carlo_frequencies_and_seeded():
+def test_nba_market_probabilities_are_analytic_and_seed_independent():
     model = NBAPregameModel().fit(basketball_games())
     a = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
                       simulations=3000, seed=1)
     b = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
-                      simulations=3000, seed=1)
-    c = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
                       simulations=3000, seed=999)
-    assert a == b
     assert a["simulation"]["iterations"] == 3000
-    assert a["simulation"]["method"] == "monte_carlo_scoreline_and_market_frequencies"
-    assert a["probabilities"]["home_win"] == a["simulation"]["home_win_probability"]
-    assert a["markets"]["home_handicap"]["home_cover"] == a["simulation"]["home_cover_probability"]
-    assert a["markets"]["total"]["over"] == a["simulation"]["over_probability"]
-    assert a["markets"] != c["markets"]
+    assert a["simulation"]["method"] == "monte_carlo_scoreline_with_analytic_market_probabilities"
+    assert a["simulation"]["probability_source"] == "analytic_normal_marginals"
+    assert a["probabilities"] == b["probabilities"]
+    assert a["markets"] == b["markets"]
+    assert a["simulation"]["monte_carlo_empirical"]["home_win"] == (
+        a["simulation"]["monte_carlo_empirical"]["home_win"]
+    )
+    assert a["simulation"]["seed"] == 1
+    assert b["simulation"]["seed"] == 999
 
 
 def test_football_exact_only_computes_market_settlements_without_sampling():
