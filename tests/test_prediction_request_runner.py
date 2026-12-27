@@ -32,8 +32,8 @@ def test_request_runner_executes_cba_model_and_writes_complete_archive(tmp_path)
 
     assert result["sport"] == "CBA"
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
-    assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
-    assert result["recommendations"]["total"] in ("OVER", "UNDER")
+    assert result["recommendations"]["handicap"] == "NO_PRICE_EVALUATION"
+    assert result["recommendations"]["total"] == "NO_PRICE_EVALUATION"
     assert result["archive"]["canonical_id"] == "CBA-0001"
     assert result["market_movement_diagnostics"]["status"] == "NO_DIRECTIONAL_CONFLICT"
     assert result["market_movement_diagnostics"]["probabilities_adjusted"] is False
