@@ -97,6 +97,8 @@ def build_market_movement_diagnostics(
     spread_open = _first_number(opening, spread_keys)
     spread_now = _first_number(current, spread_keys)
     spread_pick = recommendations.get(recommendation_key)
+    if spread_pick not in ("HOME", "AWAY"):
+        spread_pick = recommendations.get("handicap_lean")
     if spread_open is not None and spread_now is not None and spread_pick in ("HOME", "AWAY"):
         delta = spread_now - spread_open
         signal = _movement_signal(delta, "HOME", "AWAY", threshold)
@@ -119,6 +121,8 @@ def build_market_movement_diagnostics(
     total_open = _first_number(opening, total_keys)
     total_now = _first_number(current, total_keys)
     total_pick = recommendations.get("total" if sport in ("NBA", "CBA") else "total_goals")
+    if sport in ("NBA", "CBA") and total_pick not in ("OVER", "UNDER"):
+        total_pick = recommendations.get("total_lean")
     if total_open is not None and total_now is not None and total_pick in ("OVER", "UNDER"):
         delta = total_now - total_open
         signal = _movement_signal(delta, "UNDER", "OVER", threshold)
