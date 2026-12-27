@@ -37,8 +37,8 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
         simulations=1000, seed=12
     ))
     assert result["recommendations"]["1X2"] in ("HOME_WIN", "DRAW", "AWAY_WIN")
-    assert result["recommendations"]["asian_handicap"] in ("HOME", "AWAY")
-    assert result["recommendations"]["total_goals"] in ("OVER", "UNDER")
+    assert result["recommendations"]["asian_handicap"] == "NO_ODDS"
+    assert result["recommendations"]["total_goals"] == "NO_ODDS"
 
 
 

@@ -8,6 +8,7 @@ import pickle
 from pathlib import Path
 
 from FOOTBALL.model import FootballPregameModel
+from FOOTBALL.tune import tune_parameters
 
 REQUIRED = ["date","home_team","away_team","home_score","away_score"]
 
@@ -40,15 +41,31 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, help="CSV containing completed historical games")
     parser.add_argument("--output", required=True, help="Output model artifact path")
+    parser.add_argument("--skip-tuning", action="store_true",
+                        help="Explicitly retain baseline parameters; production training should normally tune")
+    parser.add_argument("--tuning-report", type=Path, default=None,
+                        help="Optional path for the chronological tuning report")
     args = parser.parse_args()
     games = load_games(args.input)
-    model = FootballPregameModel().fit(games)
+    tuning = None
+    if not args.skip_tuning:
+        tuning = tune_parameters(args.input)
+    params = tuning["parameters"] if tuning else {}
+    model = FootballPregameModel(**params).fit(games)
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("wb") as stream:
         pickle.dump(model, stream, protocol=pickle.HIGHEST_PROTOCOL)
+    tuning_path = args.tuning_report or target.with_suffix(".tuning.json")
+    if tuning is not None:
+        tuning_path.parent.mkdir(parents=True, exist_ok=True)
+        tuning_path.write_text(json.dumps(tuning, ensure_ascii=False, indent=2) + "\n",
+                               encoding="utf-8")
     print(json.dumps({"sport": "FOOTBALL", "trained_games": model.trained_games,
-                      "artifact": str(target)}, ensure_ascii=False))
+                      "artifact": str(target),
+                      "tuning": "CHRONOLOGICAL_TUNING_APPLIED" if tuning else "BASELINE_EXPLICITLY_REQUESTED",
+                      "tuning_report": str(tuning_path) if tuning else None,
+                      "selected_parameters": params}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
