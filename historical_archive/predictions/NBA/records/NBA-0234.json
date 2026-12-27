@@ -1,0 +1,321 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.589561728589642,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.6828810981034887,
+      "winner": "HOME",
+      "winner_probability": 0.7659607462980182
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:14:18+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728472.htm"
+  },
+  "canonical_id": "NBA-0234",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.589561728589642,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.6828810981034887,
+    "winner": "HOME",
+    "winner_probability": 0.7659607462980182
+  },
+  "decision_at": "2026-12-27T14:14:18+00:00",
+  "event_id": "728472",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "布鲁克林篮网",
+    "canonical_id": "NBA-0234",
+    "competition": "NBA",
+    "home_team": "纽约尼克斯",
+    "kickoff": "2026-12-28T07:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": -11.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -10.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 212.5,
+        "line_change": -2.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 214.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.589561728589642,
+        "home_cover": 0.41043827141035805,
+        "home_line": -11.5,
+        "raw_home_cover": 0.40935616984752676
+      },
+      "total": {
+        "line": 212.5,
+        "over": 0.6828810981034887,
+        "raw_over": 0.6842474049319791,
+        "under": 0.31711890189651126
+      }
+    },
+    "page": {
+      "bookmaker_rows": [
+        {
+          "bookmaker": "Crow",
+          "current": {
+            "away_odds": 0.96,
+            "home_odds": 0.9,
+            "home_spread": -11.5,
+            "over_odds": 0.92,
+            "total": 212.5,
+            "under_odds": 0.92
+          },
+          "opening": {
+            "away_odds": 0.88,
+            "home_odds": 0.98,
+            "home_spread": -11.5,
+            "over_odds": 0.96,
+            "total": 213.5,
+            "under_odds": 0.88
+          }
+        },
+        {
+          "bookmaker": "Australia",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -11.5,
+            "total": 213.5
+          }
+        },
+        {
+          "bookmaker": "Yi",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -11,
+            "total": 213.5
+          }
+        },
+        {
+          "bookmaker": "36",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "Wei",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -9.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "William",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "Interwetten",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "Ladbrokes",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "12",
+          "current": {
+            "home_spread": -11.5,
+            "total": 213.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        },
+        {
+          "bookmaker": "Li",
+          "current": {
+            "home_spread": -11.5,
+            "total": 213
+          },
+          "opening": {
+            "home_spread": -10,
+            "total": 214
+          }
+        },
+        {
+          "bookmaker": "BWi",
+          "current": {
+            "home_spread": -11.5,
+            "total": 212.5
+          },
+          "opening": {
+            "home_spread": -10.5,
+            "total": 214.5
+          }
+        }
+      ],
+      "current": {
+        "home_spread": -11.5,
+        "total": 212.5
+      },
+      "odds": {
+        "away_spread": 0.96,
+        "home_spread": 0.9,
+        "odds_format": "Hong Kong odds as displayed by Titan007; not decimal odds",
+        "over": 0.92,
+        "reference_bookmaker": "Crow",
+        "under": 0.92
+      },
+      "opening": {
+        "home_spread": -10.5,
+        "total": 214.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5906438301524732,
+        "home_cover": 0.40935616984752676,
+        "home_line": -11.5
+      },
+      "total": {
+        "line": 212.5,
+        "over": 0.6842474049319791,
+        "under": 0.3157525950680209
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.23229350118253145,
+      "home_win": 0.7677064988174686,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.23403925370198175,
+      "home_win": 0.7659607462980182,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 page 728472 captured 2026-12-27 20:00:18. NBA: New York Knicks (home) vs Brooklyn Nets (away), Madison Square Garden, scheduled 2026-12-28 07:00 Asia/Kuala_Lumpur. Current season records Knicks 15-16, Nets 12-19. Knicks season scoring 108.6 for/106.8 against; Nets 109.9 for/114.0 against. Knicks last 6: 2-4, 106.2 scored/109.2 allowed; Nets last 6: 3-3, 105.8 scored/104.3 allowed. Last 10 scoring/allowed: Knicks 106/109, Nets 109/105. Knicks home 109.1/105.9; Nets away 112.3/114.9. Knicks recent 3 losses in succession; Nets recent 1 win. Injuries page: Knicks McBride out 1 week, Diawara out 1 week, Drummond injured/expected out, Shamet injured/expected out; Nets Traore long-term out. Starting lineup listed: Knicks Anunoby, Hart, Towns, Bridges, Brunson; Nets D. Wolf, Julius Randle, Sharpe, Murphy III, Mikel Brown Jr. Note source lineup/injury reliability should be treated cautiously. Head-to-head most recent 2026-11-03 Knicks 103-90 Nets. Market rows: Crow opening home displayed handicap 11.5 (home favorite; model signed home line -11.5), home odds 0.98, away 0.88, total 213.5, over 0.96, under 0.88; current home displayed handicap 11.5 (signed -11.5), home odds 0.90, away 0.96, total 212.5, over 0.92, under 0.92. Australia opening spread 11.5 total 213.5, current 11.5 total 212.5. Yi opening 11 current 11.5; total 213.5 to 212.5. 36 opening 10.5 current 11.5; total 214.5 to 212.5. Wei opening 9.5 current 11.5; total 214.5 to 212.5. William opening 10.5 current 11.5; total 214.5 to 212.5. Interwetten opening 10.5 current 11.5; total 214.5 to 212.5. Ladbrokes opening 10.5 current 11.5; total 214.5 to 212.5. 12* opening 10.5 current 11.5; total 214.5 to 213.5. Li* opening 10 current 11.5; total 214 to 213. BWi opening 10.5 current 11.5; total 214.5 to 212.5. Across displayed bookmakers opening home spread 9.5 to 11.5 and current mostly 11.5; total opening mostly 213.5 to 214.5, current mostly 212.5. Direction convention: page positive display means home Knicks laying points; normalize model home_spread=-11.5.",
+    "source_url": "https://nba.titan007.com/analysis/728472.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 105.70352815041925,
+    "mean_home_score": 114.46478740743008,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.41055,
+      "home_win": 0.7658,
+      "over": 0.68165
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T22:12:00+08:00",
+  "sport": "NBA"
+}
