@@ -1,6 +1,7 @@
 """Regression tests for source handicap sign and forecast quality gates."""
 import unittest
 
+from SHARED.build_review_dataset import validate_review_ledger_date
 from SHARED.market_validation import (
     forecast_quality_gate,
     normalize_home_handicap,
@@ -46,6 +47,21 @@ class MarketValidationTests(unittest.TestCase):
         validate_probability_pair(0.4, 0.6, name="handicap")
         with self.assertRaisesRegex(ValueError, "must sum to 1"):
             validate_probability_pair(0.4, 0.5, name="handicap")
+
+    def test_review_ledger_rejects_wrong_kickoff_day(self):
+        record = {
+            "canonical_id": "CBA-0033",
+            "identity": {"kickoff": "2026-12-25T20:00:00+08:00"},
+        }
+        with self.assertRaisesRegex(ValueError, "does not match review_date"):
+            validate_review_ledger_date(record, "2026-12-26")
+
+    def test_review_ledger_accepts_matching_local_day(self):
+        record = {
+            "canonical_id": "NBA-0221",
+            "identity": {"kickoff": "2026-12-26T11:30:00+08:00"},
+        }
+        validate_review_ledger_date(record, "2026-12-26")
 
 
 if __name__ == "__main__":
