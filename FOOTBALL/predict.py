@@ -74,11 +74,11 @@ def main() -> None:
     p.add_argument("--home-team", required=True)
     p.add_argument("--away-team", required=True)
     p.add_argument("--asian-handicap-home", type=float, default=None,
+                   help="Home team's signed Asian handicap, e.g. -0.75")
     p.add_argument("--source-raw-home-line", type=float, default=None,
                    help="Unnormalized source line; requires --source-line-convention")
     p.add_argument("--source-line-convention", choices=("home_signed", "favorite_signed"), default=None,
                    help="Explicit source sign convention; never inferred")
-                   help="Home team's signed Asian handicap, e.g. -0.75")
     p.add_argument("--total-line", type=float, default=None,
                    help="Actual match total-goals line")
     p.add_argument("--simulations", type=int, default=20000)
