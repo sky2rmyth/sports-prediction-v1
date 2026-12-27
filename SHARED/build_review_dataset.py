@@ -427,20 +427,21 @@ def parse_kickoff_datetime(value: str) -> datetime:
     return parsed
 
 
-def validate_review_ledger_date(record: dict, review_date: str) -> None:
-    """Prevent fixtures from leaking into a review day different from kickoff's local date."""
+def validate_review_ledger_date(record: dict, review_date: str, result: dict | None = None) -> None:
+    """Validate against an explicit per-fixture event_date when a review ledger spans local dates."""
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     if not kickoff:
         raise ValueError(f"{record.get('canonical_id')}: missing kickoff; cannot assign review date")
     try:
         kickoff_dt = parse_kickoff_datetime(kickoff)
-        expected_date = datetime.fromisoformat(str(review_date)).date()
+        per_fixture_date = (result or {}).get("event_date")
+        expected_date = datetime.fromisoformat(str(per_fixture_date or review_date)).date()
     except ValueError as exc:
         raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
     if kickoff_dt.date() != expected_date:
         raise ValueError(
             f"{record.get('canonical_id')}: kickoff local date {kickoff_dt.date()} "
-            f"does not match review_date {expected_date}; refusing cross-day sample"
+            f"does not match fixture event_date {expected_date}; refusing cross-day sample"
         )
 
 
@@ -797,8 +798,8 @@ def main():
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate canonical IDs in result ledger")
     canonical_records = [load_record(root, x["canonical_id"]) for x in ledger["records"]]
-    for record in canonical_records:
-        validate_review_ledger_date(record, ledger["review_date"])
+    for record, result in zip(canonical_records, ledger["records"]):
+        validate_review_ledger_date(record, ledger["review_date"], result)
     rows = [build_one(record, result) for record, result in zip(canonical_records, ledger["records"])]
     counts = {}
     for sport in SPORTS:
