@@ -108,6 +108,8 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
     model = model_class(**model_kwargs).fit(train_rows)
     model_probs_and_labels = []
     score_abs_errors = []
+    football_score_log_losses = []
+    football_score_log_loss_games = 0
     simulation_iterations = []
     simulation_methods = set()
     # A whole date is forecast from the same pre-date state, then that date is added to training.
@@ -144,6 +146,12 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
                     abs(float(prediction["expected_home_goals"]) - game["home_score"]),
                     abs(float(prediction["expected_away_goals"]) - game["away_score"]),
                 ])
+                matrix = prediction.get("score_matrix", [])
+                actual_home, actual_away = int(game["home_score"]), int(game["away_score"])
+                if actual_home < len(matrix) and actual_away < len(matrix[actual_home]):
+                    probability = max(1e-12, float(matrix[actual_home][actual_away]))
+                    football_score_log_losses.append(-math.log(probability))
+                    football_score_log_loss_games += 1
             model_probs_and_labels.append((probs, actual))
             day_updates.append(game)
         model.fit(day_updates)
@@ -156,6 +164,13 @@ def run_walk_forward(*, sport: str, model_class: Type, input_path: str,
         )
     model_metrics = _metrics(model_probs_and_labels)
     model_metrics["score_mae_per_team"] = sum(score_abs_errors) / len(score_abs_errors)
+    if sport == "FOOTBALL":
+        model_metrics["exact_score_log_loss"] = (
+            sum(football_score_log_losses) / len(football_score_log_losses)
+            if football_score_log_losses else None
+        )
+        model_metrics["exact_score_log_loss_games"] = football_score_log_loss_games
+        model_metrics["exact_score_log_loss_coverage"] = football_score_log_loss_games / len(test_rows)
 
     # Fixed prior baseline from the training period, not a market benchmark.
     classes = sorted({k for probs, _ in model_probs_and_labels for k in probs})
