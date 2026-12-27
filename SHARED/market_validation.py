@@ -101,6 +101,7 @@ def validate_consensus_direction(
         "selected_home_signed_line": selected,
         "company_median_home_signed_line": center,
         "company_count": len(values),
+        "company_home_signed_lines": values,
         "absolute_gap": round(gap, 4),
         "publish_blocked": blocked,
     }
