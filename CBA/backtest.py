@@ -270,7 +270,13 @@ def _score_parameter_grid():
 def _evaluate_score_candidate(fit_rows, calibration_rows, params):
     model = CBAPregameModel(**params).fit(fit_rows)
     predictions = _predict_period(model, calibration_rows)
-    return _score_metrics(predictions)
+    metrics = _score_metrics(predictions)
+    # Score MAE alone can select parameters that damage winner probabilities.
+    metrics["winner_log_loss"] = _metrics(
+        [row["model"] for row in predictions],
+        [row["actual"] for row in predictions],
+    )["log_loss"]
+    return metrics
 
 
 def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
@@ -292,8 +298,14 @@ def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
         results.append({"parameters": params, **metrics})
     # Tune on the earlier calibration period only. The later chronological
     # holdout remains untouched and is used solely for final comparison.
-    best = min(results, key=lambda row: (row["total_mae"], row["per_team_mae"]))
     baseline = next(row for row in results if row["parameters"] == baseline_params)
+    # Do not accept a score-MAE gain by materially damaging winner calibration.
+    eligible = [
+        row for row in results
+        if row["winner_log_loss"] <= baseline["winner_log_loss"] + 0.005
+    ]
+    best = min(eligible or [baseline],
+               key=lambda row: (row["total_mae"], row["per_team_mae"]))
     return best, results, baseline
 
 
