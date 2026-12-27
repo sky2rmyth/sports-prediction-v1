@@ -121,6 +121,7 @@ jobs:
           import json, subprocess, sys
           from collections import defaultdict
           from datetime import datetime
+          from zoneinfo import ZoneInfo
           from pathlib import Path
 
           root = Path("historical_archive/predictions")
@@ -133,7 +134,16 @@ jobs:
               kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
               if not kickoff:
                   raise SystemExit(f'{result["canonical_id"]}: missing kickoff; refusing to infer review date')
-              kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+              try:
+                  kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+              except ValueError:
+                  parts = str(kickoff).rsplit(" ", 1)
+                  if len(parts) != 2:
+                      raise SystemExit(f'{result["canonical_id"]}: unsupported kickoff format: {kickoff}')
+                  try:
+                      kickoff_dt = datetime.fromisoformat(parts[0]).replace(tzinfo=ZoneInfo(parts[1]))
+                  except Exception as exc:
+                      raise SystemExit(f'{result["canonical_id"]}: invalid IANA kickoff timezone: {kickoff}') from exc
               if kickoff_dt.tzinfo is None:
                   raise SystemExit(f'{result["canonical_id"]}: kickoff timezone missing')
               grouped[kickoff_dt.date().isoformat()].append(result)

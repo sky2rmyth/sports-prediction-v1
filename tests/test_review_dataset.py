@@ -1,4 +1,4 @@
-from SHARED.build_review_dataset import build_one, confidence_diagnostics
+from SHARED.build_review_dataset import build_one, confidence_diagnostics, validate_review_ledger_date
 
 
 def test_cba_review_reads_legacy_spread_line_home_key():
@@ -363,3 +363,24 @@ def test_review_uses_latest_immutable_forecast_revision(tmp_path):
     assert sample["prediction"]["handicap"] == "HOME"
     assert sample["market_lines"]["handicap"] == 4.5
 
+
+
+def test_review_date_validator_accepts_legacy_iana_timezone_label():
+    record = {
+        "canonical_id": "NBA-0200",
+        "identity": {"kickoff": "2026-12-20 19:35 Asia/Shanghai"},
+    }
+    validate_review_ledger_date(record, "2026-12-20")
+
+
+def test_review_date_validator_uses_local_date_for_iana_timezone_label():
+    record = {
+        "canonical_id": "NBA-0200",
+        "identity": {"kickoff": "2026-12-20 19:35 Asia/Shanghai"},
+    }
+    try:
+        validate_review_ledger_date(record, "2026-12-21")
+    except ValueError as exc:
+        assert "kickoff local date 2026-12-20" in str(exc)
+    else:
+        raise AssertionError("cross-day review batch must be rejected")
