@@ -66,7 +66,7 @@ def _current_market_odds(page_markets: dict | None) -> dict:
         if market not in out and isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < float(value) < 100:
             out[market] = float(value)
     raw_format = str(
-        current.get("odds_format", odds.get("odds_format", "auto"))
+        current.get("odds_format", odds.get("odds_format", "hong_kong"))
     ).lower()
     if ah_hk or total_hk:
         raw_format = "hong_kong"
