@@ -46,6 +46,8 @@ def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     model = load_cba(CBA_MODEL)
     assert model.trained_games == 4359
     assert model.ewma_alpha == 0.22
-    assert model.home_advantage == 2.8
+    assert model.home_advantage == -1.0
     assert model.elo_margin_factor == 0.021
     assert model.residual_alpha == 0.02
+    assert model.score_bias < 0.0
+    assert model.total_probability_shrinkage == 0.5
