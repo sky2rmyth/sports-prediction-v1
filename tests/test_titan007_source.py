@@ -42,11 +42,17 @@ class Titan007SourceTests(unittest.TestCase):
         <a href="https://nba.titan007.com/analysis/729058.htm">析</a>
         <a href="/analysis/729059.htm">析</a>
         <a href="https://evil.example/analysis/729060.htm">bad</a>
-        <a href="javascript:EuropeOdds(3004015)">欧</a>
         '''
         self.assertEqual(
             extract_analysis_links(html, "NBA"),
             [{"match_id": "729058", "analysis_url": "https://nba.titan007.com/analysis/729058.htm"}],
+        )
+
+    def test_extracts_football_ids_from_europe_odds_handler(self):
+        html = '<a href="javascript:EuropeOdds(3004015)">欧</a>'
+        self.assertEqual(
+            extract_analysis_links(html, "FOOTBALL"),
+            [{"match_id": "3004015", "analysis_url": "https://zq.titan007.com/analysis/3004015cn.htm"}],
         )
 
     def test_home_side_handicap_notation(self):
