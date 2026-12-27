@@ -1,0 +1,182 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612744",
+  "away_team": "1610612750",
+  "home_elo": 1519.67,
+  "away_elo": 1681.0,
+  "projected_home_score": 112.84,
+  "projected_away_score": 116.02,
+  "projected_total": 228.86,
+  "projected_home_margin": -3.18,
+  "probabilities": {
+    "home_win": 0.39596400867690995,
+    "away_win": 0.60403599132309,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 112.80340518961921,
+    "mean_away_score": 115.98232339762335,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.39695,
+      "home_cover": 0.4434,
+      "over": 0.52995
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 1.5,
+      "home_cover": 0.4447376593329533,
+      "away_cover": 0.5552623406670467,
+      "raw_home_cover": 0.44406067970631036
+    },
+    "total": {
+      "line": 227.5,
+      "over": 0.5333811284899019,
+      "under": 0.46661887151009807,
+      "raw_over": 0.5336551944142224
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.39513251981726905,
+    "away_win": 0.604867480182731,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 1.5,
+      "home_cover": 0.44406067970631036,
+      "away_cover": 0.5559393202936896
+    },
+    "total": {
+      "line": 227.5,
+      "over": 0.5336551944142224,
+      "under": 0.4663448055857776
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.39513251981726905,
+    "away_win": 0.604867480182731,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.60403599132309,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5552623406670467,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5333811284899019,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "更正版本：用户指出森林狼为让分方。对照多家公开盘口汇总：森林狼让1.5，勇士受让1.5。FreeOdds列出Timberwolves -1.5、Warriors +1.5；Betfair列出Minnesota Timberwolves -1.5、Golden State Warriors +1.5；TempoOdds多数公司列出森林狼-1.5至-2.5。Titan007原始页面盘口表显示主队勇士/让分-1.5，与多家外部盘口源方向存在冲突，故本次不将Titan007该负号直接当成主队勇士让分，按交叉核验后的森林狼让分方向输入模型。初盘参考森林狼让2.0，即时森林狼让1.5；主队勇士视角分别为+2.0、+1.5。大小分沿用当前页面代表性即时总分227.5；大小赔率大0.88、小0.96。主队勇士、客队森林狼，开赛2026-12-28 09:30北京时间。",
+  "page_markets": {
+    "opening": {
+      "home_spread": 2,
+      "total": 226.5
+    },
+    "current": {
+      "home_spread": 1.5,
+      "total": 227.5
+    },
+    "odds": {
+      "over": 0.88,
+      "under": 0.96
+    },
+    "odds_rows": [
+      {
+        "company": "外部盘口交叉核验",
+        "opening": {
+          "home_spread": 2
+        },
+        "current": {
+          "home_spread": 1.5
+        },
+        "source": "FreeOdds/Betfair/TempoOdds，森林狼为让分方"
+      },
+      {
+        "company": "Titan007",
+        "opening": {
+          "home_spread": -2,
+          "total": 226.5
+        },
+        "current": {
+          "home_spread": -1.5,
+          "total": 227.5
+        },
+        "source": "原页面表格符号与外部盘口源冲突，仅保留原始快照，不用于本次让分方向输入"
+      }
+    ]
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 2.0,
+        "current_home_signed_line": 1.5,
+        "line_change": -0.5,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 226.5,
+        "current_line": 227.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0240",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0240.json",
+    "sha256": "ed85f2328571cfb3a55a3eacccad8cc190dcb37c224acf72f5513c974805dc8c"
+  },
+  "request_file": "requests/predictions/NBA-729063-corrected.json",
+  "prediction_generated_at": "2026-12-27T14:32:57+00:00"
+}
