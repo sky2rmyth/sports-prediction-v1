@@ -45,7 +45,10 @@ class Titan007SourceTests(unittest.TestCase):
         '''
         self.assertEqual(
             extract_analysis_links(html, "NBA"),
-            [{"match_id": "729058", "analysis_url": "https://nba.titan007.com/analysis/729058.htm"}],
+            [
+                {"match_id": "729058", "analysis_url": "https://nba.titan007.com/analysis/729058.htm"},
+                {"match_id": "729059", "analysis_url": "https://nba.titan007.com/analysis/729059.htm"},
+            ],
         )
 
     def test_extracts_football_ids_from_europe_odds_handler(self):
