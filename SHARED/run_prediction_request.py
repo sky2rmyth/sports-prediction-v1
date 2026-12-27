@@ -60,7 +60,10 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result)
+        result = add_recommendations(
+            result, page_markets=request.get("markets"),
+            min_expected_roi=float(request.get("min_expected_roi", 0.02)),
+        )
     else:
         raise ValueError("sport must be NBA, CBA, or FOOTBALL")
 
