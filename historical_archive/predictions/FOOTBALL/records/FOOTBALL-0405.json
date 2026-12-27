@@ -1,0 +1,315 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "HOME_WIN",
+      "1X2_probability": 0.5464271022928169,
+      "asian_handicap": "AWAY",
+      "asian_handicap_away_conditional_win_probability": 0.47690279827300763,
+      "asian_handicap_expected_roi": 0.03512847903065701,
+      "asian_handicap_home_conditional_win_probability": 0.5230972017269924,
+      "asian_handicap_push_probability": 0.0,
+      "minimum_expected_roi": 0.02,
+      "total_goals": "UNDER",
+      "total_goals_expected_roi": 0.25552921980444154,
+      "total_over_conditional_win_probability": 0.30431927515716056,
+      "total_push_probability": 0.0,
+      "total_under_conditional_win_probability": 0.6956807248428395,
+      "value_checks": {
+        "asian_handicap": {
+          "away_expected_roi": 0.03512847903065701,
+          "away_odds": 0.93,
+          "home_expected_roi": -0.08484731984429716,
+          "home_odds": 0.96,
+          "odds_format": "hong_kong"
+        },
+        "total_goals": {
+          "odds_format": "hong_kong",
+          "over_expected_roi": -0.3062972793265797,
+          "over_odds": 0.93,
+          "under_expected_roi": 0.25552921980444154,
+          "under_odds": 0.95
+        }
+      }
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T08:47:23+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3041421sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0405",
+  "competition": "Australia A-League Men",
+  "context": {},
+  "decision": {
+    "1X2": "HOME_WIN",
+    "1X2_probability": 0.5464271022928169,
+    "asian_handicap": "AWAY",
+    "asian_handicap_away_conditional_win_probability": 0.47690279827300763,
+    "asian_handicap_expected_roi": 0.03512847903065701,
+    "asian_handicap_home_conditional_win_probability": 0.5230972017269924,
+    "asian_handicap_push_probability": 0.0,
+    "minimum_expected_roi": 0.02,
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.25552921980444154,
+    "total_over_conditional_win_probability": 0.30431927515716056,
+    "total_push_probability": 0.0,
+    "total_under_conditional_win_probability": 0.6956807248428395,
+    "value_checks": {
+      "asian_handicap": {
+        "away_expected_roi": 0.03512847903065701,
+        "away_odds": 0.93,
+        "home_expected_roi": -0.08484731984429716,
+        "home_odds": 0.96,
+        "odds_format": "hong_kong"
+      },
+      "total_goals": {
+        "odds_format": "hong_kong",
+        "over_expected_roi": -0.3062972793265797,
+        "over_odds": 0.93,
+        "under_expected_roi": 0.25552921980444154,
+        "under_odds": 0.95
+      }
+    }
+  },
+  "decision_at": "2026-12-27T08:47:23+00:00",
+  "event_id": "3041421",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "1x2": 11,
+      "handicap": 10,
+      "total": 10
+    },
+    "candidate_sources": {
+      "1x2": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "1x2": 0.996452,
+      "handicap": 1.033333,
+      "total": 1.016667
+    }
+  },
+  "identity": {
+    "away_team": "Central Coast Mariners",
+    "canonical_id": "FOOTBALL-0405",
+    "competition": "Australia A-League Men",
+    "home_team": "Adelaide United",
+    "kickoff": "2026-12-27T17:00:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": true,
+    "handicap": true,
+    "total": true,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -0.75,
+        "line_change": 0.25,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -1.0
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 3.25,
+        "line_change": -0.25,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "opening_line": 3.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.47690279827300774,
+        "full_win": 0.29368504499948794,
+        "half_loss": 0.0,
+        "half_win": 0.2294121567275045,
+        "home_line": -0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.4829476856026386,
+        "full_win": 0.3043192751571606,
+        "half_loss": 0.21273303924020098,
+        "half_win": 0.0,
+        "line": 3.25,
+        "push": 0.0
+      }
+    },
+    "page": {
+      "current": {
+        "asian_handicap_home": -0.75,
+        "away_win_odds": 4,
+        "draw_odds": 4.45,
+        "home_win_odds": 1.74,
+        "total": 3.25
+      },
+      "odds": {
+        "current_asian_handicap_hk": {
+          "away": 0.93,
+          "home": 0.96
+        },
+        "current_total_hk": {
+          "over": 0.93,
+          "under": 0.95
+        },
+        "odds_format": "hong_kong"
+      },
+      "opening": {
+        "asian_handicap_home": -1,
+        "away_win_odds": 4.75,
+        "draw_odds": 4.35,
+        "home_win_odds": 1.45,
+        "total": 3.5
+      },
+      "page_source": "Titan007",
+      "source_rows": [
+        {
+          "company": "澳门",
+          "current": {
+            "home_signed": -0.75,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -1,
+            "total": 3.5
+          }
+        },
+        {
+          "company": "Crown",
+          "current": {
+            "asian_actual_home_signed": -0.75,
+            "home_signed": -0.5,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -0.75,
+            "total": 3.25
+          }
+        },
+        {
+          "company": "36*",
+          "current": {
+            "home_signed": -0.75,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -1,
+            "total": 3.5
+          }
+        },
+        {
+          "company": "易*",
+          "current": {
+            "home_signed": -0.75,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -1,
+            "total": 3.5
+          }
+        },
+        {
+          "company": "伟*",
+          "current": {
+            "home_signed": -0.75,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -1,
+            "total": 3.5
+          }
+        },
+        {
+          "company": "明*",
+          "current": {
+            "home_signed": -0.5,
+            "total": 3.25
+          },
+          "opening": {
+            "home_signed": -0.5,
+            "total": 3.25
+          }
+        }
+      ]
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.4761340503142814,
+        "full_win": 0.2941166469620036,
+        "half_loss": 0.0,
+        "half_win": 0.22974930272371522,
+        "home_line": -0.75,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.4849675309583543,
+        "full_win": 0.30140971057485744,
+        "half_loss": 0.21362275846678846,
+        "half_win": 0.0,
+        "line": 3.25,
+        "push": 0.0
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.2206208200473814,
+      "draw": 0.23372511737301285,
+      "home_win": 0.5456540625796057
+    },
+    "model_name": "football-dixon-coles-ewma-nb2-v2",
+    "probabilities": {
+      "away_win": 0.22022217112446812,
+      "draw": 0.23335072658271505,
+      "home_win": 0.5464271022928169
+    },
+    "trained_games": 90059,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-nb2-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 3041421 page capture (2026-12-27 15:20:13 +08:00). Fixture: Australia A-League Men, Adelaide United (home) vs Central Coast Mariners (away), kickoff 17:00 +08. Opening market: majority home -1.0, total 3.5; Crown home -0.75 total 3.25; Ming* home -0.5 total 3.25. Current: consensus home -0.75, total 3.25; Crown 1X2 1.74/4.45/4.00, actual Asian -0.75 prices 0.96/0.93, total 3.25 prices 0.93/0.95. Company table in source page contains all bookmaker rows; direction convention: negative home_signed means home team lays goals.",
+    "source_url": "https://zq.titan007.com/analysis/3041421sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "one_x_two_counts": {
+      "away_win": 4611,
+      "draw": 4873,
+      "home_win": 10516
+    },
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T15:20:13+08:00",
+  "sport": "FOOTBALL"
+}
