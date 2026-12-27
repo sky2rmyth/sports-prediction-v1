@@ -1,0 +1,389 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612759",
+  "away_team": "1610612737",
+  "home_elo": 1819.05,
+  "away_elo": 1617.55,
+  "projected_home_score": 115.22,
+  "projected_away_score": 105.92,
+  "projected_total": 221.14,
+  "projected_home_margin": 9.29,
+  "probabilities": {
+    "home_win": 0.7794421700920922,
+    "away_win": 0.22055782990790784,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 729061,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 115.16859541083865,
+    "mean_away_score": 105.96107100729591,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.77785,
+      "home_cover": 0.61895,
+      "over": 0.51625
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -5.5,
+      "home_cover": 0.6229066569342234,
+      "away_cover": 0.3770933430657766,
+      "raw_home_cover": 0.6243618903786025
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5156701839284309,
+      "under": 0.4843298160715691,
+      "raw_over": 0.5157991423305859
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.7812241779830319,
+    "away_win": 0.2187758220169681,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -5.5,
+      "home_cover": 0.6243618903786025,
+      "away_cover": 0.37563810962139754
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5157991423305859,
+      "under": 0.4842008576694141
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.7812241779830319,
+    "away_win": 0.2187758220169681,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.7794421700920922,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.6229066569342234,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5156701839284309,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "Titan007 NBA analysis page 729061 read in browser at 2026-12-27 22:22 Asia/Kuala_Lumpur. Fixture: San Antonio Spurs home vs Atlanta Hawks away; NBA; scheduled 2026-12-28 08:00 (page time). Arena Frost Bank Center. Standings displayed: Spurs 27-6, season 114.9 scored/105.2 allowed, home 114.4/104.7, last 6 104.5/97.3; Hawks 18-12, season 114.0/111.4, away 114.1/110.1, last 6 112.2/110.5. Ten-game scoring averages: Spurs 109 scored/102 allowed, Hawks 112/111. Recent schedule: Spurs played Dec 26 at Knicks (91-93); Hawks page lists Dec 27 vs Charlotte (107-111), which is a back-to-back if tipoff is Dec 28. The page lists injuries: Spurs De'Aaron Fox hamstring, Keldon Johnson hamstring, Jaden Quientances knee surgery; Hawks CJ McCollum calf, Jalen Johnson ankle, Aaron Wiggins Achilles, Mouhamed Gueye foot, Henry Veesaar knee, Asa Newell toe. Projected lineup section lists player names but contains apparent roster anomalies; treat lineup as low-confidence and injury report as source-stated only. Bookmaker opening/current rows captured in structured markets; displayed home favorite handicap convention normalized to signed home line: negative means Spurs laying points. Crow opening -6 total 220; current -5.5 total 220.5. Australia -5.5/219.5 to -5.5/220.5. Yi -6/220 to -6/220. 36 -6.5/218.5 to -5.5/220.5. William -5.5/218.5 to -5.5/220.5. Wei -6.5/219.5 to -5.5/220.5. Interwetten -6.5/218.5 to -5.5/220.5. Ladbrokes -6.5/218.5 to -5.5/220.5. 12 -6.5/218.5 to -5.5/221. Li -6.5/219.5 to -5.5/220.5. BWi -6.5/218.5 to -5.5/220.5. Main current consensus approximately Spurs -5.5, total 220.5. Source page last updated 2026-12-27 20:00:18 (page display); browser read/capture at 22:22 local.",
+  "page_markets": {
+    "opening": {
+      "home_spread": -6.5,
+      "total": 218.5,
+      "odds": {
+        "home_spread": 0.94,
+        "away_spread": 0.92,
+        "over": 0.94,
+        "under": 0.9,
+        "odds_format": "Hong Kong odds",
+        "reference_bookmaker": "Crow"
+      }
+    },
+    "current": {
+      "home_spread": -5.5,
+      "total": 220.5,
+      "odds": {
+        "home_spread": 0.9,
+        "away_spread": 0.96,
+        "over": 0.86,
+        "under": 0.98,
+        "odds_format": "Hong Kong odds",
+        "reference_bookmaker": "Crow"
+      }
+    },
+    "odds": {
+      "home_spread": 0.9,
+      "away_spread": 0.96,
+      "over": 0.86,
+      "under": 0.98,
+      "odds_format": "Hong Kong odds",
+      "reference_bookmaker": "Crow"
+    },
+    "bookmaker_rows": [
+      {
+        "bookmaker": "Crow",
+        "opening": {
+          "home_spread": -6,
+          "total": 220,
+          "home_odds": 0.94,
+          "away_odds": 0.92,
+          "over_odds": 0.94,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.9,
+          "away_odds": 0.96,
+          "over_odds": 0.86,
+          "under_odds": 0.98
+        }
+      },
+      {
+        "bookmaker": "Australia",
+        "opening": {
+          "home_spread": -5.5,
+          "total": 219.5,
+          "home_odds": 0.81,
+          "away_odds": 0.91,
+          "over_odds": 0.85,
+          "under_odds": 0.87
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.85,
+          "away_odds": 0.87,
+          "over_odds": 0.81,
+          "under_odds": 0.91
+        }
+      },
+      {
+        "bookmaker": "Yi",
+        "opening": {
+          "home_spread": -6,
+          "total": 220,
+          "home_odds": 0.95,
+          "away_odds": 0.98,
+          "over_odds": 0.97,
+          "under_odds": 0.94
+        },
+        "current": {
+          "home_spread": -6,
+          "total": 220,
+          "home_odds": 1.02,
+          "away_odds": 0.93,
+          "over_odds": 0.86,
+          "under_odds": 1.07
+        }
+      },
+      {
+        "bookmaker": "36",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 218.5,
+          "home_odds": 0.94,
+          "away_odds": 0.89,
+          "over_odds": 0.91,
+          "under_odds": 0.91
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.91,
+          "away_odds": 0.91,
+          "over_odds": 0.87,
+          "under_odds": 0.95
+        }
+      },
+      {
+        "bookmaker": "William",
+        "opening": {
+          "home_spread": -5.5,
+          "total": 218.5,
+          "home_odds": 0.8,
+          "away_odds": 0.95,
+          "over_odds": 0.9,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.9,
+          "away_odds": 0.9,
+          "over_odds": 0.9,
+          "under_odds": 0.9
+        }
+      },
+      {
+        "bookmaker": "Wei",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 219.5,
+          "home_odds": 1,
+          "away_odds": 0.73,
+          "over_odds": 0.95,
+          "under_odds": 0.8
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.91,
+          "away_odds": 0.91,
+          "over_odds": 0.91,
+          "under_odds": 0.91
+        }
+      },
+      {
+        "bookmaker": "Interwetten",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 218.5,
+          "home_odds": 0.9,
+          "away_odds": 0.8,
+          "over_odds": 0.85,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.85,
+          "away_odds": 0.95,
+          "over_odds": 0.9,
+          "under_odds": 0.9
+        }
+      },
+      {
+        "bookmaker": "Ladbrokes",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 218.5,
+          "home_odds": 0.95,
+          "away_odds": 0.83,
+          "over_odds": 0.91,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.85,
+          "away_odds": 0.91,
+          "over_odds": 0.85,
+          "under_odds": 0.91
+        }
+      },
+      {
+        "bookmaker": "12",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 218.5,
+          "home_odds": 0.91,
+          "away_odds": 0.91,
+          "over_odds": 0.9,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 221,
+          "home_odds": 0.9,
+          "away_odds": 0.98,
+          "over_odds": 0.91,
+          "under_odds": 0.95
+        }
+      },
+      {
+        "bookmaker": "Li",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 219.5,
+          "home_odds": 0.93,
+          "away_odds": 0.93,
+          "over_odds": 0.95,
+          "under_odds": 0.89
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.92,
+          "away_odds": 0.96,
+          "over_odds": 0.88,
+          "under_odds": 0.98
+        }
+      },
+      {
+        "bookmaker": "BWi",
+        "opening": {
+          "home_spread": -6.5,
+          "total": 218.5,
+          "home_odds": 0.95,
+          "away_odds": 0.87,
+          "over_odds": 0.93,
+          "under_odds": 0.9
+        },
+        "current": {
+          "home_spread": -5.5,
+          "total": 220.5,
+          "home_odds": 0.9,
+          "away_odds": 0.93,
+          "over_odds": 0.88,
+          "under_odds": 0.95
+        }
+      }
+    ]
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -6.5,
+        "current_home_signed_line": -5.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 218.5,
+        "current_line": 220.5,
+        "line_change": 2.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0237",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0237.json",
+    "sha256": "eec4d86f840aca54763be87dd02312e4206117abdc9456e40c46bd6f7b8ab79e"
+  },
+  "request_file": "requests/predictions/NBA-729061.json",
+  "prediction_generated_at": "2026-12-27T14:23:10+00:00"
+}
