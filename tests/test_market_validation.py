@@ -39,6 +39,38 @@ class MarketValidationTests(unittest.TestCase):
         self.assertEqual(report["status"], "VALID")
         self.assertFalse(report["publish_blocked"])
 
+    def test_market_prediction_requires_raw_source_and_company_consensus(self):
+        with self.assertRaisesRegex(ValueError, "MARKET_PROVENANCE_REQUIRED"):
+            forecast_quality_gate(
+                home_team="Home", away_team="Away", home_signed_line=-4.5,
+                require_market_evidence=True,
+            )
+
+    def test_market_prediction_requires_three_company_lines(self):
+        with self.assertRaisesRegex(ValueError, "COMPANY_CONSENSUS_REQUIRED"):
+            forecast_quality_gate(
+                home_team="Home", away_team="Away", home_signed_line=-4.5,
+                source_raw_line=-4.5, source_convention="home_signed",
+                require_market_evidence=True,
+            )
+
+    def test_market_prediction_blocks_consensus_direction_conflict(self):
+        with self.assertRaisesRegex(ValueError, "MARKET_CONSENSUS_GATE_BLOCKED"):
+            forecast_quality_gate(
+                home_team="Home", away_team="Away", home_signed_line=-4.5,
+                source_raw_line=-4.5, source_convention="home_signed",
+                company_lines=[4.5, 5.0, 4.5], require_market_evidence=True,
+            )
+
+    def test_market_prediction_accepts_consistent_provenance(self):
+        report = forecast_quality_gate(
+            home_team="Home", away_team="Away", home_signed_line=-4.5,
+            source_raw_line=4.5, source_convention="favorite_signed",
+            company_lines=[-4.5, -5.0, -4.0], require_market_evidence=True,
+        )
+        self.assertFalse(report["publish_blocked"])
+        self.assertEqual(report["market_checks"][-1]["status"], "VALID")
+
     def test_fixture_identity_rejects_same_team(self):
         with self.assertRaisesRegex(ValueError, "must be different"):
             forecast_quality_gate(home_team="A", away_team="a")
