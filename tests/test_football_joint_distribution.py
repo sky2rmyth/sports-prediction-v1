@@ -49,3 +49,30 @@ def test_identity_temperature_preserves_score_matrix_probabilities():
     assert abs(sum(map(sum, result["score_matrix"])) - 1.0) < 1e-12
     for key, value in _marginals(result["score_matrix"]).items():
         assert abs(result["probabilities"][key] - value) < 1e-12
+
+
+def test_predict_loader_uses_eligible_1x2_temperature_for_joint_matrix(tmp_path, monkeypatch):
+    import json
+    import pickle
+    import FOOTBALL.predict as runner
+
+    model_path = tmp_path / "football.pkl"
+    model = FootballPregameModel(trained_games=120)
+    with model_path.open("wb") as stream:
+        pickle.dump(model, stream)
+    production = tmp_path / "production.json"
+    research = tmp_path / "research.json"
+    production.write_text(json.dumps({
+        "schema_version": 3,
+        "football_1x2": {"temperature": 1.12, "samples": 40},
+    }), encoding="utf-8")
+    research.write_text(json.dumps({
+        "schema_version": 1,
+        "football_1x2": {"temperature": 1.08, "samples": 10},
+    }), encoding="utf-8")
+    monkeypatch.setattr(runner, "DEFAULT_ARTIFACT", production)
+    monkeypatch.setattr(runner, "RESEARCH_ARTIFACT", research)
+
+    loaded = runner.load_model(model_path)
+    expected = 1.0 + (1.08 - 1.0) * 10 / 30
+    assert abs(loaded.probability_temperature - expected) < 1e-12
