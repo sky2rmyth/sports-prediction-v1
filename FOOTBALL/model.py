@@ -59,7 +59,7 @@ class FootballPregameModel:
     dc_rho: float = -0.03
     probability_temperature: float = 0.9
     max_goals: int = 12
-    goal_dispersion: float | None = 20.0  # selected negative-binomial dispersion from chronological tuning
+    goal_dispersion: float | None = None  # preserve the public Poisson constructor default; train.py applies tuned NB2 parameters
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
     baseline_games: int = 100  # pseudo-count anchoring the initial scoring prior
