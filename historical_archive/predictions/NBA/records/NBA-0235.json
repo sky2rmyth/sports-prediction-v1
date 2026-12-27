@@ -250,6 +250,214 @@
   },
   "post_match": null,
   "production_calibration_eligible": false,
+  "revisions": [
+    {
+      "created_at": "2026-12-27T14:18:01+00:00",
+      "forecast": {
+        "away_elo": 1336.75,
+        "away_team": "1610612762",
+        "baseline_markets": {
+          "home_handicap": {
+            "away_cover": 0.41248398919323526,
+            "home_cover": 0.5875160108067647,
+            "home_line": 2.5
+          },
+          "total": {
+            "line": 234.5,
+            "over": 0.34095842575446156,
+            "under": 0.6590415742455384
+          }
+        },
+        "baseline_probabilities": {
+          "away_win": 0.49507239163836947,
+          "home_win": 0.5049276083616305,
+          "tie": 0.0
+        },
+        "elo_margin_factor": 0.015,
+        "home_elo": 1289.43,
+        "home_team": "1610612758",
+        "market_calibration": {
+          "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+          "baseline_preserved": true,
+          "candidate_fit_samples": {
+            "handicap": 14,
+            "total": 14,
+            "winner": 14
+          },
+          "candidate_sources": {
+            "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+            "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+            "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+          },
+          "forward_validation": true,
+          "insufficient_sample_policy": "identity_temperature_no_adjustment",
+          "method": "regularized_temperature_scaling_with_multiclass_1x2",
+          "minimum_samples_per_market": 30,
+          "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+          "sample_count": 52,
+          "status": "APPLIED",
+          "temperatures": {
+            "handicap": 1.012353,
+            "total": 1.008235,
+            "winner": 1.008235
+          }
+        },
+        "market_movement_diagnostics": {
+          "comparable_markets": 2,
+          "conflict_markets": 1,
+          "markets": {
+            "handicap": {
+              "conflict": false,
+              "current_home_signed_line": 2.5,
+              "line_change": 0.0,
+              "market_movement_direction": "NO_MATERIAL_MOVE",
+              "model_direction": "HOME",
+              "opening_home_signed_line": 2.5
+            },
+            "total": {
+              "conflict": true,
+              "current_line": 234.5,
+              "line_change": 1.0,
+              "market_movement_direction": "OVER",
+              "model_direction": "UNDER",
+              "opening_line": 233.5
+            }
+          },
+          "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+          "probabilities_adjusted": false,
+          "status": "MARKET_MOVEMENT_CONFLICT"
+        },
+        "markets": {
+          "home_handicap": {
+            "away_cover": 0.413530330152897,
+            "home_cover": 0.586469669847103,
+            "home_line": 2.5,
+            "raw_home_cover": 0.5875160108067647
+          },
+          "total": {
+            "line": 234.5,
+            "over": 0.34216899480926855,
+            "raw_over": 0.34095842575446156,
+            "under": 0.6578310051907315
+          }
+        },
+        "model": "nba-rolling-elo-score-v2",
+        "model_status": "CANDIDATE",
+        "page_markets": {
+          "bookmaker": "Crow*",
+          "bookmaker_market_range": {
+            "current_home_spread": [
+              "+1.5",
+              "+2",
+              "+2.5"
+            ],
+            "current_total": [
+              "233.5",
+              "234",
+              "234.5",
+              "235.5"
+            ]
+          },
+          "current": {
+            "home_spread": 2.5,
+            "total": 234.5
+          },
+          "line_movements": "Crow*: source display home handicap -2.5 unchanged; canonical Kings home spread +2.5 unchanged. Total 233.5 to 234.5.",
+          "odds": {
+            "away_spread": 2,
+            "home_spread": 1.86,
+            "over": 1.9,
+            "under": 1.94
+          },
+          "opening": {
+            "home_spread": 2.5,
+            "total": 233.5
+          },
+          "source_odds_format": "Crow* HK odds converted to decimal odds; Titan007 source displays handicap -2.5 for away-favored Jazz; canonical signed home_spread is +2.5."
+        },
+        "page_snapshot": {
+          "market_orientation_note": "IMPORTANT: Titan007 page handicap sign is opposite the canonical home_spread sign used by the prediction runner. In this source convention, displayed -2.5 means the AWAY team (Utah Jazz) gives 2.5 points; canonical home_spread is +2.5 (Kings receive +2.5).",
+          "page_as_of": "2026-12-27 20:00:18",
+          "page_fixture": "NBA; 2026-12-28 07:00 MYT; Sacramento Kings home vs Utah Jazz away.",
+          "page_title": "萨克拉门托国王 VS 犹他爵士(2026-2027赛季NBA)-数据分析-新球体育-球探体育",
+          "recent10_scoring": {
+            "away": {
+              "away_points_against": 124,
+              "away_points_for": 116,
+              "points_against": 123,
+              "points_for": 118
+            },
+            "home": {
+              "home_points_against": 115,
+              "home_points_for": 109,
+              "points_against": 117,
+              "points_for": 107
+            }
+          },
+          "standings": {
+            "away": {
+              "opp_ppg": 117.3,
+              "ppg": 111.4,
+              "record": "8-24"
+            },
+            "home": {
+              "opp_ppg": 118.7,
+              "ppg": 106.8,
+              "record": "4-25"
+            }
+          }
+        },
+        "probabilities": {
+          "away_win": 0.4951126364815066,
+          "home_win": 0.5048873635184934,
+          "tie": 0.0
+        },
+        "probabilities_raw_market_calibration": {
+          "away_win": 0.49507239163836947,
+          "home_win": 0.5049276083616305,
+          "tie": 0.0
+        },
+        "projected_away_score": 113.87,
+        "projected_home_margin": 0.15,
+        "projected_home_score": 114.01,
+        "projected_total": 227.88,
+        "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+        "recommendations": {
+          "handicap": "NO_PRICE_EVALUATION",
+          "handicap_lean": "HOME",
+          "handicap_lean_probability": 0.586469669847103,
+          "total": "NO_PRICE_EVALUATION",
+          "total_lean": "UNDER",
+          "total_lean_probability": 0.6578310051907315,
+          "winner": "HOME",
+          "winner_probability": 0.5048873635184934
+        },
+        "score_bias": -2.8163790929047305,
+        "simulation": {
+          "iterations": 20000,
+          "mean_away_score": 113.9413797775691,
+          "mean_home_score": 114.13589319222693,
+          "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+          "monte_carlo_empirical": {
+            "home_cover": 0.59055,
+            "home_win": 0.5044,
+            "over": 0.3454
+          },
+          "probability_source": "analytic_normal_marginals",
+          "seed": 20261220
+        },
+        "sport": "NBA",
+        "trained_games": 40492,
+        "uncertainty": {
+          "margin_sd": 11.97273035333845,
+          "total_sd": 16.15239664769687
+        }
+      },
+      "reason": "new pregame forecast for an already archived fixture",
+      "revision_id": "forecast-001",
+      "source_url": "https://nba.titan007.com/analysis/729060.htm"
+    }
+  ],
   "simulation": {
     "iterations": 20000,
     "mean_away_score": 113.9413797775691,
