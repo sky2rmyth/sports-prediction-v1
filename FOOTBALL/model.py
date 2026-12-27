@@ -11,6 +11,16 @@ def _poisson_pmf(k: int, lam: float) -> float:
     return exp(k*log(lam)-lam-lgamma(k+1)) if lam > 0 else (1.0 if k == 0 else 0.0)
 
 
+def _negative_binomial_pmf(k: int, mean: float, dispersion: float) -> float:
+    """NB2 count model: variance = mean + mean**2 / dispersion."""
+    if mean <= 0 or dispersion <= 0:
+        raise ValueError("mean and dispersion must be positive")
+    log_p = dispersion * log(dispersion / (dispersion + mean))
+    log_q = k * log(mean / (dispersion + mean)) if k else 0.0
+    return exp(lgamma(k + dispersion) - lgamma(dispersion) - lgamma(k + 1)
+               + log_p + log_q)
+
+
 def _split_asian_line(line: float) -> list[float]:
     quarter = round(line*4)
     if abs(quarter) % 2 == 1:
@@ -48,7 +58,8 @@ class FootballPregameModel:
     ewma_alpha: float = 0.16
     dc_rho: float = -0.06
     probability_temperature: float = 1.0
-    max_goals: int = 10
+    max_goals: int = 12
+    goal_dispersion: float | None = None  # None preserves the Poisson baseline
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
     baseline_games: int = 100  # pseudo-count anchoring the initial scoring prior
@@ -66,8 +77,10 @@ class FootballPregameModel:
         return max(0.08, min(4.5, lh)), max(0.08, min(4.5, la))
 
     def _score_matrix(self, lh: float, la: float) -> list[list[float]]:
-        hp = [_poisson_pmf(i, lh) for i in range(self.max_goals+1)]
-        ap = [_poisson_pmf(i, la) for i in range(self.max_goals+1)]
+        pmf = (_poisson_pmf if self.goal_dispersion is None else
+               lambda k, mean: _negative_binomial_pmf(k, mean, self.goal_dispersion))
+        hp = [pmf(i, lh) for i in range(self.max_goals+1)]
+        ap = [pmf(i, la) for i in range(self.max_goals+1)]
         matrix = [[hp[i]*ap[j] for j in range(self.max_goals+1)]
                   for i in range(self.max_goals+1)]
         # Dixon-Coles low-score dependence correction.
@@ -158,7 +171,7 @@ class FootballPregameModel:
         # Use the calibrated distribution as the primary 1X2 probability consumed by recommendations.
         home_prob, draw_prob, away_prob = calibrated_probs
         out = {
-            "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-v1",
+            "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-nb2-v2" if self.goal_dispersion is not None else "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
             "home_team": home_team, "away_team": away_team,
             "expected_home_goals": round(lh, 3), "expected_away_goals": round(la, 3),
