@@ -36,6 +36,9 @@ class CBAPregameModel:
     teams: dict[str, TeamState] = field(default_factory=dict)
     trained_games: int = 0
     elo_margin_factor: float = 0.0
+    score_bias: float = 0.0
+    score_bias_alpha: float = 0.10
+    total_probability_shrinkage: float = 0.50
 
     def _team(self, name: str) -> TeamState:
         if name not in self.teams:
@@ -56,6 +59,9 @@ class CBAPregameModel:
             "residual_alpha": self.residual_alpha,
             "trained_games": self.trained_games,
             "elo_margin_factor": self.elo_margin_factor,
+            "score_bias": self.score_bias,
+            "score_bias_alpha": self.score_bias_alpha,
+            "total_probability_shrinkage": self.total_probability_shrinkage,
             "teams": {
                 name: {
                     "attack": state.attack,
@@ -81,6 +87,9 @@ class CBAPregameModel:
             residual_alpha=float(payload["residual_alpha"]),
             trained_games=int(payload["trained_games"]),
             elo_margin_factor=float(payload["elo_margin_factor"]),
+            score_bias=float(payload.get("score_bias", 0.0)),
+            score_bias_alpha=float(payload.get("score_bias_alpha", 0.10)),
+            total_probability_shrinkage=float(payload.get("total_probability_shrinkage", 0.50)),
         )
         model.teams = {
             name: TeamState(
@@ -98,7 +107,7 @@ class CBAPregameModel:
         sh, sa = min(1.0, h.games/6.0), min(1.0, a.games/6.0)
         ph = self.league_points + 0.5*h.attack*sh + 0.5*a.defense_allowed*sa
         pa = self.league_points + 0.5*a.attack*sa + 0.5*h.defense_allowed*sh
-        return max(65.0, ph+self.home_advantage), max(65.0, pa)
+        return max(65.0, ph+self.home_advantage+self.score_bias), max(65.0, pa+self.score_bias)
 
     def fit(self, games: Iterable[dict]) -> "CBAPregameModel":
         for g in sorted(games, key=lambda x: x["date"]):
@@ -110,6 +119,8 @@ class CBAPregameModel:
             ph = max(65.0, ph + elo_adjustment / 2.0)
             pa = max(65.0, pa - elo_adjustment / 2.0)
             em, et = (hs-aws)-(ph-pa), (hs+aws)-(ph+pa)
+            self.score_bias = ((1.0 - self.score_bias_alpha) * self.score_bias
+                               + self.score_bias_alpha * et / 2.0)
             a = self.residual_alpha
             self.margin_sigma = sqrt(max(36.0, (1-a)*self.margin_sigma**2+a*em**2))
             self.total_sigma = sqrt(max(64.0, (1-a)*self.total_sigma**2+a*et**2))
@@ -122,10 +133,11 @@ class CBAPregameModel:
             aw.elo -= delta
 
             alpha = self.ewma_alpha
-            h.attack = (1-alpha)*h.attack+alpha*(hs-self.league_points)
-            h.defense_allowed = (1-alpha)*h.defense_allowed+alpha*(aws-self.league_points)
-            aw.attack = (1-alpha)*aw.attack+alpha*(aws-self.league_points)
-            aw.defense_allowed = (1-alpha)*aw.defense_allowed+alpha*(hs-self.league_points)
+            baseline = self.league_points + self.score_bias
+            h.attack = (1-alpha)*h.attack+alpha*(hs-baseline)
+            h.defense_allowed = (1-alpha)*h.defense_allowed+alpha*(aws-baseline)
+            aw.attack = (1-alpha)*aw.attack+alpha*(aws-baseline)
+            aw.defense_allowed = (1-alpha)*aw.defense_allowed+alpha*(hs-baseline)
             h.games += 1
             aw.games += 1
             self.trained_games += 1
@@ -194,7 +206,8 @@ class CBAPregameModel:
         # frequencies are retained as diagnostics, not mixed into final probabilities.
         home_win_prob = analytic_home_win_prob
         home_cover_prob = analytic_home_cover_prob
-        over_prob = analytic_over_prob
+        over_prob = (0.5 + self.total_probability_shrinkage * (analytic_over_prob - 0.5)
+                     if analytic_over_prob is not None else None)
         raw_home_win_prob = home_win_prob
         if not exact_probabilities:
             simulation_info["monte_carlo_empirical"] = {
@@ -221,7 +234,8 @@ class CBAPregameModel:
             "raw_probabilities": {"home_win": raw_home_win_prob,
                                   "away_win": 1.0-raw_home_win_prob,
                                   "tie": 0.0},
-            "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
+            "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma,
+                           "score_bias_per_team": self.score_bias},
             "simulation": simulation_info
         }
         if home_spread is not None:
@@ -229,5 +243,6 @@ class CBAPregameModel:
                             "home_cover": home_cover_prob, "away_cover": 1.0-home_cover_prob}}
         if total_line is not None:
             out.setdefault("markets", {})["total"] = {"line": total_line,
-                            "over": over_prob, "under": 1.0-over_prob}
+                            "over": over_prob, "under": 1.0-over_prob,
+                            "raw_over": analytic_over_prob}
         return out
