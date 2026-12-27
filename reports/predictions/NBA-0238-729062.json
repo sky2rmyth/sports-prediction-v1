@@ -1,0 +1,375 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612743",
+  "away_team": "1610612754",
+  "home_elo": 1611.87,
+  "away_elo": 1444.21,
+  "projected_home_score": 116.12,
+  "projected_away_score": 114.03,
+  "projected_total": 230.15,
+  "projected_home_margin": 2.09,
+  "probabilities": {
+    "home_win": 0.5688368808121107,
+    "away_win": 0.4311631191878893,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 116.08322737140374,
+    "mean_away_score": 113.98451451776663,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.56945,
+      "home_cover": 0.25275,
+      "over": 0.45115
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -10,
+      "home_cover": 0.25699685778183834,
+      "away_cover": 0.7430031422181617,
+      "raw_home_cover": 0.2545006617892127
+    },
+    "total": {
+      "line": 232,
+      "over": 0.4546866990105979,
+      "under": 0.5453133009894021,
+      "raw_over": 0.45431561577500434
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.569396473987511,
+    "away_win": 0.43060352601248897,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -10,
+      "home_cover": 0.2545006617892127,
+      "away_cover": 0.7454993382107873
+    },
+    "total": {
+      "line": 232,
+      "over": 0.45431561577500434,
+      "under": 0.5456843842249957
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.569396473987511,
+    "away_win": 0.43060352601248897,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.5688368808121107,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.7430031422181617,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5453133009894021,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "球探页面核验：NBA常规赛，主队丹佛掘金，客队印第安纳步行者，2026-12-28 09:00（北京时间）。主客队方向：掘金为主队。页面战绩：掘金29场17胜12负，场均116.1得114.6；主场11场5胜6负；近6场119.2得108.8失。步行者31场14胜17负，场均113.9得112.7；客场17场8胜9负；近6场116.3得107.2失。近10场双方得失分：掘金119/114，步行者119/109。伤停页面：掘金布拉齐尔、八村塁、斯潘塞·琼斯、德罗赞列入伤停；步行者哈利伯顿、本·谢泼德、昆顿·杰克逊列入伤停。赛程：掘金12/26刚赛，步行者12/27刚赛，步行者背靠背。盘口符号统一采用主队有符号让分：掘金让分为负数。公司初盘主队让8.5至9.5，即时主队让9.5至10.5；各公司原始报价均为主队让分正数展示，已转换为模型home_spread负数。初盘总分约230.5，中位即时总分约232.0。",
+  "page_markets": {
+    "opening": {
+      "home_spread": -9.5,
+      "total": 230.5
+    },
+    "current": {
+      "home_spread": -10,
+      "total": 232
+    },
+    "odds": {
+      "home_spread": 0.9,
+      "away_spread": 0.95,
+      "over": 0.9,
+      "under": 0.9
+    },
+    "moneyline": {
+      "status": "NOT_EXTRACTED_FROM_CURRENT_PAGE",
+      "reason": "当前分析页没有展开胜负赔率，不伪造胜负赔率。"
+    },
+    "bookmaker_quotes": [
+      {
+        "company": "Crow",
+        "opening": {
+          "home_odds": 0.91,
+          "home_spread": -9.5,
+          "away_odds": 0.95,
+          "over": 0.9,
+          "total": 232,
+          "under": 0.94
+        },
+        "current": {
+          "home_odds": 0.86,
+          "home_spread": -9.5,
+          "away_odds": 1,
+          "over": 0.98,
+          "total": 232.5,
+          "under": 0.86
+        }
+      },
+      {
+        "company": "澳",
+        "opening": {
+          "home_odds": 0.83,
+          "home_spread": -9.5,
+          "away_odds": 0.89,
+          "over": 0.93,
+          "total": 232.5,
+          "under": 0.79
+        },
+        "current": {
+          "home_odds": 0.9,
+          "home_spread": -10.5,
+          "away_odds": 0.82,
+          "over": 0.84,
+          "total": 232.5,
+          "under": 0.88
+        }
+      },
+      {
+        "company": "易",
+        "opening": {
+          "home_odds": 0.91,
+          "home_spread": -9.5,
+          "away_odds": 1,
+          "over": 0.96,
+          "total": 232,
+          "under": 0.94
+        },
+        "current": {
+          "home_odds": 0.94,
+          "home_spread": -10,
+          "away_odds": 1.02,
+          "over": 1,
+          "total": 232,
+          "under": 0.92
+        }
+      },
+      {
+        "company": "36",
+        "opening": {
+          "home_odds": 0.91,
+          "home_spread": -9.5,
+          "away_odds": 0.91,
+          "over": 0.91,
+          "total": 230.5,
+          "under": 0.91
+        },
+        "current": {
+          "home_odds": 0.93,
+          "home_spread": -10.5,
+          "away_odds": 0.89,
+          "over": 0.9,
+          "total": 232.5,
+          "under": 0.92
+        }
+      },
+      {
+        "company": "伟",
+        "opening": {
+          "home_odds": 0.8,
+          "home_spread": -8.5,
+          "away_odds": 0.95,
+          "over": 0.9,
+          "total": 230.5,
+          "under": 0.9
+        },
+        "current": {
+          "home_odds": 0.8,
+          "home_spread": -9.5,
+          "away_odds": 0.95,
+          "over": 0.9,
+          "total": 231.5,
+          "under": 0.9
+        }
+      },
+      {
+        "company": "威",
+        "opening": {
+          "home_odds": 0.73,
+          "home_spread": -8.5,
+          "away_odds": 1,
+          "over": 0.91,
+          "total": 230.5,
+          "under": 0.91
+        },
+        "current": {
+          "home_odds": 0.91,
+          "home_spread": -10.5,
+          "away_odds": 0.91,
+          "over": 0.91,
+          "total": 231.5,
+          "under": 0.91
+        }
+      },
+      {
+        "company": "Interwetten",
+        "opening": {
+          "home_odds": 0.8,
+          "home_spread": -8.5,
+          "away_odds": 0.9,
+          "over": 0.85,
+          "total": 230.5,
+          "under": 0.85
+        },
+        "current": {
+          "home_odds": 0.9,
+          "home_spread": -10.5,
+          "away_odds": 0.9,
+          "over": 0.9,
+          "total": 231.5,
+          "under": 0.9
+        }
+      },
+      {
+        "company": "立",
+        "opening": {
+          "home_odds": 0.85,
+          "home_spread": -8.5,
+          "away_odds": 0.91,
+          "over": 0.85,
+          "total": 230.5,
+          "under": 0.91
+        },
+        "current": {
+          "home_odds": 0.85,
+          "home_spread": -9.5,
+          "away_odds": 0.91,
+          "over": 0.91,
+          "total": 232.5,
+          "under": 0.85
+        }
+      },
+      {
+        "company": "12",
+        "opening": {
+          "home_odds": 0.91,
+          "home_spread": -8.5,
+          "away_odds": 0.91,
+          "over": 0.9,
+          "total": 230.5,
+          "under": 0.9
+        },
+        "current": {
+          "home_odds": 0.9,
+          "home_spread": -10,
+          "away_odds": 0.98,
+          "over": 0.93,
+          "total": 232,
+          "under": 0.93
+        }
+      },
+      {
+        "company": "利",
+        "opening": {
+          "home_odds": 1,
+          "home_spread": -9.5,
+          "away_odds": 0.86,
+          "over": 0.96,
+          "total": 231.5,
+          "under": 0.88
+        },
+        "current": {
+          "home_odds": 0.9,
+          "home_spread": -10,
+          "away_odds": 0.98,
+          "over": 0.93,
+          "total": 231.5,
+          "under": 0.93
+        }
+      },
+      {
+        "company": "BWi",
+        "opening": {
+          "home_odds": 0.87,
+          "home_spread": -8.5,
+          "away_odds": 0.95,
+          "over": 0.88,
+          "total": 230.5,
+          "under": 0.95
+        },
+        "current": {
+          "home_odds": 0.87,
+          "home_spread": -9.5,
+          "away_odds": 0.95,
+          "over": 0.93,
+          "total": 232.5,
+          "under": 0.9
+        }
+      }
+    ]
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -9.5,
+        "current_home_signed_line": -10.0,
+        "line_change": -0.5,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 230.5,
+        "current_line": 232.0,
+        "line_change": 1.5,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0238",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0238.json",
+    "sha256": "d52659e01bf5ab5a6a125eda6567e8e0d4b19628ac0fd2041c33e1405f7db62c"
+  },
+  "request_file": "requests/predictions/titan007-729062.json",
+  "prediction_generated_at": "2026-12-27T14:28:50+00:00"
+}
