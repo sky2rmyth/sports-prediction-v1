@@ -1,0 +1,653 @@
+{
+  "review_date": "2026-12-22",
+  "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
+  "sample_count": 2,
+  "by_sport": {
+    "NBA": {
+      "samples": 0,
+      "score_projection_evaluable_samples": 0,
+      "score_mae_per_team": null,
+      "mean_home_score_error_actual_minus_predicted": null,
+      "mean_away_score_error_actual_minus_predicted": null,
+      "mean_total_error_actual_minus_predicted": null,
+      "score_training_only_samples": 0,
+      "market_calibration_eligible_samples": 0,
+      "winner_evaluable_samples": 0,
+      "winner_correct": 0,
+      "winner_accuracy": null,
+      "handicap_full_or_half_wins": 0,
+      "total_full_or_half_wins": 0,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_confidence": null,
+          "observed_positive_rate": null,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_confidence": null,
+          "observed_positive_rate": null,
+          "high_confidence_misses_ge_75": 0
+        },
+        "total": {
+          "samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_confidence": null,
+          "observed_positive_rate": null,
+          "high_confidence_misses_ge_75": 0
+        }
+      }
+    },
+    "CBA": {
+      "samples": 1,
+      "score_projection_evaluable_samples": 1,
+      "score_mae_per_team": 8.44695004671383,
+      "mean_home_score_error_actual_minus_predicted": -4.083983250640557,
+      "mean_away_score_error_actual_minus_predicted": 12.809916842787104,
+      "mean_total_error_actual_minus_predicted": 8.725933592146546,
+      "score_training_only_samples": 0,
+      "market_calibration_eligible_samples": 0,
+      "winner_evaluable_samples": 1,
+      "winner_correct": 1,
+      "winner_accuracy": 1.0,
+      "handicap_full_or_half_wins": 0,
+      "total_full_or_half_wins": 0,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 1,
+          "brier": 0.00016641000000000057,
+          "log_loss": 0.012983927558294786,
+          "mean_confidence": 0.9871,
+          "observed_positive_rate": 1.0,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 1,
+          "brier": 0.6225210000000001,
+          "log_loss": 1.5558971455060706,
+          "mean_confidence": 0.789,
+          "observed_positive_rate": 0.0,
+          "high_confidence_misses_ge_75": 1
+        },
+        "total": {
+          "samples": 1,
+          "brier": 0.25613721,
+          "log_loss": 0.7054222114355578,
+          "mean_confidence": 0.5061,
+          "observed_positive_rate": 0.0,
+          "high_confidence_misses_ge_75": 0
+        }
+      }
+    },
+    "FOOTBALL": {
+      "samples": 1,
+      "score_projection_evaluable_samples": 0,
+      "score_mae_per_team": null,
+      "mean_home_score_error_actual_minus_predicted": null,
+      "mean_away_score_error_actual_minus_predicted": null,
+      "mean_total_error_actual_minus_predicted": null,
+      "score_training_only_samples": 0,
+      "market_calibration_eligible_samples": 0,
+      "winner_evaluable_samples": 1,
+      "winner_correct": 0,
+      "winner_accuracy": 0.0,
+      "handicap_full_or_half_wins": 1,
+      "total_full_or_half_wins": 1,
+      "probability_diagnostics": {
+        "winner": {
+          "samples": 1,
+          "brier": 0.19862396601952695,
+          "log_loss": 0.5899995889216844,
+          "mean_confidence": 0.44567248739351967,
+          "observed_positive_rate": 0.0,
+          "high_confidence_misses_ge_75": 0
+        },
+        "handicap": {
+          "samples": 1,
+          "brier": 0.18848556367992111,
+          "log_loss": 0.5694249126720297,
+          "mean_confidence": 0.5658507587477307,
+          "observed_positive_rate": 1.0,
+          "high_confidence_misses_ge_75": 0
+        },
+        "total": {
+          "samples": 1,
+          "brier": 0.14387551089993167,
+          "log_loss": 0.47692231619751657,
+          "mean_confidence": 0.6206907450378627,
+          "observed_positive_rate": 1.0,
+          "high_confidence_misses_ge_75": 0
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "canonical_id": "CBA-0018",
+      "sport": "CBA",
+      "decision_at": "2026-12-22T16:30:00+08:00",
+      "kickoff": "2026-12-22T19:35:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "MISSING_OR_INVALID_TIMESTAMP",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
+      "market_movement_diagnostics": {
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -19.5,
+            "current_home_signed_line": -18.5,
+            "line_change": 1.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true
+          },
+          "total": {
+            "opening_line": 178.0,
+            "current_line": 175.5,
+            "line_change": -2.5,
+            "market_movement_direction": "UNDER",
+            "model_direction": "UNDER",
+            "conflict": false
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
+      "home_team": "北京首钢",
+      "away_team": "江苏肯帝亚",
+      "prediction": {
+        "winner": "HOME",
+        "winner_probability": 0.9871,
+        "handicap": "HOME",
+        "handicap_probability": 0.789,
+        "handicap_positive_settlement_probability": 0.789,
+        "total": "UNDER",
+        "total_probability": 0.5061,
+        "total_positive_settlement_probability": 0.5061,
+        "probabilities": {},
+        "score_projection": {
+          "home_score": 102.08398325064056,
+          "away_score": 73.1900831572129,
+          "total": 175.27406640785347,
+          "margin": 28.89390009342766,
+          "source": "simulation.mean_scores"
+        }
+      },
+      "score_error": {
+        "home": -4.083983250640557,
+        "away": 12.809916842787104,
+        "total": 8.725933592146546,
+        "margin": -16.89390009342766
+      },
+      "actual": {
+        "home_score": 98.0,
+        "away_score": 86.0,
+        "total": 184.0,
+        "winner": "HOME"
+      },
+      "settlement": {
+        "winner_correct": true,
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
+      },
+      "market_lines": {
+        "handicap": -18.5,
+        "total": 175.5
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    },
+    {
+      "canonical_id": "FOOTBALL-0391",
+      "sport": "FOOTBALL",
+      "decision_at": "2026-12-21T14:35:21+00:00",
+      "kickoff": "2026-12-22T04:00:00+08:00",
+      "pregame_verified": true,
+      "production_calibration_eligible": false,
+      "market_calibration_eligibility": {
+        "winner": false,
+        "football_1x2": false,
+        "handicap": false,
+        "total": false
+      },
+      "production_eligibility_basis": "SOURCE_URL_OR_IMMUTABLE_SNAPSHOT_MISSING",
+      "revision_validation": {
+        "status": "NO_REVISION_VALIDATION_REQUIRED"
+      },
+      "market_movement_diagnostics": {
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 1,
+        "conflict_markets": 0,
+        "markets": {
+          "handicap": {
+            "opening_home_signed_line": -0.5,
+            "current_home_signed_line": -0.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false
+          },
+          "total": {
+            "status": "NOT_COMPARABLE"
+          }
+        },
+        "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+        "probabilities_adjusted": false
+      },
+      "home_team": "Chelsea FC",
+      "away_team": "Aston Villa FC",
+      "prediction": {
+        "winner": "HOME_WIN",
+        "winner_probability": 0.44567248739351967,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5658507587477307,
+        "handicap_positive_settlement_probability": 0.5658507587477305,
+        "total": "UNDER",
+        "total_probability": 0.6206907450378627,
+        "total_positive_settlement_probability": 0.4835135945563148,
+        "probabilities": {
+          "away_win": 0.30470420784609004,
+          "draw": 0.24962330476039032,
+          "home_win": 0.44567248739351967
+        },
+        "score_projection": null
+      },
+      "score_error": null,
+      "actual": {
+        "home_score": 0.0,
+        "away_score": 2.0,
+        "total": 2.0,
+        "winner": "AWAY"
+      },
+      "settlement": {
+        "winner_correct": false,
+        "handicap_result": "full_win",
+        "total_result": "full_win"
+      },
+      "market_lines": {
+        "handicap": -0.5,
+        "total": 3
+      },
+      "sample_role": "post_match_supervised_evaluation_and_error_analysis",
+      "training_policy": "eligible_for_forecast_error_analysis; market_calibration_requires_explicit_eligibility_and_verified_pregame_cutoff"
+    }
+  ],
+  "market_movement_outcomes": {
+    "NBA": {
+      "handicap": {
+        "ALIGNED": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "CONFLICT": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NEUTRAL": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NOT_COMPARABLE": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        }
+      },
+      "total": {
+        "ALIGNED": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "CONFLICT": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NEUTRAL": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NOT_COMPARABLE": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        }
+      }
+    },
+    "CBA": {
+      "handicap": {
+        "ALIGNED": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "CONFLICT": {
+          "samples": 1,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 1,
+          "decisive_win_rate": 0.0,
+          "probability_samples": 1,
+          "brier": 0.622521,
+          "log_loss": 1.555897,
+          "mean_predicted_probability": 0.789,
+          "observed_win_rate": 0.0
+        },
+        "NEUTRAL": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NOT_COMPARABLE": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        }
+      },
+      "total": {
+        "ALIGNED": {
+          "samples": 1,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 1,
+          "decisive_win_rate": 0.0,
+          "probability_samples": 1,
+          "brier": 0.256137,
+          "log_loss": 0.705422,
+          "mean_predicted_probability": 0.5061,
+          "observed_win_rate": 0.0
+        },
+        "CONFLICT": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NEUTRAL": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NOT_COMPARABLE": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        }
+      }
+    },
+    "FOOTBALL": {
+      "handicap": {
+        "ALIGNED": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "CONFLICT": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NEUTRAL": {
+          "samples": 1,
+          "full_wins": 1,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": 1.0,
+          "probability_samples": 1,
+          "brier": 0.188486,
+          "log_loss": 0.569425,
+          "mean_predicted_probability": 0.565851,
+          "observed_win_rate": 1.0
+        },
+        "NOT_COMPARABLE": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        }
+      },
+      "total": {
+        "ALIGNED": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "CONFLICT": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NEUTRAL": {
+          "samples": 0,
+          "full_wins": 0,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": null,
+          "probability_samples": 0,
+          "brier": null,
+          "log_loss": null,
+          "mean_predicted_probability": null,
+          "observed_win_rate": null
+        },
+        "NOT_COMPARABLE": {
+          "samples": 1,
+          "full_wins": 1,
+          "half_wins": 0,
+          "pushes": 0,
+          "half_losses": 0,
+          "full_losses": 0,
+          "decisive_win_rate": 1.0,
+          "probability_samples": 1,
+          "brier": 0.143876,
+          "log_loss": 0.476922,
+          "mean_predicted_probability": 0.620691,
+          "observed_win_rate": 1.0
+        }
+      }
+    }
+  },
+  "limitations": [
+    "This one-day review set is too small for standalone core-model refitting.",
+    "Market settlements are derived from each archived signed line and standard quarter-line rules.",
+    "Samples must remain later than historical training cutoffs for honest forward validation."
+  ]
+}

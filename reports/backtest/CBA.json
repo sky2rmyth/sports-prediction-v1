@@ -1,6 +1,6 @@
 {
   "sport": "CBA",
-  "validation": "date-grouped chronological holdout; Elo margin factor selected only on earlier calibration period; prior CBA score-dynamics parameters restored after 2026-12-23 candidate degraded untouched holdout; no same-date result leakage",
+  "validation": "date-grouped chronological holdout; Elo and score parameters selected only on earlier calibration period; final holdout is not used for parameter selection; no same-date result leakage",
   "source_rows_including_incomplete_regulation_ties": 4532,
   "valid_completed_games_used": 4347,
   "excluded_regulation_ties_without_overtime_final": 185,
@@ -24,29 +24,497 @@
   ],
   "selected_elo_margin_factor": {
     "factor": 0.021,
-    "log_loss": 0.5320459186908988,
+    "log_loss": 0.5320459186908987,
     "brier": 0.17488314212841125,
     "accuracy": 0.7450657894736842
   },
   "elo_parameter_grid_size": 51,
   "selected_score_parameters": {
     "parameters": {
-      "elo_margin_factor": 0.021,
       "ewma_alpha": 0.22,
-      "home_advantage": 2.8,
-      "residual_alpha": 0.1
+      "home_advantage": -1.0,
+      "residual_alpha": 0.1,
+      "elo_margin_factor": 0.021
     },
-    "score_mae_per_team": 9.63583881578948
+    "games": 608,
+    "total_mae": 15.363059210526327,
+    "total_bias_predicted_minus_actual": -0.15312499999999854,
+    "per_team_mae": 9.464539473684203
   },
-  "score_parameter_grid_size": 1,
+  "score_parameter_grid_size": 50,
+  "score_parameter_selection_objective": "calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts. Residual uncertainty is tuned separately using chronological Gaussian NLL.",
+  "score_parameter_calibration_comparison": {
+    "selected_candidate": {
+      "games": 608,
+      "total_mae": 15.363059210526327,
+      "total_bias_predicted_minus_actual": -0.15312499999999854,
+      "per_team_mae": 9.464539473684203
+    },
+    "baseline": {
+      "games": 608,
+      "total_mae": 15.518075657894727,
+      "total_bias_predicted_minus_actual": 3.628536184210524,
+      "per_team_mae": 9.590139802631574
+    }
+  },
+  "out_of_sample_score_comparison": {
+    "selected_candidate": {
+      "games": 1307,
+      "total_mae": 15.214613618974743,
+      "total_bias_predicted_minus_actual": -0.739816373374137,
+      "per_team_mae": 9.612019892884463
+    },
+    "baseline": {
+      "games": 1307,
+      "total_mae": 15.214613618974743,
+      "total_bias_predicted_minus_actual": -0.739816373374137,
+      "per_team_mae": 9.612019892884463
+    },
+    "selected_minus_baseline_total_mae": 0.0,
+    "selected_minus_baseline_per_team_mae": 0.0
+  },
+  "residual_uncertainty_selection": {
+    "objective": "chronological calibration joint Gaussian NLL of total and margin residuals; does not claim ATS/O-U market validation",
+    "candidate_grid_size": 9,
+    "selected_candidate_calibration": {
+      "games": 608,
+      "total": {
+        "gaussian_nll": 4.372333893963131,
+        "mean_residual_actual_minus_predicted": 0.15322368421052543,
+        "mean_standardized_residual": 0.009248790742593245,
+        "within_1_sd": 0.6792763157894737,
+        "within_1_96_sd": 0.9605263157894737,
+        "mean_sd": 19.12991621665688
+      },
+      "margin": {
+        "gaussian_nll": 4.102610303054882,
+        "mean_residual_actual_minus_predicted": 1.4565131578947381,
+        "mean_standardized_residual": 0.10378835088439682,
+        "within_1_sd": 0.6513157894736842,
+        "within_1_96_sd": 0.9424342105263158,
+        "mean_sd": 14.31944736782012
+      },
+      "joint_margin_total_gaussian_nll": 8.474944197018013
+    },
+    "baseline_calibration": {
+      "games": 608,
+      "total": {
+        "gaussian_nll": 4.393427189706403,
+        "mean_residual_actual_minus_predicted": 0.15322368421052543,
+        "mean_standardized_residual": 0.011222625413664478,
+        "within_1_sd": 0.6726973684210527,
+        "within_1_96_sd": 0.9424342105263158,
+        "mean_sd": 18.99705123032453
+      },
+      "margin": {
+        "gaussian_nll": 4.119636755822438,
+        "mean_residual_actual_minus_predicted": 1.4565131578947381,
+        "mean_standardized_residual": 0.11253172457379944,
+        "within_1_sd": 0.6546052631578947,
+        "within_1_96_sd": 0.9276315789473685,
+        "mean_sd": 14.280679188743255
+      },
+      "joint_margin_total_gaussian_nll": 8.513063945528842
+    },
+    "selected_parameters": {
+      "ewma_alpha": 0.22,
+      "home_advantage": -1.0,
+      "residual_alpha": 0.02,
+      "elo_margin_factor": 0.021
+    }
+  },
+  "out_of_sample_distribution_comparison": {
+    "selected_candidate": {
+      "games": 1307,
+      "total": {
+        "gaussian_nll": 4.3745824867620025,
+        "mean_residual_actual_minus_predicted": 0.7399464422341238,
+        "mean_standardized_residual": 0.04153431961187415,
+        "within_1_sd": 0.6824789594491201,
+        "within_1_96_sd": 0.9495026778882938,
+        "mean_sd": 19.255494059733543
+      },
+      "margin": {
+        "gaussian_nll": 4.102330872861896,
+        "mean_residual_actual_minus_predicted": 5.403029839326697,
+        "mean_standardized_residual": 0.3777072285323698,
+        "within_1_sd": 0.6893649579188983,
+        "within_1_96_sd": 0.9479724560061209,
+        "mean_sd": 14.567956973965448
+      },
+      "joint_margin_total_gaussian_nll": 8.476913359623898
+    },
+    "baseline_same_mean_params_residual_alpha_0_10": {
+      "games": 1307,
+      "total": {
+        "gaussian_nll": 4.392763776072038,
+        "mean_residual_actual_minus_predicted": 0.7399464422341238,
+        "mean_standardized_residual": 0.046397356309032106,
+        "within_1_sd": 0.6725325172149962,
+        "within_1_96_sd": 0.9349655700076511,
+        "mean_sd": 19.080938833674892
+      },
+      "margin": {
+        "gaussian_nll": 4.122093051751789,
+        "mean_residual_actual_minus_predicted": 5.403029839326697,
+        "mean_standardized_residual": 0.3895604246231968,
+        "within_1_sd": 0.6732976281560826,
+        "within_1_96_sd": 0.9403213465952563,
+        "mean_sd": 14.418277311569057
+      },
+      "joint_margin_total_gaussian_nll": 8.514856827823827
+    }
+  },
+  "production_mean_residual_alpha_selection": {
+    "objective": "chronological calibration joint Gaussian NLL using prior production mean parameters; this candidate changes residual uncertainty only",
+    "candidate_grid_size": 9,
+    "selected_candidate_calibration": {
+      "games": 608,
+      "total": {
+        "gaussian_nll": 4.391113702466369,
+        "mean_residual_actual_minus_predicted": -3.628404605263156,
+        "mean_standardized_residual": -0.18591063714752726,
+        "within_1_sd": 0.6907894736842105,
+        "within_1_96_sd": 0.9506578947368421,
+        "mean_sd": 19.50046405004629
+      },
+      "margin": {
+        "gaussian_nll": 4.110203230974802,
+        "mean_residual_actual_minus_predicted": -2.3434868421052646,
+        "mean_standardized_residual": -0.16274311450188247,
+        "within_1_sd": 0.6694078947368421,
+        "within_1_96_sd": 0.944078947368421,
+        "mean_sd": 14.44181231148502
+      },
+      "joint_margin_total_gaussian_nll": 8.50131693344117
+    },
+    "baseline_calibration": {
+      "games": 608,
+      "total": {
+        "gaussian_nll": 4.4138081041932855,
+        "mean_residual_actual_minus_predicted": -3.628404605263156,
+        "mean_standardized_residual": -0.18981051969489068,
+        "within_1_sd": 0.6842105263157895,
+        "within_1_96_sd": 0.9424342105263158,
+        "mean_sd": 19.346097215941278
+      },
+      "margin": {
+        "gaussian_nll": 4.12686001025434,
+        "mean_residual_actual_minus_predicted": -2.3434868421052646,
+        "mean_standardized_residual": -0.16116147900914146,
+        "within_1_sd": 0.662828947368421,
+        "within_1_96_sd": 0.9375,
+        "mean_sd": 14.384266101733784
+      },
+      "joint_margin_total_gaussian_nll": 8.540668114447627
+    },
+    "selected_parameters": {
+      "league_points": 101.0,
+      "home_advantage": 2.8,
+      "ewma_alpha": 0.22,
+      "residual_alpha": 0.02,
+      "elo_margin_factor": 0.021
+    }
+  },
+  "out_of_sample_production_residual_candidate_comparison": {
+    "production_mean_parameters_preserved": {
+      "league_points": 101.0,
+      "home_advantage": 2.8,
+      "ewma_alpha": 0.22,
+      "elo_margin_factor": 0.021
+    },
+    "selected_residual_alpha": 0.02,
+    "selected_candidate": {
+      "score": {
+        "games": 1307,
+        "total_mae": 15.490482019892896,
+        "total_bias_predicted_minus_actual": 3.0601683244070434,
+        "per_team_mae": 9.502524866105581
+      },
+      "winner": {
+        "games": 1307,
+        "accuracy": 0.7482785003825555,
+        "brier": 0.17331501434918423,
+        "log_loss": 0.5180771421042496,
+        "ece_10_bins": 0.05738056010205904,
+        "mean_home_probability": 0.5539430818260204
+      },
+      "distribution": {
+        "games": 1307,
+        "total": {
+          "gaussian_nll": 4.385531742949615,
+          "mean_residual_actual_minus_predicted": -3.060030604437645,
+          "mean_standardized_residual": -0.15510277209341908,
+          "within_1_sd": 0.6595256312165264,
+          "within_1_96_sd": 0.9472073450650345,
+          "mean_sd": 19.40737085298702
+        },
+        "margin": {
+          "gaussian_nll": 4.032369174913283,
+          "mean_residual_actual_minus_predicted": 1.603029839326704,
+          "mean_standardized_residual": 0.12599028988459893,
+          "within_1_sd": 0.6970160673297628,
+          "within_1_96_sd": 0.946442234123948,
+          "mean_sd": 13.639435936876051
+        },
+        "joint_margin_total_gaussian_nll": 8.417900917862898
+      },
+      "market_matched_winner": {
+        "games": 1227,
+        "accuracy": 0.732681336593317,
+        "brier": 0.18311411213158368,
+        "log_loss": 0.5438491724805069,
+        "ece_10_bins": 0.05888757016931179,
+        "mean_home_probability": 0.5393989398614903
+      }
+    },
+    "production_baseline": {
+      "score": {
+        "games": 1307,
+        "total_mae": 15.490482019892896,
+        "total_bias_predicted_minus_actual": 3.0601683244070434,
+        "per_team_mae": 9.502524866105581
+      },
+      "winner": {
+        "games": 1307,
+        "accuracy": 0.7482785003825555,
+        "brier": 0.17369318924142826,
+        "log_loss": 0.5200556884056949,
+        "ece_10_bins": 0.060644554627265604,
+        "mean_home_probability": 0.5543771049011141
+      },
+      "distribution": {
+        "games": 1307,
+        "total": {
+          "gaussian_nll": 4.402576042207776,
+          "mean_residual_actual_minus_predicted": -3.060030604437645,
+          "mean_standardized_residual": -0.15781505039712573,
+          "within_1_sd": 0.6572302983932671,
+          "within_1_96_sd": 0.9418515684774292,
+          "mean_sd": 19.28524666351402
+        },
+        "margin": {
+          "gaussian_nll": 4.055323044720662,
+          "mean_residual_actual_minus_predicted": 1.603029839326704,
+          "mean_standardized_residual": 0.12895898173769593,
+          "within_1_sd": 0.6817138485080336,
+          "within_1_96_sd": 0.9380260137719969,
+          "mean_sd": 13.442490477355534
+        },
+        "joint_margin_total_gaussian_nll": 8.457899086928439
+      },
+      "market_matched_winner": {
+        "games": 1227,
+        "accuracy": 0.732681336593317,
+        "brier": 0.18357647097120844,
+        "log_loss": 0.5462527269760102,
+        "ece_10_bins": 0.0646036927652478,
+        "mean_home_probability": 0.5394731248281859
+      }
+    },
+    "candidate_minus_production_baseline": {
+      "total_mae": 0.0,
+      "per_team_mae": 0.0,
+      "joint_distribution_nll": -0.03999816906554088,
+      "winner_log_loss": -0.0019785463014453386,
+      "market_matched_winner_log_loss": -0.002403554495503335,
+      "interpretation": "negative favors residual-only candidate; score mean parameters are held at prior production values"
+    },
+    "paired_bootstrap_3000": {
+      "joint_distribution_nll_delta": {
+        "games": 1307,
+        "iterations": 3000,
+        "mean_delta": -0.03999816906554476,
+        "ci_95": [
+          -0.0563891876951328,
+          -0.025046064269471254
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      },
+      "winner_log_loss_delta": {
+        "games": 1307,
+        "iterations": 3000,
+        "mean_delta": -0.001978546301445212,
+        "ci_95": [
+          -0.005422598783435897,
+          0.0014491931058209955
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      },
+      "market_matched_winner_log_loss_delta": {
+        "games": 1227,
+        "iterations": 3000,
+        "mean_delta": -0.0024035544955033675,
+        "ci_95": [
+          -0.006215862554470258,
+          0.0010951964548692626
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      }
+    },
+    "candidate_artifact_path": "artifacts/CBA/production_mean_residual_candidate.json",
+    "candidate_artifact_games": 4347
+  },
+  "out_of_sample_production_baseline_comparison": {
+    "production_baseline_parameters": {
+      "league_points": 101.0,
+      "home_advantage": 2.8,
+      "ewma_alpha": 0.22,
+      "residual_alpha": 0.1,
+      "elo_margin_factor": 0.021
+    },
+    "selected_candidate": {
+      "score": {
+        "games": 1307,
+        "total_mae": 15.214613618974743,
+        "total_bias_predicted_minus_actual": -0.739816373374137,
+        "per_team_mae": 9.612019892884463
+      },
+      "winner": {
+        "games": 1307,
+        "accuracy": 0.7000765110941086,
+        "brier": 0.19231248587997432,
+        "log_loss": 0.563992165628614,
+        "ece_10_bins": 0.14041698868548216,
+        "mean_home_probability": 0.47090665324259756
+      },
+      "distribution": {
+        "games": 1307,
+        "total": {
+          "gaussian_nll": 4.3745824867620025,
+          "mean_residual_actual_minus_predicted": 0.7399464422341238,
+          "mean_standardized_residual": 0.04153431961187415,
+          "within_1_sd": 0.6824789594491201,
+          "within_1_96_sd": 0.9495026778882938,
+          "mean_sd": 19.255494059733543
+        },
+        "margin": {
+          "gaussian_nll": 4.102330872861896,
+          "mean_residual_actual_minus_predicted": 5.403029839326697,
+          "mean_standardized_residual": 0.3777072285323698,
+          "within_1_sd": 0.6893649579188983,
+          "within_1_96_sd": 0.9479724560061209,
+          "mean_sd": 14.567956973965448
+        },
+        "joint_margin_total_gaussian_nll": 8.476913359623898
+      },
+      "market_matched_winner": {
+        "games": 1227,
+        "accuracy": 0.6821515892420538,
+        "brier": 0.20259664142702308,
+        "log_loss": 0.5895876855534447,
+        "ece_10_bins": 0.14402619746478443,
+        "mean_home_probability": 0.4545936582085489
+      }
+    },
+    "production_baseline": {
+      "score": {
+        "games": 1307,
+        "total_mae": 15.490482019892896,
+        "total_bias_predicted_minus_actual": 3.0601683244070434,
+        "per_team_mae": 9.502524866105581
+      },
+      "winner": {
+        "games": 1307,
+        "accuracy": 0.7482785003825555,
+        "brier": 0.17369318924142826,
+        "log_loss": 0.5200556884056949,
+        "ece_10_bins": 0.060644554627265604,
+        "mean_home_probability": 0.5543771049011141
+      },
+      "distribution": {
+        "games": 1307,
+        "total": {
+          "gaussian_nll": 4.402576042207776,
+          "mean_residual_actual_minus_predicted": -3.060030604437645,
+          "mean_standardized_residual": -0.15781505039712573,
+          "within_1_sd": 0.6572302983932671,
+          "within_1_96_sd": 0.9418515684774292,
+          "mean_sd": 19.28524666351402
+        },
+        "margin": {
+          "gaussian_nll": 4.055323044720662,
+          "mean_residual_actual_minus_predicted": 1.603029839326704,
+          "mean_standardized_residual": 0.12895898173769593,
+          "within_1_sd": 0.6817138485080336,
+          "within_1_96_sd": 0.9380260137719969,
+          "mean_sd": 13.442490477355534
+        },
+        "joint_margin_total_gaussian_nll": 8.457899086928439
+      },
+      "market_matched_winner": {
+        "games": 1227,
+        "accuracy": 0.732681336593317,
+        "brier": 0.18357647097120844,
+        "log_loss": 0.5462527269760102,
+        "ece_10_bins": 0.0646036927652478,
+        "mean_home_probability": 0.5394731248281859
+      }
+    },
+    "candidate_minus_production_baseline": {
+      "total_mae": -0.2758684009181529,
+      "per_team_mae": 0.10949502677888212,
+      "joint_distribution_nll": 0.01901427269545941,
+      "winner_log_loss": 0.043936477222919046,
+      "market_matched_winner_log_loss": 0.04333495857743441,
+      "interpretation": "negative favors the selected candidate; this comparison is on the untouched chronological holdout and does not validate ATS/O-U markets"
+    }
+  },
+  "out_of_sample_score_by_year": {
+    "2022": {
+      "games": 10,
+      "selected_total_mae": 21.196000000000005,
+      "baseline_total_mae": 21.196000000000005,
+      "delta_total_mae": 0.0,
+      "selected_per_team_mae": 13.381,
+      "baseline_per_team_mae": 13.381,
+      "delta_per_team_mae": 0.0
+    },
+    "2023": {
+      "games": 441,
+      "selected_total_mae": 14.810521541950102,
+      "baseline_total_mae": 14.810521541950102,
+      "delta_total_mae": 0.0,
+      "selected_per_team_mae": 9.438231292517008,
+      "baseline_per_team_mae": 9.438231292517008,
+      "delta_per_team_mae": 0.0
+    },
+    "2024": {
+      "games": 536,
+      "selected_total_mae": 15.480708955223895,
+      "baseline_total_mae": 15.480708955223895,
+      "delta_total_mae": 0.0,
+      "selected_per_team_mae": 9.65320895522389,
+      "baseline_per_team_mae": 9.65320895522389,
+      "delta_per_team_mae": 0.0
+    },
+    "2025": {
+      "games": 320,
+      "selected_total_mae": 15.138874999999995,
+      "baseline_total_mae": 15.138874999999995,
+      "delta_total_mae": 0.0,
+      "selected_per_team_mae": 9.664750000000003,
+      "baseline_per_team_mae": 9.664750000000003,
+      "delta_per_team_mae": 0.0
+    }
+  },
+  "out_of_sample_paired_bootstrap_total_mae_delta": {
+    "iterations": 3000,
+    "mean_delta": 0.0,
+    "ci_95": [
+      0.0,
+      0.0
+    ],
+    "interpretation": "negative favors selected candidate; interval crossing zero means no clear paired evidence of improvement"
+  },
   "out_of_sample_metrics": {
     "CBA_model": {
       "games": 1307,
-      "accuracy": 0.7482785003825555,
-      "brier": 0.1736931892414282,
-      "log_loss": 0.5200556884056949,
-      "ece_10_bins": 0.060644554627265604,
-      "mean_home_probability": 0.5543771049011142
+      "accuracy": 0.7000765110941086,
+      "brier": 0.19231248587997432,
+      "log_loss": 0.563992165628614,
+      "ece_10_bins": 0.14041698868548216,
+      "mean_home_probability": 0.47090665324259756
     },
     "fixed_training_prior": {
       "games": 1307,
@@ -56,17 +524,17 @@
       "ece_10_bins": 0.024152589296510985,
       "mean_home_probability": 0.5871710526315685
     },
-    "score_mae_per_team": 9.52008798775823
+    "score_mae_per_team": 9.612019892884463
   },
   "market_matched_games": 1227,
   "market_comparison_on_matched_games": {
     "CBA_model": {
       "games": 1227,
-      "accuracy": 0.732681336593317,
-      "brier": 0.18357647097120838,
-      "log_loss": 0.5462527269760102,
-      "ece_10_bins": 0.0646036927652478,
-      "mean_home_probability": 0.5394731248281861
+      "accuracy": 0.6821515892420538,
+      "brier": 0.20259664142702308,
+      "log_loss": 0.5895876855534447,
+      "ece_10_bins": 0.14402619746478443,
+      "mean_home_probability": 0.4545936582085489
     },
     "closing_odds_no_vig": {
       "games": 1227,
@@ -82,10 +550,10 @@
   "final_model_games": 4347,
   "final_model_elo_margin_factor": 0.021,
   "final_model_score_parameters": {
-    "elo_margin_factor": 0.021,
     "ewma_alpha": 0.22,
-    "home_advantage": 2.8,
-    "residual_alpha": 0.1
+    "home_advantage": -1.0,
+    "residual_alpha": 0.02,
+    "elo_margin_factor": 0.021
   },
   "final_model_path": "artifacts/CBA/model.json"
 }
