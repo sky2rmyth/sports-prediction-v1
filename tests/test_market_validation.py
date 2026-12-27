@@ -2,6 +2,7 @@
 import unittest
 
 from SHARED.build_review_dataset import validate_review_ledger_date
+from SHARED.run_prediction_request import normalize_basketball_request_lines
 from SHARED.market_validation import (
     forecast_quality_gate,
     normalize_home_handicap,
@@ -55,6 +56,35 @@ class MarketValidationTests(unittest.TestCase):
         }
         # review_date is a batch label; it need not equal the local kickoff date.
         validate_review_ledger_date(record, "2026-12-26")
+
+    def test_request_runner_requires_explicit_spread_convention(self):
+        with self.assertRaisesRegex(ValueError, "HOME_SPREAD_CONVENTION_REQUIRED"):
+            normalize_basketball_request_lines({"home_spread": 5.5})
+
+    def test_request_runner_normalizes_favorite_signed_page_lines(self):
+        request = {
+            "home_spread": 5.5,
+            "home_spread_convention": "favorite_signed",
+            "markets": {
+                "opening": {"home_spread": 4.5, "total": 220.5},
+                "current": {"home_spread": 5.5, "total": 221.5},
+            },
+        }
+        model_line, markets, audit = normalize_basketball_request_lines(request)
+        self.assertEqual(model_line, -5.5)
+        self.assertEqual(markets["opening"]["home_spread"], -4.5)
+        self.assertEqual(markets["current"]["home_spread"], -5.5)
+        self.assertEqual(audit["model_line"], -5.5)
+        self.assertEqual(request["markets"]["current"]["home_spread"], 5.5)
+
+    def test_request_runner_rejects_model_line_not_matching_current_page(self):
+        request = {
+            "home_spread": -4.5,
+            "home_spread_convention": "home_signed",
+            "markets": {"current": {"home_spread": -5.5}},
+        }
+        with self.assertRaisesRegex(ValueError, "HOME_SPREAD_CURRENT_LINE_MISMATCH"):
+            normalize_basketball_request_lines(request)
 
     def test_review_ledger_accepts_matching_local_day(self):
         record = {
