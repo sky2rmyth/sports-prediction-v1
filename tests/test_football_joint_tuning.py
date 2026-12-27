@@ -27,3 +27,26 @@ class FootballJointTuningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+def test_negative_binomial_candidate_increases_high_score_tail_mass():
+    from FOOTBALL.model import FootballPregameModel
+
+    poisson = FootballPregameModel(max_goals=12)
+    overdispersed = FootballPregameModel(max_goals=12, goal_dispersion=10.0)
+    poisson_matrix = poisson._score_matrix(1.8, 1.5)
+    nb_matrix = overdispersed._score_matrix(1.8, 1.5)
+    poisson_tail = sum(poisson_matrix[i][j] for i in range(5, 13) for j in range(13))
+    nb_tail = sum(nb_matrix[i][j] for i in range(5, 13) for j in range(13))
+    assert nb_tail > poisson_tail
+    assert abs(sum(map(sum, nb_matrix)) - 1.0) < 1e-9
+
+
+def test_poisson_default_remains_backward_compatible():
+    from FOOTBALL.model import FootballPregameModel
+
+    model = FootballPregameModel()
+    assert model.goal_dispersion is None
+    matrix = model._score_matrix(1.42, 1.16)
+    assert abs(sum(map(sum, matrix)) - 1.0) < 1e-9
