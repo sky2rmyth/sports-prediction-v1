@@ -63,9 +63,10 @@ def main() -> None:
     p.add_argument("--source-captured-at", default=None)
     p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
     a = p.parse_args()
+    market_validation = None
     if (a.home_spread is not None or a.source_raw_home_line is not None
             or a.source_line_convention is not None or a.company_home_lines is not None):
-        forecast_quality_gate(
+        market_validation = forecast_quality_gate(
             home_team=a.home_team, away_team=a.away_team,
             home_signed_line=a.home_spread,
             source_raw_line=a.source_raw_home_line,
@@ -81,6 +82,8 @@ def main() -> None:
                            total_line=a.total_line,
                            simulations=a.simulations, seed=a.seed)
     result = add_recommendations(result)
+    if market_validation is not None:
+        result["market_validation"] = market_validation
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:
