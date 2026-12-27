@@ -1,0 +1,220 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "HOME",
+      "handicap_lean_probability": 0.7565150199185244,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5320100981256847,
+      "winner": "AWAY",
+      "winner_probability": 0.5026049093722018
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:36:54+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729064.htm"
+  },
+  "canonical_id": "NBA-0241",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.7565150199185244,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5320100981256847,
+    "winner": "AWAY",
+    "winner_probability": 0.5026049093722018
+  },
+  "decision_at": "2026-12-27T14:36:54+00:00",
+  "event_id": "729064-cross-source-corrected",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "费城76人",
+    "canonical_id": "NBA-0241",
+    "competition": "NBA",
+    "home_team": "洛杉矶快船",
+    "kickoff": "2026-12-28T10:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": 8.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "opening_home_signed_line": 8.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 220.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "opening_line": 220.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.24348498008147557,
+        "home_cover": 0.7565150199185244,
+        "home_line": 8.5,
+        "raw_home_cover": 0.7590853171049696
+      },
+      "total": {
+        "line": 220.5,
+        "over": 0.5320100981256847,
+        "raw_over": 0.5322729715165326,
+        "under": 0.46798990187431533
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 8.5,
+        "total": 220.5
+      },
+      "odds": {
+        "away_spread": 0.88,
+        "home_spread": 0.98,
+        "over": 0.88,
+        "under": 0.96
+      },
+      "odds_rows": [
+        {
+          "company": "Titan007原始盘口（方向待归一化）",
+          "current": {
+            "raw_home_line": -8.5,
+            "total": 220.5
+          },
+          "opening": {
+            "raw_home_line": -8.5,
+            "total": 220.5
+          },
+          "source": "主队快船/让分/客队76人；原始负号不按主队让分解释"
+        },
+        {
+          "company": "Yahoo Sports/AP盘口交叉核验",
+          "current": {
+            "home_spread": 8.5,
+            "total": 220.5
+          },
+          "source": "Philadelphia 76ers -8.5; LA Clippers +8.5"
+        },
+        {
+          "company": "ParlayGeeks盘口交叉核验",
+          "current": {
+            "home_spread": 8.5,
+            "total": 220.5
+          },
+          "source": "Philadelphia 76ers -8.5; LA Clippers +8.5"
+        }
+      ],
+      "opening": {
+        "home_spread": 8.5,
+        "total": 220.5
+      },
+      "source_line_convention": "favorite_signed",
+      "source_raw_home_line": -8.5
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.24091468289503037,
+        "home_cover": 0.7590853171049696,
+        "home_line": 8.5
+      },
+      "total": {
+        "line": 220.5,
+        "over": 0.5322729715165326,
+        "under": 0.46772702848346737
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.5026263604079124,
+      "home_win": 0.4973736395920876,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.5026049093722018,
+      "home_win": 0.4973950906277982,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "盘口方向已按本项目历史纠错流程进行交叉核验：Titan007页面主队快船/让分/客队76人原始数值-8.5。不能将Titan007负号直接解释为主队让分；与Yahoo Sports/AP赛前数据及ParlayGeeks独立盘口汇总交叉比对，均明确列出Philadelphia 76ers -8.5、LA Clippers +8.5。因此规范化为主队快船视角home_signed=+8.5，即76人客队让8.5、快船主队受让8.5。原始来源符号约定按favorite_signed处理：raw=-8.5 -> canonical home_signed=+8.5。多家公司即时盘口页面区间：主队视角规范化+8.5（原始Titan007-8.5）；易胜博/12*/利*页面显示原始-9，其余多为-8.5。总分即时主流220.5，个别219.5至221.5；Yahoo参考总分220.5。注意页面预计阵容名单存在数据质量异常，且NBA官方12/27伤病报告中快船尚未提交报告，故伤停信息不完整；76人恩比德Doubtful、Hukporti Out。初盘让分与即时让分页面均为原始-8.5（少数-9）；规范化后均为主队快船+8.5/+9。主队快船、客队76人。",
+    "source_url": "https://nba.titan007.com/analysis/729064.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 110.90148374168963,
+    "mean_home_score": 110.82808949181727,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.7568,
+      "home_win": 0.4984,
+      "over": 0.5288
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T20:00:18+08:00",
+  "sport": "NBA"
+}

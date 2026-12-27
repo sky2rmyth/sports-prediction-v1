@@ -1,0 +1,192 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612746",
+  "away_team": "1610612755",
+  "home_elo": 1477.9,
+  "away_elo": 1564.5,
+  "projected_home_score": 110.86,
+  "projected_away_score": 110.94,
+  "projected_total": 221.81,
+  "projected_home_margin": -0.08,
+  "probabilities": {
+    "home_win": 0.4973950906277982,
+    "away_win": 0.5026049093722018,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 110.82808949181727,
+    "mean_away_score": 110.90148374168963,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.4984,
+      "home_cover": 0.7568,
+      "over": 0.5288
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.7565150199185244,
+      "away_cover": 0.24348498008147557,
+      "raw_home_cover": 0.7590853171049696
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5320100981256847,
+      "under": 0.46798990187431533,
+      "raw_over": 0.5322729715165326
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.4973736395920876,
+    "away_win": 0.5026263604079124,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.7590853171049696,
+      "away_cover": 0.24091468289503037
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5322729715165326,
+      "under": 0.46772702848346737
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.4973736395920876,
+    "away_win": 0.5026263604079124,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.5026049093722018,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.7565150199185244,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5320100981256847,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "盘口方向已按本项目历史纠错流程进行交叉核验：Titan007页面主队快船/让分/客队76人原始数值-8.5。不能将Titan007负号直接解释为主队让分；与Yahoo Sports/AP赛前数据及ParlayGeeks独立盘口汇总交叉比对，均明确列出Philadelphia 76ers -8.5、LA Clippers +8.5。因此规范化为主队快船视角home_signed=+8.5，即76人客队让8.5、快船主队受让8.5。原始来源符号约定按favorite_signed处理：raw=-8.5 -> canonical home_signed=+8.5。多家公司即时盘口页面区间：主队视角规范化+8.5（原始Titan007-8.5）；易胜博/12*/利*页面显示原始-9，其余多为-8.5。总分即时主流220.5，个别219.5至221.5；Yahoo参考总分220.5。注意页面预计阵容名单存在数据质量异常，且NBA官方12/27伤病报告中快船尚未提交报告，故伤停信息不完整；76人恩比德Doubtful、Hukporti Out。初盘让分与即时让分页面均为原始-8.5（少数-9）；规范化后均为主队快船+8.5/+9。主队快船、客队76人。",
+  "page_markets": {
+    "opening": {
+      "home_spread": 8.5,
+      "total": 220.5
+    },
+    "current": {
+      "home_spread": 8.5,
+      "total": 220.5
+    },
+    "odds": {
+      "home_spread": 0.98,
+      "away_spread": 0.88,
+      "over": 0.88,
+      "under": 0.96
+    },
+    "odds_rows": [
+      {
+        "company": "Titan007原始盘口（方向待归一化）",
+        "opening": {
+          "raw_home_line": -8.5,
+          "total": 220.5
+        },
+        "current": {
+          "raw_home_line": -8.5,
+          "total": 220.5
+        },
+        "source": "主队快船/让分/客队76人；原始负号不按主队让分解释"
+      },
+      {
+        "company": "Yahoo Sports/AP盘口交叉核验",
+        "current": {
+          "home_spread": 8.5,
+          "total": 220.5
+        },
+        "source": "Philadelphia 76ers -8.5; LA Clippers +8.5"
+      },
+      {
+        "company": "ParlayGeeks盘口交叉核验",
+        "current": {
+          "home_spread": 8.5,
+          "total": 220.5
+        },
+        "source": "Philadelphia 76ers -8.5; LA Clippers +8.5"
+      }
+    ],
+    "source_raw_home_line": -8.5,
+    "source_line_convention": "favorite_signed"
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 8.5,
+        "current_home_signed_line": 8.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 220.5,
+        "current_line": 220.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0241",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0241.json",
+    "sha256": "57107ca22f5c42317d845803cfa1bfaa6f914158805eefc73b92ac383deb2956"
+  },
+  "request_file": "requests/predictions/NBA-729064-cross-source-corrected.json",
+  "prediction_generated_at": "2026-12-27T14:36:54+00:00"
+}
