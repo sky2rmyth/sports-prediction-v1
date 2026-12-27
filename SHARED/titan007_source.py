@@ -75,7 +75,7 @@ class _AnalysisLinkParser(HTMLParser):
         if re.search(r"/analysis/\d+(?:cn)?\.htm$", href, re.IGNORECASE):
             self.urls.append(href)
         # Football live-list rows expose the fixture id via EuropeOdds(id).
-        match = re.search(r"EuropeOdds\\((\d+)\\)", href, re.IGNORECASE)
+        match = re.search(r"EuropeOdds\((\d+)\)", href, re.IGNORECASE)
         if match:
             self.urls.append(f"/analysis/{match.group(1)}cn.htm")
 
