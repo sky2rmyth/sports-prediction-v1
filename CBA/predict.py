@@ -21,6 +21,13 @@ def load_model(path: Path) -> CBAPregameModel:
 
 
 def add_recommendations(result: dict) -> dict:
+    """Separate model lean from a price-qualified market decision.
+
+    A probability above 50% alone is not a betting edge: it ignores the
+    offered price and bookmaker margin. Keep the model's directional lean
+    visible, but do not label it a playable recommendation without paired
+    current odds.
+    """
     result = apply_market_calibration(result)
     probs = result["probabilities"]
     recommendations = {
@@ -29,14 +36,20 @@ def add_recommendations(result: dict) -> dict:
     }
     markets = result.get("markets", {})
     if "home_handicap" in markets:
-        p_home = markets["home_handicap"]["home_cover"]
-        recommendations["handicap"] = "HOME" if p_home >= 0.5 else "AWAY"
-        recommendations["handicap_probability"] = max(p_home, 1.0-p_home)
+        p_home = float(markets["home_handicap"]["home_cover"])
+        recommendations["handicap_lean"] = "HOME" if p_home >= 0.5 else "AWAY"
+        recommendations["handicap_lean_probability"] = max(p_home, 1.0-p_home)
+        recommendations["handicap"] = "NO_PAIRED_ODDS"
     if "total" in markets:
-        p_over = markets["total"]["over"]
-        recommendations["total"] = "OVER" if p_over >= 0.5 else "UNDER"
-        recommendations["total_probability"] = max(p_over, 1.0-p_over)
+        p_over = float(markets["total"]["over"])
+        recommendations["total_lean"] = "OVER" if p_over >= 0.5 else "UNDER"
+        recommendations["total_lean_probability"] = max(p_over, 1.0-p_over)
+        recommendations["total"] = "NO_PAIRED_ODDS"
     result["recommendations"] = recommendations
+    result["recommendation_policy"] = (
+        "model_direction_is_reported_as_lean; spread_and_total_are_not_playable "
+        "without paired current prices and price-adjusted expected-value checks"
+    )
     return result
 
 
