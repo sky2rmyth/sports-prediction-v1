@@ -373,14 +373,10 @@ def test_review_date_validator_accepts_legacy_iana_timezone_label():
     validate_review_ledger_date(record, "2026-12-20")
 
 
-def test_review_date_validator_uses_local_date_for_iana_timezone_label():
+def test_review_date_validator_allows_next_day_prediction_or_review_batch():
     record = {
         "canonical_id": "NBA-0200",
         "identity": {"kickoff": "2026-12-20 19:35 Asia/Shanghai"},
     }
-    try:
-        validate_review_ledger_date(record, "2026-12-21")
-    except ValueError as exc:
-        assert "kickoff local date 2026-12-20" in str(exc)
-    else:
-        raise AssertionError("cross-day review batch must be rejected")
+    # A prediction can be made the previous day and its result reviewed later.
+    validate_review_ledger_date(record, "2026-12-21")
