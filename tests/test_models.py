@@ -196,3 +196,33 @@ def test_cba_residual_alpha_selection_uses_chronological_distribution_quality():
     assert baseline["parameters"]["residual_alpha"] == 0.10
     assert all("joint_margin_total_gaussian_nll" in row for row in grid)
     assert all("within_1_96_sd" in row["total"] for row in grid)
+
+
+
+def test_basketball_global_score_bias_learns_recent_low_scoring_residuals():
+    games = [
+        {"date": f"2026-12-{day:02d}", "home_team": "A", "away_team": "B",
+         "home_score": 90, "away_score": 88}
+        for day in range(1, 5)
+    ]
+    nba = NBAPregameModel(score_bias_alpha=0.10).fit(games)
+    cba = CBAPregameModel(score_bias_alpha=0.10).fit(games)
+    assert nba.score_bias < 0
+    assert cba.score_bias < 0
+    nba_out = nba.predict("A", "B", exact_probabilities=True)
+    cba_out = cba.predict("A", "B", exact_probabilities=True)
+    assert nba_out["projected_total"] < 226.0
+    assert cba_out["projected_total"] < 202.0
+
+
+def test_cba_total_probability_shrinkage_reduces_extreme_confidence():
+    raw = CBAPregameModel(total_probability_shrinkage=1.0)
+    damped = CBAPregameModel(total_probability_shrinkage=0.5)
+    raw_p = raw.predict("A", "B", total_line=180.0,
+                        exact_probabilities=True)["markets"]["total"]["over"]
+    damped_p = damped.predict("A", "B", total_line=180.0,
+                              exact_probabilities=True)["markets"]["total"]["over"]
+    assert abs(damped_p - 0.5) < abs(raw_p - 0.5)
+    restored = CBAPregameModel.from_dict(damped.to_dict())
+    assert restored.total_probability_shrinkage == 0.5
+    assert restored.score_bias == damped.score_bias
