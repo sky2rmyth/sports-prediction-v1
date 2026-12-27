@@ -244,5 +244,5 @@ def test_football_default_parameters_match_chronological_tuning_selection():
     assert model.ewma_alpha == 0.08
     assert model.home_advantage_log == 0.04
     assert model.dc_rho == -0.03
-    assert model.goal_dispersion == 20.0
+    assert model.goal_dispersion is None
     assert model.probability_temperature == 0.9
