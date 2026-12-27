@@ -442,9 +442,10 @@ def validate_review_ledger_date(record: dict, review_date: str, result: dict | N
     except ValueError as exc:
         raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
     if kickoff_dt.date() != expected_date:
+        date_label = "fixture event_date" if (result or {}).get("event_date") else "review_date"
         raise ValueError(
             f"{record.get('canonical_id')}: kickoff local date {kickoff_dt.date()} "
-            f"does not match fixture event_date {expected_date}; refusing cross-day sample"
+            f"does not match {date_label} {expected_date}; refusing cross-day sample"
         )
 
 
