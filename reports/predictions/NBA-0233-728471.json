@@ -1,0 +1,359 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40492,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.8163790929047305,
+  "home_team": "1610612753",
+  "away_team": "1610612749",
+  "home_elo": 1584.61,
+  "away_elo": 1328.64,
+  "projected_home_score": 117.41,
+  "projected_away_score": 105.15,
+  "projected_total": 222.56,
+  "projected_home_margin": 12.27,
+  "probabilities": {
+    "home_win": 0.8453879340330747,
+    "away_win": 0.15461206596692534,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 11.97273035333845,
+    "total_sd": 16.15239664769687
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 117.37641945327097,
+    "mean_away_score": 105.10455929945398,
+    "probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.8457,
+      "home_cover": 0.65195,
+      "over": 0.5471
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -7.5,
+      "home_cover": 0.6529573442530628,
+      "away_cover": 0.34704265574693716,
+      "raw_home_cover": 0.6547245238026844
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5503179271666477,
+      "under": 0.44968207283335226,
+      "raw_over": 0.5507294573758058
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.847207736672951,
+    "away_win": 0.15279226332704898,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -7.5,
+      "home_cover": 0.6547245238026844,
+      "away_cover": 0.3452754761973156
+    },
+    "total": {
+      "line": 220.5,
+      "over": 0.5507294573758058,
+      "under": 0.4492705426241942
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.847207736672951,
+    "away_win": 0.15279226332704898,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.8453879340330747,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.6529573442530628,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5503179271666477,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": "{\"page\":\"Titan007 analysis/728471\",\"match\":\"Orlando Magic vs Milwaukee Bucks\",\"game_time\":\"2026-12-28 07:00 Asia/Kuala_Lumpur\",\"table_home\":\"Orlando Magic\",\"table_away\":\"Milwaukee Bucks\",\"current_consensus_signed_home_spread\":-7.5,\"current_total_consensus\":220.5,\"source_footer_updated\":\"2026-12-27 20:00:18\",\"team_records\":{\"orlando\":\"16-14; 109.1 scored;108.4 allowed\",\"milwaukee\":\"5-27;109.2 scored;119.9 allowed\"},\"recent_10\":{\"orlando\":\"112 scored;105 allowed\",\"milwaukee\":\"107 scored;120 allowed\"},\"injuries_from_page\":{\"orlando\":[\"Jonathan Isaac\",\"Goga Bitadze\",\"Franz Wagner\",\"Paolo Banchero\",\"Izaiyah Nelson\",\"Noah Penda\",\"Jase Richardson\"],\"milwaukee\":[\"Nate Ament\",\"Tyler Herro\",\"Caris LeVert\",\"Myles Turner\",\"Kyle Kuzma\",\"Jaime Jaquez Jr.\",\"Ousmane Dieng\"]},\"injury_source_note\":\"Page injuries are a capture, not confirmed final active roster. NBA official 2026-12-27 report has Milwaukee listed out for Dieng, Jaquez, Jones, Kuzma, Turner; LeVert probable; Ware questionable; Orlando not yet submitted.\"}",
+  "page_markets": {
+    "opening": {
+      "home_spread": -7.5,
+      "total": 222.5
+    },
+    "current": {
+      "home_spread": -7.5,
+      "total": 220.5
+    },
+    "odds": {
+      "source": "Titan007",
+      "rows": 10,
+      "home_spread_convention": "signed_home_team_line; negative means home favorite",
+      "opening_consensus": {
+        "home_spread": -7.5,
+        "total": 222.5
+      },
+      "current_consensus": {
+        "home_spread": -7.5,
+        "total": 220.5
+      },
+      "bookmakers": [
+        {
+          "book": "Crow*",
+          "opening": {
+            "home_price": 0.97,
+            "home_spread": -8,
+            "away_price": 0.89,
+            "over_price": 0.9,
+            "total": 220,
+            "under_price": 0.94
+          },
+          "current": {
+            "home_price": 0.88,
+            "home_spread": -7.5,
+            "away_price": 0.98,
+            "over_price": 0.92,
+            "total": 221.5,
+            "under_price": 0.92
+          }
+        },
+        {
+          "book": "澳*",
+          "opening": {
+            "home_price": 0.82,
+            "home_spread": -7.5,
+            "away_price": 0.9,
+            "over_price": 0.84,
+            "total": 220.5,
+            "under_price": 0.88
+          },
+          "current": {
+            "home_price": 0.81,
+            "home_spread": -7.5,
+            "away_price": 0.91,
+            "over_price": 0.84,
+            "total": 220.5,
+            "under_price": 0.88
+          }
+        },
+        {
+          "book": "易*",
+          "opening": {
+            "home_price": 1.01,
+            "home_spread": -8,
+            "away_price": 0.93,
+            "over_price": 0.94,
+            "total": 220,
+            "under_price": 0.97
+          },
+          "current": {
+            "home_price": 1.01,
+            "home_spread": -8.5,
+            "away_price": 0.84,
+            "over_price": 0.85,
+            "total": 219.5,
+            "under_price": 1.01
+          }
+        },
+        {
+          "book": "36*",
+          "opening": {
+            "home_price": 0.93,
+            "home_spread": -7.5,
+            "away_price": 0.89,
+            "over_price": 0.91,
+            "total": 222.5,
+            "under_price": 0.91
+          },
+          "current": {
+            "home_price": 0.86,
+            "home_spread": -7.5,
+            "away_price": 0.96,
+            "over_price": 0.91,
+            "total": 220.5,
+            "under_price": 0.91
+          }
+        },
+        {
+          "book": "伟*",
+          "opening": {
+            "home_price": 0.8,
+            "home_spread": -7.5,
+            "away_price": 0.95,
+            "over_price": 0.9,
+            "total": 222.5,
+            "under_price": 0.9
+          },
+          "current": {
+            "home_price": 0.8,
+            "home_spread": -7.5,
+            "away_price": 0.95,
+            "over_price": 0.9,
+            "total": 220.5,
+            "under_price": 0.9
+          }
+        },
+        {
+          "book": "威*",
+          "opening": {
+            "home_price": 0.73,
+            "home_spread": -7.5,
+            "away_price": 1,
+            "over_price": 0.91,
+            "total": 222.5,
+            "under_price": 0.91
+          },
+          "current": {
+            "home_price": 0.91,
+            "home_spread": -7.5,
+            "away_price": 0.91,
+            "over_price": 0.95,
+            "total": 221.5,
+            "under_price": 0.8
+          }
+        },
+        {
+          "book": "Interwet*",
+          "opening": {
+            "home_price": 0.8,
+            "home_spread": -7.5,
+            "away_price": 0.9,
+            "over_price": 0.85,
+            "total": 222.5,
+            "under_price": 0.85
+          },
+          "current": {
+            "home_price": 0.85,
+            "home_spread": -7.5,
+            "away_price": 0.95,
+            "over_price": 0.85,
+            "total": 220.5,
+            "under_price": 0.95
+          }
+        },
+        {
+          "book": "立*",
+          "opening": {
+            "home_price": 0.85,
+            "home_spread": -7.5,
+            "away_price": 0.91,
+            "over_price": 0.91,
+            "total": 222.5,
+            "under_price": 0.85
+          },
+          "current": {
+            "home_price": 0.95,
+            "home_spread": -8.5,
+            "away_price": 0.83,
+            "over_price": 0.85,
+            "total": 220.5,
+            "under_price": 0.91
+          }
+        },
+        {
+          "book": "12*",
+          "opening": {
+            "home_price": 0.85,
+            "home_spread": -7.5,
+            "away_price": 0.97,
+            "over_price": 0.9,
+            "total": 222.5,
+            "under_price": 0.9
+          },
+          "current": {
+            "home_price": 0.94,
+            "home_spread": -8,
+            "away_price": 0.94,
+            "over_price": 0.92,
+            "total": 220.5,
+            "under_price": 0.94
+          }
+        },
+        {
+          "book": "利*",
+          "opening": {
+            "home_price": 0.96,
+            "home_spread": -7.5,
+            "away_price": 0.9,
+            "over_price": 0.92,
+            "total": 220.5,
+            "under_price": 0.92
+          },
+          "current": {
+            "home_price": 0.93,
+            "home_spread": -8,
+            "away_price": 0.95,
+            "over_price": 0.93,
+            "total": 220.5,
+            "under_price": 0.93
+          }
+        }
+      ]
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -7.5,
+        "current_home_signed_line": -7.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 222.5,
+        "current_line": 220.5,
+        "line_change": -2.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "NBA-0233",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0233.json",
+    "sha256": "1c85e8aa423f5cd135e4e28fde482615e0938ac569210e1d8e24ecc55e4a6a6d"
+  },
+  "request_file": "requests/predictions/NBA-728471-20261227.json",
+  "prediction_generated_at": "2026-12-27T14:11:27+00:00"
+}
