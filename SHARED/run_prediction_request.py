@@ -9,8 +9,40 @@ from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
 from SHARED.prediction_archive import archive_forecast
+from SHARED.market_validation import forecast_quality_gate
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def validate_request_market(request: dict, sport: str) -> dict | None:
+    """Validate source provenance on the actual GitHub Actions prediction path."""
+    line_key = "asian_handicap_home" if sport == "FOOTBALL" else "home_spread"
+    selected_line = request.get(line_key)
+    raw_line = request.get("source_raw_home_line")
+    convention = request.get("source_line_convention")
+    company_lines = request.get("company_home_lines")
+    if selected_line is None:
+        if raw_line is not None or convention is not None or company_lines is not None:
+            raise ValueError("MARKET_PROVENANCE_WITHOUT_SELECTED_LINE: source evidence has no selected handicap")
+        return None
+
+    markets = request.get("markets", {})
+    current = markets.get("current", {}) if isinstance(markets, dict) else {}
+    page_line = current.get(line_key)
+    if page_line is not None and abs(float(page_line) - float(selected_line)) > 0.25:
+        raise ValueError(
+            f"PAGE_MARKET_LINE_MISMATCH: request {line_key}={selected_line}, "
+            f"page current {line_key}={page_line}"
+        )
+    return forecast_quality_gate(
+        home_team=str(request.get("home_team", "")),
+        away_team=str(request.get("away_team", "")),
+        home_signed_line=selected_line,
+        source_raw_line=raw_line,
+        source_convention=convention,
+        company_lines=company_lines,
+        require_market_evidence=True,
+    )
 
 
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
@@ -24,6 +56,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("home_team and away_team must be distinct non-empty labels")
     simulations = int(request.get("simulations", 20000))
     seed = int(request.get("seed", 20261220))
+    market_validation = validate_request_market(request, sport)
 
     if sport == "NBA":
         from NBA.predict import DEFAULT_MODEL, add_recommendations, load_model
@@ -65,6 +98,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("sport must be NBA, CBA, or FOOTBALL")
 
     result["model_status"] = "CANDIDATE"
+    if market_validation is not None:
+        result["market_validation"] = market_validation
     result["page_snapshot"] = request.get("page_snapshot")
     result["page_markets"] = request.get("markets", {})
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
