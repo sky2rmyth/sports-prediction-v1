@@ -42,6 +42,7 @@ class Titan007SourceTests(unittest.TestCase):
         <a href="https://nba.titan007.com/analysis/729058.htm">析</a>
         <a href="/analysis/729059.htm">析</a>
         <a href="https://evil.example/analysis/729060.htm">bad</a>
+        <a href="javascript:EuropeOdds(3004015)">欧</a>
         '''
         self.assertEqual(
             extract_analysis_links(html, "NBA"),
