@@ -51,6 +51,8 @@ def main() -> None:
                    help="Unnormalized source line; requires --source-line-convention")
     p.add_argument("--source-line-convention", choices=("home_signed", "favorite_signed"), default=None,
                    help="Explicit source sign convention; never inferred")
+    p.add_argument("--company-home-lines", type=float, nargs="+", default=None,
+                   help="At least three bookmaker home-perspective lines for consensus validation")
     p.add_argument("--total-line", type=float, default=None)
     p.add_argument("--simulations", type=int, default=20000)
     p.add_argument("--seed", type=int, default=20261220)
@@ -62,12 +64,15 @@ def main() -> None:
     p.add_argument("--source-captured-at", default=None)
     p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
     a = p.parse_args()
-    if a.source_raw_home_line is not None or a.source_line_convention is not None:
+    if (a.home_spread is not None or a.source_raw_home_line is not None
+            or a.source_line_convention is not None or a.company_home_lines is not None):
         forecast_quality_gate(
             home_team=a.home_team, away_team=a.away_team,
             home_signed_line=a.home_spread,
             source_raw_line=a.source_raw_home_line,
             source_convention=a.source_line_convention,
+            company_lines=a.company_home_lines,
+            require_market_evidence=(a.home_spread is not None),
         )
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
