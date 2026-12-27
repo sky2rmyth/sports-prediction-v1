@@ -71,9 +71,13 @@ class _AnalysisLinkParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() != "a":
             return
-        href = dict(attrs).get("href")
-        if href and re.search(r"/analysis/\d+(?:cn)?\.htm$", href, re.IGNORECASE):
+        href = dict(attrs).get("href") or ""
+        if re.search(r"/analysis/\\d+(?:cn)?\\.htm$", href, re.IGNORECASE):
             self.urls.append(href)
+        # Football live-list rows expose the fixture id via EuropeOdds(id).
+        match = re.search(r"EuropeOdds\\((\\d+)\\)", href, re.IGNORECASE)
+        if match:
+            self.urls.append(f"/analysis/{match.group(1)}cn.htm")
 
 
 def extract_analysis_links(html: str, sport: str) -> list[dict[str, str]]:
