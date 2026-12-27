@@ -1,16 +1,16 @@
 {
   "analysis": {
     "model_status": "CANDIDATE",
-    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "note": "Corrected archive revision forecast-002 supersedes the prior incorrectly signed handicap record. Model lean only; no price-adjusted EV approval.",
     "recommendations": {
+      "winner": "HOME",
+      "winner_probability": 0.5048873635184934,
+      "handicap_lean": "HOME",
+      "handicap_lean_probability": 0.586469669847103,
       "handicap": "NO_PRICE_EVALUATION",
-      "handicap_lean": "AWAY",
-      "handicap_lean_probability": 0.576938238888998,
-      "total": "NO_PRICE_EVALUATION",
       "total_lean": "UNDER",
       "total_lean_probability": 0.6578310051907315,
-      "winner": "HOME",
-      "winner_probability": 0.5048873635184934
+      "total": "NO_PRICE_EVALUATION"
     }
   },
   "archive": {
@@ -22,14 +22,20 @@
   "competition": "NBA",
   "context": {},
   "decision": {
+    "winner": "HOME",
+    "winner_label": "Sacramento Kings",
+    "winner_probability": 0.5048873635184934,
+    "away_win_probability": 0.4951126364815066,
     "handicap": "NO_PRICE_EVALUATION",
-    "handicap_lean": "AWAY",
-    "handicap_lean_probability": 0.576938238888998,
+    "handicap_lean": "HOME",
+    "handicap_lean_label": "Sacramento Kings +2.5",
+    "handicap_lean_probability": 0.586469669847103,
+    "away_cover_probability": 0.413530330152897,
     "total": "NO_PRICE_EVALUATION",
     "total_lean": "UNDER",
+    "total_lean_label": "Under 234.5",
     "total_lean_probability": 0.6578310051907315,
-    "winner": "HOME",
-    "winner_probability": 0.5048873635184934
+    "over_probability": 0.34216899480926855
   },
   "decision_at": "2026-12-27T14:16:39+00:00",
   "event_id": "729060",
@@ -74,52 +80,66 @@
     "winner": false
   },
   "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
     "comparable_markets": 2,
     "conflict_markets": 1,
     "markets": {
       "handicap": {
-        "conflict": false,
-        "current_home_signed_line": -2.5,
-        "line_change": 0.0,
+        "opening_home_signed_line": 2.5,
+        "current_home_signed_line": 2.5,
+        "line_change": 0,
         "market_movement_direction": "NO_MATERIAL_MOVE",
-        "model_direction": "AWAY",
-        "opening_home_signed_line": -2.5
+        "model_direction": "HOME",
+        "conflict": false
       },
       "total": {
-        "conflict": true,
+        "opening_line": 233.5,
         "current_line": 234.5,
-        "line_change": 1.0,
+        "line_change": 1,
         "market_movement_direction": "OVER",
         "model_direction": "UNDER",
-        "opening_line": 233.5
+        "conflict": true
       }
     },
     "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
-    "probabilities_adjusted": false,
-    "status": "MARKET_MOVEMENT_CONFLICT"
+    "probabilities_adjusted": false
   },
   "markets": {
     "model": {
       "home_handicap": {
-        "away_cover": 0.576938238888998,
-        "home_cover": 0.423061761111002,
-        "home_line": -2.5,
-        "raw_home_cover": 0.4221266943057993
+        "home_line": 2.5,
+        "home_cover": 0.586469669847103,
+        "away_cover": 0.413530330152897,
+        "raw_home_cover": 0.5875160108067647
       },
       "total": {
         "line": 234.5,
         "over": 0.34216899480926855,
-        "raw_over": 0.34095842575446156,
-        "under": 0.6578310051907315
+        "under": 0.6578310051907315,
+        "raw_over": 0.34095842575446156
       }
     },
     "page": {
       "bookmaker": "Crow*",
+      "opening": {
+        "home_spread": 2.5,
+        "total": 233.5
+      },
+      "current": {
+        "home_spread": 2.5,
+        "total": 234.5
+      },
+      "odds": {
+        "home_spread": 1.86,
+        "away_spread": 2,
+        "over": 1.9,
+        "under": 1.94
+      },
       "bookmaker_market_range": {
         "current_home_spread": [
-          "-1.5",
-          "-2",
-          "-2.5"
+          "+1.5",
+          "+2",
+          "+2.5"
         ],
         "current_total": [
           "233.5",
@@ -128,125 +148,79 @@
           "235.5"
         ]
       },
-      "current": {
-        "home_spread": -2.5,
-        "total": 234.5
-      },
-      "line_movements": "Crow*: home spread -2.5 unchanged; total 233.5 to 234.5. Across listed books home spread mostly -2 to -2.5, some -1.5; total current 233.5-235.5.",
-      "odds": {
-        "away_spread": 2,
-        "home_spread": 1.86,
-        "over": 1.9,
-        "under": 1.94
-      },
-      "opening": {
-        "home_spread": -2.5,
-        "total": 233.5
-      },
-      "source_odds_format": "Crow* HK odds converted to decimal odds; original source HK prices: opening home spread 0.96/away 0.90, over 0.91/under 0.93; current 0.86/1.00, over 0.90/under 0.94."
+      "source_odds_format": "Crow* HK odds converted to decimal odds; Titan007 source displays handicap -2.5 for away-favored Jazz; canonical signed home_spread is +2.5.",
+      "line_movements": "Crow*: source display home handicap -2.5 unchanged; canonical Kings home spread +2.5 unchanged. Total 233.5 to 234.5."
     }
   },
   "model": {
+    "model_name": "nba-rolling-elo-score-v2",
+    "model_version": "nba-rolling-elo-score-v2",
+    "trained_games": 40492,
+    "probabilities": {
+      "home_win": 0.5048873635184934,
+      "away_win": 0.4951126364815066,
+      "tie": 0
+    },
+    "baseline_probabilities": {
+      "home_win": 0.5049276083616305,
+      "away_win": 0.49507239163836947,
+      "tie": 0
+    },
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    },
     "baseline_markets": {
       "home_handicap": {
-        "away_cover": 0.5778733056942007,
-        "home_cover": 0.4221266943057993,
-        "home_line": -2.5
+        "home_line": 2.5,
+        "home_cover": 0.5875160108067647,
+        "away_cover": 0.41248398919323526
       },
       "total": {
         "line": 234.5,
         "over": 0.34095842575446156,
         "under": 0.6590415742455384
       }
-    },
-    "baseline_probabilities": {
-      "away_win": 0.49507239163836947,
-      "home_win": 0.5049276083616305,
-      "tie": 0.0
-    },
-    "model_name": "nba-rolling-elo-score-v2",
-    "probabilities": {
-      "away_win": 0.4951126364815066,
-      "home_win": 0.5048873635184934,
-      "tie": 0.0
-    },
-    "trained_games": 40492,
-    "uncertainty": {
-      "margin_sd": 11.97273035333845,
-      "total_sd": 16.15239664769687
     }
   },
   "model_version": "nba-rolling-elo-score-v2",
   "page_extraction": {
-    "conflicts": [],
     "extraction_status": "VERIFIED_PAGE_INPUT",
+    "conflicts": [],
     "missing_fields": [],
+    "source_url": "https://nba.titan007.com/analysis/729060.htm",
     "page_snapshot": {
-      "injuries_as_listed_by_page": {
-        "away": [
-          "Josh Green OUT ankle",
-          "Darryn Peterson short-term OUT groin"
-        ],
-        "home": [
-          "Leaky Black OUT ankle",
-          "Keegan Murray OUT ankle",
-          "Ben Simmons OUT season Achilles"
-        ]
-      },
-      "page_as_of": "2026-12-27 20:00:18",
-      "page_fixture": "NBA; 2026-12-28 Monday 07:00 MYT; Sacramento Kings home vs Utah Jazz away; venue ARCO Arena (as labeled by source)",
       "page_title": "萨克拉门托国王 VS 犹他爵士(2026-2027赛季NBA)-数据分析-新球体育-球探体育",
-      "recent10_scoring": {
-        "away": {
-          "away_points_against": 124,
-          "away_points_for": 116,
-          "points_against": 123,
-          "points_for": 118
-        },
-        "home": {
-          "home_points_against": 115,
-          "home_points_for": 109,
-          "points_against": 117,
-          "points_for": 107
-        }
-      },
-      "recent_form": {
-        "away": [
-          "L 114-118 IND (Dec 27)",
-          "W 127-114 NYK (Dec 24)",
-          "L 115-119 CLE (Dec 21)"
-        ],
-        "home": [
-          "L 111-117 DAL (Dec 24)",
-          "L 103-136 ORL (Dec 22)",
-          "L 107-119 MIA (Dec 21)",
-          "W 123-112 NOP (Dec 19)",
-          "L 102-113 OKC (Dec 17)"
-        ]
-      },
-      "source_warning": "Source page lists game as Dec 28 07:00 MYT. External US schedule reports Dec 27 6pm ET, corresponding to Dec 28 07:00 MYT. Utah injury report status was not yet submitted in latest NBA official report.",
+      "page_fixture": "NBA; 2026-12-28 07:00 MYT; Sacramento Kings home vs Utah Jazz away.",
       "standings": {
-        "away": {
-          "away_record": "5-11",
-          "last6": "1-5",
-          "last6_opp_ppg": 124.2,
-          "last6_ppg": 116,
-          "opp_ppg": 117.3,
-          "ppg": 111.4,
-          "record": "8-24"
-        },
         "home": {
-          "home_record": "2-14",
-          "last6": "1-5",
-          "last6_opp_ppg": 119.8,
-          "last6_ppg": 109.3,
-          "opp_ppg": 118.7,
+          "record": "4-25",
           "ppg": 106.8,
-          "record": "4-25"
+          "opp_ppg": 118.7
+        },
+        "away": {
+          "record": "8-24",
+          "ppg": 111.4,
+          "opp_ppg": 117.3
         }
-      }
-    },
-    "source_url": "https://nba.titan007.com/analysis/729060.htm"
+      },
+      "recent10_scoring": {
+        "home": {
+          "points_for": 107,
+          "points_against": 117,
+          "home_points_for": 109,
+          "home_points_against": 115
+        },
+        "away": {
+          "points_for": 118,
+          "points_against": 123,
+          "away_points_for": 116,
+          "away_points_against": 124
+        }
+      },
+      "market_orientation_note": "IMPORTANT: Titan007 page handicap sign is opposite the canonical home_spread sign used by the prediction runner. In this source convention, displayed -2.5 means the AWAY team (Utah Jazz) gives 2.5 points; canonical home_spread is +2.5 (Kings receive +2.5).",
+      "page_as_of": "2026-12-27 20:00:18"
+    }
   },
   "post_match": null,
   "production_calibration_eligible": false,
@@ -271,7 +245,7 @@
         "baseline_probabilities": {
           "away_win": 0.49507239163836947,
           "home_win": 0.5049276083616305,
-          "tie": 0.0
+          "tie": 0
         },
         "elo_margin_factor": 0.015,
         "home_elo": 1289.43,
@@ -309,7 +283,7 @@
             "handicap": {
               "conflict": false,
               "current_home_signed_line": 2.5,
-              "line_change": 0.0,
+              "line_change": 0,
               "market_movement_direction": "NO_MATERIAL_MOVE",
               "model_direction": "HOME",
               "opening_home_signed_line": 2.5
@@ -317,7 +291,7 @@
             "total": {
               "conflict": true,
               "current_line": 234.5,
-              "line_change": 1.0,
+              "line_change": 1,
               "market_movement_direction": "OVER",
               "model_direction": "UNDER",
               "opening_line": 233.5
@@ -410,12 +384,12 @@
         "probabilities": {
           "away_win": 0.4951126364815066,
           "home_win": 0.5048873635184934,
-          "tie": 0.0
+          "tie": 0
         },
         "probabilities_raw_market_calibration": {
           "away_win": 0.49507239163836947,
           "home_win": 0.5049276083616305,
-          "tie": 0.0
+          "tie": 0
         },
         "projected_away_score": 113.87,
         "projected_home_margin": 0.15,
@@ -456,21 +430,175 @@
       "reason": "new pregame forecast for an already archived fixture",
       "revision_id": "forecast-001",
       "source_url": "https://nba.titan007.com/analysis/729060.htm"
+    },
+    {
+      "revision_id": "forecast-002",
+      "created_at": "2026-12-27T14:30:00+00:00",
+      "reason": "Correct archive handicap orientation and synchronize forecast fields with generated prediction report.",
+      "source_url": "https://nba.titan007.com/analysis/729060.htm",
+      "forecast": {
+        "model": "nba-rolling-elo-score-v2",
+        "model_status": "CANDIDATE",
+        "trained_games": 40492,
+        "home_team": "Sacramento Kings",
+        "away_team": "Utah Jazz",
+        "home_elo": 1289.43,
+        "away_elo": 1336.75,
+        "projected_home_score": 114.01,
+        "projected_away_score": 113.87,
+        "projected_total": 227.88,
+        "projected_home_margin": 0.15,
+        "probabilities": {
+          "home_win": 0.5048873635184934,
+          "away_win": 0.4951126364815066,
+          "tie": 0
+        },
+        "uncertainty": {
+          "margin_sd": 11.97273035333845,
+          "total_sd": 16.15239664769687
+        },
+        "markets": {
+          "home_handicap": {
+            "home_line": 2.5,
+            "home_cover": 0.586469669847103,
+            "away_cover": 0.413530330152897,
+            "raw_home_cover": 0.5875160108067647
+          },
+          "total": {
+            "line": 234.5,
+            "over": 0.34216899480926855,
+            "under": 0.6578310051907315,
+            "raw_over": 0.34095842575446156
+          }
+        },
+        "baseline_markets": {
+          "home_handicap": {
+            "home_line": 2.5,
+            "home_cover": 0.5875160108067647,
+            "away_cover": 0.41248398919323526
+          },
+          "total": {
+            "line": 234.5,
+            "over": 0.34095842575446156,
+            "under": 0.6590415742455384
+          }
+        },
+        "simulation": {
+          "iterations": 20000,
+          "seed": 20261220,
+          "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+          "mean_home_score": 114.13589319222693,
+          "mean_away_score": 113.9413797775691,
+          "probability_source": "analytic_normal_marginals",
+          "monte_carlo_empirical": {
+            "home_win": 0.5044,
+            "home_cover": 0.59055,
+            "over": 0.3454
+          }
+        },
+        "page_markets": {
+          "opening": {
+            "home_spread": 2.5,
+            "total": 233.5
+          },
+          "current": {
+            "home_spread": 2.5,
+            "total": 234.5
+          },
+          "odds": {
+            "home_spread": 1.86,
+            "away_spread": 2,
+            "over": 1.9,
+            "under": 1.94
+          },
+          "source_odds_format": "Crow* HK odds converted to decimal odds; Titan007 source displays handicap -2.5 for away-favored Jazz; canonical signed home_spread is +2.5.",
+          "bookmaker": "Crow*",
+          "bookmaker_market_range": {
+            "current_home_spread": [
+              "+1.5",
+              "+2",
+              "+2.5"
+            ],
+            "current_total": [
+              "233.5",
+              "234",
+              "234.5",
+              "235.5"
+            ]
+          },
+          "line_movements": "Crow*: source display home handicap -2.5 unchanged; canonical Kings home spread +2.5 unchanged. Total 233.5 to 234.5."
+        },
+        "recommendations": {
+          "winner": "HOME",
+          "winner_probability": 0.5048873635184934,
+          "handicap_lean": "HOME",
+          "handicap_lean_probability": 0.586469669847103,
+          "handicap": "NO_PRICE_EVALUATION",
+          "total_lean": "UNDER",
+          "total_lean_probability": 0.6578310051907315,
+          "total": "NO_PRICE_EVALUATION"
+        },
+        "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+        "market_movement_diagnostics": {
+          "status": "MARKET_MOVEMENT_CONFLICT",
+          "comparable_markets": 2,
+          "conflict_markets": 1,
+          "markets": {
+            "handicap": {
+              "opening_home_signed_line": 2.5,
+              "current_home_signed_line": 2.5,
+              "line_change": 0,
+              "market_movement_direction": "NO_MATERIAL_MOVE",
+              "model_direction": "HOME",
+              "conflict": false
+            },
+            "total": {
+              "opening_line": 233.5,
+              "current_line": 234.5,
+              "line_change": 1,
+              "market_movement_direction": "OVER",
+              "model_direction": "UNDER",
+              "conflict": true
+            }
+          },
+          "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+          "probabilities_adjusted": false
+        }
+      }
     }
   ],
   "simulation": {
     "iterations": 20000,
-    "mean_away_score": 113.9413797775691,
-    "mean_home_score": 114.13589319222693,
+    "seed": 20261220,
     "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
-    "monte_carlo_empirical": {
-      "home_cover": 0.42415,
-      "home_win": 0.5044,
-      "over": 0.3454
-    },
+    "mean_home_score": 114.13589319222693,
+    "mean_away_score": 113.9413797775691,
     "probability_source": "analytic_normal_marginals",
-    "seed": 20261220
+    "monte_carlo_empirical": {
+      "home_win": 0.5044,
+      "home_cover": 0.59055,
+      "over": 0.3454
+    }
   },
   "source_captured_at": "2026-12-27T22:15:00+08:00",
-  "sport": "NBA"
+  "sport": "NBA",
+  "correction_audit": {
+    "corrected_at": "2026-12-27T22:30:00+08:00",
+    "supersedes_revision": "forecast-001",
+    "new_revision": "forecast-002",
+    "reason": "The prior canonical archive had inconsistent home-handicap sign and stale recommendation probabilities. Titan007 displayed -2.5 means Utah Jazz -2.5 / Sacramento Kings +2.5; canonical home_spread is +2.5.",
+    "previous_decision": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.576938238888998,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.6578310051907315,
+      "winner": "HOME",
+      "winner_probability": 0.5048873635184934
+    },
+    "corrected_home_spread": 2.5,
+    "corrected_direction": "Sacramento Kings +2.5",
+    "note": "Retained forecast-001 in revisions for audit; this corrected revision is authoritative. Simulation market probabilities in this report use analytic normal marginals; Monte Carlo empirical frequencies are separately retained and are not to be conflated."
+  }
 }
