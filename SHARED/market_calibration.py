@@ -340,7 +340,10 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             total["over"] = calibrated if side == "OVER" else 1.0-calibrated
             total["under"] = 1.0-total["over"]
             applied["total"] = temp
-    elif sport == "FOOTBALL":
+    elif sport == "FOOTBALL" and "score_matrix" not in result:
+        # Legacy forecasts without a joint score matrix retain the historical
+        # marginal calibrators. New forecasts must calibrate the joint matrix
+        # upstream; independently adjusting 1X2/handicap/totals breaks coherence.
         probabilities = result.get("probabilities", {})
         one_x_two_entry = calibration.get("football_1x2", {})
         production_temp = (float(one_x_two_entry.get("temperature", 1.0))
@@ -374,6 +377,12 @@ def apply_market_calibration(result: dict, calibration_path: Path = DEFAULT_ARTI
             candidate_sources["total"], candidate_samples["total"] = source, n
             _adjust_settlement_buckets(total, side, temp)
             applied["total"] = temp
+    if sport == "FOOTBALL" and "score_matrix" in result:
+        applied["joint_score_matrix"] = float(
+            result.get("score_matrix_calibration", {}).get("temperature", 1.0)
+        )
+        candidate_sources["joint_distribution"] = "CALIBRATED_BEFORE_MARKET_MARGINALS"
+        candidate_samples["joint_distribution"] = 0
     result["market_calibration"] = {
         "status": "APPLIED" if applied else "NO_MARKET_LINES",
         "artifact": str(calibration_path),
