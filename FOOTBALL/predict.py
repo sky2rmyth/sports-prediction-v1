@@ -142,8 +142,11 @@ def add_recommendations(
             )
             recommendations["asian_handicap_expected_roi"] = best_ev
         else:
-            recommendations["asian_handicap"] = "NO_ODDS"
-            value_checks["asian_handicap"] = {"status": "MISSING_PAIRED_CURRENT_ODDS"}
+            recommendations["asian_handicap"] = "UNAVAILABLE" if home_p is None else "NO_ODDS"
+            value_checks["asian_handicap"] = {
+                "status": "NO_DECISIVE_SETTLEMENT_MASS" if home_p is None
+                          else "MISSING_PAIRED_CURRENT_ODDS"
+            }
 
     total = result.get("markets", {}).get("total")
     if total is not None:
@@ -174,8 +177,11 @@ def add_recommendations(
             )
             recommendations["total_goals_expected_roi"] = best_ev
         else:
-            recommendations["total_goals"] = "NO_ODDS"
-            value_checks["total_goals"] = {"status": "MISSING_PAIRED_CURRENT_ODDS"}
+            recommendations["total_goals"] = "UNAVAILABLE" if over_p is None else "NO_ODDS"
+            value_checks["total_goals"] = {
+                "status": "NO_DECISIVE_SETTLEMENT_MASS" if over_p is None
+                          else "MISSING_PAIRED_CURRENT_ODDS"
+            }
 
     recommendations["minimum_expected_roi"] = min_expected_roi
     recommendations["value_checks"] = value_checks
