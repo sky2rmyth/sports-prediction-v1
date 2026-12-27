@@ -5,7 +5,8 @@ import json
 import pickle
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
-from SHARED.market_calibration import apply_market_calibration
+from SHARED.market_calibration import (apply_market_calibration, load_calibration,
+                                       DEFAULT_ARTIFACT, RESEARCH_ARTIFACT)
 from SHARED.market_validation import forecast_quality_gate
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
@@ -18,6 +19,18 @@ def load_model(path: Path) -> FootballPregameModel:
         model = pickle.load(stream)
     if not isinstance(model, FootballPregameModel) or model.trained_games < 100:
         raise ValueError("football model artifact is missing, invalid, or insufficiently trained")
+    # Apply the eligible football 1X2 temperature to the JOINT score matrix.
+    # All market marginals are then derived from this same calibrated matrix.
+    production = load_calibration(DEFAULT_ARTIFACT).get("football_1x2", {})
+    temperature = (float(production.get("temperature", 1.0))
+                   if int(production.get("samples", 0)) >= 30 else 1.0)
+    if RESEARCH_ARTIFACT.is_file():
+        research = load_calibration(RESEARCH_ARTIFACT).get("football_1x2", {})
+        n = int(research.get("samples", 0) or 0)
+        candidate = float(research.get("temperature", 1.0))
+        if n >= 5 and 0.90 <= candidate <= 1.10:
+            temperature = 1.0 + (candidate - 1.0) * n / (n + 20.0)
+    model.probability_temperature = max(0.5, min(2.0, temperature))
     return model
 
 
