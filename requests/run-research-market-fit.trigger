@@ -5,3 +5,4 @@ nba-revision-validation-2026-12-26
 football-expected-goals-review-rebuild-2026-12-26
 full-available-market-samples-2026-12-27
 per-fixture-event-date-fix-2026-12-27
+legacy-kickoff-date-fallback-2026-12-27
