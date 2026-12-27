@@ -54,6 +54,14 @@ class MarketValidationTests(unittest.TestCase):
                 require_market_evidence=True,
             )
 
+    def test_market_prediction_rejects_too_few_company_lines(self):
+        with self.assertRaisesRegex(ValueError, "COMPANY_CONSENSUS_INSUFFICIENT"):
+            forecast_quality_gate(
+                home_team="Home", away_team="Away", home_signed_line=-4.5,
+                source_raw_line=-4.5, source_convention="home_signed",
+                company_lines=[-4.5, -5.0], require_market_evidence=True,
+            )
+
     def test_market_prediction_blocks_consensus_direction_conflict(self):
         with self.assertRaisesRegex(ValueError, "MARKET_CONSENSUS_GATE_BLOCKED"):
             forecast_quality_gate(
