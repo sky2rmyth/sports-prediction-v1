@@ -126,8 +126,18 @@ class FootballPregameModel:
         if simulations < 1000:
             raise ValueError("simulations must be at least 1000")
         lh, la = self._lambdas(home_team, away_team)
-        matrix = self._score_matrix(lh, la)
-        # Exact 1X2 probabilities from the normalized score matrix avoid Monte Carlo noise.
+        raw_matrix = self._score_matrix(lh, la)
+        # Calibrate the JOINT score distribution, not only the 1X2 marginal.
+        # Every downstream market and Monte Carlo draw must use this same matrix.
+        temperature = max(0.5, min(2.0, float(self.probability_temperature)))
+        if abs(temperature - 1.0) <= 1e-12:
+            matrix = raw_matrix
+        else:
+            weights = [[max(1e-15, p) ** (1.0 / temperature) for p in row]
+                       for row in raw_matrix]
+            normalizer = sum(map(sum, weights))
+            matrix = [[p / normalizer for p in row] for row in weights]
+        # Exact 1X2 probabilities from the calibrated normalized score matrix.
         home_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i > j)
         draw_prob = sum(matrix[i][i] for i in range(len(matrix)))
         away_prob = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
@@ -138,6 +148,10 @@ class FootballPregameModel:
         # score matrix. This avoids Monte Carlo noise and also works in exact_only
         # walk-forward tuning; production Monte Carlo remains a separate simulation.
         exact_probs = {"home_win": home_prob, "draw": draw_prob, "away_win": away_prob}
+        raw_home = sum(raw_matrix[i][j] for i in range(len(raw_matrix)) for j in range(len(raw_matrix)) if i > j)
+        raw_draw = sum(raw_matrix[i][i] for i in range(len(raw_matrix)))
+        raw_away = sum(raw_matrix[i][j] for i in range(len(raw_matrix)) for j in range(len(raw_matrix)) if i < j)
+        raw_exact_probs = {"home_win": raw_home, "draw": raw_draw, "away_win": raw_away}
         if asian_handicap_home is not None:
             for hg, row in enumerate(matrix):
                 for ag, probability in enumerate(row):
@@ -163,13 +177,8 @@ class FootballPregameModel:
             simulation_method = "monte_carlo_scoreline_sampling"
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
-        logits = [log(max(1e-12, p)) / self.probability_temperature for p in raw_probs]
-        peak = max(logits)
-        scaled = [exp(x - peak) for x in logits]
-        z = sum(scaled)
-        calibrated_probs = [x / z for x in scaled]
-        # Use the calibrated distribution as the primary 1X2 probability consumed by recommendations.
-        home_prob, draw_prob, away_prob = calibrated_probs
+        # 1X2 is already the marginal of the calibrated joint score matrix.
+        calibrated_probs = [home_prob, draw_prob, away_prob]
         out = {
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-nb2-v2" if self.goal_dispersion is not None else "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
@@ -179,13 +188,18 @@ class FootballPregameModel:
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
                               "away_win": away_prob},
             "probabilities_exact_score_matrix": exact_probs,
-            "probabilities_raw_score_matrix": {"home_win": raw_probs[0], "draw": raw_probs[1], "away_win": raw_probs[2]},
+            "probabilities_raw_score_matrix": raw_exact_probs,
             "probabilities_calibrated": {"home_win": calibrated_probs[0], "draw": calibrated_probs[1],
                                          "away_win": calibrated_probs[2]},
             "simulation": {"iterations": simulation_iterations, "seed": seed,
                            "method": simulation_method,
                            "one_x_two_counts": one_x_two_counts},
-            "score_matrix": [[round(v, 7) for v in row] for row in matrix],
+            "score_matrix": matrix,
+            "score_matrix_calibration": {
+                "method": "joint_score_matrix_power_temperature",
+                "temperature": temperature,
+                "applied_before_all_market_marginals": True,
+            },
         }
         if asian_handicap_home is not None:
             out["markets"] = {"asian_handicap_home": {
@@ -193,8 +207,17 @@ class FootballPregameModel:
                 **ah
             }}
         if total_line is not None:
+            under = {
+                "full_win": ou["full_loss"],
+                "half_win": ou["half_loss"],
+                "push": ou["push"],
+                "half_loss": ou["half_win"],
+                "full_loss": ou["full_win"],
+            }
             out.setdefault("markets", {})["total"] = {
                 "line": total_line,
-                **ou
+                "over": dict(ou),
+                "under": under,
+                **ou,
             }
         return out
