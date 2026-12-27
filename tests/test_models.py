@@ -230,3 +230,19 @@ def test_cba_total_probability_shrinkage_reduces_extreme_confidence():
     restored = CBAPregameModel.from_dict(damped.to_dict())
     assert restored.total_probability_shrinkage == 0.5
     assert restored.score_bias == damped.score_bias
+
+
+
+def test_cba_default_training_parameters_match_validated_production_selection():
+    model = CBAPregameModel()
+    assert model.residual_alpha == 0.02
+    assert model.elo_margin_factor == 0.021
+
+
+def test_football_default_parameters_match_chronological_tuning_selection():
+    model = FootballPregameModel()
+    assert model.ewma_alpha == 0.08
+    assert model.home_advantage_log == 0.04
+    assert model.dc_rho == -0.03
+    assert model.goal_dispersion is None
+    assert model.probability_temperature == 0.9
