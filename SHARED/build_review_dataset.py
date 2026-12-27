@@ -428,25 +428,22 @@ def parse_kickoff_datetime(value: str) -> datetime:
 
 
 def validate_review_ledger_date(record: dict, review_date: str, result: dict | None = None) -> None:
-    """Validate against an explicit per-fixture event_date when a review ledger spans local dates."""
+    """Validate that a fixture has a timezone-aware kickoff; never equate it with a batch date.
+
+    A review ledger's review_date is a report/batch label, not the fixture date.
+    Predictions may be created on any earlier date (including the day before
+    kickoff), and results may be reviewed on a later date. The actual pregame
+    cutoff is enforced by _verified_pregame_cutoff using decision_at < kickoff.
+    """
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     if not kickoff:
-        raise ValueError(f"{record.get('canonical_id')}: missing kickoff; cannot assign review date")
+        raise ValueError(f"{record.get('canonical_id')}: missing kickoff")
     try:
         kickoff_dt = parse_kickoff_datetime(kickoff)
-        per_fixture_date = (result or {}).get("event_date")
-        # Verified result rows are keyed to an immutable canonical fixture. When
-        # legacy ledgers omit event_date, derive the fixture's local date from
-        # its timezone-aware archived kickoff instead of the ledger batch label.
-        expected_date = datetime.fromisoformat(str(per_fixture_date)).date() if per_fixture_date else kickoff_dt.date()
     except ValueError as exc:
-        raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
-    if kickoff_dt.date() != expected_date:
-        date_label = "fixture event_date" if (result or {}).get("event_date") else "review_date"
-        raise ValueError(
-            f"{record.get('canonical_id')}: kickoff local date {kickoff_dt.date()} "
-            f"does not match {date_label} {expected_date}; refusing cross-day sample"
-        )
+        raise ValueError(f"{record.get('canonical_id')}: invalid kickoff timestamp") from exc
+    if kickoff_dt.tzinfo is None:
+        raise ValueError(f"{record.get('canonical_id')}: kickoff timezone is required")
 
 
 def build_one(record: dict, result: dict) -> dict:
