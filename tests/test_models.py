@@ -92,9 +92,12 @@ def test_nba_market_probabilities_are_analytic_and_seed_independent():
     assert a["simulation"]["probability_source"] == "analytic_normal_marginals"
     assert a["probabilities"] == b["probabilities"]
     assert a["markets"] == b["markets"]
-    assert a["simulation"]["monte_carlo_empirical"]["home_win"] == (
-        a["simulation"]["monte_carlo_empirical"]["home_win"]
-    )
+    exact = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
+                           exact_probabilities=True)
+    assert a["probabilities"] == exact["probabilities"]
+    assert a["markets"] == exact["markets"]
+    assert a["simulation"]["monte_carlo_empirical"] is not None
+    assert a["simulation"]["monte_carlo_empirical"] != b["simulation"]["monte_carlo_empirical"]
     assert a["simulation"]["seed"] == 1
     assert b["simulation"]["seed"] == 999
 
