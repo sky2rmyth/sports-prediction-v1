@@ -408,6 +408,25 @@ def _historical_market_evidence(record: dict, sport: str, decision: dict,
         )
     return flags, "VERIFIED_ARCHIVE_EVIDENCE" if any(flags.values()) else "MARKET_OUTPUT_INCOMPLETE"
 
+def validate_review_ledger_date(record: dict, review_date: str) -> None:
+    """Prevent fixtures from leaking into a review day different from kickoff's local date."""
+    kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
+    if not kickoff:
+        raise ValueError(f"{record.get('canonical_id')}: missing kickoff; cannot assign review date")
+    try:
+        kickoff_dt = datetime.fromisoformat(str(kickoff).replace("Z", "+00:00"))
+        expected_date = datetime.fromisoformat(str(review_date)).date()
+    except ValueError as exc:
+        raise ValueError(f"{record.get('canonical_id')}: invalid kickoff/review date") from exc
+    if kickoff_dt.tzinfo is None:
+        raise ValueError(f"{record.get('canonical_id')}: kickoff timezone is missing")
+    if kickoff_dt.date() != expected_date:
+        raise ValueError(
+            f"{record.get('canonical_id')}: kickoff local date {kickoff_dt.date()} "
+            f"does not match review_date {expected_date}; refusing cross-day sample"
+        )
+
+
 def build_one(record: dict, result: dict) -> dict:
     sport = record["sport"]
     decision = extract_decision(record, sport)
@@ -760,7 +779,10 @@ def main():
     ids = [x["canonical_id"] for x in ledger["records"]]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate canonical IDs in result ledger")
-    rows = [build_one(load_record(root, x["canonical_id"]), x) for x in ledger["records"]]
+    canonical_records = [load_record(root, x["canonical_id"]) for x in ledger["records"]]
+    for record in canonical_records:
+        validate_review_ledger_date(record, ledger["review_date"])
+    rows = [build_one(record, result) for record, result in zip(canonical_records, ledger["records"])]
     counts = {}
     for sport in SPORTS:
         subset = [x for x in rows if x["sport"] == sport]
