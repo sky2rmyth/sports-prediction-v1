@@ -104,15 +104,18 @@ class NBAPregameModel:
         away_mean = max(70.0, away_mean - elo_adjustment / 2.0)
         margin_mean = home_mean - away_mean
         total_mean = home_mean + away_mean
-        # Production market probabilities are empirical Monte Carlo frequencies.
-        # Analytic marginals are retained only for the explicit exact_probabilities mode.
+        # Use exact normal marginals as authoritative market probabilities.
+        # Monte Carlo remains mandatory for scoreline summaries and is retained as
+        # an empirical diagnostic, but finite-sample noise must not move a pick.
         home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
         home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
                            if home_spread is not None else None)
         over_prob = (1.0 - _normal_cdf(total_line, total_mean, self.total_sigma)
                      if total_line is not None else None)
         if exact_probabilities:
-            simulation_info = {"iterations": 0, "seed": seed, "method": "analytic_normal_marginals"}
+            simulation_info = {"iterations": 0, "seed": seed,
+                               "method": "analytic_normal_marginals",
+                               "probability_source": "analytic_normal_marginals"}
         else:
             rng = random.Random(seed)
             simulated_home_sum = simulated_away_sum = 0.0
@@ -129,17 +132,19 @@ class NBAPregameModel:
                     home_cover_count += int(margin > -home_spread)
                 if total_line is not None:
                     over_count += int(total > total_line)
-            home_win_prob = home_win_count / simulations
-            if home_spread is not None:
-                home_cover_prob = home_cover_count / simulations
-            if total_line is not None:
-                over_prob = over_count / simulations
-            simulation_info = {"iterations": simulations, "seed": seed, "method": "monte_carlo_scoreline_and_market_frequencies",
-                               "mean_home_score": simulated_home_sum / simulations,
-                               "mean_away_score": simulated_away_sum / simulations,
-                               "home_win_probability": home_win_prob,
-                               "home_cover_probability": home_cover_prob,
-                               "over_probability": over_prob}
+            simulation_info = {
+                "iterations": simulations,
+                "seed": seed,
+                "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+                "mean_home_score": simulated_home_sum / simulations,
+                "mean_away_score": simulated_away_sum / simulations,
+                "probability_source": "analytic_normal_marginals",
+                "monte_carlo_empirical": {
+                    "home_win": home_win_count / simulations,
+                    "home_cover": home_cover_count / simulations if home_spread is not None else None,
+                    "over": over_count / simulations if total_line is not None else None,
+                },
+            }
 
 
         result = {
