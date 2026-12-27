@@ -1,0 +1,348 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4359,
+  "elo_margin_factor": 0.021,
+  "home_team": "Jiangsu Dragons",
+  "away_team": "Guangzhou Loong Lions",
+  "home_elo": 1185.31,
+  "away_elo": 1396.06,
+  "projected_home_score": 90.41,
+  "projected_away_score": 93.84,
+  "projected_total": 184.25,
+  "projected_home_margin": -3.43,
+  "probabilities": {
+    "home_win": 0.4048853179320612,
+    "away_win": 0.5951146820679388,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.4028982095988376,
+    "away_win": 0.5971017904011624,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 13.962932146830623,
+    "total_sd": 17.80703735485722,
+    "score_bias_per_team": -2.2348228558152803
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261227,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 90.3694162572908,
+    "mean_away_score": 93.79590941225567,
+    "counts": {
+      "home_win": 8083,
+      "away_win": 11917,
+      "home_cover": 6190,
+      "away_cover": 13810,
+      "over": 13697,
+      "under": 6303
+    },
+    "analytic_reference": {
+      "home_win": 0.4028982095988376,
+      "home_cover": 0.3097651381876497,
+      "over": 0.6884654106066218
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.40415,
+      "home_cover": 0.3095,
+      "over": 0.68485
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.3119438947573241,
+      "away_cover": 0.6880561052426759,
+      "raw_home_cover": 0.3097651381876497
+    },
+    "total": {
+      "line": 175.5,
+      "over": 0.5908119994842989,
+      "under": 0.40918800051570114,
+      "raw_over": 0.594232705303311
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.4028982095988376,
+    "away_win": 0.5971017904011624,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.3097651381876497,
+      "away_cover": 0.6902348618123503
+    },
+    "total": {
+      "line": 175.5,
+      "over": 0.594232705303311,
+      "under": 0.40576729469668904,
+      "raw_over": 0.6884654106066218
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.4028982095988376,
+    "away_win": 0.5971017904011624,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.5951146820679388,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.6880561052426759,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5908119994842989,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "page_snapshot": {
+    "page_title": "江苏肯帝亚 VS 广州智都集团(2026-2027赛季CBA)-数据分析",
+    "source_page_id": "743802",
+    "home_display": "江苏肯帝亚",
+    "away_display": "广州智都集团",
+    "competition": "CBA常规赛",
+    "venue": "南通体育会展中心",
+    "opening_and_current_company_lines": [
+      {
+        "company": "Crow*",
+        "opening": {
+          "home_signed_spread": 3.5,
+          "home_odds": 0.9,
+          "away_odds": 0.9,
+          "total": 173.5,
+          "over_odds": 0.88,
+          "under_odds": 0.88
+        },
+        "current": {
+          "home_signed_spread": 2.5,
+          "home_odds": 0.8,
+          "away_odds": 1,
+          "total": 175.5,
+          "over_odds": 0.8,
+          "under_odds": 0.96
+        }
+      },
+      {
+        "company": "澳*",
+        "opening": {
+          "home_signed_spread": 4.5,
+          "home_odds": 0.87,
+          "away_odds": 0.79,
+          "total": 173.5,
+          "over_odds": 0.81,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_signed_spread": 4.5,
+          "home_odds": 0.8,
+          "away_odds": 0.86,
+          "total": 176.5,
+          "over_odds": 0.85,
+          "under_odds": 0.81
+        }
+      },
+      {
+        "company": "易*",
+        "opening": {
+          "home_signed_spread": 3.5,
+          "home_odds": 0.82,
+          "away_odds": 0.89,
+          "total": 173.5,
+          "over_odds": 0.87,
+          "under_odds": 0.92
+        },
+        "current": {
+          "home_signed_spread": 3,
+          "home_odds": 0.89,
+          "away_odds": 0.9,
+          "total": 176.5,
+          "over_odds": 0.92,
+          "under_odds": 0.87
+        }
+      },
+      {
+        "company": "36*",
+        "opening": {
+          "home_signed_spread": 1.5,
+          "home_odds": 0.83,
+          "away_odds": 0.83,
+          "total": 177.5,
+          "over_odds": 0.83,
+          "under_odds": 0.83
+        },
+        "current": {
+          "home_signed_spread": 3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.87,
+          "total": 174.5,
+          "over_odds": 0.83,
+          "under_odds": 0.83
+        }
+      },
+      {
+        "company": "伟*",
+        "opening": {
+          "home_signed_spread": 3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.91,
+          "total": 173.5,
+          "over_odds": 0.83,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_signed_spread": 4.5,
+          "home_odds": 0.88,
+          "away_odds": 0.8,
+          "total": 175.5,
+          "over_odds": 0.83,
+          "under_odds": 0.85
+        }
+      },
+      {
+        "company": "威*",
+        "opening": {
+          "home_signed_spread": 2.5,
+          "home_odds": 0.85,
+          "away_odds": 0.85,
+          "total": 176.5,
+          "over_odds": 0.85,
+          "under_odds": 0.85
+        },
+        "current": {
+          "home_signed_spread": 3.5,
+          "home_odds": 0.8,
+          "away_odds": 0.91,
+          "total": 176.5,
+          "over_odds": 0.85,
+          "under_odds": 0.85
+        }
+      }
+    ],
+    "standings_and_recent_form": {
+      "jiangsu": {
+        "season_record": "6胜12负",
+        "season_points_for": 84.3,
+        "season_points_against": 88.2,
+        "home_record": "4胜4负",
+        "home_points_for": 86.4,
+        "home_points_against": 84.6,
+        "last10_points_for": 86.5,
+        "last10_points_against": 89.3,
+        "last10_record": "4胜6负",
+        "last_games": [
+          "12-25 宁波104-98江苏",
+          "12-22 北京98-86江苏",
+          "12-20 上海87-72江苏",
+          "12-18 江苏95-87辽宁",
+          "12-16 江苏77-87浙江"
+        ]
+      },
+      "guangzhou": {
+        "season_record": "7胜11负",
+        "season_points_for": 90.2,
+        "season_points_against": 94.8,
+        "away_record": "3胜7负",
+        "away_points_for": 89.2,
+        "away_points_against": 96,
+        "last10_points_for": 89.3,
+        "last10_points_against": 94.6,
+        "last10_record": "3胜7负",
+        "last_games": [
+          "12-25 四川97-82广州",
+          "12-23 广州101-105浙江",
+          "12-21 新疆83-87广州"
+        ]
+      }
+    },
+    "head_to_head": [
+      "2026-04-13 广州80-67江苏",
+      "2025-12-21 江苏86-93广州",
+      "2025-01-07 江苏91-100广州",
+      "2025-01-03 广州90-96江苏",
+      "2024-11-16 江苏102-91广州"
+    ],
+    "lineup_and_injuries": "球探页面预计阵容及伤停栏均暂无数据",
+    "page_update_time": "2026-12-27 16:49:52",
+    "extraction_note": "Titan007页面盘口正数表示主队让分；模型home_spread采用主队签名盘口，故页面+3.5转换为模型-3.5。"
+  },
+  "page_markets": {
+    "opening": {
+      "home_spread": -3.5,
+      "total": 173.5
+    },
+    "current": {
+      "home_spread": -3.5,
+      "total": 175.5
+    },
+    "odds": {
+      "home_spread": 0.8,
+      "away_spread": 1,
+      "over": 0.8,
+      "under": 0.96
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -3.5,
+        "current_home_signed_line": -3.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 173.5,
+        "current_line": 175.5,
+        "line_change": 2.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0045",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0045.json",
+    "sha256": "3d805340b11c832f3d775f1222a4ad9fdb09a32800d30ed5aeb1a16de4aebb5f"
+  },
+  "request_file": "requests/predictions/CBA-743802.json",
+  "prediction_generated_at": "2026-12-27T10:33:04+00:00"
+}
