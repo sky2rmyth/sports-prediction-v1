@@ -1,0 +1,308 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "AWAY_WIN",
+      "1X2_probability": 0.42090413856474734,
+      "asian_handicap": "HOME",
+      "asian_handicap_away_conditional_win_probability": 0.1965279716719938,
+      "asian_handicap_expected_roi": 0.48093029431200307,
+      "asian_handicap_home_conditional_win_probability": 0.8034720283280062,
+      "asian_handicap_push_probability": 0.0,
+      "minimum_expected_roi": 0.02,
+      "total_goals": "UNDER",
+      "total_goals_expected_roi": 0.30311797449906874,
+      "total_over_conditional_win_probability": 0.2553049143613774,
+      "total_push_probability": 0.19743372010374244,
+      "total_under_conditional_win_probability": 0.7446950856386226,
+      "value_checks": {
+        "asian_handicap": {
+          "away_expected_roi": -0.5222698892437149,
+          "away_odds": 0.86,
+          "home_expected_roi": 0.48093029431200307,
+          "home_odds": 0.98,
+          "odds_format": "hong_kong"
+        },
+        "total_goals": {
+          "odds_format": "hong_kong",
+          "over_expected_roi": -0.4030130049476831,
+          "over_odds": 0.95,
+          "under_expected_roi": 0.30311797449906874,
+          "under_odds": 0.85
+        }
+      }
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:01:16+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004011sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0408",
+  "competition": "Premier League",
+  "context": {},
+  "decision": {
+    "1X2": "AWAY_WIN",
+    "1X2_probability": 0.42090413856474734,
+    "asian_handicap": "HOME",
+    "asian_handicap_away_conditional_win_probability": 0.1965279716719938,
+    "asian_handicap_expected_roi": 0.48093029431200307,
+    "asian_handicap_home_conditional_win_probability": 0.8034720283280062,
+    "asian_handicap_push_probability": 0.0,
+    "minimum_expected_roi": 0.02,
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.30311797449906874,
+    "total_over_conditional_win_probability": 0.2553049143613774,
+    "total_push_probability": 0.19743372010374244,
+    "total_under_conditional_win_probability": 0.7446950856386226,
+    "value_checks": {
+      "asian_handicap": {
+        "away_expected_roi": -0.5222698892437149,
+        "away_odds": 0.86,
+        "home_expected_roi": 0.48093029431200307,
+        "home_odds": 0.98,
+        "odds_format": "hong_kong"
+      },
+      "total_goals": {
+        "odds_format": "hong_kong",
+        "over_expected_roi": -0.4030130049476831,
+        "over_odds": 0.95,
+        "under_expected_roi": 0.30311797449906874,
+        "under_odds": 0.85
+      }
+    }
+  },
+  "decision_at": "2026-12-27T14:01:16+00:00",
+  "event_id": "3004011",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "joint_distribution": 0
+    },
+    "candidate_sources": {
+      "joint_distribution": "CALIBRATED_BEFORE_MARKET_MARGINALS"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "joint_score_matrix": 0.9964516129032258
+    }
+  },
+  "identity": {
+    "away_team": "Arsenal",
+    "canonical_id": "FOOTBALL-0408",
+    "competition": "Premier League",
+    "home_team": "Crystal Palace",
+    "kickoff": "2026-12-28T03:00:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": 1.25,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "HOME",
+        "opening_home_signed_line": 1.25
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 3.0,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "opening_line": 3.0
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.19652797167199376,
+        "full_win": 0.5790958614352528,
+        "half_loss": 0.0,
+        "half_win": 0.22437616689275336,
+        "home_line": 1.25,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.5976671645380142,
+        "full_win": 0.20489911535824326,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3,
+        "over": {
+          "full_loss": 0.5976671645380142,
+          "full_win": 0.20489911535824326,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19743372010374244
+        },
+        "push": 0.19743372010374244,
+        "under": {
+          "full_loss": 0.20489911535824326,
+          "full_win": 0.5976671645380142,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19743372010374244
+        }
+      }
+    },
+    "page": {
+      "current": {
+        "asian_handicap_home": 1.25,
+        "away_handicap_odds": 0.86,
+        "away_win": 1.32,
+        "draw": 4.85,
+        "home_handicap_odds": 0.98,
+        "home_win": 6.7,
+        "odds_format": "hong_kong",
+        "over_odds": 0.95,
+        "total": 3,
+        "under_odds": 0.85
+      },
+      "odds": {
+        "current_asian_handicap_hk": {
+          "away": 0.86,
+          "home": 0.98
+        },
+        "current_total_hk": {
+          "over": 0.95,
+          "under": 0.85
+        },
+        "odds_format": "hong_kong"
+      },
+      "opening": {
+        "asian_handicap_home": 1.25,
+        "away_handicap_odds": 0.99,
+        "away_win": 1.38,
+        "draw": 4.65,
+        "home_handicap_odds": 0.85,
+        "home_win": 5.9,
+        "over_odds": 0.94,
+        "total": 3,
+        "under_odds": 0.86
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.19652797167199376,
+        "full_win": 0.5790958614352528,
+        "half_loss": 0.0,
+        "half_win": 0.22437616689275336,
+        "home_line": 1.25,
+        "push": 0.0
+      },
+      "total": {
+        "full_loss": 0.5976671645380142,
+        "full_win": 0.20489911535824326,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3,
+        "over": {
+          "full_loss": 0.5976671645380142,
+          "full_win": 0.20489911535824326,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19743372010374244
+        },
+        "push": 0.19743372010374244,
+        "under": {
+          "full_loss": 0.20489911535824326,
+          "full_win": 0.5976671645380142,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19743372010374244
+        }
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.42090413856474734,
+      "draw": 0.2865736599593117,
+      "home_win": 0.29252220147594116
+    },
+    "model_name": "football-dixon-coles-ewma-nb2-v2",
+    "probabilities": {
+      "away_win": 0.42090413856474734,
+      "draw": 0.2865736599593117,
+      "home_win": 0.29252220147594116
+    },
+    "trained_games": 90059,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-nb2-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "captured_page_facts": {
+        "away_stats": {
+          "away_goals_against": 7,
+          "away_goals_for": 9,
+          "draws": 4,
+          "goals_against": 14,
+          "goals_for": 28,
+          "losses": 1,
+          "played": 16,
+          "wins": 11
+        },
+        "competition": "英超第17轮",
+        "fixture": "水晶宫（主）vs 阿森纳（客）",
+        "home_stats": {
+          "draws": 3,
+          "goals_against": 38,
+          "goals_for": 22,
+          "home_goals_against": 17,
+          "home_goals_for": 11,
+          "losses": 10,
+          "played": 16,
+          "wins": 3
+        },
+        "limitations": "浏览器提取页文本有部分内容截断；已保存可见的身份、盘口、统计和摘要，不宣称是完整原始HTML。",
+        "match_status": "赛前，页面显示未开场",
+        "source_market_summary": "澳*初1X2 5.90/4.65/1.38；即时6.70/4.85/1.32。主队受让1.25；总进球3.0。",
+        "updated_at_on_page": "2026/12/27 15:20:18",
+        "venue": "谢赫斯特公园球场"
+      },
+      "page_title": "水晶宫 VS 阿森纳(2026-2027赛季英超)-数据分析-新球体育-球探体育",
+      "source_snapshot_status": "PARTIAL_TEXT_CAPTURE"
+    },
+    "source_url": "https://zq.titan007.com/analysis/3004011sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "one_x_two_counts": {
+      "away_win": 8528,
+      "draw": 5705,
+      "home_win": 5767
+    },
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T22:00:00+08:00",
+  "sport": "FOOTBALL"
+}
