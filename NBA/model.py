@@ -80,10 +80,11 @@ class NBAPregameModel:
             aw.elo -= change
 
             alpha = self.ewma_alpha
-            h.attack = (1-alpha)*h.attack + alpha*(hs-self.league_points)
-            h.defense_allowed = (1-alpha)*h.defense_allowed + alpha*(aws-self.league_points)
-            aw.attack = (1-alpha)*aw.attack + alpha*(aws-self.league_points)
-            aw.defense_allowed = (1-alpha)*aw.defense_allowed + alpha*(hs-self.league_points)
+            baseline = self.league_points + self.score_bias
+            h.attack = (1-alpha)*h.attack + alpha*(hs-baseline)
+            h.defense_allowed = (1-alpha)*h.defense_allowed + alpha*(aws-baseline)
+            aw.attack = (1-alpha)*aw.attack + alpha*(aws-baseline)
+            aw.defense_allowed = (1-alpha)*aw.defense_allowed + alpha*(hs-baseline)
             h.games += 1
             aw.games += 1
             self.trained_games += 1
