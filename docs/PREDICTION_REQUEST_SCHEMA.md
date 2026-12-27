@@ -29,12 +29,15 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
     "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92}
   },
   "home_spread": -4.5,
+  "home_spread_convention": "home_signed",
   "total_line": 220.5,
   "simulations": 20000
 }
 \`\`\`
 
 For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese CBA club aliases and the model's canonical English names are accepted.
+
+`home_spread_convention` is mandatory whenever an NBA/CBA handicap is supplied: use `home_signed` when negative means the home team gives points and positive means it receives points; use `favorite_signed` only when the source page uses positive for the home favorite. The runner converts opening/current lines and the model line to canonical home-signed form. It rejects missing conventions and a model line that does not equal the normalized current page line. Raw page lines remain archived unchanged.
 
 ## Football request
 
