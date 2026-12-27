@@ -1,0 +1,190 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.6612536923704181,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.5667862677845865,
+      "winner": "HOME",
+      "winner_probability": 0.7037704458321652
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T14:08:40+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728470.htm"
+  },
+  "canonical_id": "NBA-0232",
+  "competition": "NBA Regular Season 2026-2027",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.6612536923704181,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5667862677845865,
+    "winner": "HOME",
+    "winner_probability": 0.7037704458321652
+  },
+  "decision_at": "2026-12-27T14:08:40+00:00",
+  "event_id": "728470",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "Washington Wizards",
+    "canonical_id": "NBA-0232",
+    "competition": "NBA Regular Season 2026-2027",
+    "home_team": "Cleveland Cavaliers",
+    "kickoff": "2026-12-28T07:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -11.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -11.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 228.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "opening_line": 228.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.6612536923704181,
+        "home_cover": 0.3387463076295819,
+        "home_line": -11.5,
+        "raw_home_cover": 0.33689794766389014
+      },
+      "total": {
+        "line": 228.5,
+        "over": 0.4332137322154135,
+        "raw_over": 0.43267039310451183,
+        "under": 0.5667862677845865
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -11.5,
+        "total": 228.5
+      },
+      "moneyline": null,
+      "odds": {
+        "away_spread": 1.93,
+        "home_spread": 1.93,
+        "over": 1.92,
+        "under": 1.92
+      },
+      "odds_source_format": "Hong Kong odds converted to decimal for model runner; exact source Hong Kong prices retained in page_snapshot",
+      "opening": {
+        "home_spread": -11.5,
+        "total": 228.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.6631020523361099,
+        "home_cover": 0.33689794766389014,
+        "home_line": -11.5
+      },
+      "total": {
+        "line": 228.5,
+        "over": 0.43267039310451183,
+        "under": 0.5673296068954882
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.29474612594983896,
+      "home_win": 0.705253874050161,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.2962295541678348,
+      "home_win": 0.7037704458321652,
+      "tie": 0.0
+    },
+    "trained_games": 40492,
+    "uncertainty": {
+      "margin_sd": 11.97273035333845,
+      "total_sd": 16.15239664769687
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "{\"page_title\":\"克里夫兰骑士 VS 华盛顿奇才(2026-2027赛季NBA)-数据分析-球探体育\",\"source_event_id\":\"728470\",\"page_updated_at\":\"2026-12-27 20:00:18\",\"scheduled_local_page_time\":\"2026-12-28 07:00 Asia/Kuala_Lumpur/Beijing\",\"home_team\":\"克里夫兰骑士\",\"away_team\":\"华盛顿奇才\",\"venue\":\"速贷中心球馆\",\"records\":{\"home\":{\"games\":31,\"wins\":14,\"losses\":17,\"points_for\":115.3,\"points_against\":116.8,\"home_record\":\"9-8\",\"last6\":\"4-2\",\"last6_pf\":117.2,\"last6_pa\":112.3},\"away\":{\"games\":32,\"wins\":12,\"losses\":20,\"points_for\":109.3,\"points_against\":115,\"away_record\":\"5-11\",\"last6\":\"3-3\",\"last6_pf\":111.3,\"last6_pa\":111.5}},\"head_to_head\":\"页面列出近10次骑士对奇才10胜0负；最近一次2026-12-24奇才112-125骑士。\",\"recent_results\":{\"home\":[\"2026-12-24 @WAS 125-112 W\",\"2026-12-22 vs NYK 107-100 W\",\"2026-12-21 vs UTA 119-115 W\",\"2026-12-19 @DET 109-118 L\",\"2026-12-17 @ORL 130-112 W\",\"2026-12-16 vs SAS 113-117 L\"],\"away\":[\"2026-12-27 vs POR 123-113 W\",\"2026-12-24 vs CLE 112-125 L\",\"2026-12-23 vs TOR 109-102 W\"]},\"source_odds_rows\":[{\"book\":\"Crow\",\"opening\":{\"home_hk\":0.92,\"home_spread_favorite_points\":11.5,\"away_hk\":0.94,\"over_hk\":0.94,\"total\":228.5,\"under_hk\":0.9},\"current\":{\"home_hk\":0.93,\"home_spread_favorite_points\":11.5,\"away_hk\":0.93,\"over_hk\":0.92,\"total\":228.5,\"under_hk\":0.92}},{\"book\":\"澳*\",\"opening\":{\"home_hk\":0.85,\"home_spread_favorite_points\":11.5,\"away_hk\":0.87,\"over_hk\":0.88,\"total\":228.5,\"under_hk\":0.84},\"current\":{\"home_hk\":0.81,\"home_spread_favorite_points\":11.5,\"away_hk\":0.91,\"over_hk\":0.85,\"total\":228.5,\"under_hk\":0.87}},{\"book\":\"易*\",\"opening\":{\"home_hk\":0.94,\"home_spread_favorite_points\":11.5,\"away_hk\":0.97,\"over_hk\":0.95,\"total\":228.5,\"under_hk\":0.95},\"current\":{\"home_hk\":0.99,\"home_spread_favorite_points\":11.5,\"away_hk\":0.93,\"over_hk\":0.95,\"total\":228.5,\"under_hk\":0.95}},{\"book\":\"36*\",\"opening\":{\"home_hk\":0.92,\"home_spread_favorite_points\":11.5,\"away_hk\":0.9,\"over_hk\":0.91,\"total\":227.5,\"under_hk\":0.91},\"current\":{\"home_hk\":0.89,\"home_spread_favorite_points\":11.5,\"away_hk\":0.93,\"over_hk\":0.91,\"total\":228.5,\"under_hk\":0.91}},{\"book\":\"伟*\",\"opening\":{\"home_hk\":0.9,\"home_spread_favorite_points\":11.5,\"away_hk\":0.9,\"over_hk\":0.9,\"total\":227.5,\"under_hk\":0.9},\"current\":{\"home_hk\":0.9,\"home_spread_favorite_points\":11.5,\"away_hk\":0.9,\"over_hk\":0.9,\"total\":228.5,\"under_hk\":0.9}},{\"book\":\"威*\",\"opening\":{\"home_hk\":0.91,\"home_spread_favorite_points\":11.5,\"away_hk\":0.91,\"over_hk\":0.91,\"total\":228.5,\"under_hk\":0.91},\"current\":{\"home_hk\":0.91,\"home_spread_favorite_points\":11.5,\"away_hk\":0.91,\"over_hk\":0.91,\"total\":228.5,\"under_hk\":0.91}},{\"book\":\"Interwet*\",\"opening\":{\"home_hk\":0.9,\"home_spread_favorite_points\":12.5,\"away_hk\":0.8,\"over_hk\":0.85,\"total\":227.5,\"under_hk\":0.85},\"current\":{\"home_hk\":0.9,\"home_spread_favorite_points\":11.5,\"away_hk\":0.9,\"over_hk\":0.85,\"total\":227.5,\"under_hk\":0.95}},{\"book\":\"立*\",\"opening\":{\"home_hk\":0.91,\"home_spread_favorite_points\":11.5,\"away_hk\":0.85,\"over_hk\":0.85,\"total\":227.5,\"under_hk\":0.91},\"current\":{\"home_hk\":0.91,\"home_spread_favorite_points\":11.5,\"away_hk\":0.91,\"over_hk\":0.91,\"total\":228.5,\"under_hk\":0.85}},{\"book\":\"12*\",\"opening\":{\"home_hk\":0.93,\"home_spread_favorite_points\":11.5,\"away_hk\":0.89,\"over_hk\":0.9,\"total\":227.5,\"under_hk\":0.9},\"current\":{\"home_hk\":0.96,\"home_spread_favorite_points\":11.5,\"away_hk\":0.92,\"over_hk\":0.94,\"total\":228.5,\"under_hk\":0.92}},{\"book\":\"利*\",\"opening\":{\"home_hk\":0.93,\"home_spread_favorite_points\":11.5,\"away_hk\":0.93,\"over_hk\":0.92,\"total\":227.5,\"under_hk\":0.92},\"current\":{\"home_hk\":0.92,\"home_spread_favorite_points\":11,\"away_hk\":0.96,\"over_hk\":0.93,\"total\":228.5,\"under_hk\":0.93}},{\"book\":\"BWi*\",\"opening\":{\"home_hk\":0.95,\"home_spread_favorite_points\":11.5,\"away_hk\":0.88,\"over_hk\":0.88,\"total\":227.5,\"under_hk\":0.93},\"current\":{\"home_hk\":0.9,\"home_spread_favorite_points\":11.5,\"away_hk\":0.93,\"over_hk\":0.93,\"total\":228.5,\"under_hk\":0.9}}],\"moneyline\":{\"status\":\"not extracted from visible analysis table\",\"source_link\":\"https://nba.titan007.com/1x2/oddslist/728470.htm\"},\"page_injuries\":{\"home\":[\"Jaylon Tyson - ankle - short-term out\",\"Nae'Qwan Tomlin - back - short-term out\"],\"away\":[\"Justin Champagnie - foot - long-term out\",\"Jamir Watkins - knee - season doubtful\",\"Tristan Vukcevic - injury - expected out\"]},\"external_asof_injury_check\":{\"source\":\"NBA official injury report 2026-12-27 01:15 AM\",\"url\":\"https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-27_01_15AM.pdf\",\"status\":\"Wizards NOT YET SUBMITTED; Cavaliers list Zack Austin, Norchad Omier, Nae'Qwan Tomlin, Jaylon Tyson, Ernest Udeh Jr. OUT\"},\"external_market_crosscheck\":{\"source\":\"VegasInsider market snapshot 2026-12-27\",\"url\":\"https://www.vegasinsider.com/nba/matchups/cavaliers-vs-wizards/\",\"consensus\":\"CLE -11.5; total 228.5\",\"injury\":\"Kyshawn George and Anthony Davis listed OUT in this market snapshot\"},\"extraction_note\":\"Structured snapshot transcribed from the selected browser page. Moneyline prices are not present in the visible odds table; no values inferred. Source page handicap is displayed as favorite-positive; converted to signed home-team convention for model input: home_spread=-11.5 because Cleveland is home favorite.\"}",
+    "source_url": "https://nba.titan007.com/analysis/728470.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "mean_away_score": 109.60839109197117,
+    "mean_home_score": 116.07396729303231,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.33605,
+      "home_win": 0.70195,
+      "over": 0.42935
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T22:07:00+08:00",
+  "sport": "NBA"
+}
