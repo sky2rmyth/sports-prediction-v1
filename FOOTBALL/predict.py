@@ -79,6 +79,8 @@ def main() -> None:
                    help="Unnormalized source line; requires --source-line-convention")
     p.add_argument("--source-line-convention", choices=("home_signed", "favorite_signed"), default=None,
                    help="Explicit source sign convention; never inferred")
+    p.add_argument("--company-home-lines", type=float, nargs="+", default=None,
+                   help="At least three bookmaker home-perspective lines for consensus validation")
     p.add_argument("--total-line", type=float, default=None,
                    help="Actual match total-goals line")
     p.add_argument("--simulations", type=int, default=20000)
@@ -91,12 +93,16 @@ def main() -> None:
     p.add_argument("--source-captured-at", default=None)
     p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
     a = p.parse_args()
-    if a.source_raw_home_line is not None or a.source_line_convention is not None:
-        forecast_quality_gate(
+    market_validation = None
+    if (a.asian_handicap_home is not None or a.source_raw_home_line is not None
+            or a.source_line_convention is not None or a.company_home_lines is not None):
+        market_validation = forecast_quality_gate(
             home_team=a.home_team, away_team=a.away_team,
             home_signed_line=a.asian_handicap_home,
             source_raw_line=a.source_raw_home_line,
             source_convention=a.source_line_convention,
+            company_lines=a.company_home_lines,
+            require_market_evidence=(a.asian_handicap_home is not None),
         )
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
@@ -105,6 +111,8 @@ def main() -> None:
         home_team, away_team, asian_handicap_home=a.asian_handicap_home,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
     result = add_recommendations(result)
+    if market_validation is not None:
+        result["market_validation"] = market_validation
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:

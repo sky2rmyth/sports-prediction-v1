@@ -22,6 +22,9 @@ def test_request_runner_executes_cba_model_and_writes_complete_archive(tmp_path)
             "odds": {"home_spread": 1.90, "away_spread": 1.92, "over": 1.91, "under": 1.91},
         },
         "home_spread": 7.5,
+        "source_raw_home_line": 7.5,
+        "source_line_convention": "home_signed",
+        "company_home_lines": [7.5, 7.0, 8.0],
         "total_line": 175.5,
         "simulations": 1000,
         "seed": 7,
@@ -34,6 +37,7 @@ def test_request_runner_executes_cba_model_and_writes_complete_archive(tmp_path)
     assert result["recommendations"]["winner"] in ("HOME", "AWAY")
     assert result["recommendations"]["handicap"] in ("HOME", "AWAY")
     assert result["recommendations"]["total"] in ("OVER", "UNDER")
+    assert result["market_validation"]["market_checks"][1]["company_home_signed_lines"] == [7.5, 7.0, 8.0]
     assert result["archive"]["canonical_id"] == "CBA-0001"
     assert result["market_movement_diagnostics"]["status"] == "NO_DIRECTIONAL_CONFLICT"
     assert result["market_movement_diagnostics"]["probabilities_adjusted"] is False

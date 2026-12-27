@@ -9,6 +9,7 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
 - `source_url`, `source_captured_at`, `kickoff`.
 - `page_snapshot`: captured page text or structured page snapshot.
 - `markets`: preserve the source's opening/current lines and visible odds. Do not replace missing values with estimates.
+- For any handicap market, also provide `source_raw_home_line`, `source_line_convention`, and at least three `company_home_lines` already normalized to the canonical home-team perspective. The allowed conventions are `home_signed` (negative = home favorite) and `favorite_signed` (positive = home favorite). Never infer the convention from an unlabeled number.
 
 ## NBA / CBA request
 
@@ -29,6 +30,9 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
     "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92}
   },
   "home_spread": -4.5,
+  "source_raw_home_line": -4.5,
+  "source_line_convention": "home_signed",
+  "company_home_lines": [-4.5, -4.0, -5.0],
   "total_line": 220.5,
   "simulations": 20000
 }
@@ -55,6 +59,9 @@ For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese C
     "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96}
   },
   "asian_handicap_home": -0.5,
+  "source_raw_home_line": -0.5,
+  "source_line_convention": "home_signed",
+  "company_home_lines": [-0.5, -0.25, -0.5],
   "total_line": 2.75,
   "simulations": 20000
 }
@@ -66,5 +73,5 @@ For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese C
 - Immutable match record: `historical_archive/predictions/<SPORT>/records/<SPORT>-NNNN.json`.
 - Seeded continuation after the imported legacy ledger: NBA-0200, CBA-0007, FOOTBALL-0381.
 - Repeated event IDs append a revision to the existing match record; the original prediction is not overwritten.
-- Missing source snapshots, opening lines, odds, or capture times are explicitly marked. A candidate forecast is still produced when the available model inputs permit it.
+- Missing source snapshots, opening lines, odds, or capture times are explicitly marked. A candidate forecast is still produced when the available model inputs permit it, except handicap forecasts now fail closed when raw-line provenance or three-company consensus is missing or contradictory.
 - No sports API or paid data endpoint is used by this prediction runner. It executes the locally persisted model artifacts.
