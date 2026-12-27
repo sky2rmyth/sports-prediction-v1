@@ -30,29 +30,48 @@ def _conditional_directional_probabilities(positive: float, negative: float) -> 
 
 
 def _current_market_odds(page_markets: dict | None) -> dict:
-    """Read the current market's paired prices without guessing missing values."""
+    """Read paired current prices from normalized request or Titan007 odds shape."""
     page = page_markets if isinstance(page_markets, dict) else {}
     if isinstance(page.get("page"), dict):
         page = page["page"]
     current = page.get("current") if isinstance(page.get("current"), dict) else page
+    odds = page.get("odds") if isinstance(page.get("odds"), dict) else {}
+    ah_hk = odds.get("current_asian_handicap_hk") if isinstance(
+        odds.get("current_asian_handicap_hk"), dict
+    ) else {}
+    total_hk = odds.get("current_total_hk") if isinstance(
+        odds.get("current_total_hk"), dict
+    ) else {}
     aliases = {
-        "home_handicap": ("home_handicap_odds", "home_handicap", "home_asian_odds"),
-        "away_handicap": ("away_handicap_odds", "away_handicap", "away_asian_odds"),
-        "over": ("over_odds", "over", "big_odds"),
-        "under": ("under_odds", "under", "small_odds"),
+        "home_handicap": (current, ("home_handicap_odds", "home_handicap", "home_asian_odds")),
+        "away_handicap": (current, ("away_handicap_odds", "away_handicap", "away_asian_odds")),
+        "over": (current, ("over_odds", "over", "big_odds")),
+        "under": (current, ("under_odds", "under", "small_odds")),
     }
     out = {}
-    for market, keys in aliases.items():
+    for market, (source, keys) in aliases.items():
         for key in keys:
-            value = current.get(key)
-            if isinstance(value, (int, float)) and not isinstance(value, bool):
-                if 0 < float(value) < 100:
-                    out[market] = float(value)
-                    break
-    raw_format = str(current.get("odds_format", page.get("odds_format", "auto"))).lower()
+            value = source.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < float(value) < 100:
+                out[market] = float(value)
+                break
+    # Native request schema stores current prices in explicitly named HK maps.
+    for market, source, key in (
+        ("home_handicap", ah_hk, "home"),
+        ("away_handicap", ah_hk, "away"),
+        ("over", total_hk, "over"),
+        ("under", total_hk, "under"),
+    ):
+        value = source.get(key)
+        if market not in out and isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < float(value) < 100:
+            out[market] = float(value)
+    raw_format = str(
+        current.get("odds_format", odds.get("odds_format", "auto"))
+    ).lower()
+    if ah_hk or total_hk:
+        raw_format = "hong_kong"
     out["odds_format"] = raw_format
     return out
-
 
 def _net_odds(price: float, odds_format: str) -> float:
     """Convert decimal or Hong Kong odds to net profit per unit stake."""
