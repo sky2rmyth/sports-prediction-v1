@@ -1,0 +1,203 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.7916607726631287,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.6418055034043304,
+      "winner": "AWAY",
+      "winner_probability": 0.5273442447880677
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-27T10:26:13+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743800.htm"
+  },
+  "canonical_id": "CBA-0043",
+  "competition": "CBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.7916607726631287,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.6418055034043304,
+    "winner": "AWAY",
+    "winner_probability": 0.5273442447880677
+  },
+  "decision_at": "2026-12-27T10:26:13+00:00",
+  "event_id": "743800",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 15,
+      "total": 15,
+      "winner": 15
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012857,
+      "total": 1.038571,
+      "winner": 1.021429
+    }
+  },
+  "identity": {
+    "away_team": "南京同曦宙光",
+    "canonical_id": "CBA-0043",
+    "competition": "CBA",
+    "home_team": "深圳马可波罗",
+    "kickoff": "2026-12-27T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -10.5,
+        "line_change": 4.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -14.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 173.5,
+        "line_change": -2.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "opening_line": 175.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.7916607726631287,
+        "home_cover": 0.20833922733687127,
+        "home_line": -10.5,
+        "raw_home_cover": 0.20552252756130984
+      },
+      "total": {
+        "line": 173.5,
+        "over": 0.6418055034043304,
+        "raw_over": 0.6469602365157707,
+        "under": 0.3581944965956696
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -10.5,
+        "total": 173.5
+      },
+      "odds": {
+        "away_spread": 0.9,
+        "home_spread": 0.9,
+        "over": 1.01,
+        "under": 0.75
+      },
+      "opening": {
+        "home_spread": -14.5,
+        "total": 175.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.7944774724386902,
+        "home_cover": 0.20552252756130984,
+        "home_line": -10.5
+      },
+      "total": {
+        "line": 173.5,
+        "over": 0.6469602365157707,
+        "raw_over": 0.7939204730315415,
+        "under": 0.3530397634842293
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.527928997789265,
+      "home_win": 0.47207100221073495,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.5273442447880677,
+      "home_win": 0.47265575521193226,
+      "tie": 0.0
+    },
+    "trained_games": 4359,
+    "uncertainty": {
+      "margin_sd": 13.962932146830623,
+      "score_bias_per_team": -2.2348228558152803,
+      "total_sd": 17.80703735485722
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "球探页面743800。CBA常规赛，2026-12-27 19:35，北京时间，深圳马可波罗主场对南京同曦宙光，深圳体育馆。页面球队赛季数据：深圳18场8胜10负，场均81.1得分88.2失分；主场8场4胜4负，85.1得分86.0失分；近6场2胜4负，81.0得分86.2失分。南京18场4胜14负，场均88.7得分97.2失分；客场8场2胜6负，88.8得分95.9失分；近6场1胜5负，86.0得分94.5失分。近10场分段得失：深圳83/84，主场85/82；南京89/97，客场93/100。深圳近10场投篮命中率47.4%、三分33.8%、篮板32.8、助攻19.9、失误9.6；南京近10场投篮43.8%、三分30.1%、篮板36.8、助攻17.9、失误11.8。阵容及伤停页面无数据。皇冠初盘深圳让14.5、总分175.5，现盘深圳让10.5、总分173.5；多家公司当前让分多数10.5，少数11/11.5。初盘让分分歧较大，范围6.5至14.5。页面更新于2026-12-27 16:49:52。",
+    "source_url": "https://nba.titan007.com/analysis/743800.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.20552252756130984,
+      "home_win": 0.47207100221073495,
+      "over": 0.7939204730315415
+    },
+    "counts": {
+      "away_cover": 15909,
+      "away_win": 10555,
+      "home_cover": 4091,
+      "home_win": 9445,
+      "over": 15852,
+      "under": 4148
+    },
+    "iterations": 20000,
+    "mean_away_score": 94.49430501899539,
+    "mean_home_score": 93.52232212876301,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.20455,
+      "home_win": 0.47225,
+      "over": 0.7926
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261227
+  },
+  "source_captured_at": "2026-12-27T18:25:00+08:00",
+  "sport": "CBA"
+}
