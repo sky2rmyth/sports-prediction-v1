@@ -132,17 +132,24 @@ class NBAPregameModel:
                     home_cover_count += int(margin > -home_spread)
                 if total_line is not None:
                     over_count += int(total > total_line)
+            # Use the actual seeded simulation frequencies as the published
+            # market probabilities; analytic marginals are not substituted.
+            home_win_prob = home_win_count / simulations
+            home_cover_prob = (home_cover_count / simulations
+                               if home_spread is not None else None)
+            over_prob = (over_count / simulations
+                         if total_line is not None else None)
             simulation_info = {
                 "iterations": simulations,
                 "seed": seed,
-                "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+                "method": "monte_carlo_empirical_frequencies",
                 "mean_home_score": simulated_home_sum / simulations,
                 "mean_away_score": simulated_away_sum / simulations,
-                "probability_source": "analytic_normal_marginals",
+                "probability_source": "monte_carlo_empirical_frequencies",
                 "monte_carlo_empirical": {
-                    "home_win": home_win_count / simulations,
-                    "home_cover": home_cover_count / simulations if home_spread is not None else None,
-                    "over": over_count / simulations if total_line is not None else None,
+                    "home_win": home_win_prob,
+                    "home_cover": home_cover_prob,
+                    "over": over_prob,
                 },
             }
 
