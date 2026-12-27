@@ -21,7 +21,7 @@ def load_model(path: Path) -> NBAPregameModel:
     return model
 
 
-def add_recommendations(result: dict) -> dict:
+def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
     """Separate model lean from a price-qualified market decision.
 
     A probability above 50% alone is not a betting edge: it ignores the
@@ -40,16 +40,16 @@ def add_recommendations(result: dict) -> dict:
         p_home = float(markets["home_handicap"]["home_cover"])
         recommendations["handicap_lean"] = "HOME" if p_home >= 0.5 else "AWAY"
         recommendations["handicap_lean_probability"] = max(p_home, 1.0-p_home)
-        recommendations["handicap"] = "NO_PAIRED_ODDS"
+        recommendations["handicap"] = "NO_PRICE_EVALUATION" if page_markets is not None else "NO_PAIRED_ODDS"
     if "total" in markets:
         p_over = float(markets["total"]["over"])
         recommendations["total_lean"] = "OVER" if p_over >= 0.5 else "UNDER"
         recommendations["total_lean_probability"] = max(p_over, 1.0-p_over)
-        recommendations["total"] = "NO_PAIRED_ODDS"
+        recommendations["total"] = "NO_PRICE_EVALUATION" if page_markets is not None else "NO_PAIRED_ODDS"
     result["recommendations"] = recommendations
     result["recommendation_policy"] = (
         "model_direction_is_reported_as_lean; spread_and_total_are_not_playable "
-        "without paired current prices and price-adjusted expected-value checks"
+        "until paired current prices are evaluated with price-adjusted expected-value checks"
     )
     return result
 
