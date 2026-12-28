@@ -97,7 +97,7 @@ class MarketValidationTests(unittest.TestCase):
 
     def test_football_joint_score_matrix_requires_monte_carlo(self):
         result = {
-            "probabilities": {"home_win": 0.60, "draw": 0.10, "away_win": 0.30},
+            "probabilities": {"home_win": 0.60, "draw": 0.30, "away_win": 0.10},
             "score_matrix": [[0.10, 0.10], [0.60, 0.20]],
             "simulation": {"iterations": 0, "seed": 1},
         }
