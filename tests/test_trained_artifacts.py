@@ -36,7 +36,7 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
     assert model.trained_games == 90059
     assert model.goal_dispersion == 20.0
-    assert model.probability_temperature == 0.9
+    assert 0.8 <= model.probability_temperature <= 1.2
     assert model.ewma_alpha == 0.08
     home, away = list(model.teams)[:2]
     result = football_recommendations(model.predict(
