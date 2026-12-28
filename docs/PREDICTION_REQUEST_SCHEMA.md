@@ -29,7 +29,7 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
     "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92}
   },
   "home_spread": -4.5,
-  "total_line": 220.5,
+  "total_line": 220.5,\n  "markets": {\n    "line_provenance": {\n      "home_spread": {"raw": -4.5, "source_convention": "home_signed", "normalized_home_signed": -4.5}\n    }\n  },
   "simulations": 20000
 }
 \`\`\`
@@ -59,7 +59,7 @@ For football, add the corresponding `markets.line_provenance.asian_handicap_home
     "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96}
   },
   "asian_handicap_home": -0.5,
-  "total_line": 2.75,
+  "total_line": 2.75,\n  "markets": {\n    "line_provenance": {\n      "asian_handicap_home": {"raw": -0.5, "source_convention": "home_signed", "normalized_home_signed": -0.5}\n    }\n  },
   "simulations": 20000
 }
 \`\`\`
