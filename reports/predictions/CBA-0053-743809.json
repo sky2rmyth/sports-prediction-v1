@@ -1,0 +1,244 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4366,
+  "elo_margin_factor": 0.023,
+  "home_team": "Sichuan Blue Whales",
+  "away_team": "Beijing Ducks",
+  "home_elo": 1147.18,
+  "away_elo": 1740.29,
+  "projected_home_score": 73.35,
+  "projected_away_score": 103.73,
+  "projected_total": 177.08,
+  "projected_home_margin": -30.38,
+  "probabilities": {
+    "home_win": 0.01941005208378488,
+    "away_win": 0.9805899479162151,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.017873242467007167,
+    "away_win": 0.9821267575329928,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.466945635616664,
+    "total_sd": 19.585741673011963,
+    "score_bias_per_team": -3.7222496267160716
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261228,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 73.55963676242001,
+    "mean_away_score": 103.80103692658481,
+    "counts": {
+      "home_win": 363,
+      "away_win": 19637,
+      "home_cover": 5,
+      "away_cover": 19995,
+      "over": 10784,
+      "under": 9216
+    },
+    "analytic_reference": {
+      "home_win": 0.017873242467007167,
+      "home_cover": 0.00016792927639774913,
+      "over": 0.5321072374078386
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.01815,
+      "home_cover": 0.00025,
+      "over": 0.5392
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -21.5,
+      "home_cover": 0.00018751432818697733,
+      "away_cover": 0.999812485671813,
+      "raw_home_cover": 0.00016792927639774913
+    },
+    "total": {
+      "line": 175.5,
+      "over": 0.5154577981996487,
+      "under": 0.48454220180035135,
+      "raw_over": 0.5160536187039193
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.017873242467007167,
+    "away_win": 0.9821267575329928,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -21.5,
+      "home_cover": 0.00016792927639774913,
+      "away_cover": 0.9998320707236023
+    },
+    "total": {
+      "line": 175.5,
+      "over": 0.5160536187039193,
+      "under": 0.4839463812960807,
+      "raw_over": 0.5321072374078386
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.017873242467007167,
+    "away_win": 0.9821267575329928,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "CBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.9805899479162151,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.999812485671813,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5154577981996487,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": -21.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed_line": -21.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -21.5,
+        "company_median_home_signed_line": -20.5,
+        "company_count": 11,
+        "absolute_gap": 1.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007分析页 743809；标题：四川锦城 VS 北京首钢；赛事CBA；开赛2026-12-28 19:35 +08:00；主队四川锦城，客队北京首钢；场地温江体育馆；页面更新时间2026-12-28 16:00:01。盘口列顺序：公司、主队水位、让分、客队水位、大分水位、总分、小分水位。页面让分字段为主队视角signed line：负数表示主队让分，正数表示主队受让；本场原始值均为负，故规范化不翻转。公司逐家初盘->即时盘（主水/让分/客水；大水/总分/小水）：Crow* 0.90/-21.5/0.90;0.88/181.5/0.88 -> 0.85/-21.5/0.95;0.88/175.5/0.88。澳* 0.77/-22.5/0.89;0.90/182.5/0.76 -> 0.85/-20.5/0.81;0.81/175.5/0.85。易* 0.84/-22/0.87;0.87/181.5/0.92 -> 0.76/-22/1.04;0.92/176/0.90。36* 0.83/-20.5/0.83;0.83/184.5/0.83 -> 0.87/-20.5/0.80;0.83/176.5/0.83。伟* 0.80/-21.5/0.88;1.20/184.5/0.60 -> 0.91/-20.5/0.80;0.80/175.5/0.88。威* 0.80/-22.5/0.91;0.91/182.5/0.80 -> 0.80/-21.5/0.91;0.80/175.5/0.91。Interwet* 0.80/-21.5/0.90;1.20/184.5/0.60 -> 0.80/-21.5/0.90;0.80/175.5/0.90。立* 0.80/-20.5/0.85;0.83/184.5/0.83 -> 0.80/-20.5/0.85;0.91/176.5/0.75。12* 0.91/-20.5/0.91;0.90/184.5/0.90 -> 0.94/-20.5/0.90;0.96/175.5/0.86。利* 0.87/-22/0.87;0.90/182/0.84 -> 0.90/-21/0.84;0.90/176/0.90。BWi* 0.85/-20.5/0.90;0.87/184.5/0.87 -> 0.83/-20.5/0.91;0.95/176.5/0.80。初盘让分中位数-21.5，即时中位数-20.5；所有公司方向一致：北京首钢客场让分、四川锦城主场受让。初盘总分中枢约184.5，即时总分中枢175.5-176.0，整体显著下调。赛季数据：四川18场3胜15负，场均得78.6失93.9，主场8场2胜6负，主场得75.3失85.6，近6场1胜5负，近6场得81.5失96.5；北京18场17胜1负，场均得101.9失85.0，客场7场6胜1负，客场得95.0失88.1，近6场6胜0负，得102.0失89.8。阵容和伤停栏目暂无数据。近期赛果：四川12/21 70-86广东，12/23 91-120上海，12/25 97-82广州；北京12/20 94-84辽宁，12/22 98-86江苏，12/26 128-104广东。页面为本次用户当前浏览器选中的Titan007比赛分析页。",
+  "page_markets": {
+    "opening": {
+      "home_spread": -21.5,
+      "total": 184.5
+    },
+    "current": {
+      "home_spread": -21.5,
+      "total": 175.5
+    },
+    "odds": {
+      "home_spread": 0.85,
+      "away_spread": 0.95,
+      "over": 0.88,
+      "under": 0.88,
+      "quoted_company": "Crow*",
+      "note": "Titan007 Crow*即时水位；全公司逐项初盘/即时盘口及水位记录在page_snapshot"
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": -21.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed": -21.5,
+        "note": "本页让分原始值为负号；主队视角负数表示主队让分，不做反转"
+      }
+    },
+    "company_lines": {
+      "opening_home_signed": [
+        -21.5,
+        -22.5,
+        -22,
+        -20.5,
+        -21.5,
+        -22.5,
+        -21.5,
+        -20.5,
+        -20.5,
+        -22,
+        -20.5
+      ],
+      "current_home_signed": [
+        -21.5,
+        -20.5,
+        -22,
+        -20.5,
+        -20.5,
+        -21.5,
+        -21.5,
+        -20.5,
+        -20.5,
+        -21,
+        -20.5
+      ]
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -21.5,
+        "current_home_signed_line": -21.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 184.5,
+        "current_line": 175.5,
+        "line_change": -9.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0053",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0053.json",
+    "sha256": "4248529b4c77430fd912bbc7202a830bf84475822157f5ed66d0f542f3ef00fe"
+  },
+  "request_file": "requests/predictions/CBA-743809-20261228.json",
+  "prediction_generated_at": "2026-12-28T09:36:10+00:00"
+}
