@@ -124,6 +124,7 @@ def forecast_quality_gate(
     source_raw_line: float | None = None,
     source_convention: str | None = None,
     company_lines: Iterable[float] | None = None,
+    require_market_evidence: bool = False,
 ) -> dict:
     """Pre-publish gate for fixture identity and any supplied market evidence."""
     if not isinstance(home_team, str) or not home_team.strip():
@@ -133,6 +134,11 @@ def forecast_quality_gate(
     if home_team.strip().casefold() == away_team.strip().casefold():
         raise ValueError("home_team and away_team must be different")
     report = {"fixture_identity_valid": True, "market_checks": []}
+    if require_market_evidence:
+        if home_signed_line is None or source_raw_line is None or source_convention is None:
+            raise ValueError("MARKET_PROVENANCE_REQUIRED: selected handicap, raw source line, and explicit source convention are mandatory")
+        if company_lines is None:
+            raise ValueError("COMPANY_CONSENSUS_REQUIRED: at least three company home lines are mandatory")
     if source_raw_line is not None or source_convention is not None:
         if source_raw_line is None or source_convention is None or home_signed_line is None:
             raise ValueError("raw line, source convention, and normalized line must be supplied together")
@@ -145,7 +151,10 @@ def forecast_quality_gate(
         report["market_checks"].append(
             validate_consensus_direction(home_signed_line, company_lines)
         )
-        if report["market_checks"][-1]["publish_blocked"]:
+        consensus = report["market_checks"][-1]
+        if consensus["status"] == "INSUFFICIENT_COMPANY_LINES":
+            raise ValueError("COMPANY_CONSENSUS_INSUFFICIENT: at least three valid company lines are required")
+        if consensus["publish_blocked"]:
             raise ValueError("MARKET_CONSENSUS_GATE_BLOCKED: selected line conflicts with company consensus")
     report["publish_blocked"] = False
     return report
