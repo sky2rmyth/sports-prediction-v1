@@ -64,10 +64,26 @@ class MarketValidationTests(unittest.TestCase):
         }
         validate_review_ledger_date(record, "2026-12-26")
 
-    def test_football_joint_score_matrix_rejects_cross_market_probability_conflict(self):
-        matrix = [[0.10, 0.10], [0.60, 0.20]]
+
+    def test_basketball_probability_pairs_and_simulation_are_required(self):
         result = {
-            "probabilities": {"home_win": 0.60, "draw": 0.10, "away_win": 0.30},
+            "sport": "NBA",
+            "probabilities": {"home_win": 0.55, "away_win": 0.45},
+            "markets": {
+                "home_handicap": {"home_cover": 0.40, "away_cover": 0.60},
+                "total": {"over": 0.48, "under": 0.52},
+            },
+            "simulation": {"iterations": 20000, "seed": 42},
+        }
+        self.assertEqual(validate_basketball_probability_consistency(result)["status"], "VALID")
+        result["markets"]["home_handicap"]["away_cover"] = 0.50
+        with self.assertRaisesRegex(ValueError, "must sum to 1"):
+            validate_basketball_probability_consistency(result)
+
+    def test_football_joint_score_matrix_rejects_cross_market_probability_conflict(self):
+        matrix = [[0.10, 0.30], [0.50, 0.10]]
+        result = {
+            "probabilities": {"home_win": 0.50, "draw": 0.20, "away_win": 0.30},
             "score_matrix": matrix,
             "simulation": {"iterations": 20000, "seed": 20261227},
             "score_matrix_calibration": {"applied_before_all_market_marginals": True},
