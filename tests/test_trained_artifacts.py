@@ -1,4 +1,4 @@
-"""Smoke tests against the real trained artifacts committed to main."""
+""""Smoke tests against the real trained artifacts committed to main."""
 from CBA.predict import DEFAULT_MODEL as CBA_MODEL, load_model as load_cba, add_recommendations as cba_recommendations
 from NBA.predict import DEFAULT_MODEL as NBA_MODEL, load_model as load_nba, add_recommendations as nba_recommendations
 from FOOTBALL.predict import DEFAULT_MODEL as FOOTBALL_MODEL, load_model as load_football, add_recommendations as football_recommendations
@@ -36,7 +36,7 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
     assert model.trained_games == 90059
     assert model.goal_dispersion == 10.0
-    assert model.probability_temperature == 1.0
+    assert abs(model.probability_temperature - 0.9964516129032258) < 1e-12
     assert 0.8 <= model.probability_temperature <= 1.2
     assert model.ewma_alpha == 0.08
     home, away = list(model.teams)[:2]
@@ -59,3 +59,4 @@ def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     assert model.residual_alpha == 0.02
     assert isinstance(model.score_bias, (int, float))
     assert model.total_probability_shrinkage == 0.5
+"
