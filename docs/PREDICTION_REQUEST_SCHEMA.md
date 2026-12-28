@@ -26,10 +26,13 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
   "markets": {
     "opening": {"home_spread": -3.5, "total": 221.5},
     "current": {"home_spread": -4.5, "total": 220.5},
-    "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92}
+    "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92},
+    "line_provenance": {
+      "home_spread": {"raw": -4.5, "source_convention": "home_signed", "normalized_home_signed": -4.5}
+    }
   },
   "home_spread": -4.5,
-  "total_line": 220.5,\n  "markets": {\n    "line_provenance": {\n      "home_spread": {"raw": -4.5, "source_convention": "home_signed", "normalized_home_signed": -4.5}\n    }\n  },
+  "total_line": 220.5,
   "simulations": 20000
 }
 \`\`\`
@@ -56,10 +59,13 @@ For football, add the corresponding `markets.line_provenance.asian_handicap_home
   "markets": {
     "opening": {"asian_handicap_home": -0.25, "total": 2.5},
     "current": {"asian_handicap_home": -0.5, "total": 2.75},
-    "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96}
+    "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96},
+    "line_provenance": {
+      "asian_handicap_home": {"raw": -0.5, "source_convention": "home_signed", "normalized_home_signed": -0.5}
+    }
   },
   "asian_handicap_home": -0.5,
-  "total_line": 2.75,\n  "markets": {\n    "line_provenance": {\n      "asian_handicap_home": {"raw": -0.5, "source_convention": "home_signed", "normalized_home_signed": -0.5}\n    }\n  },
+  "total_line": 2.75,
   "simulations": 20000
 }
 \`\`\`
