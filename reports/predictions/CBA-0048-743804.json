@@ -1,0 +1,208 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4366,
+  "elo_margin_factor": 0.023,
+  "home_team": "Zhejiang Guangsha Lions",
+  "away_team": "Qingdao Eagles",
+  "home_elo": 1845.03,
+  "away_elo": 1701.19,
+  "projected_home_score": 86.5,
+  "projected_away_score": 85.35,
+  "projected_total": 171.85,
+  "projected_home_margin": 1.15,
+  "probabilities": {
+    "home_win": 0.5310797797127544,
+    "away_win": 0.46892022028724556,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.5317440159681184,
+    "away_win": 0.4682559840318816,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.466945635616664,
+    "total_sd": 19.585741673011963,
+    "score_bias_per_team": -3.7222496267160716
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261228,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 86.70845386553923,
+    "mean_away_score": 85.41981047908382,
+    "counts": {
+      "home_win": 10663,
+      "away_win": 9337,
+      "home_cover": 8785,
+      "away_cover": 11215,
+      "over": 8257,
+      "under": 11743
+    },
+    "analytic_reference": {
+      "home_win": 0.5317440159681184,
+      "home_cover": 0.4355441709072242,
+      "over": 0.4060787778122362
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.53315,
+      "home_cover": 0.43925,
+      "over": 0.41285
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.4363534360756799,
+      "away_cover": 0.5636465639243201,
+      "raw_home_cover": 0.4355441709072242
+    },
+    "total": {
+      "line": 176.5,
+      "over": 0.45477372518613124,
+      "under": 0.5452262748138688,
+      "raw_over": 0.4530393889061181
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.5317440159681184,
+    "away_win": 0.4682559840318816,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -3.5,
+      "home_cover": 0.4355441709072242,
+      "away_cover": 0.5644558290927758
+    },
+    "total": {
+      "line": 176.5,
+      "over": 0.4530393889061181,
+      "under": 0.5469606110938818,
+      "raw_over": 0.4060787778122362
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.5317440159681184,
+    "away_win": 0.4682559840318816,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "CBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.5310797797127544,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5636465639243201,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5452262748138688,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": 3.5,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed_line": -3.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -3.5,
+        "company_median_home_signed_line": -3.5,
+        "company_count": 9,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007 analysis page 743804, captured 2026-12-28 16:22 +08:00. CBA regular season, Zhejiang ZheShang Securities home vs Qingdao Laoshan Beer away, Huanglong Sports Center Gymnasium. Team records at capture: Zhejiang 18 games 13-5, overall 91.3 scored/90.4 conceded; home 7 games 5-2, 94.3/90.7; recent 6: 6-0, 90.5/81.2. Qingdao 18 games 9-9, overall 92.4/88.1; away 9 games 2-7, 89.1/92.4; recent 6: 4-2, 96.5/86.7. Titan odds table has inconsistent handicap sign display across bookmakers, including initial raw 4.5, 4, -1.5, 3.5 and current raw 4.5, 4, 3.5, -1.5; do not treat raw signs as a consistent home-signed convention. Independent odds cross-check DQD page https://m.dongqiudi.com/hk/yapan/54619609 explicitly states Zhejiang is giving points, current main spread 3.5 points, 4 companies; current total mainline 176.5 points (6 companies). DQD current company spreads: Macau 4.5, Bet3 1.5, William Hill 3.5, Fun 3.5, Easybet 4.0, Sbo 4.0, Interwetten 3.5, Ladbrokes 3.5, 12Bet 4.0; all normalized to home-team signed negative values. Opening lines varied across books and source sign display; no single reliable opening consensus. DQD average moneyline moved from opening home/away 1.71/1.97 to current 1.55/2.20. Titan opening/current totals across companies range from 174.5-179.5 initially and 176.0-177.5 currently. DQD current total distribution centers at 176.5. Injuries/starting lineups unavailable on page.",
+  "page_markets": {
+    "opening": {
+      "home_spread": null,
+      "total": 179.5
+    },
+    "current": {
+      "home_spread": -3.5,
+      "total": 176.5
+    },
+    "odds": {
+      "home_win": 1.55,
+      "away_win": 2.2,
+      "home_spread": 0.8,
+      "away_spread": 0.91
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": 3.5,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed": -3.5
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 1,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "opening_line": 179.5,
+        "current_line": 176.5,
+        "line_change": -3.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0048",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0048.json",
+    "sha256": "d5767c82949518a934a35ccc5bfc6e3911ee86b3fe59282ec01631c972f31d12"
+  },
+  "request_file": "requests/predictions/CBA-743804.json",
+  "prediction_generated_at": "2026-12-28T08:24:09+00:00"
+}

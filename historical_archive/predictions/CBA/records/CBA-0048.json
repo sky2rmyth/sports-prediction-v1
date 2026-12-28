@@ -1,0 +1,205 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.5636465639243201,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.5452262748138688,
+      "winner": "HOME",
+      "winner_probability": 0.5310797797127544
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-28T08:24:09+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743804.htm"
+  },
+  "canonical_id": "CBA-0048",
+  "competition": "CBA 2026-27 Regular Season",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5636465639243201,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5452262748138688,
+    "winner": "HOME",
+    "winner_probability": 0.5310797797127544
+  },
+  "decision_at": "2026-12-28T08:24:09+00:00",
+  "event_id": "743804",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 15,
+      "total": 15,
+      "winner": 15
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012857,
+      "total": 1.038571,
+      "winner": 1.021429
+    }
+  },
+  "identity": {
+    "away_team": "青岛崂山啤酒",
+    "canonical_id": "CBA-0048",
+    "competition": "CBA 2026-27 Regular Season",
+    "home_team": "浙江浙商证券",
+    "kickoff": "2026-12-28T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 1,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 176.5,
+        "line_change": -3.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "opening_line": 179.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.5636465639243201,
+        "home_cover": 0.4363534360756799,
+        "home_line": -3.5,
+        "raw_home_cover": 0.4355441709072242
+      },
+      "total": {
+        "line": 176.5,
+        "over": 0.45477372518613124,
+        "raw_over": 0.4530393889061181,
+        "under": 0.5452262748138688
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -3.5,
+        "total": 176.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": -3.5,
+          "raw": 3.5,
+          "source_convention": "favorite_signed"
+        }
+      },
+      "odds": {
+        "away_spread": 0.91,
+        "away_win": 2.2,
+        "home_spread": 0.8,
+        "home_win": 1.55
+      },
+      "opening": {
+        "home_spread": null,
+        "total": 179.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.5644558290927758,
+        "home_cover": 0.4355441709072242,
+        "home_line": -3.5
+      },
+      "total": {
+        "line": 176.5,
+        "over": 0.4530393889061181,
+        "raw_over": 0.4060787778122362,
+        "under": 0.5469606110938818
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.4682559840318816,
+      "home_win": 0.5317440159681184,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.46892022028724556,
+      "home_win": 0.5310797797127544,
+      "tie": 0.0
+    },
+    "trained_games": 4366,
+    "uncertainty": {
+      "margin_sd": 14.466945635616664,
+      "score_bias_per_team": -3.7222496267160716,
+      "total_sd": 19.585741673011963
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 analysis page 743804, captured 2026-12-28 16:22 +08:00. CBA regular season, Zhejiang ZheShang Securities home vs Qingdao Laoshan Beer away, Huanglong Sports Center Gymnasium. Team records at capture: Zhejiang 18 games 13-5, overall 91.3 scored/90.4 conceded; home 7 games 5-2, 94.3/90.7; recent 6: 6-0, 90.5/81.2. Qingdao 18 games 9-9, overall 92.4/88.1; away 9 games 2-7, 89.1/92.4; recent 6: 4-2, 96.5/86.7. Titan odds table has inconsistent handicap sign display across bookmakers, including initial raw 4.5, 4, -1.5, 3.5 and current raw 4.5, 4, 3.5, -1.5; do not treat raw signs as a consistent home-signed convention. Independent odds cross-check DQD page https://m.dongqiudi.com/hk/yapan/54619609 explicitly states Zhejiang is giving points, current main spread 3.5 points, 4 companies; current total mainline 176.5 points (6 companies). DQD current company spreads: Macau 4.5, Bet3 1.5, William Hill 3.5, Fun 3.5, Easybet 4.0, Sbo 4.0, Interwetten 3.5, Ladbrokes 3.5, 12Bet 4.0; all normalized to home-team signed negative values. Opening lines varied across books and source sign display; no single reliable opening consensus. DQD average moneyline moved from opening home/away 1.71/1.97 to current 1.55/2.20. Titan opening/current totals across companies range from 174.5-179.5 initially and 176.0-177.5 currently. DQD current total distribution centers at 176.5. Injuries/starting lineups unavailable on page.",
+    "source_url": "https://nba.titan007.com/analysis/743804.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.4355441709072242,
+      "home_win": 0.5317440159681184,
+      "over": 0.4060787778122362
+    },
+    "counts": {
+      "away_cover": 11215,
+      "away_win": 9337,
+      "home_cover": 8785,
+      "home_win": 10663,
+      "over": 8257,
+      "under": 11743
+    },
+    "iterations": 20000,
+    "mean_away_score": 85.41981047908382,
+    "mean_home_score": 86.70845386553923,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.43925,
+      "home_win": 0.53315,
+      "over": 0.41285
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261228
+  },
+  "source_captured_at": "2026-12-28T16:22:00+08:00",
+  "sport": "CBA"
+}
