@@ -34,7 +34,11 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
 }
 \`\`\`
 
-For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese CBA club aliases and the model's canonical English names are accepted.
+For CBA, change `sport` to `CBA`; use the home team's canonical signed handicap. Chinese CBA club aliases and the model's canonical English names are accepted.
+
+**Mandatory line provenance for every supplied handicap:** include `markets.line_provenance` and declare the raw source sign convention. Canonical convention: negative = home lays points/goals; positive = home receives points/goals. Example: `"line_provenance": {"home_spread": {"raw": 3.5, "source_convention": "favorite_signed", "normalized_home_signed": -3.5}}`. Never infer the source convention from the number alone.
+
+For football, add the corresponding `markets.line_provenance.asian_handicap_home` object with the same `raw`, `source_convention`, and `normalized_home_signed` fields.
 
 ## Football request
 
