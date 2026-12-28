@@ -87,34 +87,7 @@ jobs:
           fi
       - name: Merge all verified post-cutoff result ledgers without duplicate fixtures
         run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          paths = [
-              Path("historical_archive/reviews/verified_results_2026-12-20.json"),
-              Path("historical_archive/reviews/verified_results_2026-12-22.json"),
-              Path("historical_archive/reviews/verified_results_2026-12-23.json"),
-          ]
-          merged = {}
-          for path in paths:
-              payload = json.loads(path.read_text(encoding="utf-8"))
-              for record in payload.get("records", []):
-                  cid = record["canonical_id"]
-                  if cid in merged and (merged[cid].get("home_score"), merged[cid].get("away_score")) != (record.get("home_score"), record.get("away_score")):
-                      raise SystemExit(f"conflicting verified scores for {cid}")
-                  merged[cid] = record
-          if len(merged) != sum(len(json.loads(p.read_text(encoding="utf-8")).get("records", [])) for p in paths):
-              raise SystemExit("duplicate canonical IDs across result ledgers; reconcile before training")
-          output = {
-              "review_date": "2026-12-23",
-              "review_status": "MERGED_VERIFIED_POST_CUTOFF_RESULTS",
-              "source_ledgers": [str(p) for p in paths],
-              "records": list(merged.values()),
-          }
-          Path("historical_archive/reviews/verified_results_rebuild_2026-12-23.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(f"Merged {len(merged)} unique verified results")
-          PY
+          python -m SHARED.merge_verified_review_ledgers --input-dir historical_archive/reviews --output historical_archive/reviews/verified_results_rebuild_all.json
       - name: Build review samples in separate kickoff-date batches
         run: |
           python - <<'PY'
@@ -125,7 +98,7 @@ jobs:
           from pathlib import Path
 
           root = Path("historical_archive/predictions")
-          master = json.loads(Path("historical_archive/reviews/verified_results_rebuild_2026-12-23.json").read_text(encoding="utf-8"))
+          master = json.loads(Path("historical_archive/reviews/verified_results_rebuild_all.json").read_text(encoding="utf-8"))
           grouped = defaultdict(list)
           for result in master["records"]:
               sport = result["canonical_id"].split("-", 1)[0]
@@ -157,7 +130,7 @@ jobs:
               ledger = {
                   "review_date": day,
                   "review_status": "VERIFIED_RESULTS_GROUPED_BY_LOCAL_KICKOFF_DATE",
-                  "source_ledger": "historical_archive/reviews/verified_results_rebuild_2026-12-23.json",
+                  "source_ledger": "historical_archive/reviews/verified_results_rebuild_all.json",
                   "records": records,
               }
               ledger_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -185,7 +158,7 @@ jobs:
                   "Cross-date results are not presented as a single-day calibration sample."
               ],
           }
-          Path("reports/review_samples_2026-12-23.json").write_text(
+          Path("reports/review_samples_rebuild_all.json").write_text(
               json.dumps(aggregate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(json.dumps({
               "review_dates": aggregate["review_dates"],
@@ -194,7 +167,7 @@ jobs:
           }, ensure_ascii=False, indent=2))
           PY
       - name: Normalize legacy odds snapshots and verified settlement ledgers
-        run: python -m SHARED.build_legacy_market_review --output reports/legacy_market_review_2026-12-23.json
+        run: python -m SHARED.build_legacy_market_review --output reports/legacy_market_review_rebuild_all.json
       - name: NBA chronological walk-forward validation
         run: python -m NBA.backtest --simulations 1000
       - name: Football chronological walk-forward validation
@@ -204,7 +177,10 @@ jobs:
         run: python -m CBA.backtest
       - name: Reapply every verified post-cutoff game after rebuilding independent candidate models
         run: |
-          python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history --results historical_archive/reviews/verified_results_rebuild_2026-12-23.json --report reports/review_training_update_2026-12-23.json
+          python -m SHARED.update_candidate_models_with_reviews --rebuild-from-history --results historical_archive/reviews/verified_results_rebuild_all.json --report reports/review_training_update_rebuild_all.json
+      - name: Verify rebuilt artifacts match the complete review ledger
+        run: |
+          python -m SHARED.update_candidate_models_with_reviews --dry-run --results historical_archive/reviews/verified_results_rebuild_all.json --report /tmp/review_training_update_rebuild_all_preflight.json
       - name: Append each date-validated result batch to canonical forecast records
         run: |
           for samples in reports/review_batches/samples_*.json; do
@@ -219,10 +195,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_2026-12-23.json reports/review_batches/*.json reports/review_training_update_2026-12-23.json reports/legacy_market_review_2026-12-23.json historical_archive/reviews/verified_results_rebuild_2026-12-23.json
+          git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_rebuild_all.json reports/review_batches/*.json reports/review_training_update_rebuild_all.json reports/legacy_market_review_rebuild_all.json historical_archive/reviews/verified_results_rebuild_all.json
           python - <<'PY'
           import json, subprocess
-          ledger=json.load(open("historical_archive/reviews/verified_results_rebuild_2026-12-23.json", encoding="utf-8"))
+          ledger=json.load(open("historical_archive/reviews/verified_results_rebuild_all.json", encoding="utf-8"))
           for row in ledger["records"]:
               sport=row["canonical_id"].split("-",1)[0]
               path=f"historical_archive/predictions/{sport}/records/{row['canonical_id']}.json"
@@ -249,11 +225,11 @@ jobs:
           name: historical-model-validation
           path: |
             reports/backtest/*.json
-            reports/review_samples_2026-12-23.json
+            reports/review_samples_rebuild_all.json
             reports/review_batches/*.json
-            reports/review_training_update_2026-12-23.json
-            reports/legacy_market_review_2026-12-23.json
-            historical_archive/reviews/verified_results_rebuild_2026-12-23.json
+            reports/review_training_update_rebuild_all.json
+            reports/legacy_market_review_rebuild_all.json
+            historical_archive/reviews/verified_results_rebuild_all.json
             artifacts/NBA/model.pkl
             artifacts/FOOTBALL/model.pkl
             artifacts/CBA/model.json
