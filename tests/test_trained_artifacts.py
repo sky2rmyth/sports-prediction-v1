@@ -49,5 +49,5 @@ def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     assert model.home_advantage == 2.8
     assert model.elo_margin_factor == 0.021
     assert model.residual_alpha == 0.02
-    assert model.score_bias < 0.0
+    assert model.score_bias == 0.0  # deployed artifact predates the optional score-bias field
     assert model.total_probability_shrinkage == 0.5
