@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_calibration import apply_market_calibration
-from SHARED.market_validation import forecast_quality_gate
+from SHARED.market_validation import forecast_quality_gate, validate_basketball_probability_consistency
 from CBA.model import CBAPregameModel
 from CBA.team_aliases import resolve_team
 
@@ -29,6 +29,7 @@ def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
     current odds.
     """
     result = apply_market_calibration(result)
+    result["market_integrity"] = validate_basketball_probability_consistency(result)
     probs = result["probabilities"]
     recommendations = {
         "winner": "HOME" if probs["home_win"] >= 0.5 else "AWAY",
