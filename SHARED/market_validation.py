@@ -149,3 +149,92 @@ def forecast_quality_gate(
             raise ValueError("MARKET_CONSENSUS_GATE_BLOCKED: selected line conflicts with company consensus")
     report["publish_blocked"] = False
     return report
+
+
+def _score_matrix_settlement_bucket(diff: int, line: float) -> str:
+    """Return the standard Asian settlement bucket for one integer outcome."""
+    quarter = round(float(line) * 4)
+    if abs(quarter) % 2:
+        low = (quarter // 2) / 2
+        parts = [low, low + 0.5]
+    else:
+        parts = [round(float(line) * 2) / 2]
+    returns = []
+    for part in parts:
+        value = diff + part
+        returns.append(1 if value > 1e-9 else -1 if value < -1e-9 else 0)
+    total = sum(returns)
+    if total == len(returns):
+        return "full_win"
+    if total > 0:
+        return "half_win"
+    if total == 0:
+        return "push"
+    if total == -len(returns):
+        return "full_loss"
+    return "half_loss"
+
+
+def validate_football_score_matrix_consistency(result: dict, *, tolerance: float = 1e-8) -> dict:
+    """Fail closed unless 1X2, Asian handicap and totals derive from one score matrix."""
+    matrix = result.get("score_matrix")
+    if not isinstance(matrix, list) or not matrix or any(not isinstance(row, list) for row in matrix):
+        raise ValueError("FOOTBALL_SCORE_MATRIX_MISSING")
+    size = len(matrix)
+    if any(len(row) != size for row in matrix):
+        raise ValueError("FOOTBALL_SCORE_MATRIX_NOT_SQUARE")
+    for row in matrix:
+        for value in row:
+            if _finite(value, "score_matrix_probability") < 0:
+                raise ValueError("FOOTBALL_SCORE_MATRIX_NEGATIVE_PROBABILITY")
+    mass = sum(sum(row) for row in matrix)
+    if abs(mass - 1.0) > tolerance:
+        raise ValueError(f"FOOTBALL_SCORE_MATRIX_MASS_INVALID: {mass:.12f}")
+
+    expected = {
+        "home_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i > j),
+        "draw": sum(matrix[i][i] for i in range(size)),
+        "away_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i < j),
+    }
+    probabilities = result.get("probabilities", {})
+    for key, value in expected.items():
+        if key not in probabilities or abs(_finite(probabilities[key], f"probabilities.{key}") - value) > tolerance:
+            raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: probabilities.{key} is not the score-matrix marginal")
+
+    markets = result.get("markets", {})
+    buckets = ("full_win", "half_win", "push", "half_loss", "full_loss")
+    ah = markets.get("asian_handicap_home")
+    if ah is not None:
+        line = _finite(ah.get("home_line"), "asian_handicap_home.home_line")
+        expected_ah = {key: 0.0 for key in buckets}
+        for hg, row in enumerate(matrix):
+            for ag, probability in enumerate(row):
+                expected_ah[_score_matrix_settlement_bucket(hg - ag, line)] += probability
+        for key, value in expected_ah.items():
+            if key not in ah or abs(_finite(ah[key], f"asian_handicap_home.{key}") - value) > tolerance:
+                raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: asian_handicap_home.{key} is not score-matrix-derived")
+
+    total = markets.get("total")
+    if total is not None:
+        line = _finite(total.get("line"), "total.line")
+        expected_over = {key: 0.0 for key in buckets}
+        for hg, row in enumerate(matrix):
+            for ag, probability in enumerate(row):
+                expected_over[_score_matrix_settlement_bucket(hg + ag, -line)] += probability
+        nested_over = total.get("over")
+        for key, value in expected_over.items():
+            candidates = [total.get(key)]
+            if isinstance(nested_over, dict):
+                candidates.append(nested_over.get(key))
+            for actual in candidates:
+                if actual is None or abs(_finite(actual, f"total.over.{key}") - value) > tolerance:
+                    raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: total.over.{key} is not score-matrix-derived")
+
+    simulation = result.get("simulation", {})
+    if int(simulation.get("iterations", 0)) < 1000:
+        raise ValueError("FOOTBALL_MONTE_CARLO_REQUIRED: at least 1000 iterations are required")
+    calibration = result.get("score_matrix_calibration", {})
+    if calibration and calibration.get("applied_before_all_market_marginals") is not True:
+        raise ValueError("FOOTBALL_CALIBRATION_ORDER_INVALID")
+    return {"status": "VALID", "score_matrix_mass": mass,
+            "markets_checked": ["1X2", "asian_handicap", "totals"]}
