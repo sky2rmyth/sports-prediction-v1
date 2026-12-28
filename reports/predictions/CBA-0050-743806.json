@@ -1,0 +1,213 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4366,
+  "elo_margin_factor": 0.023,
+  "home_team": "Shandong Heroes",
+  "away_team": "Liaoning Flying Leopards",
+  "home_elo": 1608.42,
+  "away_elo": 1708.94,
+  "projected_home_score": 90.68,
+  "projected_away_score": 87.74,
+  "projected_total": 178.42,
+  "projected_home_margin": 2.94,
+  "probabilities": {
+    "home_win": 0.578926538779613,
+    "away_win": 0.421073461220387,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.5805887168842874,
+    "away_win": 0.41941128311571263,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.466945635616664,
+    "total_sd": 19.585741673011963,
+    "score_bias_per_team": -3.7222496267160716
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 743806,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 90.76866685111925,
+    "mean_away_score": 87.7642552121593,
+    "counts": {
+      "home_win": 11593,
+      "away_win": 8407,
+      "home_cover": 10786,
+      "away_cover": 9214,
+      "over": 6101,
+      "under": 13899
+    },
+    "analytic_reference": {
+      "home_win": 0.5805887168842874,
+      "home_cover": 0.539714763943798,
+      "over": 0.3034034980274405
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.57965,
+      "home_cover": 0.5393,
+      "over": 0.30505
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -1.5,
+      "home_cover": 0.5392127157914478,
+      "away_cover": 0.4607872842085522,
+      "raw_home_cover": 0.539714763943798
+    },
+    "total": {
+      "line": 188.5,
+      "over": 0.4052627104074872,
+      "under": 0.5947372895925128,
+      "raw_over": 0.40170174901372024
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.5805887168842874,
+    "away_win": 0.41941128311571263,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -1.5,
+      "home_cover": 0.539714763943798,
+      "away_cover": 0.460285236056202
+    },
+    "total": {
+      "line": 188.5,
+      "over": 0.40170174901372024,
+      "under": 0.5982982509862798,
+      "raw_over": 0.3034034980274405
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.5805887168842874,
+    "away_win": 0.41941128311571263,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "CBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.578926538779613,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5392127157914478,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5947372895925128,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": -1.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed_line": -1.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -1.5,
+        "company_median_home_signed_line": -1.5,
+        "company_count": 11,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "球探体育当前页面实际提取。比赛：CBA，山东高速主场 vs 辽宁本钢，2026-12-28 19:35，北京时间，场地山东高速篮球馆。页面数据更新时间16:00:01。盘口表字段顺序：公司、主队赔率、让分、客队赔率、大分赔率、总分、小分赔率。公司初盘/即时盘：Crow 初主0.90 让分+3.5 客0.90 大0.88 总190.5 小0.88；即时主1.00 让分-2.5 客0.80 大0.88 总188.5 小0.88。澳* 初0.89 +3.5 0.77 大0.85 总188.5 小0.81；即时0.75 -2.5 0.91 大0.85 总188.5 小0.81。易* 初0.87 +3.0 0.84 大0.88 总188.5 小0.86；即时0.92 -1.5 0.86 大0.91 总188.5 小0.88。36* 初0.83 +2.5 0.83 大0.83 总188.5 小0.83；即时0.83 -1.5 0.83 大0.83 总188.5 小0.83。伟* 初0.85 +2.5 0.83 大0.80 总187.5 小0.88；即时0.88 -1.5 0.80 大0.85 总188.5 小0.85。威* 初0.91 +3.5 0.80 大0.85 总189.5 小0.85；即时0.85 -1.5 0.85 大0.85 总188.5 小0.85。Interwetten 初0.85 +2.5 0.85 大0.80 总187.5 小0.90；即时0.90 -1.5 0.80 大0.85 总188.5 小0.85。立* 初0.85 +2.5 0.80 大0.83 总188.5 小0.83；即时0.91 +1.5 0.75 大0.85 总188.5 小0.80。12* 初0.91 +2.5 0.91 大0.90 总188.5 小0.90；即时0.93 -2.0 0.91 大0.92 总188.5 小0.90。利* 初0.93 +3.5 0.80 大0.90 总188.5 小0.84；即时0.87 -2.0 0.94 大0.92 总188.5 小0.89。BWi* 初0.90 +2.5 0.85 大0.87 总188.5 小0.87；即时0.95 +1.5 0.80 大0.90 总188.5 小0.85。当前让分多数公司为主队负数，当前公司线中位数-1.5；两家正数+1.5作为异向报价保留，不剔除。当前总分均为188.5。球队赛季数据：山东18场10胜8负，得91.3失89.7；辽宁18场11胜7负，得97.8失94.1。预计首发和伤停页面暂无数据。",
+  "page_markets": {
+    "opening": {
+      "home_spread": 2.5,
+      "total": 188.5
+    },
+    "current": {
+      "home_spread": -1.5,
+      "total": 188.5
+    },
+    "odds": {
+      "home_spread": 0.92,
+      "away_spread": 0.86,
+      "over": 0.91,
+      "under": 0.88
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": -1.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed": -1.5
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": 2.5,
+        "current_home_signed_line": -1.5,
+        "line_change": -4.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 188.5,
+        "current_line": 188.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0050",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0050.json",
+    "sha256": "7393b4305c682bacbce50bcd0a8860ee0f009d52c636620971e3cf84cea5f30b"
+  },
+  "request_file": "requests/predictions/CBA-743806.json",
+  "prediction_generated_at": "2026-12-28T09:02:46+00:00"
+}
