@@ -238,3 +238,25 @@ def validate_football_score_matrix_consistency(result: dict, *, tolerance: float
         raise ValueError("FOOTBALL_CALIBRATION_ORDER_INVALID")
     return {"status": "VALID", "score_matrix_mass": mass,
             "markets_checked": ["1X2", "asian_handicap", "totals"]}
+
+
+def validate_basketball_probability_consistency(result: dict) -> dict:
+    """Check complementary market probabilities and mandatory simulation metadata."""
+    sport = str(result.get("sport", "")).upper()
+    if sport not in ("NBA", "CBA"):
+        raise ValueError("BASKETBALL_VALIDATOR_REQUIRES_NBA_OR_CBA")
+    probabilities = result.get("probabilities", {})
+    validate_probability_pair(probabilities.get("home_win"), probabilities.get("away_win"), name=f"{sport}.winner")
+    markets = result.get("markets", {})
+    handicap = markets.get("home_handicap")
+    if handicap is not None:
+        validate_probability_pair(handicap.get("home_cover"), handicap.get("away_cover"), name=f"{sport}.handicap")
+    total = markets.get("total")
+    if total is not None:
+        validate_probability_pair(total.get("over"), total.get("under"), name=f"{sport}.total")
+    simulation = result.get("simulation", {})
+    if int(simulation.get("iterations", 0)) < 1000:
+        raise ValueError(f"{sport}_MONTE_CARLO_REQUIRED: at least 1000 iterations are required")
+    if simulation.get("seed") is None:
+        raise ValueError(f"{sport}_SIMULATION_SEED_REQUIRED")
+    return {"status": "VALID", "sport": sport, "simulation_iterations": int(simulation["iterations"])}
