@@ -1,0 +1,210 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.8962898978416207,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5398816572077093,
+      "winner": "AWAY",
+      "winner_probability": 0.7908276920898458
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-28T08:29:57+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743805.htm"
+  },
+  "canonical_id": "CBA-0049",
+  "competition": "CBA 2026-27 Regular Season",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.8962898978416207,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5398816572077093,
+    "winner": "AWAY",
+    "winner_probability": 0.7908276920898458
+  },
+  "decision_at": "2026-12-28T08:29:57+00:00",
+  "event_id": "743805",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 15,
+      "total": 15,
+      "winner": 15
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012857,
+      "total": 1.038571,
+      "winner": 1.021429
+    }
+  },
+  "identity": {
+    "away_team": "广东东阳光",
+    "canonical_id": "CBA-0049",
+    "competition": "CBA 2026-27 Regular Season",
+    "home_team": "北京控股",
+    "kickoff": "2026-12-28T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -6.5,
+        "line_change": 3.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -9.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 180.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "opening_line": 180.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.8962898978416207,
+        "home_cover": 0.10371010215837928,
+        "home_line": -6.5,
+        "raw_home_cover": 0.1011608190401404
+      },
+      "total": {
+        "line": 180.5,
+        "over": 0.5398816572077093,
+        "raw_over": 0.5414130183114425,
+        "under": 0.4601183427922907
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -6.5,
+        "total": 180.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": -6.5,
+          "raw": 6.5,
+          "source_convention": "favorite_signed"
+        }
+      },
+      "odds": {
+        "away_spread": 1.9,
+        "home_spread": 1.9,
+        "over": 1.88,
+        "under": 1.88
+      },
+      "opening": {
+        "home_spread": -9.5,
+        "total": 180.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.8988391809598596,
+        "home_cover": 0.1011608190401404,
+        "home_line": -6.5
+      },
+      "total": {
+        "line": 180.5,
+        "over": 0.5414130183114425,
+        "raw_over": 0.582826036622885,
+        "under": 0.4585869816885575
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.7955028920178412,
+      "home_win": 0.2044971079821588,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.7908276920898458,
+      "home_win": 0.20917230791015418,
+      "tie": 0.0
+    },
+    "trained_games": 4366,
+    "uncertainty": {
+      "margin_sd": 14.466945635616664,
+      "score_bias_per_team": -3.7222496267160716,
+      "total_sd": 19.585741673011963
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 analysis page 743805, captured 2026-12-28 16:28 +08:00. CBA. Home Beijing Royal Fighters (北京控股), away Guangdong Southern Tigers (广东东阳光), scheduled 2026-12-28 19:35 Asia/Shanghai, venue National Indoor Stadium. Current score display 0-0, pregame. Team table: Beijing 18 games, 12-6, 97.2 scored/85.4 conceded, rank 6, win rate 66.7%; home 9 games 5-4, 95.9/86.0; recent 6 games 3-3, 92.3/91.3. Guangdong 18 games, 9-9, 87.3 scored/87.2 conceded, rank 12, win rate 50%; away 9 games 2-7, 84.6/90.2; recent 6 games 3-3, 87.7/87.8. Recent 10 average scores shown: Beijing 96 scored/87 conceded; Guangdong 86 scored/85 conceded. H2H page: Beijing 2 wins in last 10, 20% win rate; prior recent meeting 2026-12-19 Guangdong 103-98 Beijing. No confirmed lineup or injury data (page says none). Odds summary table (columns home odds / handicap / away odds / over odds / total / under odds; displayed prices are Hong Kong odds): Crow initial home 0.90, raw handicap 8.5, away 0.90, over 0.88, total 180.5, under 0.88; current home 0.90, raw 5.5, away 0.90, over 0.88, total 180.5, under 0.88. Macau initial 0.80, raw 8.5, away 0.86, over 0.83, total 180.5, under 0.83; current home 0.88, raw 6.5, away 0.78, over 0.86, total 180.5, under 0.80. Easybet initial 0.82, raw 8.5, away 0.89, over 0.90, total 180.5, under 0.90; current home 1.06, raw 7.0, away 0.76, over 0.91, total 180.5, under 0.86. 36* initial raw 10.5, total 182.5; current raw 6.5, total 180.5. William Hill initial raw 9.5, total 179.5; current raw 6.5, total 180.5. Other listed companies current raw lines cluster 6.0-6.5, with one 5.5 and one 7.0; current totals mostly 180.5, one 180.0. The summary table's handicap raw values are unsigned; using the favorite_signed convention, home Beijing is the favorite and normalized home signed spread is -6.5 consensus (opening median approximately -9.5). Source price format is Hong Kong odds, not decimal; 0.90 converts to decimal 1.90. Moneyline odds not visible in captured page. H2H and recent results are retained as page context; no injuries/lineups available.",
+    "source_url": "https://nba.titan007.com/analysis/743805.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.1011608190401404,
+      "home_win": 0.2044971079821588,
+      "over": 0.582826036622885
+    },
+    "counts": {
+      "away_cover": 17945,
+      "away_win": 15904,
+      "home_cover": 2055,
+      "home_win": 4096,
+      "over": 11791,
+      "under": 8209
+    },
+    "iterations": 20000,
+    "mean_away_score": 98.34359554353294,
+    "mean_home_score": 86.53503112109881,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.10275,
+      "home_win": 0.2048,
+      "over": 0.58955
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261228
+  },
+  "source_captured_at": "2026-12-28T16:28:00+08:00",
+  "sport": "CBA"
+}
