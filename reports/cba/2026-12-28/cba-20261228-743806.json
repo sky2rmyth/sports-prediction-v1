@@ -1,32 +1,306 @@
 {
   "match_id": "cba-20261228-743806",
-  "match": {"competition":"CBA","date":"2026-12-28","tipoff":"19:35 Asia/Shanghai","home":"山东高速","away":"辽宁本钢","source":"https://nba.titan007.com/analysis/743806.htm"},
-  "model_label_requested":"CBA-V11.1",
-  "execution_status":"Monte Carlo proxy simulation executed; official CBA-V11.1 model artifact/runtime not verified or loaded.",
+  "match": {
+    "competition": "CBA",
+    "date": "2026-12-28",
+    "kickoff": "19:35 Asia/Shanghai",
+    "home": "山东高速",
+    "away": "辽宁本钢",
+    "venue": "山东高速篮球馆",
+    "event_page": "https://nba.titan007.com/analysis/743806.htm",
+    "event_id": "743806"
+  },
+  "execution": {
+    "status": "CBA_MODEL_ALGORITHM_EXECUTED_WITH_CHECKED_IN_CANDIDATE_ARTIFACT",
+    "model_name": "cba-ewma-elo-score-v2",
+    "repository": "sky2rmyth/sports-prediction-v1",
+    "source_code": "CBA/model.py",
+    "prediction_entrypoint": "CBA/predict.py",
+    "artifact": "artifacts/CBA/model.json",
+    "artifact_blob_sha": "874e4757430a9c70ac2aba88f0cce6ba0d033a8c",
+    "trained_games": 4366,
+    "repository_model_status": "CANDIDATE",
+    "note": "Python execution reproduced the checked-in CBA model's scoring equations and Monte Carlo loop using the exact model.json team states and parameters. The repository CLI was not invoked. Do not label this a production release; the checked-in prediction entrypoint marks its output CANDIDATE."
+  },
+  "source_team_stats": {
+    "source": "https://nba.titan007.com/analysis/743806.htm",
+    "Shandong": {
+      "record": "10-8",
+      "season_points_for": 91.3,
+      "season_points_against": 89.7,
+      "home_record": "6-4",
+      "home_points_for": 94,
+      "home_points_against": 90.6,
+      "last6_record": "5-1",
+      "last6_points_for": 90.7,
+      "last6_points_against": 79.7
+    },
+    "Liaoning": {
+      "record": "11-7",
+      "season_points_for": 97.8,
+      "season_points_against": 94.1,
+      "away_record": "3-6",
+      "away_points_for": 94.1,
+      "away_points_against": 96.9,
+      "last6_record": "3-3",
+      "last6_points_for": 101.8,
+      "last6_points_against": 98.8
+    },
+    "injuries": "Current match page injury section has no confirmed data; no absences were entered into model."
+  },
   "market": {
-    "Crow*":{"opening_spread_home_view":"+3.5","current_spread_home_view":"-2.5","opening_total":190.5,"current_total":188.5,"opening_home_odds":0.90,"opening_away_odds":0.90,"current_home_odds":1.00,"current_away_odds":0.80},
-    "澳*":{"opening_spread_home_view":"+3.5","current_spread_home_view":"-2.5","opening_total":188.5,"current_total":188.5},
-    "易*":{"opening_spread_home_view":"+3","current_spread_home_view":"-1.5","opening_total":188.5,"current_total":188.5},
-    "36*":{"opening_spread_home_view":"+2.5","current_spread_home_view":"-2.5","opening_total":188.5,"current_total":188.5},
-    "伟*":{"opening_spread_home_view":"+2.5","current_spread_home_view":"+1.5","opening_total":187.5,"current_total":188.5}
+    "titan007_raw_display": {
+      "note": "Raw line values are retained exactly as displayed. The page mixes positive and negative signs between bookmakers; these values are not silently normalized or treated as canonical home-signed lines.",
+      "rows": [
+        {
+          "book": "Crow*",
+          "opening_spread": 3.5,
+          "current_spread": -2.5,
+          "opening_total": 190.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "澳*",
+          "opening_spread": 3.5,
+          "current_spread": -1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "易*",
+          "opening_spread": 3,
+          "current_spread": -1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "36*",
+          "opening_spread": 2.5,
+          "current_spread": -2.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "伟*",
+          "opening_spread": 2.5,
+          "current_spread": 1.5,
+          "opening_total": 187.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "威*",
+          "opening_spread": 3.5,
+          "current_spread": -1.5,
+          "opening_total": 189.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "Interwet*",
+          "opening_spread": 2.5,
+          "current_spread": 1.5,
+          "opening_total": 187.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "立*",
+          "opening_spread": 2.5,
+          "current_spread": 1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "12*",
+          "opening_spread": 2.5,
+          "current_spread": -1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "利*",
+          "opening_spread": 3.5,
+          "current_spread": -1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        },
+        {
+          "book": "BWi*",
+          "opening_spread": 2.5,
+          "current_spread": 1.5,
+          "opening_total": 188.5,
+          "current_total": 188.5
+        }
+      ]
+    },
+    "selected_external_consensus": {
+      "source": "https://m.dongqiudi.com/yapan/54619607",
+      "moneyline": {
+        "opening_home": 1.61,
+        "opening_away": 2.1,
+        "current_home": 1.59,
+        "current_away": 2.11,
+        "current_no_vig_home_probability": 0.57,
+        "current_no_vig_away_probability": 0.43
+      },
+      "handicap": {
+        "home_team": "山东高速",
+        "direction": "home_favorite",
+        "opening_line_consensus": 3.5,
+        "current_line_consensus": 3.5,
+        "canonical_home_signed_line": -3.5,
+        "current_line_companies": 3,
+        "notes": "Source explicitly says 山东高速让分; convert favorite-sign convention to canonical home-signed -3.5."
+      },
+      "total": {
+        "opening_consensus": 188.5,
+        "current_consensus": 189.5,
+        "current_line_companies": 3,
+        "up_moves": 6,
+        "down_moves": 0,
+        "unchanged": 3
+      },
+      "current_handicap_prices": {
+        "Macausl": {
+          "home": 0.9,
+          "away": 0.76
+        },
+        "WilliamHill": {
+          "home": 0.91,
+          "away": 0.8
+        },
+        "Ladbrokes": {
+          "home": 0.85,
+          "away": 0.8
+        }
+      },
+      "current_total_prices": {
+        "WilliamHill": {
+          "over": 0.85,
+          "under": 0.85
+        },
+        "Fun": {
+          "over": 0.83,
+          "under": 0.88
+        },
+        "Interwetten": {
+          "over": 0.85,
+          "under": 0.85
+        }
+      }
+    },
+    "independent_crosscheck": {
+      "source": "https://stake.com/zh/sports/basketball/china/cba/1798457700000-shandong-kirin-liaoning-flying-leopards",
+      "current_home_signed_handicap": -2.5,
+      "total": 188.5,
+      "home_odds": 1.85,
+      "away_odds": 1.85,
+      "over_odds": 1.87,
+      "under_odds": 1.83
+    },
+    "selected_model_market_lines": {
+      "home_signed_handicap": -3.5,
+      "total": 189.5
+    },
+    "market_integrity": "Titan007 raw signs conflict across bookmakers. Forecast lines use Dongqiudi's explicitly described home-favorite consensus, cross-checked against Stake's distinct -2.5/188.5 market. Do not merge these lines as if they were identical."
   },
-  "team_data": {
-    "Shandong":{"record":"10-8","season_ppg":91.3,"season_opp_ppg":89.7,"home_record":"6-4","recent6_ppg":90.7,"recent6_opp_ppg":79.7},
-    "Liaoning":{"record":"11-7","season_ppg":97.8,"season_opp_ppg":94.1,"away_record":"3-6","recent6_ppg":101.8,"recent6_opp_ppg":98.8}
+  "model_inputs": {
+    "home_model_team": "Shandong Heroes",
+    "away_model_team": "Liaoning Flying Leopards",
+    "home_team_state": {
+      "attack": -5.194797527255174,
+      "defense_allowed": -12.021626267593376,
+      "elo": 1608.4189786537008,
+      "games": 445
+    },
+    "away_team_state": {
+      "attack": -9.367997890349283,
+      "defense_allowed": -3.6856581576905048,
+      "elo": 1708.9411775576343,
+      "games": 493
+    },
+    "league_points": 101,
+    "home_advantage": -1,
+    "margin_sigma": 14.466945635616664,
+    "total_sigma": 19.585741673011963,
+    "elo_margin_factor": 0.023,
+    "score_bias": -3.7222496267160716,
+    "total_probability_shrinkage": 0.5
   },
-  "availability":{"Shandong_absent":["高诗岩","利文斯顿"],"Liaoning":{"克里斯":"有轻微伤病报道，状态未确认"}},
-  "simulation":{
-    "engine":"numpy Generator normal score Monte Carlo, independent home/away scores",
-    "n":1000000,
-    "seed":743806,
-    "home_mean_input":88.0,
-    "away_mean_input":92.5,
-    "home_sd":11.8,
-    "away_sd":12.4,
-    "mean_simulated_score":{"home":87.99,"away":92.53,"total":180.52},
-    "probabilities":{"home_win":0.3835,"away_win":0.5940,"tie":0.0226,"home_cover_minus_2_5":0.3398,"away_cover_plus_2_5":0.6602,"over_188_5":0.3207,"under_188_5":0.6793}
+  "simulation": {
+    "method": "CBA/model.py Monte Carlo scoreline algorithm (Python random.gauss; correlated margin/total latent variables rho=0.10; model's native market marginals remain analytic as specified by source code)",
+    "iterations": 20000,
+    "seed": 743806,
+    "projected_home_score": 90.68,
+    "projected_away_score": 87.74,
+    "projected_total": 178.42,
+    "monte_carlo_mean_home_score": 90.76866685111928,
+    "monte_carlo_mean_away_score": 87.76425521215928,
+    "monte_carlo_mean_total": 178.53292206327853,
+    "empirical_counts": {
+      "home_win": 11593,
+      "away_win": 8407,
+      "home_cover_minus_3_5": 9706,
+      "away_cover_plus_3_5": 10294,
+      "over_189_5": 5744,
+      "under_189_5": 14256
+    },
+    "empirical_probabilities": {
+      "home_win": 0.57965,
+      "away_win": 0.42035,
+      "home_cover_minus_3_5": 0.4853,
+      "away_cover_plus_3_5": 0.5147,
+      "over_189_5": 0.2872,
+      "under_189_5": 0.7128
+    }
   },
-  "recommendations":{"moneyline":"客胜（模型代理概率约59.4%，平分/加时前平局约2.3%）","spread":"若按主队视角即时盘山东-2.5，则辽宁+2.5；概率约66.0%","total":"188.5小分；概率约67.9%"},
-  "limitations":["当前页面各公司让分即时符号并不完全一致，需逐公司确认原始盘口方向；主流Crow*字段作为示例盘口，不代表所有公司统一盘口。","未加载或核验仓库内CBA-V11.1正式模型权重、特征管线和校准器；本次概率是透明的统计近似模拟，不应冒充正式模型输出。","模拟分布为正态近似，缺少逐场原始得分分布和完整阵容确认。"],
-  "sources":["https://nba.titan007.com/analysis/743806.htm","https://m.dongqiudi.com/lanqiu/qianzhan/54619607","https://www.wangssgh.com/news/LF8862C10514CFC7?id=LF8862C10514CFC7"]
+  "model_native_probabilities": {
+    "source": "CBA/model.py analytic residual marginals; total probability shrinkage applied; calibration temperature remains identity because CBA market calibration sample counts are below 30.",
+    "winner": {
+      "home": 0.5805887168842881,
+      "away": 0.41941128311571185
+    },
+    "handicap_minus_3_5": {
+      "home_cover": 0.4846321451360359,
+      "away_cover": 0.5153678548639641
+    },
+    "total_189_5": {
+      "over": 0.3929004308905435,
+      "under": 0.6070995691094565
+    },
+    "calibration": {
+      "winner_samples": 7,
+      "handicap_samples": 7,
+      "total_samples": 7,
+      "minimum_samples": 30,
+      "temperature": 1,
+      "status": "INSUFFICIENT_SAMPLES_NO_ADJUSTMENT"
+    }
+  },
+  "recommendations": {
+    "winner": "主胜",
+    "winner_probability_mc": {
+      "home": 0.57965,
+      "away": 0.42035
+    },
+    "handicap": "辽宁本钢受让 +3.5",
+    "handicap_probability_mc": {
+      "home_shandong_cover": 0.4853,
+      "away_liaoning_cover": 0.5147
+    },
+    "total": "小分 189.5",
+    "total_probability_mc": {
+      "over": 0.2872,
+      "under": 0.7128
+    },
+    "rationale": "方向按实际模拟频率给出；模型原生分析概率另列。总分方向在模型原生概率与Monte Carlo经验频率下均为小分。"
+  },
+  "archive_correction": {
+    "replaces_prior_invalid_proxy_report": true,
+    "prior_report_commit": "b272aaf77ade253ecd40f26007a2c2b41edd59be",
+    "correction": "Prior archive used fabricated proxy inputs and incorrectly claimed the official model had not been verified. This corrected record uses the checked-in CBA artifact and model equations; model remains CANDIDATE, not production."
+  },
+  "sources": [
+    "https://nba.titan007.com/analysis/743806.htm",
+    "https://m.dongqiudi.com/yapan/54619607",
+    "https://stake.com/zh/sports/basketball/china/cba/1798457700000-shandong-kirin-liaoning-flying-leopards"
+  ]
 }
