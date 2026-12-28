@@ -87,41 +87,7 @@ jobs:
           fi
       - name: Merge all verified post-cutoff result ledgers without duplicate fixtures
         run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          review_root = Path("historical_archive/reviews")
-          paths = sorted(review_root.glob("verified_results_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json"))
-          if not paths:
-              raise SystemExit("no dated verified-result ledgers found; refusing to rebuild models")
-          merged = {}
-          duplicate_ids = []
-          for path in paths:
-              payload = json.loads(path.read_text(encoding="utf-8"))
-              for record in payload.get("records", []):
-                  cid = record["canonical_id"]
-                  if cid in merged:
-                      old_scores = (merged[cid].get("home_score"), merged[cid].get("away_score"))
-                      new_scores = (record.get("home_score"), record.get("away_score"))
-                      if old_scores != new_scores:
-                          raise SystemExit(f"conflicting verified scores for {cid}")
-                      duplicate_ids.append({"canonical_id": cid, "ledger": str(path)})
-                      continue
-                  merged[cid] = record
-          review_dates = [p.stem.removeprefix("verified_results_") for p in paths]
-          latest_review_date = max(review_dates)
-          output = {
-              "review_date": latest_review_date,
-              "review_status": "MERGED_ALL_VERIFIED_POST_CUTOFF_RESULTS",
-              "source_ledgers": [str(p) for p in paths],
-              "duplicate_ledger_entries_deduplicated": duplicate_ids,
-              "records": list(merged.values()),
-          }
-          Path("historical_archive/reviews/verified_results_rebuild_all.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-          print(f"Merged {len(merged)} unique verified results from {len(paths)} ledgers; "
-                f"deduplicated {len(duplicate_ids)} repeated IDs through {latest_review_date}")
-          PY
+          python -m SHARED.merge_verified_review_ledgers --input-dir historical_archive/reviews --output historical_archive/reviews/verified_results_rebuild_all.json
       - name: Build review samples in separate kickoff-date batches
         run: |
           python - <<'PY'
