@@ -8,6 +8,7 @@ from SHARED.market_validation import (
     validate_consensus_direction,
     validate_home_handicap,
     validate_probability_pair,
+    validate_football_score_matrix_consistency,
 )
 
 
@@ -62,6 +63,29 @@ class MarketValidationTests(unittest.TestCase):
             "identity": {"kickoff": "2026-12-26T11:30:00+08:00"},
         }
         validate_review_ledger_date(record, "2026-12-26")
+
+    def test_football_joint_score_matrix_rejects_cross_market_probability_conflict(self):
+        matrix = [[0.10, 0.10], [0.60, 0.20]]
+        result = {
+            "probabilities": {"home_win": 0.60, "draw": 0.10, "away_win": 0.30},
+            "score_matrix": matrix,
+            "simulation": {"iterations": 20000, "seed": 20261227},
+            "score_matrix_calibration": {"applied_before_all_market_marginals": True},
+        }
+        report = validate_football_score_matrix_consistency(result)
+        self.assertEqual(report["status"], "VALID")
+        result["probabilities"]["home_win"] = 0.40
+        with self.assertRaisesRegex(ValueError, "FOOTBALL_CROSS_MARKET_MISMATCH"):
+            validate_football_score_matrix_consistency(result)
+
+    def test_football_joint_score_matrix_requires_monte_carlo(self):
+        result = {
+            "probabilities": {"home_win": 0.60, "draw": 0.10, "away_win": 0.30},
+            "score_matrix": [[0.10, 0.10], [0.60, 0.20]],
+            "simulation": {"iterations": 0, "seed": 1},
+        }
+        with self.assertRaisesRegex(ValueError, "FOOTBALL_MONTE_CARLO_REQUIRED"):
+            validate_football_score_matrix_consistency(result)
 
 
 if __name__ == "__main__":
