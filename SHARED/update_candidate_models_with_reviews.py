@@ -71,6 +71,66 @@ def resolve_pair(model, record: dict, sport: str) -> tuple[str, str]:
     return resolve_football(model, ident["home_team"]), resolve_football(model, ident["away_team"])
 
 
+def expected_training_state(sport: str, reports_dir: Path) -> tuple[int | None, str | None]:
+    """Return the latest authoritative trained-game count for one sport.
+
+    A same-day explicit deployment record supersedes its earlier incremental
+    review report (for example, a clean candidate deployment that intentionally
+    replaces a pre-deployment artifact). A later review report supersedes an
+    older deployment.
+    """
+    candidates = []
+    for path in reports_dir.glob("review_training_update_*.json"):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"cannot read review training report {path}") from exc
+        detail = payload.get("sports", {}).get(sport, {})
+        count = detail.get("trained_games_after")
+        review_date = str(payload.get("review_date", ""))
+        if count is not None and len(review_date) == 10:
+            candidates.append((review_date, 0, int(count), str(path)))
+
+    deployments = reports_dir / "deployments"
+    if deployments.is_dir():
+        for path in deployments.glob("*.json"):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f"cannot read model deployment record {path}") from exc
+            if str(payload.get("sport", "")).upper() != sport:
+                continue
+            if not str(payload.get("status", "")).startswith("DEPLOYED"):
+                continue
+            deployment_id = str(payload.get("deployment_id", ""))
+            deployment_date = deployment_id[-10:]
+            count = payload.get("training_games")
+            if count is not None and len(deployment_date) == 10:
+                candidates.append((deployment_date, 1, int(count), str(path)))
+
+    if not candidates:
+        return None, None
+    _, _, count, source = max(candidates, key=lambda item: (item[0], item[1]))
+    return count, source
+
+
+def validate_artifact_training_count(sport: str, trained_games: int,
+                                     reports_dir: Path) -> dict:
+    """Fail closed if a later artifact persistence step rolled back review state."""
+    expected, source = expected_training_state(sport, reports_dir)
+    if expected is None:
+        return {"status": "NO_PRIOR_TRAINING_LEDGER", "trained_games": int(trained_games)}
+    if int(trained_games) != expected:
+        raise ValueError(
+            f"{sport}_MODEL_ARTIFACT_STALE: artifact has {int(trained_games)} trained games, "
+            f"but latest authoritative review/deployment record {source} requires {expected}. "
+            "Restore the matching artifact or explicitly rebuild from the frozen corpus "
+            "and replay verified post-cutoff results before another incremental update."
+        )
+    return {"status": "MATCHED", "trained_games": int(trained_games),
+            "authoritative_source": source}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--results", default="historical_archive/reviews/verified_results_2026-12-20.json")
@@ -136,6 +196,11 @@ def main():
             artifact_path = artifact_root / "FOOTBALL/model.pkl"
             model = pickle.loads(artifact_path.read_bytes())
 
+        artifact_state = ({"status": "REBUILD_FROM_HISTORY"}
+                          if a.rebuild_from_history else
+                          validate_artifact_training_count(
+                              sport, int(model.trained_games), Path("reports")
+                          ))
         historical = read_rows(data_path)
         last_date = max(str(row["date"])[:10] for row in historical)
         # New review games must be strictly later than the latest historical date.
@@ -177,6 +242,7 @@ def main():
             "trained_games_after": int(model.trained_games) + len(updates),
             "latest_review_date": max((row["date"] for row in updates), default=None),
             "artifact": str(artifact_path),
+            "artifact_training_state": artifact_state,
         }
 
     if a.dry_run:

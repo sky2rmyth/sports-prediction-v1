@@ -18,7 +18,7 @@ def test_real_cba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_nba_artifact_loads_and_returns_all_market_directions():
     model = load_nba(NBA_MODEL)
-    assert model.trained_games >= 10000
+    assert model.trained_games == 40500
     home, away = list(model.teams)[:2]
     result = nba_recommendations(model.predict(
         home, away, home_spread=-2.5, total_line=220.5, simulations=1000, seed=12
@@ -30,7 +30,7 @@ def test_real_nba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
-    assert model.trained_games >= 50000
+    assert model.trained_games == 90059
     home, away = list(model.teams)[:2]
     result = football_recommendations(model.predict(
         home, away, asian_handicap_home=-0.25, total_line=2.5,
@@ -44,10 +44,10 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
 
 def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     model = load_cba(CBA_MODEL)
-    assert model.trained_games == 4359
+    assert model.trained_games == 4366
     assert model.ewma_alpha == 0.22
     assert model.home_advantage == 2.8
     assert model.elo_margin_factor == 0.021
     assert model.residual_alpha == 0.02
-    assert model.score_bias < 0.0
+    assert model.score_bias == 0.0  # deployed artifact predates the optional score-bias field
     assert model.total_probability_shrinkage == 0.5
