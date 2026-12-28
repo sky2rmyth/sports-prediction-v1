@@ -9,8 +9,43 @@ from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
 from SHARED.prediction_archive import archive_forecast
+from SHARED.market_validation import forecast_quality_gate
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _validate_request_handicap_provenance(request: dict) -> dict:
+    """Require explicit source-sign provenance and a verified canonical home line."""
+    sport = str(request.get("sport", "")).upper()
+    market_key = "asian_handicap_home" if sport == "FOOTBALL" else "home_spread"
+    top_line = request.get(market_key)
+    if top_line is None:
+        return {"status": "NO_HANDICAP_MARKET"}
+    markets = request.get("markets")
+    if not isinstance(markets, dict):
+        raise ValueError("HANDICAP_LINE_PROVENANCE_REQUIRED: markets object is missing")
+    provenance = markets.get("line_provenance", {})
+    item = provenance.get(market_key) if isinstance(provenance, dict) else None
+    if not isinstance(item, dict):
+        raise ValueError(f"HANDICAP_LINE_PROVENANCE_REQUIRED: markets.line_provenance.{market_key}")
+    required = ("raw", "source_convention", "normalized_home_signed")
+    if any(key not in item for key in required):
+        raise ValueError(f"HANDICAP_LINE_PROVENANCE_INCOMPLETE: markets.line_provenance.{market_key}")
+    normalized = float(item["normalized_home_signed"])
+    if abs(normalized - float(top_line)) > 1e-6:
+        raise ValueError("REQUEST_MARKET_LINE_MISMATCH: normalized provenance differs from model input")
+    current = markets.get("current", {})
+    if isinstance(current, dict) and current.get(market_key) is not None:
+        if abs(float(current[market_key]) - float(top_line)) > 1e-6:
+            raise ValueError("REQUEST_MARKET_LINE_MISMATCH: current market line differs from model input")
+    report = forecast_quality_gate(
+        home_team=str(request.get("home_team", "")),
+        away_team=str(request.get("away_team", "")),
+        home_signed_line=normalized,
+        source_raw_line=item["raw"],
+        source_convention=str(item["source_convention"]),
+    )
+    return {"status": "VALID", "market_key": market_key, "conversion": report["market_checks"][0]}
 
 
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
@@ -24,6 +59,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("home_team and away_team must be distinct non-empty labels")
     simulations = int(request.get("simulations", 20000))
     seed = int(request.get("seed", 20261220))
+    handicap_provenance = _validate_request_handicap_provenance(request)
 
     if sport == "NBA":
         from NBA.predict import DEFAULT_MODEL, add_recommendations, load_model
@@ -68,6 +104,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("sport must be NBA, CBA, or FOOTBALL")
 
     result["model_status"] = "CANDIDATE"
+    result["handicap_line_provenance"] = handicap_provenance
     result["page_snapshot"] = request.get("page_snapshot")
     result["page_markets"] = request.get("markets", {})
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
