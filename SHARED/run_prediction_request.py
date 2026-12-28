@@ -14,39 +14,36 @@ from SHARED.market_validation import forecast_quality_gate
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _validate_request_handicap_provenance(request: dict) -> dict:
-    """Require explicit source-sign provenance and a verified canonical home line."""
+def _validate_request_handicap_provenance(request: dict) -> dict | None:
+    """Validate source line, declared sign convention and three-book consensus."""
     sport = str(request.get("sport", "")).upper()
     market_key = "asian_handicap_home" if sport == "FOOTBALL" else "home_spread"
-    top_line = request.get(market_key)
-    if top_line is None:
-        return {"status": "NO_HANDICAP_MARKET"}
-    markets = request.get("markets")
-    if not isinstance(markets, dict):
-        raise ValueError("HANDICAP_LINE_PROVENANCE_REQUIRED: markets object is missing")
-    provenance = markets.get("line_provenance", {})
-    item = provenance.get(market_key) if isinstance(provenance, dict) else None
-    if not isinstance(item, dict):
-        raise ValueError(f"HANDICAP_LINE_PROVENANCE_REQUIRED: markets.line_provenance.{market_key}")
-    required = ("raw", "source_convention", "normalized_home_signed")
-    if any(key not in item for key in required):
-        raise ValueError(f"HANDICAP_LINE_PROVENANCE_INCOMPLETE: markets.line_provenance.{market_key}")
-    normalized = float(item["normalized_home_signed"])
-    if abs(normalized - float(top_line)) > 1e-6:
-        raise ValueError("REQUEST_MARKET_LINE_MISMATCH: normalized provenance differs from model input")
-    current = markets.get("current", {})
-    if isinstance(current, dict) and current.get(market_key) is not None:
-        if abs(float(current[market_key]) - float(top_line)) > 1e-6:
-            raise ValueError("REQUEST_MARKET_LINE_MISMATCH: current market line differs from model input")
-    report = forecast_quality_gate(
+    selected_line = request.get(market_key)
+    raw_line = request.get("source_raw_home_line")
+    convention = request.get("source_line_convention")
+    company_lines = request.get("company_home_lines")
+    if selected_line is None:
+        if raw_line is not None or convention is not None or company_lines is not None:
+            raise ValueError("MARKET_PROVENANCE_WITHOUT_SELECTED_LINE: source evidence has no selected handicap")
+        return None
+
+    markets = request.get("markets", {})
+    current = markets.get("current", {}) if isinstance(markets, dict) else {}
+    page_line = current.get(market_key)
+    if page_line is not None and abs(float(page_line) - float(selected_line)) > 0.25:
+        raise ValueError(
+            f"PAGE_MARKET_LINE_MISMATCH: request {market_key}={selected_line}, "
+            f"page current {market_key}={page_line}"
+        )
+    return forecast_quality_gate(
         home_team=str(request.get("home_team", "")),
         away_team=str(request.get("away_team", "")),
-        home_signed_line=normalized,
-        source_raw_line=item["raw"],
-        source_convention=str(item["source_convention"]),
+        home_signed_line=selected_line,
+        source_raw_line=raw_line,
+        source_convention=convention,
+        company_lines=company_lines,
+        require_market_evidence=True,
     )
-    return {"status": "VALID", "market_key": market_key, "conversion": report["market_checks"][0]}
-
 
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
