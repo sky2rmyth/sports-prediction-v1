@@ -1,0 +1,243 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4366,
+  "elo_margin_factor": 0.023,
+  "home_team": "Tianjin Pioneers",
+  "away_team": "Jilin Northeast Tigers",
+  "home_elo": 1314.71,
+  "away_elo": 1344.11,
+  "projected_home_score": 89.89,
+  "projected_away_score": 92.2,
+  "projected_total": 182.09,
+  "projected_home_margin": -2.3,
+  "probabilities": {
+    "home_win": 0.4380684067075312,
+    "away_win": 0.5619315932924688,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.4367553275467828,
+    "away_win": 0.5632446724532172,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.466945635616664,
+    "total_sd": 19.585741673011963,
+    "score_bias_per_team": -3.7222496267160716
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261228,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 90.10410879861074,
+    "mean_away_score": 92.27097384841052,
+    "counts": {
+      "home_win": 8798,
+      "away_win": 11202,
+      "home_cover": 6387,
+      "away_cover": 13613,
+      "over": 6435,
+      "under": 13565
+    },
+    "analytic_reference": {
+      "home_win": 0.4367553275467828,
+      "home_cover": 0.3190865171213072,
+      "over": 0.3154965989343741
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.4399,
+      "home_cover": 0.31935,
+      "over": 0.32175
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -4.5,
+      "home_cover": 0.32118062419523663,
+      "away_cover": 0.6788193758047634,
+      "raw_home_cover": 0.3190865171213072
+    },
+    "total": {
+      "line": 191.5,
+      "over": 0.4111003350842253,
+      "under": 0.5888996649157747,
+      "raw_over": 0.40774829946718705
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.4367553275467828,
+    "away_win": 0.5632446724532172,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -4.5,
+      "home_cover": 0.3190865171213072,
+      "away_cover": 0.6809134828786928
+    },
+    "total": {
+      "line": 191.5,
+      "over": 0.40774829946718705,
+      "under": 0.592251700532813,
+      "raw_over": 0.3154965989343741
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.4367553275467828,
+    "away_win": 0.5632446724532172,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "CBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.5619315932924688,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.6788193758047634,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5888996649157747,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": 4.5,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed_line": -4.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -4.5,
+        "company_median_home_signed_line": -4.5,
+        "company_count": 11,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007分析页 743808；页面标题：天津先行者 VS 吉林长白山恩都里；CBA；2026-12-28 19:35；主队天津先行者，客队吉林长白山恩都里；场地东丽体育馆。盘口字段顺序：公司、主队水位、让分原始值、客队水位、大分水位、总分、小分水位。Titan007本页篮球让分按favorite_signed转换，正数表示主队为让分方，规范主队视角signed line需取负值。初盘/即时盘口（原始页面值）：Crow* 5.5/4.5，澳* 6.5/4.5，易* 6/6，36* 4.5/5.5，伟* 4.5/4.5，威* 6.5/4.5，Interwet* 4.5/4.5，立* 4.5/6.5，12* 4.5/4.5，利* 6/4.5，BWi* 4.5/6.5。转换后主队signed line：初盘[-5.5,-6.5,-6,-4.5,-4.5,-6.5,-4.5,-4.5,-4.5,-6,-4.5]；即时[-4.5,-4.5,-6,-5.5,-4.5,-4.5,-4.5,-6.5,-4.5,-4.5,-6.5]；即时中位数-4.5，11家盘口方向均为天津主让、吉林受让。初盘/即时总分和水位：Crow* 192.5(0.88/0.88)->192.5(0.88/0.88)；澳* 190.5(0.81/0.85)->191.5(0.81/0.85)；易* 190.5(0.86/0.88)->192(0.93/0.87)；36* 192.5(0.83/0.83)->191.5(0.83/0.83)；伟* 191.5(0.83/0.88)->191.5(0.83/0.85)；威* 191.5(0.85/0.85)->191.5(0.85/0.85)；Interwet* 192.5(0.85/0.85)->191.5(0.85/0.85)；立* 192.5(0.80/0.85)->190.5(0.80/0.85)；12* 192.5(0.90/0.90)->191.5(1.02/0.80)；利* 190.5(0.87/0.87)->191.5(0.84/0.90)；BWi* 192.5(0.85/0.90)->190.5(0.85/0.90)。即时总分中位数191.5。赛季截至页面数据：天津18场5胜13负，场均得94.1失97.6，主场9场4胜5负，主场场均得93.7失93.0，近6场1胜5负、场均97.8得105.8失，4连败；吉林18场7胜11负，场均得89.1失91.9，客场8场3胜5负，客场场均得90.9失95.0，近6场2胜4负、场均85.7得93.8失。页面最近10场平均得失分：天津96/99，吉林91/96。最近交锋2026-12-20天津87-93吉林。页面阵容及伤停栏目均为暂无数据。页面最后更新标记2026-12-28 16:00:01。数据来源为本次用户当前浏览器所选Titan007页面，不以其他赛事模型或其他联赛数据替代。",
+  "page_markets": {
+    "opening": {
+      "home_spread": -4.5,
+      "total": 192.5
+    },
+    "current": {
+      "home_spread": -4.5,
+      "total": 191.5
+    },
+    "odds": {
+      "home_spread": 0.9,
+      "away_spread": 0.9,
+      "over": 0.88,
+      "under": 0.88,
+      "quoted_company": "Crow*",
+      "note": "水位取当前页面Crow*即时行；其他公司逐家初盘/即时水位已保存在page_snapshot"
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": 4.5,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed": -4.5
+      }
+    },
+    "company_lines": {
+      "opening_home_signed": [
+        -5.5,
+        -6.5,
+        -6,
+        -4.5,
+        -4.5,
+        -6.5,
+        -4.5,
+        -4.5,
+        -4.5,
+        -6,
+        -4.5
+      ],
+      "current_home_signed": [
+        -4.5,
+        -4.5,
+        -6,
+        -5.5,
+        -4.5,
+        -4.5,
+        -4.5,
+        -6.5,
+        -4.5,
+        -4.5,
+        -6.5
+      ]
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -4.5,
+        "current_home_signed_line": -4.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "conflict": false
+      },
+      "total": {
+        "opening_line": 192.5,
+        "current_line": 191.5,
+        "line_change": -1.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "conflict": false
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0052",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0052.json",
+    "sha256": "50b6b82f7148893a076b27609a155d4f4d28172c322a28570b1a4814ae711163"
+  },
+  "request_file": "requests/predictions/743808-cba.json",
+  "prediction_generated_at": "2026-12-28T09:33:12+00:00"
+}

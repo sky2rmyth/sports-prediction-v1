@@ -1,0 +1,240 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "AWAY",
+      "handicap_lean_probability": 0.6788193758047634,
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.5888996649157747,
+      "winner": "AWAY",
+      "winner_probability": 0.5619315932924688
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-28T09:33:12+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743808.htm"
+  },
+  "canonical_id": "CBA-0052",
+  "competition": "CBA常规赛",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.6788193758047634,
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5888996649157747,
+    "winner": "AWAY",
+    "winner_probability": 0.5619315932924688
+  },
+  "decision_at": "2026-12-28T09:33:12+00:00",
+  "event_id": "743808",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 15,
+      "total": 15,
+      "winner": 15
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 52,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012857,
+      "total": 1.038571,
+      "winner": 1.021429
+    }
+  },
+  "identity": {
+    "away_team": "吉林长白山恩都里",
+    "canonical_id": "CBA-0052",
+    "competition": "CBA常规赛",
+    "home_team": "天津先行者",
+    "kickoff": "2026-12-28T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -4.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "AWAY",
+        "opening_home_signed_line": -4.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 191.5,
+        "line_change": -1.0,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "opening_line": 192.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.6788193758047634,
+        "home_cover": 0.32118062419523663,
+        "home_line": -4.5,
+        "raw_home_cover": 0.3190865171213072
+      },
+      "total": {
+        "line": 191.5,
+        "over": 0.4111003350842253,
+        "raw_over": 0.40774829946718705,
+        "under": 0.5888996649157747
+      }
+    },
+    "page": {
+      "company_lines": {
+        "current_home_signed": [
+          -4.5,
+          -4.5,
+          -6,
+          -5.5,
+          -4.5,
+          -4.5,
+          -4.5,
+          -6.5,
+          -4.5,
+          -4.5,
+          -6.5
+        ],
+        "opening_home_signed": [
+          -5.5,
+          -6.5,
+          -6,
+          -4.5,
+          -4.5,
+          -6.5,
+          -4.5,
+          -4.5,
+          -4.5,
+          -6,
+          -4.5
+        ]
+      },
+      "current": {
+        "home_spread": -4.5,
+        "total": 191.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": -4.5,
+          "raw": 4.5,
+          "source_convention": "favorite_signed"
+        }
+      },
+      "odds": {
+        "away_spread": 0.9,
+        "home_spread": 0.9,
+        "note": "水位取当前页面Crow*即时行；其他公司逐家初盘/即时水位已保存在page_snapshot",
+        "over": 0.88,
+        "quoted_company": "Crow*",
+        "under": 0.88
+      },
+      "opening": {
+        "home_spread": -4.5,
+        "total": 192.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.6809134828786928,
+        "home_cover": 0.3190865171213072,
+        "home_line": -4.5
+      },
+      "total": {
+        "line": 191.5,
+        "over": 0.40774829946718705,
+        "raw_over": 0.3154965989343741,
+        "under": 0.592251700532813
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.5632446724532172,
+      "home_win": 0.4367553275467828,
+      "tie": 0.0
+    },
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.5619315932924688,
+      "home_win": 0.4380684067075312,
+      "tie": 0.0
+    },
+    "trained_games": 4366,
+    "uncertainty": {
+      "margin_sd": 14.466945635616664,
+      "score_bias_per_team": -3.7222496267160716,
+      "total_sd": 19.585741673011963
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007分析页 743808；页面标题：天津先行者 VS 吉林长白山恩都里；CBA；2026-12-28 19:35；主队天津先行者，客队吉林长白山恩都里；场地东丽体育馆。盘口字段顺序：公司、主队水位、让分原始值、客队水位、大分水位、总分、小分水位。Titan007本页篮球让分按favorite_signed转换，正数表示主队为让分方，规范主队视角signed line需取负值。初盘/即时盘口（原始页面值）：Crow* 5.5/4.5，澳* 6.5/4.5，易* 6/6，36* 4.5/5.5，伟* 4.5/4.5，威* 6.5/4.5，Interwet* 4.5/4.5，立* 4.5/6.5，12* 4.5/4.5，利* 6/4.5，BWi* 4.5/6.5。转换后主队signed line：初盘[-5.5,-6.5,-6,-4.5,-4.5,-6.5,-4.5,-4.5,-4.5,-6,-4.5]；即时[-4.5,-4.5,-6,-5.5,-4.5,-4.5,-4.5,-6.5,-4.5,-4.5,-6.5]；即时中位数-4.5，11家盘口方向均为天津主让、吉林受让。初盘/即时总分和水位：Crow* 192.5(0.88/0.88)->192.5(0.88/0.88)；澳* 190.5(0.81/0.85)->191.5(0.81/0.85)；易* 190.5(0.86/0.88)->192(0.93/0.87)；36* 192.5(0.83/0.83)->191.5(0.83/0.83)；伟* 191.5(0.83/0.88)->191.5(0.83/0.85)；威* 191.5(0.85/0.85)->191.5(0.85/0.85)；Interwet* 192.5(0.85/0.85)->191.5(0.85/0.85)；立* 192.5(0.80/0.85)->190.5(0.80/0.85)；12* 192.5(0.90/0.90)->191.5(1.02/0.80)；利* 190.5(0.87/0.87)->191.5(0.84/0.90)；BWi* 192.5(0.85/0.90)->190.5(0.85/0.90)。即时总分中位数191.5。赛季截至页面数据：天津18场5胜13负，场均得94.1失97.6，主场9场4胜5负，主场场均得93.7失93.0，近6场1胜5负、场均97.8得105.8失，4连败；吉林18场7胜11负，场均得89.1失91.9，客场8场3胜5负，客场场均得90.9失95.0，近6场2胜4负、场均85.7得93.8失。页面最近10场平均得失分：天津96/99，吉林91/96。最近交锋2026-12-20天津87-93吉林。页面阵容及伤停栏目均为暂无数据。页面最后更新标记2026-12-28 16:00:01。数据来源为本次用户当前浏览器所选Titan007页面，不以其他赛事模型或其他联赛数据替代。",
+    "source_url": "https://nba.titan007.com/analysis/743808.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.3190865171213072,
+      "home_win": 0.4367553275467828,
+      "over": 0.3154965989343741
+    },
+    "counts": {
+      "away_cover": 13613,
+      "away_win": 11202,
+      "home_cover": 6387,
+      "home_win": 8798,
+      "over": 6435,
+      "under": 13565
+    },
+    "iterations": 20000,
+    "mean_away_score": 92.27097384841052,
+    "mean_home_score": 90.10410879861074,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "home_cover": 0.31935,
+      "home_win": 0.4399,
+      "over": 0.32175
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261228
+  },
+  "source_captured_at": "2026-12-28T17:31:00+08:00",
+  "sport": "CBA"
+}
