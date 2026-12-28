@@ -18,7 +18,7 @@ def test_real_cba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_nba_artifact_loads_and_returns_all_market_directions():
     model = load_nba(NBA_MODEL)
-    assert model.trained_games >= 10000
+    assert model.trained_games == 40500
     home, away = list(model.teams)[:2]
     result = nba_recommendations(model.predict(
         home, away, home_spread=-2.5, total_line=220.5, simulations=1000, seed=12
@@ -30,7 +30,7 @@ def test_real_nba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
-    assert model.trained_games >= 50000
+    assert model.trained_games == 90059
     home, away = list(model.teams)[:2]
     result = football_recommendations(model.predict(
         home, away, asian_handicap_home=-0.25, total_line=2.5,
