@@ -9,6 +9,7 @@ from SHARED.market_validation import (
     validate_home_handicap,
     validate_probability_pair,
     validate_football_score_matrix_consistency,
+    validate_basketball_probability_consistency,
 )
 
 
