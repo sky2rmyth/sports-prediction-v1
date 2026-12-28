@@ -7,7 +7,7 @@ from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_calibration import (apply_market_calibration, load_calibration,
                                        DEFAULT_ARTIFACT, RESEARCH_ARTIFACT)
-from SHARED.market_validation import forecast_quality_gate
+from SHARED.market_validation import forecast_quality_gate, validate_football_score_matrix_consistency
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
 
@@ -116,6 +116,8 @@ def add_recommendations(
     manufacture a directional bet. EV is computed from Asian settlement buckets,
     so quarter-lines, half-wins, half-losses and pushes are handled explicitly.
     """
+    if "score_matrix" in result:
+        result["cross_market_integrity"] = validate_football_score_matrix_consistency(result)
     result = apply_market_calibration(result)
     probs = result["probabilities"]
     recommendations = {

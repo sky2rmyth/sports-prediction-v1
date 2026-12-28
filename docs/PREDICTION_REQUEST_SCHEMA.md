@@ -26,15 +26,23 @@ The ChatGPT-assisted workflow submits one JSON request per fixture under `reques
   "markets": {
     "opening": {"home_spread": -3.5, "total": 221.5},
     "current": {"home_spread": -4.5, "total": 220.5},
-    "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92}
+    "odds": {"home_spread": 1.91, "away_spread": 1.91, "over": 1.90, "under": 1.92},
+    "line_provenance": {
+      "home_spread": {"raw": -4.5, "source_convention": "home_signed", "normalized_home_signed": -4.5}
+    }
   },
   "home_spread": -4.5,
+  "source_raw_home_line": -4.5,
+  "source_line_convention": "home_signed",
+  "company_home_lines": [-4.5, -4.0, -5.0],
   "total_line": 220.5,
   "simulations": 20000
 }
 \`\`\`
 
-For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese CBA club aliases and the model's canonical English names are accepted.
+For CBA, change `sport` to `CBA`; use the home team's canonical signed handicap. Chinese CBA club aliases and the model's canonical English names are accepted.
+
+**Mandatory line provenance for every supplied handicap:** provide `source_raw_home_line`, `source_line_convention`, and at least three `company_home_lines` already normalized to the canonical home-team perspective. Allowed conventions are `home_signed` (negative = home favorite) and `favorite_signed` (positive = home favorite). Never infer the convention from an unlabeled number. The selected line must agree with the page current line and the bookmaker consensus.
 
 ## Football request
 
@@ -52,9 +60,15 @@ For CBA, change `sport` to `CBA`; use the home team's signed handicap. Chinese C
   "markets": {
     "opening": {"asian_handicap_home": -0.25, "total": 2.5},
     "current": {"asian_handicap_home": -0.5, "total": 2.75},
-    "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96}
+    "odds": {"home_handicap": 1.91, "away_handicap": 1.95, "over": 1.90, "under": 1.96},
+    "line_provenance": {
+      "asian_handicap_home": {"raw": -0.5, "source_convention": "home_signed", "normalized_home_signed": -0.5}
+    }
   },
   "asian_handicap_home": -0.5,
+  "source_raw_home_line": -0.5,
+  "source_line_convention": "home_signed",
+  "company_home_lines": [-0.5, -0.25, -0.5],
   "total_line": 2.75,
   "simulations": 20000
 }

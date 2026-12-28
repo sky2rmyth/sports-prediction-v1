@@ -19,9 +19,13 @@ def test_request_runner_executes_cba_model_and_writes_complete_archive(tmp_path)
         "markets": {
             "opening": {"home_spread": 7.5, "total": 175.5},
             "current": {"home_spread": 7.5, "total": 175.5},
+            "line_provenance": {"home_spread": {"raw": 7.5, "source_convention": "home_signed", "normalized_home_signed": 7.5}},
             "odds": {"home_spread": 1.90, "away_spread": 1.92, "over": 1.91, "under": 1.91},
         },
         "home_spread": 7.5,
+        "source_raw_home_line": 7.5,
+        "source_line_convention": "home_signed",
+        "company_home_lines": [7.5, 7.5, 7.5],
         "total_line": 175.5,
         "simulations": 1000,
         "seed": 7,
