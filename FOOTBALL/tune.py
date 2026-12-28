@@ -7,7 +7,7 @@ No outer holdout data participates in parameter selection.
 from __future__ import annotations
 
 import math
-from itertools import groupby, product
+from itertools import groupby
 
 from SHARED.walk_forward_eval import load_games
 from FOOTBALL.model import FootballPregameModel
@@ -96,29 +96,59 @@ def tune_parameters(path):
         "home_advantage_log": 0.08,
         "dc_rho": -0.06,
     }
+    print(
+        f"FOOTBALL tuning data: total={n}, fit={len(train)}, "
+        f"selection={len(tune)}, calibration={len(calibration)}; "
+        "running baseline",
+        flush=True,
+    )
     baseline_rows = _evaluate(train, tune, baseline_params)
     baseline_1x2 = _loss(baseline_rows)
     baseline_score = _score_loss(baseline_rows)
+    print(
+        f"FOOTBALL baseline complete: 1X2 log-loss={baseline_1x2:.6f}, "
+        f"score log-loss={baseline_score['log_loss']:.6f}",
+        flush=True,
+    )
     if baseline_score["log_loss"] is None or baseline_score["coverage"] < 0.995:
         raise ValueError("score-likelihood tuning lacks adequate exact-score coverage")
 
+    # A balanced 27-point, three-level screening design replaces the
+    # prohibitively expensive 135-point full factorial. Every parameter level
+    # is represented nine times; all historical rows in each temporal block
+    # are still evaluated. The untouched outer 30% remains reserved for OOS.
+    alpha_levels = (0.08, 0.16, 0.24)
+    home_levels = (0.04, 0.08, 0.12)
+    rho_levels = (-0.03, -0.06, -0.09)
+    dispersion_levels = (None, 10.0, 30.0)
+    parameter_grid = []
+    for i in range(3):
+        for j in range(3):
+            for k in range(3):
+                parameter_grid.append({
+                    "ewma_alpha": alpha_levels[i],
+                    "home_advantage_log": home_levels[j],
+                    "dc_rho": rho_levels[(i + j + k) % 3],
+                    "goal_dispersion": dispersion_levels[(i + 2 * j + k) % 3],
+                })
+
     candidates = []
-    for alpha, home_adv, rho, dispersion in product(
-        (0.08, 0.16, 0.24),
-        (0.04, 0.08, 0.12),
-        (-0.03, -0.06, -0.09),
-        (None, 5.0, 10.0, 20.0, 50.0),
-    ):
-        params = {
-            "ewma_alpha": alpha,
-            "home_advantage_log": home_adv,
-            "dc_rho": rho,
-            "goal_dispersion": dispersion,
-        }
+    total_candidates = len(parameter_grid)
+    print(
+        f"FOOTBALL parameter search: {total_candidates} balanced candidates "
+        f"(down from 135); all {len(tune)} selection matches retained",
+        flush=True,
+    )
+    for candidate_no, params in enumerate(parameter_grid, start=1):
         outputs = _evaluate(train, tune, params)
         one_x_two = _loss(outputs)
         score = _score_loss(outputs)
         if score["log_loss"] is None or score["coverage"] < 0.995:
+            print(
+                f"FOOTBALL candidate {candidate_no}/{total_candidates}: "
+                "rejected for exact-score coverage",
+                flush=True,
+            )
             continue
         # Equal relative weight prevents the larger numerical scale of score
         # NLL from dominating the 1X2 objective.
@@ -132,12 +162,22 @@ def tune_parameters(path):
             "score_coverage": score["coverage"],
             "parameters": params,
         })
+        print(
+            f"FOOTBALL candidate {candidate_no}/{total_candidates} complete: "
+            f"objective={objective:.6f}",
+            flush=True,
+        )
     if not candidates:
         raise ValueError("no valid joint result/score candidates")
     candidates.sort(key=lambda x: x["objective"])
     selected = candidates[0]
 
     # Calibrate only on a later block never used to choose model parameters.
+    print(
+        "FOOTBALL parameter screening complete; starting independent "
+        f"calibration on {len(calibration)} matches",
+        flush=True,
+    )
     calibration_outputs = _evaluate(train + tune, calibration, selected["parameters"])
     temperatures = (0.70, 0.80, 0.90, 0.95, 1.0, 1.05, 1.10, 1.20, 1.30)
     calibrated = sorted((_loss(calibration_outputs, t), t) for t in temperatures)
