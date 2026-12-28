@@ -1,0 +1,473 @@
+{
+  "sport": "CBA",
+  "model": "cba-ewma-elo-score-v2",
+  "trained_games": 4366,
+  "elo_margin_factor": 0.023,
+  "home_team": "Shanxi Loongs",
+  "away_team": "Fujian Sturgeons",
+  "home_elo": 1655.38,
+  "away_elo": 1311.36,
+  "projected_home_score": 94.24,
+  "projected_away_score": 83.95,
+  "projected_total": 178.19,
+  "projected_home_margin": 10.29,
+  "probabilities": {
+    "home_win": 0.7570547511771225,
+    "away_win": 0.2429452488228775,
+    "tie": 0.0
+  },
+  "raw_probabilities": {
+    "home_win": 0.7615063204170525,
+    "away_win": 0.23849367958294754,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.466945635616664,
+    "total_sd": 19.585741673011963,
+    "score_bias_per_team": -3.7222496267160716
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261228,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 94.45102431110645,
+    "mean_away_score": 84.02647956450838,
+    "counts": {
+      "home_win": 15306,
+      "away_win": 4694,
+      "home_cover": 8280,
+      "away_cover": 11720,
+      "over": 3603,
+      "under": 16397
+    },
+    "analytic_reference": {
+      "home_win": 0.7615063204170525,
+      "home_cover": 0.41215484494317767,
+      "over": 0.17499260886379964
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.7653,
+      "home_cover": 0.414,
+      "over": 0.18015
+    },
+    "probability_source": "analytic_normal_marginals"
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -13.5,
+      "home_cover": 0.4132472741658112,
+      "away_cover": 0.5867527258341888,
+      "raw_home_cover": 0.41215484494317767
+    },
+    "total": {
+      "line": 196.5,
+      "over": 0.3431196439405595,
+      "under": 0.6568803560594405,
+      "raw_over": 0.3374963044318998
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.7615063204170525,
+    "away_win": 0.23849367958294754,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -13.5,
+      "home_cover": 0.41215484494317767,
+      "away_cover": 0.5878451550568223
+    },
+    "total": {
+      "line": 196.5,
+      "over": 0.3374963044318998,
+      "under": 0.6625036955681002,
+      "raw_over": 0.17499260886379964
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.7615063204170525,
+    "away_win": 0.23849367958294754,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.021429,
+      "handicap": 1.012857,
+      "total": 1.038571
+    },
+    "sample_count": 52,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 15,
+      "handicap": 15,
+      "total": 15
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "CBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.7570547511771225,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5867527258341888,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.6568803560594405,
+    "total": "NO_PRICE_EVALUATION"
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": 13.5,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed_line": -13.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -13.5,
+        "company_median_home_signed_line": -13.5,
+        "company_count": 11,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007 match page 743807; title 山西汾酒 VS 福建晋江文旅 (2026-2027 CBA).\nCompetition CBA; home 山西汾酒; away 福建晋江文旅; scheduled 2026-12-28 19:35 +08:00; venue 山西省体育中心; score not started (page showed 0-0 placeholder).\nStandings: Shanxi 18 played, 13W-5L, 99.1 scored, 92.4 allowed, +6.7; home 9 played, 8W-1L, 98.3 scored, 88.9 allowed; last 6 4W-2L, 99.5 scored, 93.5 allowed. Fujian 18 played, 8W-10L, 91.1 scored, 92.1 allowed, -1; away 9 played, 3W-6L, 86.4 scored, 91.4 allowed; last 6 2W-4L, 89.2 scored, 93.2 allowed.\nH2H: page reports Shanxi won 9 of last 10; latest 2026-12-05 Fujian 102-107 Shanxi. Other recent meetings: 2026-03-21 Fujian 98-100 Shanxi; 2026-01-18 Shanxi 104-83 Fujian.\nRecent results: Shanxi 2026-12-26 105-95 Qingdao; 12-23 Nanjing 86-98 Shanxi; 12-21 Zhejiang 103-91 Shanxi; 12-18 Shanxi 106-81 Jilin; 12-16 Shanxi 105-113 Tianjin. Fujian 12-25 Xinjiang 74-81 Fujian; 12-23 Liaoning 116-103 Fujian; 12-21 Fujian 98-87 Nanjing; 12-19 Fujian 83-89 Zhejiang; 12-17 Fujian 82-98 Beijing RF.\nPage shows no lineup data and no injury data for either team.\nTitan007 handicap source convention verified from column order (home team odds / handicap / away team odds) and independent market cross-check: positive displayed number denotes home favorite. Normalize home signed line as negative. Initial consensus home -12.5; current consensus home -13.5. Crow opening odds home 0.95, away 0.85; current home 0.90, away 0.90. Crow total opening 195.5; current 196.5; opening over/under odds 0.88/0.88; current 0.96/0.80.\nPage data updated 2026-12-28 16:00:01 +08:00; browser page read/captured 2026-12-28 17:18 +08:00.",
+  "page_markets": {
+    "opening": {
+      "home_spread": -12.5,
+      "total": 195.5,
+      "by_book": {
+        "Crow*": {
+          "home_spread": -12.5,
+          "total": 195.5
+        },
+        "澳*": {
+          "home_spread": -12.5,
+          "total": 195.5
+        },
+        "易*": {
+          "home_spread": -12,
+          "total": 195.5
+        },
+        "36*": {
+          "home_spread": -10.5,
+          "total": 195.5
+        },
+        "伟*": {
+          "home_spread": -11.5,
+          "total": 194.5
+        },
+        "威*": {
+          "home_spread": -12.5,
+          "total": 195.5
+        },
+        "Interwet*": {
+          "home_spread": -11.5,
+          "total": 194.5
+        },
+        "立*": {
+          "home_spread": -10.5,
+          "total": 195.5
+        },
+        "12*": {
+          "home_spread": -10.5,
+          "total": 195.5
+        },
+        "利*": {
+          "home_spread": -12,
+          "total": 195.5
+        },
+        "BWi*": {
+          "home_spread": -10.5,
+          "total": 195.5
+        }
+      }
+    },
+    "current": {
+      "home_spread": -13.5,
+      "total": 196.5,
+      "selected_company": "Crow*",
+      "by_book": {
+        "Crow*": {
+          "home_spread": -13.5,
+          "total": 196.5
+        },
+        "澳*": {
+          "home_spread": -13.5,
+          "total": 197.5
+        },
+        "易*": {
+          "home_spread": -13,
+          "total": 200.5
+        },
+        "36*": {
+          "home_spread": -13.5,
+          "total": 197.5
+        },
+        "伟*": {
+          "home_spread": -13.5,
+          "total": 198.5
+        },
+        "威*": {
+          "home_spread": -13.5,
+          "total": 198.5
+        },
+        "Interwet*": {
+          "home_spread": -13.5,
+          "total": 197.5
+        },
+        "立*": {
+          "home_spread": -13.5,
+          "total": 197.5
+        },
+        "12*": {
+          "home_spread": -13.5,
+          "total": 196.5
+        },
+        "利*": {
+          "home_spread": -13.5,
+          "total": 200.5
+        },
+        "BWi*": {
+          "home_spread": -13.5,
+          "total": 199.5
+        }
+      }
+    },
+    "odds": {
+      "primary_book": "Crow*",
+      "opening": {
+        "home_spread": 0.95,
+        "away_spread": 0.85,
+        "over": 0.88,
+        "under": 0.88
+      },
+      "current": {
+        "home_spread": 0.9,
+        "away_spread": 0.9,
+        "over": 0.96,
+        "under": 0.8
+      },
+      "odds_format": "Titan007 HK-style displayed odds; preserve source values",
+      "displayed_books": {
+        "Crow*": {
+          "opening": {
+            "home_spread": 0.95,
+            "away_spread": 0.85,
+            "over": 0.88,
+            "under": 0.88
+          },
+          "current": {
+            "home_spread": 0.9,
+            "away_spread": 0.9,
+            "over": 0.96,
+            "under": 0.8
+          }
+        },
+        "澳*": {
+          "opening": {
+            "home_spread": 0.87,
+            "away_spread": 0.79,
+            "over": 0.85,
+            "under": 0.81
+          },
+          "current": {
+            "home_spread": 0.86,
+            "away_spread": 0.8,
+            "over": 0.88,
+            "under": 0.78
+          }
+        },
+        "易*": {
+          "opening": {
+            "home_spread": 0.84,
+            "away_spread": 0.87,
+            "over": 0.86,
+            "under": 0.89
+          },
+          "current": {
+            "home_spread": 0.83,
+            "away_spread": 0.95,
+            "over": 0.98,
+            "under": 0.89
+          }
+        },
+        "36*": {
+          "opening": {
+            "home_spread": 0.83,
+            "away_spread": 0.83,
+            "over": 0.83,
+            "under": 0.83
+          },
+          "current": {
+            "home_spread": 0.83,
+            "away_spread": 0.83,
+            "over": 0.83,
+            "under": 0.83
+          }
+        },
+        "伟*": {
+          "opening": {
+            "home_spread": 0.88,
+            "away_spread": 0.8,
+            "over": 0.83,
+            "under": 0.85
+          },
+          "current": {
+            "home_spread": 0.85,
+            "away_spread": 0.83,
+            "over": 0.85,
+            "under": 0.85
+          }
+        },
+        "威*": {
+          "opening": {
+            "home_spread": 0.91,
+            "away_spread": 0.8,
+            "over": 0.85,
+            "under": 0.85
+          },
+          "current": {
+            "home_spread": 0.85,
+            "away_spread": 0.85,
+            "over": 0.85,
+            "under": 0.85
+          }
+        },
+        "Interwet*": {
+          "opening": {
+            "home_spread": 0.9,
+            "away_spread": 0.8,
+            "over": 0.85,
+            "under": 0.85
+          },
+          "current": {
+            "home_spread": 0.9,
+            "away_spread": 0.8,
+            "over": 0.8,
+            "under": 0.9
+          }
+        },
+        "立*": {
+          "opening": {
+            "home_spread": 0.85,
+            "away_spread": 0.8,
+            "over": 0.83,
+            "under": 0.83
+          },
+          "current": {
+            "home_spread": 0.85,
+            "away_spread": 0.8,
+            "over": 0.83,
+            "under": 0.83
+          }
+        },
+        "12*": {
+          "opening": {
+            "home_spread": 0.91,
+            "away_spread": 0.91,
+            "over": 0.9,
+            "under": 0.9
+          },
+          "current": {
+            "home_spread": 0.9,
+            "away_spread": 0.94,
+            "over": 0.86,
+            "under": 0.96
+          }
+        },
+        "利*": {
+          "opening": {
+            "home_spread": 0.87,
+            "away_spread": 0.87,
+            "over": 0.84,
+            "under": 0.9
+          },
+          "current": {
+            "home_spread": 0.87,
+            "away_spread": 0.87,
+            "over": 0.95,
+            "under": 0.86
+          }
+        },
+        "BWi*": {
+          "opening": {
+            "home_spread": 0.9,
+            "away_spread": 0.85,
+            "over": 0.87,
+            "under": 0.87
+          },
+          "current": {
+            "home_spread": 0.9,
+            "away_spread": 0.85,
+            "over": 0.91,
+            "under": 0.83
+          }
+        }
+      },
+      "line_provenance": {
+        "home_spread": {
+          "raw": 13.5,
+          "source_convention": "favorite_signed",
+          "normalized_home_signed": -13.5,
+          "note": "Titan007 positive displayed line indicates home favorite; converted to model home-signed convention."
+        }
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -12.5,
+        "current_home_signed_line": -13.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true
+      },
+      "total": {
+        "opening_line": 195.5,
+        "current_line": 196.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "conflict": true
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false
+  },
+  "archive": {
+    "canonical_id": "CBA-0051",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0051.json",
+    "sha256": "dfd26f6aacb4a4a02a0db3a707d5f180ac56fdc58970649cf0ae09f4e5d337b7"
+  },
+  "request_file": "requests/predictions/CBA-743807-20261228.json",
+  "prediction_generated_at": "2026-12-28T09:19:52+00:00"
+}
