@@ -44,7 +44,7 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
 
 def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     model = load_cba(CBA_MODEL)
-    assert model.trained_games == 4359
+    assert model.trained_games == 4366
     assert model.ewma_alpha == 0.22
     assert model.home_advantage == 2.8
     assert model.elo_margin_factor == 0.021
