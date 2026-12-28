@@ -43,7 +43,7 @@ class PredictionRequestProvenanceTests(unittest.TestCase):
                 },
             },
         }
-        with self.assertRaisesRegex(ValueError, "REQUEST_MARKET_LINE_MISMATCH"):
+        with self.assertRaisesRegex(ValueError, "HOME_HANDICAP_DIRECTION_MISMATCH"):
             _validate_request_handicap_provenance(request)
 
     def test_missing_provenance_fails_closed(self):
