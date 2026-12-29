@@ -44,6 +44,23 @@ class NBACaptureToModelEndToEndTests(unittest.TestCase):
                              "verified_page_capture_selection")
             self.assertEqual(result["simulation"]["iterations"], 1000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
+            diagnostics = result["probability_diagnostics"]
+            self.assertEqual(diagnostics["final_probability_source"], "analytic_normal_marginals")
+            self.assertEqual(diagnostics["monte_carlo_empirical"]["home_win"],
+                             result["simulation"]["monte_carlo_empirical"]["home_win"])
+            self.assertAlmostEqual(
+                diagnostics["monte_carlo_empirical"]["home_win"]
+                + diagnostics["monte_carlo_empirical"]["away_win"], 1.0
+            )
+            self.assertAlmostEqual(
+                diagnostics["monte_carlo_empirical"]["home_cover"]
+                + diagnostics["monte_carlo_empirical"]["away_cover"], 1.0
+            )
+            self.assertAlmostEqual(
+                diagnostics["monte_carlo_empirical"]["over"]
+                + diagnostics["monte_carlo_empirical"]["under"], 1.0
+            )
+            self.assertGreaterEqual(diagnostics["absolute_delta"]["home_win"], 0.0)
             self.assertEqual(
                 result["automatic_market_selection"]["asian_handicap"]["company_count"],
                 11,

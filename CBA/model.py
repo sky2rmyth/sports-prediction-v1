@@ -212,10 +212,41 @@ class CBAPregameModel:
         if not exact_probabilities:
             simulation_info["monte_carlo_empirical"] = {
                 "home_win": home_wins / simulations,
+                "away_win": 1.0 - home_wins / simulations,
                 "home_cover": home_covers / simulations if home_spread is not None else None,
+                "away_cover": 1.0 - home_covers / simulations if home_spread is not None else None,
                 "over": overs / simulations if total_line is not None else None,
+                "under": 1.0 - overs / simulations if total_line is not None else None,
             }
             simulation_info["probability_source"] = "analytic_normal_marginals"
+
+        mc = simulation_info.get("monte_carlo_empirical")
+        analytic_reference = {
+            "home_win": analytic_home_win_prob,
+            "home_cover": analytic_home_cover_prob,
+            "over": analytic_over_prob,
+        }
+        final_reference = {
+            "home_win": home_win_prob,
+            "home_cover": home_cover_prob,
+            "over": over_prob,
+        }
+        probability_diagnostics = {
+            "final_probability_source": "analytic_normal_marginals_with_total_shrinkage",
+            "monte_carlo_empirical": mc,
+            "analytic_reference": analytic_reference,
+            "final_probabilities": final_reference,
+            "absolute_delta_vs_analytic": ({
+                key: abs(mc[key] - value)
+                for key, value in analytic_reference.items()
+                if mc is not None and mc.get(key) is not None and value is not None
+            } if mc is not None else None),
+            "absolute_delta_vs_final": ({
+                key: abs(mc[key] - value)
+                for key, value in final_reference.items()
+                if mc is not None and mc.get(key) is not None and value is not None
+            } if mc is not None else None),
+        }
 
         out = {
             "sport": "CBA", "model": "cba-ewma-elo-score-v2",
@@ -236,7 +267,8 @@ class CBAPregameModel:
                                   "tie": 0.0},
             "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma,
                            "score_bias_per_team": self.score_bias},
-            "simulation": simulation_info
+            "simulation": simulation_info,
+            "probability_diagnostics": probability_diagnostics
         }
         if home_spread is not None:
             out["markets"] = {"home_handicap": {"home_line": home_spread,

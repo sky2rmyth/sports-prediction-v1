@@ -37,6 +37,15 @@ def test_all_football_markets_share_the_calibrated_joint_score_matrix():
     assert under["push"] == over["push"]
     assert under["half_loss"] == over["half_win"]
     assert under["full_loss"] == over["full_win"]
+    diagnostics = result["probability_diagnostics"]
+    empirical = diagnostics["monte_carlo_empirical"]
+    assert diagnostics["final_probability_source"] == "calibrated_exact_score_matrix"
+    assert abs(sum(empirical["one_x_two"].values()) - 1.0) < 1e-12
+    assert abs(sum(empirical["asian_handicap_home"].values()) - 1.0) < 1e-12
+    assert abs(sum(empirical["total_over"].values()) - 1.0) < 1e-12
+    assert abs(sum(empirical["total_under"].values()) - 1.0) < 1e-12
+    assert set(diagnostics["absolute_delta"]["one_x_two"]) == {"home_win", "draw", "away_win"}
+    assert all(value >= 0.0 for value in diagnostics["absolute_delta"]["total_over"].values())
 
 
 def test_identity_temperature_preserves_score_matrix_probabilities():
@@ -46,6 +55,7 @@ def test_identity_temperature_preserves_score_matrix_probabilities():
         total_line=2.5, simulations=1000, seed=17,
     )
     assert result["score_matrix_calibration"]["temperature"] == 1.0
+    assert result["probability_diagnostics"]["monte_carlo_empirical"] is not None
     assert abs(sum(map(sum, result["score_matrix"])) - 1.0) < 1e-12
     for key, value in _marginals(result["score_matrix"]).items():
         assert abs(result["probabilities"][key] - value) < 1e-12
