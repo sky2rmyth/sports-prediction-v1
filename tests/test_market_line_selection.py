@@ -27,6 +27,19 @@ class MarketLineSelectionTests(unittest.TestCase):
         self.assertEqual(result["asian_handicap"]["line"], -2.5)
         self.assertEqual(result["total"]["line"], 2.5)
 
+    def test_selects_titan007_hong_kong_price_pairs(self):
+        books = []
+        for company in ("A", "B", "C"):
+            total = {
+                "total_line": 3.5,
+                "odds": {"odds_format": "hong_kong", "over_odds": 0.87, "under_odds": 0.91},
+            }
+            books.append({"company": company, "market": "total",
+                          "opening": dict(total), "current": dict(total)})
+        result = select_market_lines({"bookmakers": books})
+        self.assertEqual(result["total"]["status"], "SELECTED_MEDIAN")
+        self.assertEqual(result["total"]["line"], 3.5)
+
     def test_blocks_unverified_handicap_even_when_numeric_line_exists(self):
         books = book("A", -2.5, verified=False) + book("B", -2.5) + book("C", -2.5)
         result = select_market_lines({"bookmakers": books})
