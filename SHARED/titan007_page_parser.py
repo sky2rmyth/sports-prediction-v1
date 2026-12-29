@@ -198,12 +198,15 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
             ah_home, ah_raw_line, ah_away = values[6:9]
             ahh, aha = _num(ah_home), _num(ah_away)
             if ah_raw_line.strip() and ahh is not None and aha is not None:
-                parsed_home_line = (_football_home_handicap(ah_raw_line)
-                                    if home_ah_columns_verified else None)
-                if parsed_home_line is None and not home_ah_columns_verified:
-                    parsed_home_line = _verified_home_line(
-                        capture, current_company, timing, ah_raw_line.strip()
-                    )
+                parsed_home_line = _football_home_handicap(ah_raw_line) if home_ah_columns_verified else None
+                corroborated_line = _verified_home_line(
+                    capture, current_company, timing, ah_raw_line.strip()
+                )
+                if home_ah_columns_verified and corroborated_line is not None:
+                    if parsed_home_line is None or abs(parsed_home_line - corroborated_line) > 1e-6:
+                        parsed_home_line = None
+                elif not home_ah_columns_verified:
+                    parsed_home_line = corroborated_line
                 markets.append({"market": "asian_handicap",
                                 "source_company": current_company, "timing": timing,
                                 "raw_line": ah_raw_line.strip(),
@@ -234,12 +237,15 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                                     "source_row": row})
                 ahh, ahline, aha = _num(values[6]), values[7], _num(values[8])
                 if ahline.strip() and ahh is not None and aha is not None:
-                    parsed_home_line = (_football_home_handicap(ahline)
-                                        if home_ah_columns_verified else None)
-                    if parsed_home_line is None and not home_ah_columns_verified:
-                        parsed_home_line = _verified_home_line(
-                            capture, current_company, timing, ahline.strip()
-                        )
+                    parsed_home_line = _football_home_handicap(ahline) if home_ah_columns_verified else None
+                    corroborated_line = _verified_home_line(
+                        capture, current_company, timing, ahline.strip()
+                    )
+                    if home_ah_columns_verified and corroborated_line is not None:
+                        if parsed_home_line is None or abs(parsed_home_line - corroborated_line) > 1e-6:
+                            parsed_home_line = None
+                    elif not home_ah_columns_verified:
+                        parsed_home_line = corroborated_line
                     markets.append({"market": "asian_handicap", "source_company": current_company,
                                     "timing": timing, "raw_line": ahline.strip(),
                                     "line": parsed_home_line,
