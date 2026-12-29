@@ -25,18 +25,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run every request JSON changed in this push
+      - name: Run newly added request JSON files only
+        id: requests
         run: |
-          mapfile -t requests < <(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA" -- 'requests/predictions/*.json')
+          mapfile -t requests < <(git diff --diff-filter=A --name-only "${{ github.event.before }}" "$GITHUB_SHA" -- 'requests/predictions/*.json')
           if [ "${#requests[@]}" -eq 0 ]; then
-            echo "No prediction request JSON found in this push."
-            exit 1
+            echo "No new prediction request files; edits to historical request records do not trigger a rerun."
+            echo "has_new_requests=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "has_new_requests=true" >> "$GITHUB_OUTPUT"
           for request in "${requests[@]}"; do
             echo "Executing $request"
             python -m SHARED.run_prediction_request "$request"
           done
       - name: Persist prediction outputs and immutable match records
+        if: steps.requests.outputs.has_new_requests == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
