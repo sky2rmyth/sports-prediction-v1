@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from SHARED.titan007_page_parser import parse_titan007_page_capture
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
@@ -40,6 +41,32 @@ class Titan007PageParserTests(unittest.TestCase):
         ah = next(x for x in adapted["bookmakers"] if x["market"] == "asian_handicap")
         self.assertFalse(ah["current"]["direction_verified"])
         self.assertNotIn("home_signed_line", ah["current"])
+
+
+    def test_real_titan007_capture_has_paired_rows_for_all_visible_books(self):
+        fixture = Path(__file__).parent / "fixtures" / "titan007_3041417_movement.html"
+        capture = {
+            "snapshot_id": "titan007-3041417-20261220T1513+0800",
+            "source_url": "https://zq.titan007.com/analysis/3041417.htm",
+            "captured_at": "2026-12-20T15:13:00+08:00",
+            "home_team": "阿德莱德联",
+            "away_team": "纽卡斯尔喷气机",
+            "raw_excerpt": fixture.read_text(encoding="utf-8"),
+        }
+        parsed = parse_titan007_page_capture(capture)
+        self.assertEqual(len(parsed["parser_provenance"]["company_labels"]), 15)
+        adapted = build_bookmaker_market_snapshots(parsed)
+        self.assertEqual(adapted["company_count"], 15)
+        self.assertEqual(adapted["paired_company_counts"]["1x2"], 15)
+        self.assertEqual(adapted["paired_company_counts"]["total"], 15)
+        crow = next(x for x in adapted["bookmakers"]
+                    if x["company"] == "Crow*" and x["market"] == "1x2")
+        self.assertEqual(crow["opening"]["odds"]["home"], 2.27)
+        self.assertEqual(crow["current"]["odds"]["draw"], 4.00)
+        crow_ah = next(x for x in adapted["bookmakers"]
+                       if x["company"] == "Crow*" and x["market"] == "asian_handicap")
+        self.assertEqual(crow_ah["opening"]["raw_line"], "平/半")
+        self.assertFalse(crow_ah["current"]["direction_verified"])
 
     def test_missing_movement_table_fails_loudly(self):
         with self.assertRaisesRegex(ValueError, "TITAN007_TABLE_NOT_FOUND"):
