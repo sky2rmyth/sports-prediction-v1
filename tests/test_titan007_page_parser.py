@@ -39,8 +39,8 @@ class Titan007PageParserTests(unittest.TestCase):
         total = next(x for x in adapted["bookmakers"] if x["market"] == "total")
         self.assertEqual(total["opening"]["total_line"], 3.5)
         self.assertEqual(total["opening"]["odds"]["odds_format"], "hong_kong")
-        self.assertEqual(ah["opening"]["odds"]["odds_format"], "hong_kong")
         ah = next(x for x in adapted["bookmakers"] if x["market"] == "asian_handicap")
+        self.assertEqual(ah["opening"]["odds"]["odds_format"], "hong_kong")
         self.assertFalse(ah["current"]["direction_verified"])
         self.assertNotIn("home_signed_line", ah["current"])
 
