@@ -64,6 +64,30 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
             "source": "verified_page_capture_selection"}
 
 
+def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
+    """Route raw page captures only to the parser for their actual sport."""
+    raw_excerpt = capture.get("raw_excerpt")
+    if not isinstance(raw_excerpt, str):
+        return capture
+    source_name = str(capture.get("source_url", "")).lower()
+    if sport == "CBA":
+        if "titan007" not in source_name:
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+        return parse_titan007_cba_page_capture(capture)
+    if sport == "FOOTBALL":
+        if "titan007" not in source_name:
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: football raw parser currently supports Titan007 only")
+        # Always parse the visible page rows. Existing normalized rows are
+        # retained as corroboration for home-side AH direction verification.
+        return parse_titan007_page_capture(capture)
+    if sport == "NBA" and not isinstance(capture.get("markets"), list):
+        raise ValueError(
+            "PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA raw HTML parser is not implemented; "
+            "provide normalized NBA markets instead"
+        )
+    return capture
+
+
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
     root = Path(root)
@@ -82,16 +106,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
-        normalized_capture = capture
-        source_name = str(capture.get("source_url", "")).lower()
-        if isinstance(capture.get("raw_excerpt"), str) and sport == "CBA":
-            if "titan007" not in source_name:
-                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
-            normalized_capture = parse_titan007_cba_page_capture(capture)
-        elif isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
-            if "titan007" not in source_name:
-                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw HTML parser currently supports Titan007 only")
-            normalized_capture = parse_titan007_page_capture(capture)
+        normalized_capture = normalize_page_capture_for_sport(sport, capture)
         capture_markets = build_bookmaker_market_snapshots(normalized_capture)
         page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
         page_markets["bookmakers"] = capture_markets["bookmakers"]
