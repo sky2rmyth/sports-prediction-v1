@@ -40,7 +40,7 @@ def build_bookmaker_market_snapshots(capture: dict[str, Any]) -> dict[str, Any]:
         company = str(row.get("source_company") or row.get("source_label") or "").strip()
         timing = str(row.get("timing", "")).lower()
         timing = {"current": "live", "即时": "live", "初盘": "opening", "收盘": "closing"}.get(timing, timing)
-        if market not in {"1x2", "asian_handicap", "total"}:
+        if market == "spread":\n            market = "asian_handicap"\n        if market not in {"1x2", "asian_handicap", "total"}:
             continue
         if not company:
             raise ValueError(f"PAGE_CAPTURE_COMPANY_REQUIRED: markets[{index}]")
