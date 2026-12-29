@@ -36,7 +36,7 @@ def _validate_request_handicap_provenance(request: dict) -> dict | None:
     markets = request.get("markets", {})
     current = markets.get("current", {}) if isinstance(markets, dict) else {}
     page_line = current.get(market_key)
-    if page_line is not None and abs(float(page_line) - float(selected_line)) > 0.25:
+    if page_line is not None and abs(float(page_line) - float(selected_line)) > 1e-6:
         raise ValueError(
             f"PAGE_MARKET_LINE_MISMATCH: request {market_key}={selected_line}, "
             f"page current {market_key}={page_line}"

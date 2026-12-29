@@ -49,6 +49,14 @@ class PredictionRequestProvenanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "PAGE_MARKET_LINE_MISMATCH"):
             _validate_request_handicap_provenance(request)
 
+    def test_quarter_point_page_line_mismatch_is_rejected(self):
+        request = basketball_request()
+        request["home_spread"] = -2.5
+        request["source_raw_home_line"] = 2.5
+        request["markets"]["current"]["home_spread"] = -2.25
+        with self.assertRaisesRegex(ValueError, "PAGE_MARKET_LINE_MISMATCH"):
+            _validate_request_handicap_provenance(request)
+
     def test_football_favorite_signed_line_is_canonicalized(self):
         request = {
             "sport": "FOOTBALL",
