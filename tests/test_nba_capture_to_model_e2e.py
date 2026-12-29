@@ -37,6 +37,11 @@ class NBACaptureToModelEndToEndTests(unittest.TestCase):
             result = run_request(request_path, root=temp_root)
 
             self.assertEqual(result["sport"], "NBA")
+            # Both exact source capture and normalized parsed capture must survive into the report/archive.
+            self.assertEqual(result["page_capture_raw"], capture)
+            self.assertIsInstance(result["page_capture"], dict)
+            self.assertEqual(result["page_capture"]["parser_provenance"]["parser"],
+                             "titan007_nba_structured_capture_v1")
             self.assertEqual(result["model_status"], "CANDIDATE")
             self.assertEqual(result["model_input_lines"]["home_handicap"], -2.5)
             self.assertEqual(result["model_input_lines"]["total"], 225.0)
