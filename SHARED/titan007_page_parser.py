@@ -98,6 +98,7 @@ def _verified_home_line(capture: dict[str, Any], company: str, timing: str,
                         raw_line: str) -> float | None:
     """Use only matching normalized evidence to establish the home-side sign."""
     target = _line(raw_line)
+    target_text = " ".join(str(raw_line).split())
     for row in capture.get("markets", []):
         if not isinstance(row, dict):
             continue
@@ -105,14 +106,15 @@ def _verified_home_line(capture: dict[str, Any], company: str, timing: str,
         source_timing = {"current": "live", "即时": "live", "初盘": "opening"}.get(
             str(row.get("timing", "")).lower(), str(row.get("timing", "")).lower()
         )
+        source_raw_text = " ".join(str(row.get("raw_line", "")).split())
         source_raw = _line(str(row.get("raw_line", "")))
+        raw_matches = source_raw_text == target_text or (target is not None and source_raw == target)
         signed = _num(str(row.get("line", "")))
         if (source_market in {"handicap", "spread", "asian_handicap"}
                 and row.get("source_company") == company
                 and source_timing == timing
                 and row.get("direction_verified") is True
-                and target is not None and source_raw == target
-                and signed is not None):
+                and raw_matches and signed is not None):
             return signed
     return None
 
