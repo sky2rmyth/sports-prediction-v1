@@ -106,6 +106,10 @@ def _classify_move(
         bo = book.get("opening", {}) if isinstance(book.get("opening"), dict) else {}
         bc = book.get("current", {}) if isinstance(book.get("current"), dict) else {}
         company = str(book.get("company") or book.get("source_company") or "UNKNOWN")
+        book_market = str(book.get("market") or "").lower()
+        accepted_markets = {"handicap", "asian_handicap", "spread"} if market == "handicap" else {"total", "total_goals"}
+        if book_market and book_market not in accepted_markets:
+            continue
         key = "home_signed_line" if market == "handicap" else "total_line"
         a, b = _number(bo.get(key)), _number(bc.get(key))
         if a is not None and b is not None and abs(b-a) >= threshold:
