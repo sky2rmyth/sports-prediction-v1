@@ -429,8 +429,11 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
                   +abs(r["away_score_pred"]-r["game"]["away_score"])
                   for r in test_predictions)/(2*len(test_predictions))
 
-    final_model=CBAPregameModel(**selected_params).fit(rows)
-    production_residual_final_model=CBAPregameModel(**production_residual_params).fit(rows)
+    # Deploy only the production-mean-preserving residual candidate. The separately
+    # tuned score-mean candidate is retained in the report, but its holdout winner
+    # calibration regressed versus the prior production model.
+    final_model=CBAPregameModel(**production_residual_params).fit(rows)
+    production_residual_final_model=final_model
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
     if str(model_path).lower().endswith(".json"):
         Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -577,7 +580,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "market_note":"Decimal closing 1X2 odds with both sides >1.01 and <100; implied probabilities normalized to remove overround. Spread and total markets remain unvalidated.",
       "final_model_games":final_model.trained_games,
       "final_model_elo_margin_factor":final_model.elo_margin_factor,
-      "final_model_score_parameters":selected_params,
+      "final_model_score_parameters":production_residual_params,
       "final_model_path":model_path
     }
     Path(report_path).parent.mkdir(parents=True,exist_ok=True)
