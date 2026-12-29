@@ -13,6 +13,7 @@ from SHARED.prediction_archive import archive_forecast
 from SHARED.market_validation import forecast_quality_gate
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
 from SHARED.titan007_page_parser import parse_titan007_page_capture
+from SHARED.titan007_cba_page_parser import parse_titan007_cba_page_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,7 +67,12 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
         normalized_capture = capture
-        if isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
+        if sport == "CBA" and isinstance(capture.get("raw_excerpt"), str):
+            source_name = str(capture.get("source_url", "")).lower()
+            if "titan007" not in source_name:
+                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw CBA HTML parser currently supports Titan007 only")
+            normalized_capture = parse_titan007_cba_page_capture(capture)
+        elif isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
             source_name = str(capture.get("source_url", "")).lower()
             if "titan007" not in source_name:
                 raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw HTML parser currently supports Titan007 only")
