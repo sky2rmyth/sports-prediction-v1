@@ -67,7 +67,7 @@ def build_bookmaker_market_snapshots(capture: dict[str, Any]) -> dict[str, Any]:
             home = _finite_number(row.get("odds_home", row.get("home_odds")))
             away = _finite_number(row.get("odds_away", row.get("away_odds")))
             if home is not None and away is not None:
-                snap["odds"] = {"odds_format": "decimal",
+                snap["odds"] = {"odds_format": str(row.get("odds_format") or "decimal").lower(),
                                 "home_handicap_odds": home, "away_handicap_odds": away}
         elif market == "total":
             if line is not None:
@@ -75,7 +75,7 @@ def build_bookmaker_market_snapshots(capture: dict[str, Any]) -> dict[str, Any]:
             over = _finite_number(row.get("odds_over", row.get("over_odds")))
             under = _finite_number(row.get("odds_under", row.get("under_odds")))
             if over is not None and under is not None:
-                snap["odds"] = {"odds_format": "decimal", "over_odds": over, "under_odds": under}
+                snap["odds"] = {"odds_format": str(row.get("odds_format") or "decimal").lower(), "over_odds": over, "under_odds": under}
         else:
             home, draw, away = (_finite_number(row.get(k)) for k in ("odds_home", "odds_draw", "odds_away"))
             if all(v is not None for v in (home, draw, away)):
