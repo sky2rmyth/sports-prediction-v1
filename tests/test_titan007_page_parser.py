@@ -41,8 +41,11 @@ class Titan007PageParserTests(unittest.TestCase):
         self.assertEqual(total["opening"]["odds"]["odds_format"], "hong_kong")
         ah = next(x for x in adapted["bookmakers"] if x["market"] == "asian_handicap")
         self.assertEqual(ah["opening"]["odds"]["odds_format"], "hong_kong")
-        self.assertFalse(ah["current"]["direction_verified"])
-        self.assertNotIn("home_signed_line", ah["current"])
+        self.assertTrue(ah["opening"]["direction_verified"])
+        self.assertTrue(ah["current"]["direction_verified"])
+        self.assertEqual(ah["opening"]["home_signed_line"], 0.0)
+        self.assertEqual(ah["current"]["home_signed_line"], -0.25)
+        self.assertTrue(parsed["parser_provenance"]["home_perspective_ah_columns_verified"])
 
 
     def test_real_titan007_capture_has_paired_rows_for_all_visible_books(self):
@@ -71,7 +74,9 @@ class Titan007PageParserTests(unittest.TestCase):
         crow_total = next(x for x in adapted["bookmakers"]
                           if x["company"] == "Crow*" and x["market"] == "total")
         self.assertEqual(crow_total["opening"]["odds"]["odds_format"], "hong_kong")
-        self.assertFalse(crow_ah["current"]["direction_verified"])
+        self.assertTrue(crow_ah["current"]["direction_verified"])
+        self.assertEqual(crow_ah["opening"]["home_signed_line"], -0.25)
+        self.assertEqual(crow_ah["current"]["home_signed_line"], -0.25)
 
     def test_missing_movement_table_fails_loudly(self):
         with self.assertRaisesRegex(ValueError, "TITAN007_TABLE_NOT_FOUND"):
