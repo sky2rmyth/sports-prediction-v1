@@ -38,7 +38,9 @@ class Titan007PageParserTests(unittest.TestCase):
         self.assertEqual(one_x_two["current"]["odds"]["away"], 2.90)
         total = next(x for x in adapted["bookmakers"] if x["market"] == "total")
         self.assertEqual(total["opening"]["total_line"], 3.5)
+        self.assertEqual(total["opening"]["odds"]["odds_format"], "hong_kong")
         ah = next(x for x in adapted["bookmakers"] if x["market"] == "asian_handicap")
+        self.assertEqual(ah["opening"]["odds"]["odds_format"], "hong_kong")
         self.assertFalse(ah["current"]["direction_verified"])
         self.assertNotIn("home_signed_line", ah["current"])
 
@@ -66,6 +68,9 @@ class Titan007PageParserTests(unittest.TestCase):
         crow_ah = next(x for x in adapted["bookmakers"]
                        if x["company"] == "Crow*" and x["market"] == "asian_handicap")
         self.assertEqual(crow_ah["opening"]["raw_line"], "平/半")
+        crow_total = next(x for x in adapted["bookmakers"]
+                          if x["company"] == "Crow*" and x["market"] == "total")
+        self.assertEqual(crow_total["opening"]["odds"]["odds_format"], "hong_kong")
         self.assertFalse(crow_ah["current"]["direction_verified"])
 
     def test_missing_movement_table_fails_loudly(self):

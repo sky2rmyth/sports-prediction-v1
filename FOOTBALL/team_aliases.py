@@ -5,7 +5,7 @@ from difflib import get_close_matches
 
 
 def _norm(value: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", value.casefold())
+    return re.sub(r"[\W_]", "", value.casefold())
 
 
 # Common source-site labels -> historical-corpus naming variants.
@@ -17,6 +17,9 @@ ALIASES = {
         "Brighton and Hove Albion",
         "Brighton Hove Albion",
     ),
+    # Titan007 Chinese labels -> exact names present in the trained model artifact.
+    "阿德莱德联": ("Adelaide United",),
+    "纽卡斯尔喷气机": ("Newcastle United Jets",),
 }
 
 
