@@ -49,6 +49,10 @@ def build_bookmaker_market_snapshots(capture: dict[str, Any]) -> dict[str, Any]:
         snap: dict[str, Any] = {"source_row": row.get("source_row")}
         line = _finite_number(row.get("line"))
         if market == "asian_handicap":
+            # Preserve the exact source notation even when its team-side sign
+            # convention has not been verified.
+            if row.get("raw_line") is not None:
+                snap["raw_line"] = row.get("raw_line")
             if row.get("direction_verified") is not True:
                 # Preserve the row as evidence but never normalize an unverified sign.
                 snap["direction_verified"] = False
