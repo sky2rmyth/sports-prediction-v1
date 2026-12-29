@@ -110,6 +110,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     page_markets = request.get("markets", {})
     capture = request.get("page_capture")
     market_selection = None
+    normalized_capture = None
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
@@ -194,6 +195,11 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             recommendations["total" if sport in {"NBA", "CBA"} else "total_goals"] = total_decision.get("status", "PASS_NO_VERIFIED_LINE")
     result["handicap_line_provenance"] = handicap_provenance
     result["page_snapshot"] = request.get("page_snapshot")
+    # Preserve both the exact source capture and its normalized parser output.
+    # This prevents team/context fields outside the odds table from being lost
+    # before later, league-specific feature engineering and audit.
+    result["page_capture_raw"] = capture
+    result["page_capture"] = normalized_capture
     result["page_markets"] = page_markets
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
         sport, page_markets, result.get("recommendations")
