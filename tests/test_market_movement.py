@@ -139,3 +139,58 @@ def test_cba_flat_root_consensus_snapshots_are_normalized():
     assert result["markets"]["handicap"]["conflict"] is True
     assert result["markets"]["total"]["market_movement_direction"] == "OVER"
     assert result["markets"]["total"]["conflict"] is False
+
+
+def test_per_bookmaker_paired_prices_are_compared_without_cross_book_mixing():
+    markets = {
+        "bookmakers": [
+            {
+                "company": "Crown",
+                "market": "handicap",
+                "opening": {"odds": {"odds_format": "decimal",
+                                      "home_handicap_odds": 2.00,
+                                      "away_handicap_odds": 1.80}},
+                "current": {"odds": {"odds_format": "decimal",
+                                     "home_handicap_odds": 1.80,
+                                     "away_handicap_odds": 2.00}},
+            },
+            {
+                "company": "Macau",
+                "market": "handicap",
+                "opening": {"odds": {"odds_format": "decimal",
+                                      "home_handicap_odds": 1.80,
+                                      "away_handicap_odds": 2.00}},
+                "current": {"odds": {"odds_format": "decimal",
+                                     "home_handicap_odds": 2.00,
+                                     "away_handicap_odds": 1.80}},
+            },
+        ]
+    }
+    result = build_market_movement_diagnostics(
+        "FOOTBALL", markets, {"asian_handicap": "HOME"}
+    )
+    evidence = result["markets"]["handicap"]["move_quality"]["book_paired_price_evidence"]
+    assert len(evidence) == 2
+    assert {x["company"] for x in evidence} == {"Crown", "Macau"}
+    assert {x["price_direction"] for x in evidence} == {"HOME", "AWAY"}
+
+
+def test_per_bookmaker_prices_require_paired_opening_and_current_in_same_company():
+    markets = {
+        "bookmakers": [
+            {"company": "Crown", "market": "handicap",
+             "opening": {"odds": {"odds_format": "decimal",
+                                   "home_handicap_odds": 2.0,
+                                   "away_handicap_odds": 1.8}},
+             "current": {}},
+            {"company": "Macau", "market": "handicap",
+             "opening": {},
+             "current": {"odds": {"odds_format": "decimal",
+                                   "home_handicap_odds": 1.8,
+                                   "away_handicap_odds": 2.0}}},
+        ]
+    }
+    result = build_market_movement_diagnostics(
+        "FOOTBALL", markets, {"asian_handicap": "HOME"}
+    )
+    assert result["markets"]["handicap"]["move_quality"]["book_paired_price_sample_size"] == 0

@@ -11,6 +11,8 @@ from SHARED.market_movement import (build_market_movement_diagnostics,
                                     apply_market_movement_safety_gate)
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_validation import forecast_quality_gate
+from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+from SHARED.titan007_page_parser import parse_titan007_page_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,6 +60,29 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     simulations = int(request.get("simulations", 20000))
     seed = int(request.get("seed", 20261220))
     handicap_provenance = _validate_request_handicap_provenance(request)
+    page_markets = request.get("markets", {})
+    capture = request.get("page_capture")
+    if capture is not None:
+        if not isinstance(capture, dict):
+            raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
+        normalized_capture = capture
+        if isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
+            source_name = str(capture.get("source_url", "")).lower()
+            if "titan007" not in source_name:
+                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw HTML parser currently supports Titan007 only")
+            normalized_capture = parse_titan007_page_capture(capture)
+        capture_markets = build_bookmaker_market_snapshots(normalized_capture)
+        page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
+        page_markets["bookmakers"] = capture_markets["bookmakers"]
+        page_markets["company_lines"] = capture_markets["company_home_lines"]
+        page_markets["page_capture_metadata"] = {
+            "capture_id": capture_markets["capture_id"],
+            "source_url": capture_markets["source_url"],
+            "captured_at": capture_markets["captured_at"],
+            "company_count": capture_markets["company_count"],
+            "paired_company_counts": capture_markets["paired_company_counts"],
+            "parser_provenance": normalized_capture.get("parser_provenance"),
+        }
 
     if sport == "NBA":
         from NBA.predict import DEFAULT_MODEL, add_recommendations, load_model
@@ -70,7 +95,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result, page_markets=request.get("markets"))
+        result = add_recommendations(result, page_markets=page_markets)
     elif sport == "CBA":
         from CBA.predict import DEFAULT_MODEL, add_recommendations, load_model
         from CBA.team_aliases import resolve_team
@@ -82,7 +107,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result, page_markets=request.get("markets"))
+        result = add_recommendations(result, page_markets=page_markets)
     elif sport == "FOOTBALL":
         from FOOTBALL.predict import DEFAULT_MODEL, add_recommendations, load_model
         from FOOTBALL.team_aliases import resolve_team
@@ -95,7 +120,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             simulations=simulations, seed=seed,
         )
         result = add_recommendations(
-            result, page_markets=request.get("markets"),
+            result, page_markets=page_markets,
             min_expected_roi=float(request.get("min_expected_roi", 0.02)),
         )
     else:
@@ -104,9 +129,9 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     result["model_status"] = "CANDIDATE"
     result["handicap_line_provenance"] = handicap_provenance
     result["page_snapshot"] = request.get("page_snapshot")
-    result["page_markets"] = request.get("markets", {})
+    result["page_markets"] = page_markets
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
-        sport, request.get("markets"), result.get("recommendations")
+        sport, page_markets, result.get("recommendations")
     )
     # A material line move against a model lean downgrades only that market to
     # PASS. Keep the underlying lean/probability for diagnostics and review.

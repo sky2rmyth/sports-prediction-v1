@@ -82,3 +82,24 @@ For CBA, change `sport` to `CBA`; use the home team's canonical signed handicap.
 - Repeated event IDs append a revision to the existing match record; the original prediction is not overwritten.
 - Missing source snapshots, opening lines, odds, or capture times are explicitly marked. A candidate forecast is still produced when the available model inputs permit it.
 - No sports API or paid data endpoint is used by this prediction runner. It executes the locally persisted model artifacts.
+
+
+## Raw Titan007 page capture
+
+For Titan007 football match pages, requests may pass the captured page excerpt directly:
+```json
+{
+  "page_capture": {
+    "snapshot_id": "source-snapshot-id",
+    "source_url": "https://zq.titan007.com/analysis/...",
+    "captured_at": "2026-12-29T10:00:00+08:00",
+    "home_team": "Home FC",
+    "away_team": "Away FC",
+    "raw_excerpt": "..."
+  }
+}
+```
+
+The runner parses the visible `即时走势比较` bookmaker table into per-company opening/current 1X2, actual Asian-handicap prices, and totals. The derived `欧转亚盘` columns are not substituted for the actual latest Asian-handicap columns. The source AH line is preserved as raw text and remains direction-unverified until the page's sign convention is independently established; it is never silently converted to a home-signed line. Unsupported page layouts fail with a parser error rather than silently producing an empty bookmaker list.
+
+Current raw-HTML parser coverage is Titan007 football pages only. NBA/CBA page parsers and historical per-company line-change timeline extraction are not yet implemented.

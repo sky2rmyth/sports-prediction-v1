@@ -99,16 +99,37 @@ def _classify_move(
             odds_direction = ("HOME" if shift > 0 else "AWAY") if market == "handicap" else ("OVER" if shift > 0 else "UNDER")
 
     book_directions = []
+    book_price_evidence = []
     for book in books or []:
         if not isinstance(book, dict):
             continue
         bo = book.get("opening", {}) if isinstance(book.get("opening"), dict) else {}
         bc = book.get("current", {}) if isinstance(book.get("current"), dict) else {}
+        company = str(book.get("company") or book.get("source_company") or "UNKNOWN")
+        book_market = str(book.get("market") or "").lower()
+        accepted_markets = {"handicap", "asian_handicap", "spread"} if market == "handicap" else {"total", "total_goals"}
+        if book_market and book_market not in accepted_markets:
+            continue
         key = "home_signed_line" if market == "handicap" else "total_line"
         a, b = _number(bo.get(key)), _number(bc.get(key))
-        if a is None or b is None or abs(b-a) < threshold:
-            continue
-        book_directions.append(("HOME" if b < a else "AWAY") if market == "handicap" else ("OVER" if b > a else "UNDER"))
+        if a is not None and b is not None and abs(b-a) >= threshold:
+            book_directions.append(("HOME" if b < a else "AWAY") if market == "handicap" else ("OVER" if b > a else "UNDER"))
+        # Compare only the same bookmaker's paired opening/current prices.
+        # Do not mix a company's opening price with another company's current price.
+        bop, bcp = _odds_pair(bo, market), _odds_pair(bc, market)
+        if bop and bcp and bop[2] == bcp[2]:
+            before, after = _no_vig_pair(bop), _no_vig_pair(bcp)
+            shift = after[0] - before[0]
+            price_dir = None
+            if abs(shift) >= 0.025:
+                price_dir = ("HOME" if shift > 0 else "AWAY") if market == "handicap" else ("OVER" if shift > 0 else "UNDER")
+            book_price_evidence.append({
+                "company": company,
+                "opening_prices": [bop[0], bop[1]],
+                "current_prices": [bcp[0], bcp[1]],
+                "no_vig_first_side_probability_shift": round(shift, 4),
+                "price_direction": price_dir,
+            })
     book_consensus = None
     if len(book_directions) >= 3 and direction:
         agreement = sum(x == direction for x in book_directions) / len(book_directions)
@@ -136,6 +157,8 @@ def _classify_move(
         "no_vig_first_side_probability_shift": probability_shift,
         "book_line_sample_size": len(book_directions),
         "book_consensus_with_line_direction": book_consensus,
+        "book_paired_price_sample_size": len(book_price_evidence),
+        "book_paired_price_evidence": book_price_evidence,
         "possible_trap_warning": contradictory,
         "interpretation": (
             "盘口与赔率信号反向，可能存在诱导或价格阻力；不能仅凭此认定诱盘。"
