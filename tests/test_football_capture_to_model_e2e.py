@@ -45,10 +45,10 @@ class FootballCaptureToModelEndToEndTests(unittest.TestCase):
             self.assertEqual(result["model_status"], "CANDIDATE")
             self.assertEqual(result["simulation"]["iterations"], 1000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
+            self.assertEqual(result["automatic_market_selection"]["total"]["status"], "SELECTED_MEDIAN")
             self.assertEqual(result["automatic_market_selection"]["total"]["line"], 3.5)
-            self.assertGreaterEqual(
-                result["automatic_market_selection"]["total"]["company_count"], 3
-            )
+            self.assertEqual(result["automatic_market_selection"]["total"]["company_count"], 15)
+            self.assertTrue(result["model_input_lines"]["total"] == 3.5)
             self.assertEqual(
                 result["page_markets"]["page_capture_metadata"]["company_count"], 15
             )
