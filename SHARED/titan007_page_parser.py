@@ -94,6 +94,37 @@ def _capture_visible_rows(raw_html: str) -> list[list[str]]:
     return rows
 
 
+def _verified_home_line(capture: dict[str, Any], company: str, timing: str,
+                        raw_line: str) -> float | None:
+    """Use only matching normalized evidence to establish the home-side sign."""
+    try:
+        target = _line(raw_line)
+    except (TypeError, ValueError):
+        target = None
+    target_text = " ".join(str(raw_line).split())
+    for row in capture.get("markets", []):
+        if not isinstance(row, dict):
+            continue
+        source_market = str(row.get("market", "")).lower()
+        source_timing = {"current": "live", "即时": "live", "初盘": "opening"}.get(
+            str(row.get("timing", "")).lower(), str(row.get("timing", "")).lower()
+        )
+        source_raw_text = " ".join(str(row.get("raw_line", "")).split())
+        try:
+            source_raw = _line(str(row.get("raw_line", "")))
+        except (TypeError, ValueError):
+            source_raw = None
+        raw_matches = source_raw_text == target_text or (target is not None and source_raw == target)
+        signed = _num(str(row.get("line", "")))
+        if (source_market in {"handicap", "spread", "asian_handicap"}
+                and row.get("source_company") == company
+                and source_timing == timing
+                and row.get("direction_verified") is True
+                and raw_matches and signed is not None):
+            return signed
+    return None
+
+
 def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
     """Extract per-company opening/current 1X2, AH and totals from raw_excerpt."""
     raw = capture.get("raw_excerpt")
@@ -127,9 +158,10 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
             if ah_raw_line.strip() and ahh is not None and aha is not None:
                 markets.append({"market": "asian_handicap",
                                 "source_company": current_company, "timing": timing,
-                                "raw_line": ah_raw_line.strip(), "line": None,
+                                "raw_line": ah_raw_line.strip(),
+                                "line": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()),
                                 "odds_home": ahh, "odds_away": aha,
-                                "direction_verified": False,
+                                "direction_verified": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()) is not None,
                                 "source_row": row[:14]})
             over, raw_total, under = values[9:12]
             ov, un = _num(over), _num(under)
@@ -156,8 +188,9 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                 if ahline.strip() and ahh is not None and aha is not None:
                     markets.append({"market": "asian_handicap", "source_company": current_company,
                                     "timing": timing, "raw_line": ahline.strip(),
-                                    "line": None, "odds_home": ahh, "odds_away": aha,
-                                    "direction_verified": False, "source_row": row})
+                                    "line": _verified_home_line(capture, current_company, timing, ahline.strip()),
+                                    "odds_home": ahh, "odds_away": aha,
+                                    "direction_verified": _verified_home_line(capture, current_company, timing, ahline.strip()) is not None, "source_row": row})
                 ov, total_raw, un = _num(values[9]), values[10], _num(values[11])
                 total_line = _line(total_raw)
                 if total_line is not None and ov is not None and un is not None:
@@ -174,6 +207,6 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         "source_section": "即时走势比较",
         "company_labels": sorted(companies),
         "market_rows": len(markets),
-        "asian_handicap_direction_verified": False,
+        "asian_handicap_direction_verified": any(x.get("market") == "asian_handicap" and x.get("direction_verified") is True for x in markets),
     }
     return result
