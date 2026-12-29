@@ -52,10 +52,16 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("TITAN007_NBA_STRUCTURED_MARKETS_REQUIRED")
 
     audit = capture.get("direction_audit")
+    # A direction audit is valid only for this exact event orientation.
+    # A stale/copied audit from another fixture must never authorize a sign.
     audit_valid = (
         isinstance(audit, dict)
         and audit.get("convention") == _EXPECTED_CONVENTION
         and audit.get("page_header") == _EXPECTED_HEADER
+        and str(audit.get("verified_live_home_favorite") or "").strip()
+            == str(capture.get("home_team") or "").strip()
+        and str(audit.get("verified_live_away_underdog") or "").strip()
+            == str(capture.get("away_team") or "").strip()
     )
 
     normalized = []
