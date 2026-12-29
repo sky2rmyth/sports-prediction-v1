@@ -1,0 +1,381 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "market_movement_gate": {
+        "blocked_markets": [
+          "total"
+        ],
+        "directional_leans_preserved": true,
+        "status": "PARTIAL_PASS"
+      },
+      "total": "PASS_MARKET_MOVEMENT_CONFLICT",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.797596544105045,
+      "winner": "AWAY",
+      "winner_probability": 0.5225943414907005
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-29T14:07:29+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728478.htm"
+  },
+  "canonical_id": "NBA-0249",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "market_movement_gate": {
+      "blocked_markets": [
+        "total"
+      ],
+      "directional_leans_preserved": true,
+      "status": "PARTIAL_PASS"
+    },
+    "total": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.797596544105045,
+    "winner": "AWAY",
+    "winner_probability": 0.5225943414907005
+  },
+  "decision_at": "2026-12-29T14:07:29+00:00",
+  "event_id": "728478",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 69,
+    "status": "APPLIED",
+    "temperatures": {
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "奥兰多魔术",
+    "canonical_id": "NBA-0249",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "夏洛特黄蜂",
+    "kickoff": "2026-12-30T08:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 1,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 204.5,
+        "line_change": -1.5,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "UNDER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 206.0
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 204.5,
+        "line_change": -1.5,
+        "market_movement_direction": "UNDER",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "UNDER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 206.0
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "total": {
+        "line": 204.5,
+        "over": 0.797596544105045,
+        "raw_over": 0.7994135158976543,
+        "under": 0.202403455894955
+      }
+    },
+    "page": {
+      "bookmaker_quotes": [
+        {
+          "company": "Crow",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 204.5
+          },
+          "opening": {
+            "raw_home_line": 1,
+            "total": 206
+          }
+        },
+        {
+          "company": "澳",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          },
+          "opening": {
+            "raw_home_line": 1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "易",
+          "current": {
+            "raw_home_line": 1,
+            "total": 204.5
+          },
+          "opening": {
+            "raw_home_line": 1,
+            "total": 204.5
+          }
+        },
+        {
+          "company": "36",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 204.5
+          },
+          "opening": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          }
+        },
+        {
+          "company": "伟",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 204.5
+          },
+          "opening": {
+            "raw_home_line": -1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "威",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          },
+          "opening": {
+            "raw_home_line": -1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "Interwet",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 204.5
+          },
+          "opening": {
+            "raw_home_line": -1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "立",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          },
+          "opening": {
+            "raw_home_line": 1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "12",
+          "current": {
+            "raw_home_line": 1,
+            "total": 205
+          },
+          "opening": {
+            "raw_home_line": -1.5,
+            "total": 206.5
+          }
+        },
+        {
+          "company": "利",
+          "current": {
+            "raw_home_line": 1,
+            "total": 205.5
+          },
+          "opening": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          }
+        },
+        {
+          "company": "BWi",
+          "current": {
+            "raw_home_line": 1.5,
+            "total": 205.5
+          },
+          "opening": {
+            "raw_home_line": 1.5,
+            "total": 206.5
+          }
+        }
+      ],
+      "current": {
+        "home_spread": null,
+        "total": 204.5
+      },
+      "moneyline": {
+        "reason": "当前分析页未展开胜负赔率",
+        "status": "NOT_EXTRACTED_FROM_CURRENT_PAGE"
+      },
+      "odds": {
+        "away_spread": null,
+        "home_spread": null,
+        "over": 0.88,
+        "under": 0.96
+      },
+      "opening": {
+        "home_spread": null,
+        "total": 206
+      },
+      "spread_direction_audit": {
+        "reason": "公司原始让分字段正负混杂；未能从当前文本证实统一主队符号",
+        "status": "BLOCKED_RAW_SIGN_CONFLICT"
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "total": {
+        "line": 204.5,
+        "over": 0.7994135158976543,
+        "under": 0.2005864841023457
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.5227801493562829,
+      "home_win": 0.4772198506437171,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.5225943414907005,
+      "home_win": 0.4774056585092995,
+      "tie": 0.0
+    },
+    "trained_games": 40508,
+    "uncertainty": {
+      "margin_sd": 14.191998256150393,
+      "total_sd": 15.450853731263477
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 NBA分析页 728478。赛事NBA；主队夏洛特黄蜂，客队奥兰多魔术；开赛2026-12-30 08:00（马来西亚时间）。页面更新时间2026-12-29 20:00:04。页面联赛战绩：黄蜂31场13胜18负，得105.8失109.1；主场17场8胜9负；近6场场均117.5得111.3失；魔术31场17胜14负，得109.2失107.9；客场17场12胜5负；近6场108.2得100.7失。即时赔率表（公司/主队水位/原始让分字段/客队水位/大分水位/总分/小分水位；水位为香港盘）：Crow初0.92/1/0.94/0.90/206/0.94，即时0.97/1.5/0.89/0.88/204.5/0.96；澳初0.92/1.5/0.80/0.91/206.5/0.81，即时0.87/1.5/0.85/0.85/205.5/0.87；易初0.97/1/0.97/0.90/204.5/0.94，即时0.97/1/0.99/0.92/204.5/0.98；36初0.95/1.5/0.87/0.94/205.5/0.88，即时0.94/1.5/0.88/0.88/204.5/0.94；伟初0.80/-1.5/0.95/0.90/206.5/0.90，即时0.90/1.5/0.90/0.80/204.5/0.95；威初0.73/-1.5/1.00/0.91/206.5/0.91，即时0.91/1.5/0.91/0.95/205.5/0.80；Interwet初0.80/-1.5/0.90/0.80/206.5/0.90，即时0.95/1.5/0.85/0.85/204.5/0.95；立初0.91/1.5/0.85/0.91/206.5/0.85，即时0.91/1.5/0.85/0.91/205.5/0.85；12初0.84/-1.5/0.98/0.87/206.5/0.93，即时0.93/1/0.95/0.93/205/0.93；利初0.99/1.5/0.87/0.92/205.5/0.92，即时0.93/1/0.95/0.93/205.5/0.93；BWi初0.95/1.5/0.88/0.93/206.5/0.90，即时0.95/1.5/0.88/0.95/205.5/0.88。让分原始字段在不同公司出现正负号不一致，当前页面可确认原始字段范围但无法可靠统一为主队签名盘口；故不向模型伪造让分输入。总分多数公司从205.5-206.5下降至204.5-205.5，选择页面主流下沿204.5作为总分模拟线。黄蜂页面近期战绩：近6场5胜1负，魔术近6场4胜2负；预计阵容与伤停列表仅作为页面记录，不视为确认首发。伤停页面列出黄蜂Naz Reid、Moussa Diabate、Kon Knueppel、Coby White；魔术Goga Bitadze、Franz Wagner、Paolo Banchero、Izaiyah Nelson、Noah Penda、Jonathan Isaac、Jase Richardson。",
+    "source_url": "https://nba.titan007.com/analysis/728478.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "counts": {
+      "away_cover": null,
+      "away_win": 26205,
+      "home_cover": null,
+      "home_win": 23795,
+      "over": 40086,
+      "under": 9914
+    },
+    "iterations": 50000,
+    "mean_away_score": 109.25426586481757,
+    "mean_home_score": 108.35839243277898,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "away_cover": null,
+      "away_win": 0.5241,
+      "home_cover": null,
+      "home_win": 0.4759,
+      "over": 0.80172,
+      "under": 0.19828
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261229
+  },
+  "source_captured_at": "2026-12-29T22:06:00+08:00",
+  "sport": "NBA"
+}
