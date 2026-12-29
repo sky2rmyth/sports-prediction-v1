@@ -139,12 +139,40 @@ class NBAPregameModel:
                 "mean_home_score": simulated_home_sum / simulations,
                 "mean_away_score": simulated_away_sum / simulations,
                 "probability_source": "analytic_normal_marginals",
+                "counts": {
+                    "home_win": home_win_count,
+                    "away_win": simulations - home_win_count,
+                    "home_cover": home_cover_count if home_spread is not None else None,
+                    "away_cover": simulations - home_cover_count if home_spread is not None else None,
+                    "over": over_count if total_line is not None else None,
+                    "under": simulations - over_count if total_line is not None else None,
+                },
                 "monte_carlo_empirical": {
                     "home_win": home_win_count / simulations,
+                    "away_win": 1.0 - home_win_count / simulations,
                     "home_cover": home_cover_count / simulations if home_spread is not None else None,
+                    "away_cover": 1.0 - home_cover_count / simulations if home_spread is not None else None,
                     "over": over_count / simulations if total_line is not None else None,
+                    "under": 1.0 - over_count / simulations if total_line is not None else None,
                 },
             }
+
+        mc = simulation_info.get("monte_carlo_empirical")
+        analytic_reference = {
+            "home_win": home_win_prob,
+            "home_cover": home_cover_prob,
+            "over": over_prob,
+        }
+        probability_diagnostics = {
+            "final_probability_source": "analytic_normal_marginals",
+            "monte_carlo_empirical": mc,
+            "analytic_reference": analytic_reference,
+            "absolute_delta": ({
+                key: abs(mc[key] - value)
+                for key, value in analytic_reference.items()
+                if mc is not None and mc.get(key) is not None and value is not None
+            } if mc is not None else None),
+        }
 
         result = {
             "sport": "NBA", "model": "nba-rolling-elo-score-v2",
@@ -163,7 +191,8 @@ class NBAPregameModel:
                 "tie": 0.0
             },
             "uncertainty": {"margin_sd": self.margin_sigma, "total_sd": self.total_sigma},
-            "simulation": simulation_info
+            "simulation": simulation_info,
+            "probability_diagnostics": probability_diagnostics
         }
         if home_spread is not None:
             result["markets"] = result.get("markets", {})
