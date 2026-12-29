@@ -49,6 +49,41 @@ class MarketMovementSafetyGateTests(unittest.TestCase):
         self.assertEqual(out["total_goals"], "NO_VALUE")
         self.assertEqual(out["market_movement_gate"]["blocked_markets"], ["asian_handicap"])
 
+    def test_line_move_with_price_and_three_book_confirmation_is_confirmed(self):
+        rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "AWAY"}
+        markets = {
+            "opening": {"home_spread": -2.5, "odds_format": "hong_kong", "odds": {"home": 0.80, "away": 1.00}},
+            "current": {"home_spread": -1.0, "odds_format": "hong_kong", "odds": {"home": 1.05, "away": 0.75}},
+            "bookmakers": [
+                {"opening": {"home_signed_line": -2.5}, "current": {"home_signed_line": -1.0}},
+                {"opening": {"home_signed_line": -2.0}, "current": {"home_signed_line": -1.0}},
+                {"opening": {"home_signed_line": -2.5}, "current": {"home_signed_line": -1.5}},
+            ],
+        }
+        diag = build_market_movement_diagnostics("NBA", markets, rec)
+        quality = diag["markets"]["handicap"]["move_quality"]
+        self.assertEqual(quality["status"], "BROADLY_CONFIRMED_MOVE")
+        self.assertEqual(quality["line_direction"], "AWAY")
+        self.assertEqual(quality["odds_direction"], "AWAY")
+        self.assertFalse(quality["possible_trap_warning"])
+
+    def test_line_and_price_disagree_flags_possible_trap_not_fact(self):
+        rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "AWAY"}
+        markets = {
+            "opening": {"home_spread": -2.5, "odds_format": "hong_kong", "odds": {"home": 0.90, "away": 0.90}},
+            "current": {"home_spread": -1.0, "odds_format": "hong_kong", "odds": {"home": 0.70, "away": 1.15}},
+        }
+        diag = build_market_movement_diagnostics("NBA", markets, rec)
+        quality = diag["markets"]["handicap"]["move_quality"]
+        self.assertEqual(quality["status"], "POSSIBLE_TRAP_OR_PRICE_RESISTANCE")
+        self.assertTrue(quality["possible_trap_warning"])
+        self.assertIn("不能仅凭此认定诱盘", quality["interpretation"])
+
+    def test_line_move_without_prices_is_unconfirmed(self):
+        diag = build_market_movement_diagnostics("CBA", {"opening": {"home_spread": -3.5}, "current": {"home_spread": -2.5}}, {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "AWAY"})
+        quality = diag["markets"]["handicap"]["move_quality"]
+        self.assertEqual(quality["status"], "LINE_MOVE_UNCONFIRMED")
+        self.assertFalse(quality["possible_trap_warning"])
     def test_no_conflict_leaves_recommendations_unchanged(self):
         rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "HOME"}
         diag = build_market_movement_diagnostics(
