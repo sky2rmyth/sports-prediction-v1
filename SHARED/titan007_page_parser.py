@@ -89,6 +89,10 @@ def _football_home_handicap(value: str) -> float | None:
     trusted. Unknown notation stays unverified; it is never guessed.
     """
     raw = re.sub(r"\s+", "", str(value)).replace("＊", "*")
+    # Titan007 prefixes an asterisk when the away team is giving the handicap.
+    # Normalize to the home-team perspective: plain 平/半 = -0.25,
+    # while *平/半 = +0.25 (home receives a quarter).
+    away_gives = raw.startswith("*")
     raw = raw.lstrip("*")
     if not raw:
         return None
@@ -108,7 +112,9 @@ def _football_home_handicap(value: str) -> float | None:
     magnitude = values.get(raw)
     if magnitude is None:
         return None
-    return magnitude if receiving else -magnitude
+    if receiving:
+        return magnitude
+    return magnitude if away_gives else -magnitude
 
 
 def _has_home_perspective_ah_columns(rows: list[list[str]]) -> bool:
