@@ -18,7 +18,7 @@ def test_real_cba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_nba_artifact_loads_and_returns_all_market_directions():
     model = load_nba(NBA_MODEL)
-    assert model.trained_games == 40496
+    assert model.trained_games == 40508
     assert model.ewma_alpha == 0.1
     assert model.home_advantage == 2.2
     assert model.residual_alpha == 0.04
@@ -34,7 +34,7 @@ def test_real_nba_artifact_loads_and_returns_all_market_directions():
 
 def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
-    assert model.trained_games == 90059
+    assert model.trained_games == 90060
     assert model.goal_dispersion == 10.0
     assert abs(model.probability_temperature - 0.9964516129032258) < 1e-12
     assert 0.8 <= model.probability_temperature <= 1.2
@@ -51,7 +51,7 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
 
 def test_cba_production_artifact_uses_clean_verified_residual_candidate():
     model = load_cba(CBA_MODEL)
-    assert model.trained_games == 4366
+    assert model.trained_games == 4370
     assert model.ewma_alpha == 0.22
     assert model.home_advantage == -1.0
     assert model.elo_margin_factor == 0.023
