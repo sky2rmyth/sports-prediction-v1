@@ -108,7 +108,7 @@ def _classify_move(
         a, b = _number(bo.get(key)), _number(bc.get(key))
         if a is None or b is None or abs(b-a) < threshold:
             continue
-        book_directions.append(("HOME" if b < a else "AWAY") if market == "handicap" else ("OVER" if b > a else "UNDER")
+        book_directions.append(("HOME" if b < a else "AWAY") if market == "handicap" else ("OVER" if b > a else "UNDER"))
     book_consensus = None
     if len(book_directions) >= 3 and direction:
         agreement = sum(x == direction for x in book_directions) / len(book_directions)
