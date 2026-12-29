@@ -12,15 +12,30 @@ class SportSpecificPageParserRoutingTests(unittest.TestCase):
                 "raw_excerpt": "<html>basketball market page</html>",
             })
 
-    def test_nba_normalized_market_capture_is_preserved(self):
+    def test_nba_normalized_market_capture_uses_nba_direction_validator(self):
         capture = {
+            "sport": "nba",
             "source_url": "https://nba.titan007.com/analysis/729031.htm",
-            "raw_excerpt": "descriptive NBA page capture",
-            "markets": [{"market": "spread", "source_company": "BookA",
-                         "timing": "live", "line": -2.5,
-                         "direction_verified": True}],
+            "raw_excerpt": "browser text capture; raw HTML unavailable",
+            "direction_audit": {
+                "convention": "home_spread added to home score; negative means home team gives points",
+                "page_header": "公司 / 主队 / 让分 / 客队",
+            },
+            "markets": [{
+                "market": "spread", "source_company": "BookA",
+                "timing": "live", "line": -2.5, "raw_line": 2.5,
+                "home_odds": 1.91, "away_odds": 1.91,
+                "direction_verified": True,
+                "source_row": ["BookA", "即时", "0.91", "2.5", "0.91",
+                               "0.90", "220.5", "0.90"],
+            }],
         }
-        self.assertIs(normalize_page_capture_for_sport("NBA", capture), capture)
+        normalized = normalize_page_capture_for_sport("NBA", capture)
+        spread = next(row for row in normalized["markets"] if row["market"] == "spread")
+        self.assertTrue(spread["direction_verified"])
+        self.assertEqual(spread["line"], -2.5)
+        self.assertEqual(normalized["parser_provenance"]["parser"],
+                         "titan007_nba_structured_capture_v1")
 
     def test_football_raw_html_uses_football_parser_even_with_corroboration_rows(self):
         fixture = Path(__file__).parent / "fixtures" / "titan007_3041417_movement.html"
