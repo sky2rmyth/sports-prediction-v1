@@ -158,3 +158,28 @@ def test_market_divergence_gate_does_not_block_when_favourites_agree(monkeypatch
     assert out["recommendations"]["1X2"] == "AWAY_WIN"
     assert out["recommendations"]["asian_handicap"] == "AWAY"
     assert out["market_divergence_diagnostics"]["status"] == "NO_EXTREME_DIRECTION_CONFLICT"
+
+
+def test_real_coventry_chelsea_request_is_flagged_by_market_divergence_guard():
+    import json
+    from pathlib import Path
+    from FOOTBALL.predict import DEFAULT_MODEL, load_model
+    from FOOTBALL.team_aliases import resolve_team
+
+    request_path = Path(__file__).resolve().parents[1] / "requests" / "predictions" / "FOOTBALL-3004010.json"
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    model = load_model(DEFAULT_MODEL)
+    home = resolve_team(model, request["home_team"])
+    away = resolve_team(model, request["away_team"])
+    forecast = model.predict(
+        home, away,
+        asian_handicap_home=request["asian_handicap_home"],
+        total_line=request["total_line"],
+        simulations=request["simulations"],
+        seed=request["seed"],
+    )
+
+    out = add_recommendations(forecast, page_markets=request["markets"])
+    assert out["market_divergence_diagnostics"]["status"] == "REVIEW_REQUIRED"
+    assert out["recommendations"]["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
+    assert out["recommendations"]["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"
