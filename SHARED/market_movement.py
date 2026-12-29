@@ -42,6 +42,111 @@ def _first_number(mapping: dict, keys: tuple[str, ...]) -> float | None:
     return None
 
 
+def _odds_pair(snapshot: dict, market: str) -> tuple[float, float, str] | None:
+    """Read paired prices from an opening/current snapshot without guessing format."""
+    odds = snapshot.get("odds") if isinstance(snapshot.get("odds"), dict) else snapshot
+    fmt = str(odds.get("odds_format", snapshot.get("odds_format", ""))).lower()
+    aliases = {
+        "handicap": (("home_handicap_odds", "home_handicap", "home"), ("away_handicap_odds", "away_handicap", "away")),
+        "total": (("over_odds", "over", "big"), ("under_odds", "under", "small")),
+    }
+    if market not in aliases:
+        return None
+    values = []
+    for keys in aliases[market]:
+        value = next((_number(odds.get(k)) for k in keys if _number(odds.get(k)) is not None), None)
+        if value is None:
+            return None
+        values.append(value)
+    if fmt not in ("decimal", "hong_kong"):
+        return None
+    if fmt == "decimal" and any(v <= 1 for v in values):
+        return None
+    if fmt == "hong_kong" and any(v <= 0 for v in values):
+        return None
+    return values[0], values[1], fmt
+
+
+def _no_vig_pair(pair: tuple[float, float, str]) -> tuple[float, float]:
+    first, second, fmt = pair
+    if fmt == "decimal":
+        raw = (1.0 / first, 1.0 / second)
+    else:
+        raw = (1.0 / (1.0 + first), 1.0 / (1.0 + second))
+    total = sum(raw)
+    return raw[0] / total, raw[1] / total
+
+
+def _classify_move(
+    opening: dict, current: dict, market: str, line_delta: float | None,
+    threshold: float, books: list | None = None,
+) -> dict:
+    """Classify a move conservatively; 'trap' is only a warning, never a fact."""
+    direction = None
+    if line_delta is not None and abs(line_delta) >= threshold:
+        # Signed handicap: more negative favours HOME; more positive favours AWAY.
+        # Total: higher favours OVER.
+        direction = ("HOME" if line_delta < 0 else "AWAY") if market == "handicap" else ("OVER" if line_delta > 0 else "UNDER")
+    op, cp = _odds_pair(opening, market), _odds_pair(current, market)
+    odds_direction = None
+    probability_shift = None
+    if op and cp and op[2] == cp[2]:
+        oprob, cprob = _no_vig_pair(op), _no_vig_pair(cp)
+        # First side is home / over. Probability rise is support for that side.
+        shift = cprob[0] - oprob[0]
+        probability_shift = round(shift, 4)
+        if abs(shift) >= 0.025:
+            odds_direction = ("HOME" if shift > 0 else "AWAY") if market == "handicap" else ("OVER" if shift > 0 else "UNDER")
+
+    book_directions = []
+    for book in books or []:
+        if not isinstance(book, dict):
+            continue
+        bo = book.get("opening", {}) if isinstance(book.get("opening"), dict) else {}
+        bc = book.get("current", {}) if isinstance(book.get("current"), dict) else {}
+        key = "home_signed_line" if market == "handicap" else "total_line"
+        a, b = _number(bo.get(key)), _number(bc.get(key))
+        if a is None or b is None or abs(b-a) < threshold:
+            continue
+        book_directions.append(("HOME" if b < a else "AWAY") if market == "handicap" else ("OVER" if b > a else "UNDER"))
+    book_consensus = None
+    if len(book_directions) >= 3 and direction:
+        agreement = sum(x == direction for x in book_directions) / len(book_directions)
+        book_consensus = round(agreement, 3)
+    else:
+        agreement = None
+
+    contradictory = bool(direction and odds_direction and direction != odds_direction)
+    if contradictory:
+        status = "POSSIBLE_TRAP_OR_PRICE_RESISTANCE"
+    elif direction and odds_direction == direction and agreement is not None and agreement >= 0.60:
+        status = "BROADLY_CONFIRMED_MOVE"
+    elif direction and odds_direction == direction:
+        status = "PRICE_CONFIRMED_BUT_BOOK_CONSENSUS_MISSING"
+    elif direction:
+        status = "LINE_MOVE_UNCONFIRMED"
+    elif odds_direction:
+        status = "PRICE_ONLY_MOVE"
+    else:
+        status = "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+    return {
+        "status": status,
+        "line_direction": direction,
+        "odds_direction": odds_direction,
+        "no_vig_first_side_probability_shift": probability_shift,
+        "book_line_sample_size": len(book_directions),
+        "book_consensus_with_line_direction": book_consensus,
+        "possible_trap_warning": contradictory,
+        "interpretation": (
+            "盘口与赔率信号反向，可能存在诱导或价格阻力；不能仅凭此认定诱盘。"
+            if contradictory else
+            "盘口与赔率及多公司方向一致，属于较强的真实调整证据。"
+            if status == "BROADLY_CONFIRMED_MOVE" else
+            "证据不足以确认是真实调整还是诱盘。"
+        ),
+    }
+
+
 def build_market_movement_diagnostics(
     sport: str, markets: dict | None, recommendations: dict | None
 ) -> dict:
@@ -147,8 +252,20 @@ def build_market_movement_diagnostics(
     else:
         checks["total"] = {"status": "NOT_COMPARABLE"}
 
+    books = markets.get("bookmakers") if isinstance(markets.get("bookmakers"), list) else markets.get("company_lines")
+    for market_key, open_line, now_line, threshold in (
+        ("handicap", spread_open, spread_now, threshold),
+        ("total", total_open, total_now, threshold),
+    ):
+        delta = (now_line - open_line) if open_line is not None and now_line is not None else None
+        checks.setdefault(market_key, {})
+        checks[market_key]["move_quality"] = _classify_move(
+            opening, current, market_key, delta, threshold, books
+        )
+
     comparable = [v for v in checks.values() if "conflict" in v]
     conflicts = [v for v in comparable if v["conflict"]]
+    move_statuses = [v.get("move_quality", {}).get("status") for v in checks.values()]
     if conflicts:
         status = "MARKET_MOVEMENT_CONFLICT"
     elif comparable:
@@ -162,6 +279,8 @@ def build_market_movement_diagnostics(
         "markets": checks,
         "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
         "probabilities_adjusted": False,
+        "move_quality_summary": {key: value for key, value in checks.items() if "move_quality" in value},
+        "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation",
     }
 
 
