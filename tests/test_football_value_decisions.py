@@ -160,26 +160,28 @@ def test_market_divergence_gate_does_not_block_when_favourites_agree(monkeypatch
     assert out["market_divergence_diagnostics"]["status"] == "NO_EXTREME_DIRECTION_CONFLICT"
 
 
-def test_real_coventry_chelsea_request_is_flagged_by_market_divergence_guard():
-    import json
-    from pathlib import Path
+def test_real_coventry_chelsea_model_is_flagged_by_market_divergence_guard():
     from FOOTBALL.predict import DEFAULT_MODEL, load_model
     from FOOTBALL.team_aliases import resolve_team
 
-    request_path = Path(__file__).resolve().parents[1] / "requests" / "predictions" / "FOOTBALL-3004010.json"
-    request = json.loads(request_path.read_text(encoding="utf-8"))
     model = load_model(DEFAULT_MODEL)
-    home = resolve_team(model, request["home_team"])
-    away = resolve_team(model, request["away_team"])
+    home = resolve_team(model, "Coventry City")
+    away = resolve_team(model, "Chelsea FC")
     forecast = model.predict(
-        home, away,
-        asian_handicap_home=request["asian_handicap_home"],
-        total_line=request["total_line"],
-        simulations=request["simulations"],
-        seed=request["seed"],
+        home, away, asian_handicap_home=0.75, total_line=3.0,
+        simulations=20000, seed=20261227,
     )
+    page = {
+        "current": {"asian_handicap_home": 0.75, "total": 3.0},
+        "odds": {
+            "odds_format": "hong_kong",
+            "current_1x2_decimal": {"home": 4.20, "draw": 3.87, "away": 1.63},
+            "current_asian_handicap_hk": {"home": 1.09, "away": 0.80},
+            "current_total_hk": {"over": 1.03, "under": 0.86},
+        },
+    }
 
-    out = add_recommendations(forecast, page_markets=request["markets"])
+    out = add_recommendations(forecast, page_markets=page)
     assert out["market_divergence_diagnostics"]["status"] == "REVIEW_REQUIRED"
     assert out["recommendations"]["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
     assert out["recommendations"]["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"
