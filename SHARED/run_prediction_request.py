@@ -61,7 +61,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("home_team and away_team must be distinct non-empty labels")
     simulations = int(request.get("simulations", 20000))
     seed = int(request.get("seed", 20261220))
-    handicap_provenance = _validate_request_handicap_provenance(request)
+    handicap_provenance = None if request.get("page_capture") is not None else _validate_request_handicap_provenance(request)
     page_markets = request.get("markets", {})
     capture = request.get("page_capture")
     market_selection = None
@@ -111,8 +111,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         home, away = resolve_team(model, home_label), resolve_team(model, away_label)
         result = model.predict(
             home, away,
-            home_spread=request.get("home_spread"),
-            total_line=request.get("total_line"),
+            home_spread=model_handicap_line,
+            total_line=model_total_line,
             simulations=simulations, seed=seed,
         )
         result = add_recommendations(result, page_markets=page_markets)
@@ -135,8 +135,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         home, away = resolve_team(model, home_label), resolve_team(model, away_label)
         result = model.predict(
             home, away,
-            asian_handicap_home=request.get("asian_handicap_home"),
-            total_line=request.get("total_line"),
+            asian_handicap_home=model_handicap_line,
+            total_line=model_total_line,
             simulations=simulations, seed=seed,
         )
         result = add_recommendations(
