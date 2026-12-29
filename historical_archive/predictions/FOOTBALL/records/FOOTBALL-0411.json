@@ -1,0 +1,1035 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "AWAY_WIN",
+      "1X2_probability": 0.3924602652769873,
+      "asian_handicap": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
+      "market_movement_gate": {
+        "blocked_markets": [],
+        "directional_leans_preserved": true,
+        "status": "CLEAR"
+      },
+      "minimum_expected_roi": 0.02,
+      "total_goals": "UNDER",
+      "total_goals_expected_roi": 0.2555025294436625,
+      "total_over_conditional_win_probability": 0.2984528520870391,
+      "total_push_probability": 0.19882217369578037,
+      "total_under_conditional_win_probability": 0.7015471479129609,
+      "value_checks": {
+        "total_goals": {
+          "odds_format": "hong_kong",
+          "over_expected_roi": -0.32773248787122994,
+          "over_odds": 0.98,
+          "under_expected_roi": 0.2555025294436625,
+          "under_odds": 0.88
+        }
+      }
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-29T13:55:07+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004022sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0411",
+  "competition": "Premier League 2026-2027 Round 18",
+  "context": {},
+  "decision": {
+    "1X2": "AWAY_WIN",
+    "1X2_probability": 0.3924602652769873,
+    "asian_handicap": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
+    "market_movement_gate": {
+      "blocked_markets": [],
+      "directional_leans_preserved": true,
+      "status": "CLEAR"
+    },
+    "minimum_expected_roi": 0.02,
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.2555025294436625,
+    "total_over_conditional_win_probability": 0.2984528520870391,
+    "total_push_probability": 0.19882217369578037,
+    "total_under_conditional_win_probability": 0.7015471479129609,
+    "value_checks": {
+      "total_goals": {
+        "odds_format": "hong_kong",
+        "over_expected_roi": -0.32773248787122994,
+        "over_odds": 0.98,
+        "under_expected_roi": 0.2555025294436625,
+        "under_odds": 0.88
+      }
+    }
+  },
+  "decision_at": "2026-12-29T13:55:07+00:00",
+  "event_id": "3004022",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "joint_distribution": 0
+    },
+    "candidate_sources": {
+      "joint_distribution": "CALIBRATED_BEFORE_MARKET_MARGINALS"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 69,
+    "status": "APPLIED",
+    "temperatures": {
+      "joint_score_matrix": 0.9964516129032258
+    }
+  },
+  "identity": {
+    "away_team": "Manchester City",
+    "canonical_id": "FOOTBALL-0411",
+    "competition": "Premier League 2026-2027 Round 18",
+    "home_team": "Everton",
+    "kickoff": "2026-12-30T04:15:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": true,
+    "handicap": false,
+    "total": true,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 1,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [
+            {
+              "company": "36*",
+              "current_prices": [
+                1.03,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": 0.0066,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                1.05,
+                0.84
+              ],
+              "no_vig_first_side_probability_shift": -0.0141,
+              "opening_prices": [
+                0.99,
+                0.89
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                1.05,
+                0.79
+              ],
+              "no_vig_first_side_probability_shift": -0.0078,
+              "opening_prices": [
+                1.02,
+                0.82
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 3,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 3.0,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [
+            {
+              "company": "36*",
+              "current_prices": [
+                0.98,
+                0.88
+              ],
+              "no_vig_first_side_probability_shift": 0.0195,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.99,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": 0.004,
+              "opening_prices": [
+                0.99,
+                0.87
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.93,
+                0.87
+              ],
+              "no_vig_first_side_probability_shift": 0.0158,
+              "opening_prices": [
+                0.99,
+                0.81
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 3,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "opening_line": 3.0
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [
+            {
+              "company": "36*",
+              "current_prices": [
+                1.03,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": 0.0066,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                1.05,
+                0.84
+              ],
+              "no_vig_first_side_probability_shift": -0.0141,
+              "opening_prices": [
+                0.99,
+                0.89
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                1.05,
+                0.79
+              ],
+              "no_vig_first_side_probability_shift": -0.0078,
+              "opening_prices": [
+                1.02,
+                0.82
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 3,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 3.0,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [
+            {
+              "company": "36*",
+              "current_prices": [
+                0.98,
+                0.88
+              ],
+              "no_vig_first_side_probability_shift": 0.0195,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.99,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": 0.004,
+              "opening_prices": [
+                0.99,
+                0.87
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.93,
+                0.87
+              ],
+              "no_vig_first_side_probability_shift": 0.0158,
+              "opening_prices": [
+                0.99,
+                0.81
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 3,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "opening_line": 3.0
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "total": {
+        "full_loss": 0.5620640190148309,
+        "full_win": 0.23911380728938877,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3.0,
+        "over": {
+          "full_loss": 0.5620640190148309,
+          "full_win": 0.23911380728938877,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19882217369578037
+        },
+        "push": 0.19882217369578037,
+        "under": {
+          "full_loss": 0.23911380728938877,
+          "full_win": 0.5620640190148309,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19882217369578037
+        }
+      }
+    },
+    "page": {
+      "automatic_line_selection": {
+        "asian_handicap": {
+          "company_count": 0,
+          "evidence": [],
+          "line": null,
+          "publish_blocked": true,
+          "required_company_count": 3,
+          "status": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS"
+        },
+        "total": {
+          "company_count": 3,
+          "evidence": [
+            {
+              "company": "36*",
+              "current_line": 3.0,
+              "current_raw_line": null,
+              "opening_line": 3.0,
+              "opening_raw_line": null
+            },
+            {
+              "company": "Crow*",
+              "current_line": 3.0,
+              "current_raw_line": null,
+              "opening_line": 3.0,
+              "opening_raw_line": null
+            },
+            {
+              "company": "澳*",
+              "current_line": 3.0,
+              "current_raw_line": null,
+              "opening_line": 3.0,
+              "opening_raw_line": null
+            }
+          ],
+          "line": 3.0,
+          "max_gap_from_median": 0.0,
+          "median_line": 3.0,
+          "publish_blocked": false,
+          "selection_method": "median_of_distinct_paired_bookmakers",
+          "status": "SELECTED_MEDIAN"
+        }
+      },
+      "bookmakers": [
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "odds": {
+              "away": 1.65,
+              "draw": 4.1,
+              "home": 4.75,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "36*",
+              "即时",
+              "4.75",
+              "4.10",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.03",
+              "*半/一",
+              "0.83",
+              "0.98",
+              "3",
+              "0.88"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 1.62,
+              "draw": 4.0,
+              "home": 4.75,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "36*",
+              "初",
+              "4.75",
+              "4.00",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.80",
+              "1.05",
+              "3",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.83,
+              "home_handicap_odds": 1.03,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "36*",
+              "即时",
+              "4.75",
+              "4.10",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.03",
+              "*半/一",
+              "0.83",
+              "0.98",
+              "3",
+              "0.88"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.8,
+              "home_handicap_odds": 1.05,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "36*",
+              "初",
+              "4.75",
+              "4.00",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.80",
+              "1.05",
+              "3",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.98,
+              "under_odds": 0.88
+            },
+            "source_row": [
+              "36*",
+              "即时",
+              "4.75",
+              "4.10",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.03",
+              "*半/一",
+              "0.83",
+              "0.98",
+              "3",
+              "0.88"
+            ],
+            "total_line": 3.0
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.05,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "36*",
+              "初",
+              "4.75",
+              "4.00",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.80",
+              "1.05",
+              "3",
+              "0.80"
+            ],
+            "total_line": 3.0
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "odds": {
+              "away": 1.65,
+              "draw": 4.2,
+              "home": 5.0,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "Crow*",
+              "即时",
+              "5.00",
+              "4.20",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.05",
+              "*半/一",
+              "0.84",
+              "0.99",
+              "3",
+              "0.90"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 1.7,
+              "draw": 4.2,
+              "home": 4.6,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "Crow*",
+              "初",
+              "4.60",
+              "4.20",
+              "1.70",
+              "0.80",
+              "*半/一",
+              "1.05",
+              "0.99",
+              "*半/一",
+              "0.89",
+              "0.99",
+              "3",
+              "0.87"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.84,
+              "home_handicap_odds": 1.05,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "Crow*",
+              "即时",
+              "5.00",
+              "4.20",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.05",
+              "*半/一",
+              "0.84",
+              "0.99",
+              "3",
+              "0.90"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.89,
+              "home_handicap_odds": 0.99,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "Crow*",
+              "初",
+              "4.60",
+              "4.20",
+              "1.70",
+              "0.80",
+              "*半/一",
+              "1.05",
+              "0.99",
+              "*半/一",
+              "0.89",
+              "0.99",
+              "3",
+              "0.87"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.99,
+              "under_odds": 0.9
+            },
+            "source_row": [
+              "Crow*",
+              "即时",
+              "5.00",
+              "4.20",
+              "1.65",
+              "0.875",
+              "*半/一",
+              "0.975",
+              "1.05",
+              "*半/一",
+              "0.84",
+              "0.99",
+              "3",
+              "0.90"
+            ],
+            "total_line": 3.0
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.99,
+              "under_odds": 0.87
+            },
+            "source_row": [
+              "Crow*",
+              "初",
+              "4.60",
+              "4.20",
+              "1.70",
+              "0.80",
+              "*半/一",
+              "1.05",
+              "0.99",
+              "*半/一",
+              "0.89",
+              "0.99",
+              "3",
+              "0.87"
+            ],
+            "total_line": 3.0
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "odds": {
+              "away": 1.62,
+              "draw": 3.9,
+              "home": 4.2,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "澳*",
+              "即时",
+              "4.20",
+              "3.90",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.79",
+              "0.93",
+              "3",
+              "0.87"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 1.57,
+              "draw": 3.93,
+              "home": 4.55,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "澳*",
+              "初",
+              "4.55",
+              "3.93",
+              "1.57",
+              "1.00",
+              "*半/一",
+              "0.85",
+              "1.02",
+              "*半/一",
+              "0.82",
+              "0.99",
+              "3",
+              "0.81"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.79,
+              "home_handicap_odds": 1.05,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "澳*",
+              "即时",
+              "4.20",
+              "3.90",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.79",
+              "0.93",
+              "3",
+              "0.87"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": false,
+            "odds": {
+              "away_handicap_odds": 0.82,
+              "home_handicap_odds": 1.02,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*半/一",
+            "source_row": [
+              "澳*",
+              "初",
+              "4.55",
+              "3.93",
+              "1.57",
+              "1.00",
+              "*半/一",
+              "0.85",
+              "1.02",
+              "*半/一",
+              "0.82",
+              "0.99",
+              "3",
+              "0.81"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.93,
+              "under_odds": 0.87
+            },
+            "source_row": [
+              "澳*",
+              "即时",
+              "4.20",
+              "3.90",
+              "1.62",
+              "0.925",
+              "*半/一",
+              "0.925",
+              "1.05",
+              "*半/一",
+              "0.79",
+              "0.93",
+              "3",
+              "0.87"
+            ],
+            "total_line": 3.0
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.99,
+              "under_odds": 0.81
+            },
+            "source_row": [
+              "澳*",
+              "初",
+              "4.55",
+              "3.93",
+              "1.57",
+              "1.00",
+              "*半/一",
+              "0.85",
+              "1.02",
+              "*半/一",
+              "0.82",
+              "0.99",
+              "3",
+              "0.81"
+            ],
+            "total_line": 3.0
+          }
+        }
+      ],
+      "company_lines": [],
+      "current": {
+        "asian_handicap_home": 0.75,
+        "total": 3
+      },
+      "line_provenance": {
+        "asian_handicap_home": {
+          "explanation": "Titan007 actual latest AH columns are home/handicap/away; asterisk indicates away team gives 0.75, so Everton home receives +0.75.",
+          "normalized_home_signed": 0.75,
+          "raw": "*半/一",
+          "source_convention": "home_signed"
+        }
+      },
+      "odds": {
+        "current_1x2_decimal": {
+          "away": 1.65,
+          "draw": 4.1,
+          "home": 4.75
+        },
+        "current_asian_handicap_hk": {
+          "away": 0.83,
+          "home": 1.05
+        },
+        "current_total_hk": {
+          "over": 0.98,
+          "under": 0.88
+        }
+      },
+      "opening": {
+        "asian_handicap_home": 0.75,
+        "total": 3
+      },
+      "page_capture_metadata": {
+        "capture_id": "titan007-3004022-20261229-2153",
+        "captured_at": "2026-12-29T21:53:00+08:00",
+        "company_count": 3,
+        "paired_company_counts": {
+          "1x2": 3,
+          "asian_handicap": 3,
+          "total": 3
+        },
+        "parser_provenance": {
+          "asian_handicap_direction_verified": false,
+          "company_labels": [
+            "36*",
+            "Crow*",
+            "澳*"
+          ],
+          "home_perspective_ah_columns_verified": false,
+          "market_rows": 18,
+          "parser": "titan007_visible_movement_table_v1",
+          "source_section": "即时走势比较"
+        },
+        "source_url": "https://zq.titan007.com/analysis/3004022sb.htm"
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "total": {
+        "full_loss": 0.5620640190148309,
+        "full_win": 0.23911380728938877,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3.0,
+        "over": {
+          "full_loss": 0.5620640190148309,
+          "full_win": 0.23911380728938877,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19882217369578037
+        },
+        "push": 0.19882217369578037,
+        "under": {
+          "full_loss": 0.23911380728938877,
+          "full_win": 0.5620640190148309,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.19882217369578037
+        }
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.3924602652769873,
+      "draw": 0.27605310227510493,
+      "home_win": 0.33148663244790805
+    },
+    "model_name": "football-dixon-coles-ewma-nb2-v2",
+    "probabilities": {
+      "away_win": 0.3924602652769873,
+      "draw": 0.27605310227510493,
+      "home_win": 0.33148663244790805
+    },
+    "trained_games": 90060,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-nb2-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 page 3004022. Everton (home) vs Manchester City (away), Premier League 2026-2027 Round 18.\nKickoff shown: 2026-12-30 04:15 (UTC+8). Venue: Hill Dickinson Stadium. Page updated 2026/12/29 17:51:18.\nCurrent/initial consensus visible in movement table. Three paired bookmakers included below.\nEverton season: 17 matches, 18 goals scored, 25 conceded; home 8 matches, 11 scored, 10 conceded; home avg 1.38 scored, 1.25 conceded; last six 6 scored, 11 conceded.\nManchester City season: 17 matches, 34 goals scored, 22 conceded; away 8 matches, 15 scored, 10 conceded; away avg 1.88 scored, 1.25 conceded; last six 12 scored, 8 conceded.\nPage preview: Everton recent league run winless; City recent run stronger. Page injury notes: Grealish ineligible/suspended, Norgaard doubtful; Kovacic doubtful.\nAsian handicap table headers explicitly show actual/latest AH columns in home-team/handicap/away-team order. Titan007 asterisk marks away team giving the handicap; *半/一 therefore means home Everton receives +0.75, away Manchester City gives -0.75.",
+    "source_url": "https://zq.titan007.com/analysis/3004022sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "monte_carlo_empirical": {
+      "asian_handicap_home": null,
+      "one_x_two": {
+        "away_win": 0.3886,
+        "draw": 0.27695,
+        "home_win": 0.33445
+      },
+      "total_over": {
+        "full_loss": 0.56605,
+        "full_win": 0.2325,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.20145
+      },
+      "total_under": {
+        "full_loss": 0.2325,
+        "full_win": 0.56605,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.20145
+      }
+    },
+    "one_x_two_counts": {
+      "away_win": 7772,
+      "draw": 5539,
+      "home_win": 6689
+    },
+    "seed": 20261229
+  },
+  "source_captured_at": "2026-12-29T21:53:00+08:00",
+  "sport": "FOOTBALL"
+}
