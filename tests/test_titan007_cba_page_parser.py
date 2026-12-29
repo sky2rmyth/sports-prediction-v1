@@ -20,13 +20,13 @@ class Titan007CBAPageParserTests(unittest.TestCase):
         self.assertEqual(len(parsed["parser_provenance"]["company_labels"]), 11)
         self.assertEqual(len(parsed["markets"]), 44)
         crow_open = next(x for x in parsed["markets"]
-                         if x["source_company"] == "Crow*" and x["market"] == "spread"
+                         if x["source_company"] == "Crow*" and x["market"] == "asian_handicap"
                          and x["timing"] == "opening")
         self.assertEqual(crow_open["raw_line"], "11.5")
         self.assertEqual(crow_open["line"], -11.5)
         self.assertTrue(crow_open["direction_verified"])
         crow_live = next(x for x in parsed["markets"]
-                         if x["source_company"] == "Crow*" and x["market"] == "spread"
+                         if x["source_company"] == "Crow*" and x["market"] == "asian_handicap"
                          and x["timing"] == "live")
         self.assertEqual(crow_live["line"], -14.5)
         self.assertAlmostEqual(crow_open["odds_home"], 1.9)
@@ -42,7 +42,7 @@ class Titan007CBAPageParserTests(unittest.TestCase):
             "raw_excerpt": fixture.read_text(encoding="utf-8"),
             "markets": [],
         })
-        spread = next(x for x in parsed["markets"] if x["market"] == "spread")
+        spread = next(x for x in parsed["markets"] if x["market"] == "asian_handicap")
         self.assertIsNone(spread["line"])
         self.assertFalse(spread["direction_verified"])
 
