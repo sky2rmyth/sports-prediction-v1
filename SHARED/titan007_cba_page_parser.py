@@ -67,7 +67,7 @@ def _verified_spread(capture, company, timing, raw_line):
     for row in capture.get("markets", []):
         if not isinstance(row, dict):
             continue
-        if (row.get("market") == "spread"
+        if (row.get("market") in {"spread", "asian_handicap"}
                 and row.get("source_company") == company
                 and row.get("timing") == timing
                 and row.get("direction_verified") is True
@@ -113,7 +113,7 @@ def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         if spread_mag is not None and home_dec is not None and away_dec is not None:
             signed = _verified_spread(capture, current_company, timing, raw_spread)
             markets.append({
-                "market": "spread", "source_company": current_company,
+                "market": "asian_handicap", "source_company": current_company,
                 "timing": timing, "raw_line": raw_spread,
                 "line": signed, "direction_verified": signed is not None,
                 "odds_home": home_dec, "odds_away": away_dec,
