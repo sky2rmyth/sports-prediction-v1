@@ -84,6 +84,19 @@ class MarketMovementSafetyGateTests(unittest.TestCase):
         quality = diag["markets"]["handicap"]["move_quality"]
         self.assertEqual(quality["status"], "LINE_MOVE_UNCONFIRMED")
         self.assertFalse(quality["possible_trap_warning"])
+    def test_root_level_opening_current_odds_are_used(self):
+        diag = build_market_movement_diagnostics(
+            "NBA",
+            {"opening": {"home_spread": -2.5}, "current": {"home_spread": -1.0},
+             "odds": {"odds_format": "hong_kong",
+                      "opening_asian_handicap_hk": {"home": 0.80, "away": 1.00},
+                      "current_asian_handicap_hk": {"home": 1.05, "away": 0.75}}},
+            {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "AWAY"},
+        )
+        quality = diag["markets"]["handicap"]["move_quality"]
+        self.assertEqual(quality["line_direction"], "AWAY")
+        self.assertEqual(quality["odds_direction"], "AWAY")
+        self.assertEqual(quality["status"], "PRICE_CONFIRMED_BUT_BOOK_CONSENSUS_MISSING")
     def test_no_conflict_leaves_recommendations_unchanged(self):
         rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "HOME"}
         diag = build_market_movement_diagnostics(
