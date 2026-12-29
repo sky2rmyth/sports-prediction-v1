@@ -15,8 +15,8 @@
       "winner_evaluable_samples": 12,
       "winner_correct": 8,
       "winner_accuracy": 0.6666666666666666,
-      "handicap_full_or_half_wins": 0,
-      "total_full_or_half_wins": 0,
+      "handicap_full_or_half_wins": 8,
+      "total_full_or_half_wins": 7,
       "probability_diagnostics": {
         "winner": {
           "samples": 12,
@@ -27,19 +27,19 @@
           "high_confidence_misses_ge_75": 0
         },
         "handicap": {
-          "samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_confidence": null,
-          "observed_positive_rate": null,
+          "samples": 12,
+          "brier": 0.22490428406454332,
+          "log_loss": 0.6407689346848616,
+          "mean_confidence": 0.6432777978627304,
+          "observed_positive_rate": 0.6666666666666666,
           "high_confidence_misses_ge_75": 0
         },
         "total": {
-          "samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_confidence": null,
-          "observed_positive_rate": null,
+          "samples": 12,
+          "brier": 0.24108505276275793,
+          "log_loss": 0.6747908884699495,
+          "mean_confidence": 0.5761208811397637,
+          "observed_positive_rate": 0.5833333333333334,
           "high_confidence_misses_ge_75": 0
         }
       }
@@ -56,8 +56,8 @@
       "winner_evaluable_samples": 4,
       "winner_correct": 2,
       "winner_accuracy": 0.5,
-      "handicap_full_or_half_wins": 0,
-      "total_full_or_half_wins": 0,
+      "handicap_full_or_half_wins": 1,
+      "total_full_or_half_wins": 2,
       "probability_diagnostics": {
         "winner": {
           "samples": 4,
@@ -68,19 +68,19 @@
           "high_confidence_misses_ge_75": 0
         },
         "handicap": {
-          "samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_confidence": null,
-          "observed_positive_rate": null,
+          "samples": 4,
+          "brier": 0.31562765379133273,
+          "log_loss": 0.8256341245171546,
+          "mean_confidence": 0.6531226428946798,
+          "observed_positive_rate": 0.25,
           "high_confidence_misses_ge_75": 0
         },
         "total": {
-          "samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_confidence": null,
-          "observed_positive_rate": null,
+          "samples": 4,
+          "brier": 0.26325687358829725,
+          "log_loss": 0.7187727381643332,
+          "mean_confidence": 0.5889937771918441,
+          "observed_positive_rate": 0.5,
           "high_confidence_misses_ge_75": 0
         }
       }
@@ -138,20 +138,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -15.0,
+            "current_home_signed_line": -16.5,
+            "line_change": -1.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -166,7 +171,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 217.0,
+            "current_line": 219.5,
+            "line_change": 2.5,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -185,7 +195,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -15.0,
+            "current_home_signed_line": -16.5,
+            "line_change": -1.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -200,7 +215,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 217.0,
+            "current_line": 219.5,
+            "line_change": 2.5,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -222,12 +242,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.6940704782379586,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.8041934628844356,
+        "handicap_positive_settlement_probability": 0.8041934628844356,
+        "total": "OVER",
+        "total_probability": 0.6454760188186981,
+        "total_positive_settlement_probability": 0.6454760188186981,
         "probabilities": {
           "away_win": 0.30592952176204136,
           "home_win": 0.6940704782379586,
@@ -255,8 +275,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -16.5,
@@ -275,20 +295,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -9.5,
+            "current_home_signed_line": -9.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -303,7 +328,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 218.5,
+            "current_line": 219.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -322,7 +352,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -9.5,
+            "current_home_signed_line": -9.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -337,7 +372,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 218.5,
+            "current_line": 219.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -359,12 +399,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7152251675523567,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5861022114122327,
+        "handicap_positive_settlement_probability": 0.5861022114122327,
+        "total": "OVER",
+        "total_probability": 0.5732914062805718,
+        "total_positive_settlement_probability": 0.5732914062805718,
         "probabilities": {
           "away_win": 0.28477483244764334,
           "home_win": 0.7152251675523567,
@@ -392,8 +432,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -9.5,
@@ -412,20 +452,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -11.5,
+            "current_home_signed_line": -11.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -440,7 +485,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 228.5,
+            "current_line": 228.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -459,7 +509,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -11.5,
+            "current_home_signed_line": -11.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -474,7 +529,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 228.5,
+            "current_line": 228.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -496,12 +556,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7037704458321652,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6612536923704181,
+        "handicap_positive_settlement_probability": 0.6612536923704181,
+        "total": "UNDER",
+        "total_probability": 0.5667862677845865,
+        "total_positive_settlement_probability": 0.5667862677845865,
         "probabilities": {
           "away_win": 0.2962295541678348,
           "home_win": 0.7037704458321652,
@@ -529,8 +589,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -11.5,
@@ -549,20 +609,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -7.5,
+            "current_home_signed_line": -7.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -577,7 +642,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 222.5,
+            "current_line": 220.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -596,7 +666,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -7.5,
+            "current_home_signed_line": -7.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -611,7 +686,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 222.5,
+            "current_line": 220.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -633,12 +713,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.8453879340330747,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.6529573442530628,
+        "handicap_positive_settlement_probability": 0.6529573442530628,
+        "total": "OVER",
+        "total_probability": 0.5503179271666477,
+        "total_positive_settlement_probability": 0.5503179271666477,
         "probabilities": {
           "away_win": 0.15461206596692534,
           "home_win": 0.8453879340330747,
@@ -666,8 +746,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": -7.5,
@@ -686,20 +766,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 2,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -10.5,
+            "current_home_signed_line": -11.5,
+            "line_change": -1.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -714,7 +799,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 214.5,
+            "current_line": 212.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -733,7 +823,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -10.5,
+            "current_home_signed_line": -11.5,
+            "line_change": -1.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -748,7 +843,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 214.5,
+            "current_line": 212.5,
+            "line_change": -2.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -770,12 +870,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7659607462980182,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.589561728589642,
+        "handicap_positive_settlement_probability": 0.589561728589642,
+        "total": "OVER",
+        "total_probability": 0.6828810981034887,
+        "total_positive_settlement_probability": 0.6828810981034887,
         "probabilities": {
           "away_win": 0.23403925370198175,
           "home_win": 0.7659607462980182,
@@ -803,8 +903,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -11.5,
@@ -823,8 +923,8 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
       "revision_validation": {
@@ -833,12 +933,17 @@
         "selected_revision_id": "forecast-002"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 2.5,
+            "current_home_signed_line": 2.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -853,7 +958,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 233.5,
+            "current_line": 234.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -872,7 +982,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 2.5,
+            "current_home_signed_line": 2.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -887,7 +1002,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 233.5,
+            "current_line": 234.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -909,12 +1029,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.5048873635184934,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.586469669847103,
+        "handicap_positive_settlement_probability": 0.586469669847103,
+        "total": "UNDER",
+        "total_probability": 0.6578310051907315,
+        "total_positive_settlement_probability": 0.6578310051907315,
         "probabilities": {
           "home_win": 0.5048873635184934,
           "away_win": 0.4951126364815066,
@@ -942,8 +1062,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": 2.5,
@@ -962,20 +1082,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -3.5,
+            "current_home_signed_line": -3.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -990,7 +1115,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 217.5,
+            "current_line": 217.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1009,7 +1139,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -3.5,
+            "current_home_signed_line": -3.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1024,7 +1159,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 217.5,
+            "current_line": 217.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1046,12 +1186,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.6414405288099826,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.5287148260676372,
+        "handicap_positive_settlement_probability": 0.5287148260676372,
+        "total": "OVER",
+        "total_probability": 0.5544001233717331,
+        "total_positive_settlement_probability": 0.5544001233717331,
         "probabilities": {
           "away_win": 0.3585594711900174,
           "home_win": 0.6414405288099826,
@@ -1079,8 +1219,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": -3.5,
@@ -1099,20 +1239,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -6.5,
+            "current_home_signed_line": -5.5,
+            "line_change": 1.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "AWAY",
@@ -1127,7 +1272,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 218.5,
+            "current_line": 220.5,
+            "line_change": 2.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1146,7 +1296,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -6.5,
+            "current_home_signed_line": -5.5,
+            "line_change": 1.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "AWAY",
@@ -1161,7 +1316,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 218.5,
+            "current_line": 220.5,
+            "line_change": 2.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1183,12 +1343,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7794421700920922,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.6229066569342234,
+        "handicap_positive_settlement_probability": 0.6229066569342234,
+        "total": "OVER",
+        "total_probability": 0.5156701839284309,
+        "total_positive_settlement_probability": 0.5156701839284309,
         "probabilities": {
           "away_win": 0.22055782990790784,
           "home_win": 0.7794421700920922,
@@ -1216,8 +1376,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -5.5,
@@ -1236,20 +1396,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 2,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -9.5,
+            "current_home_signed_line": -10.0,
+            "line_change": -0.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1264,7 +1429,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 230.5,
+            "current_line": 232.0,
+            "line_change": 1.5,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1283,7 +1453,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -9.5,
+            "current_home_signed_line": -10.0,
+            "line_change": -0.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1298,7 +1473,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 230.5,
+            "current_line": 232.0,
+            "line_change": 1.5,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1320,12 +1500,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.5688368808121107,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.7430031422181617,
+        "handicap_positive_settlement_probability": 0.7430031422181617,
+        "total": "UNDER",
+        "total_probability": 0.5453133009894021,
+        "total_positive_settlement_probability": 0.5453133009894021,
         "probabilities": {
           "away_win": 0.4311631191878893,
           "home_win": 0.5688368808121107,
@@ -1353,8 +1533,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -10,
@@ -1373,20 +1553,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 2.0,
+            "current_home_signed_line": 1.5,
+            "line_change": -0.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1401,7 +1586,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 226.5,
+            "current_line": 227.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1420,7 +1610,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 2.0,
+            "current_home_signed_line": 1.5,
+            "line_change": -0.5,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1435,7 +1630,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 226.5,
+            "current_line": 227.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1457,12 +1657,12 @@
       "prediction": {
         "winner": "AWAY",
         "winner_probability": 0.60403599132309,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5552623406670467,
+        "handicap_positive_settlement_probability": 0.5552623406670467,
+        "total": "OVER",
+        "total_probability": 0.5333811284899019,
+        "total_positive_settlement_probability": 0.5333811284899019,
         "probabilities": {
           "away_win": 0.60403599132309,
           "home_win": 0.39596400867690995,
@@ -1490,8 +1690,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": 1.5,
@@ -1510,20 +1710,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 8.5,
+            "current_home_signed_line": 8.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1538,7 +1743,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 220.5,
+            "current_line": 220.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1557,7 +1767,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 8.5,
+            "current_home_signed_line": 8.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1572,7 +1787,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 220.5,
+            "current_line": 220.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1594,12 +1814,12 @@
       "prediction": {
         "winner": "AWAY",
         "winner_probability": 0.5026049093722018,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.7565150199185244,
+        "handicap_positive_settlement_probability": 0.7565150199185244,
+        "total": "OVER",
+        "total_probability": 0.5320100981256847,
+        "total_positive_settlement_probability": 0.5320100981256847,
         "probabilities": {
           "away_win": 0.5026049093722018,
           "home_win": 0.4973950906277982,
@@ -1627,8 +1847,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": 8.5,
@@ -1647,20 +1867,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "VERIFIED_ARCHIVE_EVIDENCE",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -2.5,
+            "current_home_signed_line": -2.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1675,7 +1900,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 220.5,
+            "current_line": 221.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1694,7 +1924,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -2.5,
+            "current_home_signed_line": -2.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "HOME",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1709,7 +1944,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 220.5,
+            "current_line": 221.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "OVER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1731,12 +1971,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7067509102933021,
-        "handicap": "NO_PRICE_EVALUATION",
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": "NO_PRICE_EVALUATION",
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.6323934791902776,
+        "handicap_positive_settlement_probability": 0.6323934791902776,
+        "total": "OVER",
+        "total_probability": 0.5560920154272878,
+        "total_positive_settlement_probability": 0.5560920154272878,
         "probabilities": {
           "away_win": 0.29324908970669794,
           "home_win": 0.7067509102933021,
@@ -1764,8 +2004,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": -2.5,
@@ -1784,8 +2024,8 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
@@ -1794,12 +2034,17 @@
         "selected_revision_id": "forecast-001"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -2.5,
+            "current_home_signed_line": 1.5,
+            "line_change": 4.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "AWAY",
@@ -1814,7 +2059,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 188.5,
+            "current_line": 188.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1833,7 +2083,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -2.5,
+            "current_home_signed_line": 1.5,
+            "line_change": 4.0,
+            "market_movement_direction": "AWAY",
+            "model_direction": "HOME",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "AWAY",
@@ -1848,7 +2103,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 188.5,
+            "current_line": 188.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -1870,12 +2130,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.578926538779613,
-        "handicap": null,
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": null,
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "HOME",
+        "handicap_probability": 0.6191384337950234,
+        "handicap_positive_settlement_probability": 0.6191384337950234,
+        "total": "UNDER",
+        "total_probability": 0.5947372895925128,
+        "total_positive_settlement_probability": 0.5947372895925128,
         "probabilities": {
           "away_win": 0.421073461220387,
           "home_win": 0.578926538779613,
@@ -1903,8 +2163,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": 1.5,
@@ -1923,20 +2183,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 2,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -12.5,
+            "current_home_signed_line": -13.5,
+            "line_change": -1.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1951,7 +2216,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 195.5,
+            "current_line": 196.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -1970,7 +2240,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -12.5,
+            "current_home_signed_line": -13.5,
+            "line_change": -1.0,
+            "market_movement_direction": "HOME",
+            "model_direction": "AWAY",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "HOME",
@@ -1985,7 +2260,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 195.5,
+            "current_line": 196.5,
+            "line_change": 1.0,
+            "market_movement_direction": "OVER",
+            "model_direction": "UNDER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "OVER",
@@ -2007,12 +2287,12 @@
       "prediction": {
         "winner": "HOME",
         "winner_probability": 0.7570547511771225,
-        "handicap": null,
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": null,
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.5867527258341888,
+        "handicap_positive_settlement_probability": 0.5867527258341888,
+        "total": "UNDER",
+        "total_probability": 0.6568803560594405,
+        "total_positive_settlement_probability": 0.6568803560594405,
         "probabilities": {
           "away_win": 0.2429452488228775,
           "home_win": 0.7570547511771225,
@@ -2040,8 +2320,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": -13.5,
@@ -2060,20 +2340,25 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
         "status": "NO_REVISION_VALIDATION_REQUIRED"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
+        "status": "NO_DIRECTIONAL_CONFLICT",
+        "comparable_markets": 2,
         "conflict_markets": 0,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -4.5,
+            "current_home_signed_line": -4.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -2088,7 +2373,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 192.5,
+            "current_line": 191.5,
+            "line_change": -1.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -2107,7 +2397,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": -4.5,
+            "current_home_signed_line": -4.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -2122,7 +2417,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 192.5,
+            "current_line": 191.5,
+            "line_change": -1.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "UNDER",
+            "conflict": false,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -2144,12 +2444,12 @@
       "prediction": {
         "winner": "AWAY",
         "winner_probability": 0.5619315932924688,
-        "handicap": null,
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": null,
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.6788193758047634,
+        "handicap_positive_settlement_probability": 0.6788193758047634,
+        "total": "UNDER",
+        "total_probability": 0.5888996649157747,
+        "total_positive_settlement_probability": 0.5888996649157747,
         "probabilities": {
           "away_win": 0.5619315932924688,
           "home_win": 0.4380684067075312,
@@ -2177,8 +2477,8 @@
       },
       "settlement": {
         "winner_correct": false,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_loss",
+        "total_result": "full_loss"
       },
       "market_lines": {
         "handicap": -4.5,
@@ -2197,8 +2497,8 @@
       "market_calibration_eligibility": {
         "winner": true,
         "football_1x2": false,
-        "handicap": false,
-        "total": false
+        "handicap": true,
+        "total": true
       },
       "production_eligibility_basis": "EXPLICIT_ARCHIVE_FLAG",
       "revision_validation": {
@@ -2207,12 +2507,17 @@
         "selected_revision_id": "forecast-001"
       },
       "market_movement_diagnostics": {
-        "status": "NO_COMPARABLE_OPENING_LINES",
-        "comparable_markets": 0,
-        "conflict_markets": 0,
+        "status": "MARKET_MOVEMENT_CONFLICT",
+        "comparable_markets": 2,
+        "conflict_markets": 1,
         "markets": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 21.5,
+            "current_home_signed_line": 21.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -2227,7 +2532,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 184.5,
+            "current_line": 175.5,
+            "line_change": -9.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -2246,7 +2556,12 @@
         "probabilities_adjusted": false,
         "move_quality_summary": {
           "handicap": {
-            "status": "NOT_COMPARABLE",
+            "opening_home_signed_line": 21.5,
+            "current_home_signed_line": 21.5,
+            "line_change": 0.0,
+            "market_movement_direction": "NO_MATERIAL_MOVE",
+            "model_direction": "AWAY",
+            "conflict": false,
             "move_quality": {
               "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
               "line_direction": null,
@@ -2261,7 +2576,12 @@
             }
           },
           "total": {
-            "status": "NOT_COMPARABLE",
+            "opening_line": 184.5,
+            "current_line": 175.5,
+            "line_change": -9.0,
+            "market_movement_direction": "UNDER",
+            "model_direction": "OVER",
+            "conflict": true,
             "move_quality": {
               "status": "LINE_MOVE_UNCONFIRMED",
               "line_direction": "UNDER",
@@ -2283,12 +2603,12 @@
       "prediction": {
         "winner": "AWAY",
         "winner_probability": 0.9805899479162151,
-        "handicap": null,
-        "handicap_probability": null,
-        "handicap_positive_settlement_probability": null,
-        "total": null,
-        "total_probability": null,
-        "total_positive_settlement_probability": null,
+        "handicap": "AWAY",
+        "handicap_probability": 0.7277800361447435,
+        "handicap_positive_settlement_probability": 0.7277800361447435,
+        "total": "OVER",
+        "total_probability": 0.5154577981996487,
+        "total_positive_settlement_probability": 0.5154577981996487,
         "probabilities": {
           "away_win": 0.9805899479162151,
           "home_win": 0.01941005208378488,
@@ -2316,8 +2636,8 @@
       },
       "settlement": {
         "winner_correct": true,
-        "handicap_result": null,
-        "total_result": null
+        "handicap_result": "full_win",
+        "total_result": "full_win"
       },
       "market_lines": {
         "handicap": 21.5,
@@ -2491,32 +2811,32 @@
           "observed_win_rate": null
         },
         "CONFLICT": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 5,
+          "full_wins": 3,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 2,
+          "decisive_win_rate": 0.6,
+          "probability_samples": 5,
+          "brier": 0.241874,
+          "log_loss": 0.677722,
+          "mean_predicted_probability": 0.662985,
+          "observed_win_rate": 0.6
         },
         "NEUTRAL": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 7,
+          "full_wins": 5,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 2,
+          "decisive_win_rate": 0.7143,
+          "probability_samples": 7,
+          "brier": 0.212783,
+          "log_loss": 0.614374,
+          "mean_predicted_probability": 0.629201,
+          "observed_win_rate": 0.714286
         },
         "NOT_COMPARABLE": {
           "samples": 0,
@@ -2535,46 +2855,46 @@
       },
       "total": {
         "ALIGNED": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 5,
+          "full_wins": 3,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 2,
+          "decisive_win_rate": 0.6,
+          "probability_samples": 5,
+          "brier": 0.227215,
+          "log_loss": 0.646159,
+          "mean_predicted_probability": 0.564782,
+          "observed_win_rate": 0.6
         },
         "CONFLICT": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 4,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 2,
+          "decisive_win_rate": 0.5,
+          "probability_samples": 4,
+          "brier": 0.260724,
+          "log_loss": 0.714874,
+          "mean_predicted_probability": 0.609086,
+          "observed_win_rate": 0.5
         },
         "NEUTRAL": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 3,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 1,
+          "decisive_win_rate": 0.6667,
+          "probability_samples": 3,
+          "brier": 0.238016,
+          "log_loss": 0.669067,
+          "mean_predicted_probability": 0.551065,
+          "observed_win_rate": 0.666667
         },
         "NOT_COMPARABLE": {
           "samples": 0,
@@ -2609,32 +2929,32 @@
           "observed_win_rate": null
         },
         "CONFLICT": {
-          "samples": 0,
+          "samples": 2,
           "full_wins": 0,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 2,
+          "decisive_win_rate": 0.0,
+          "probability_samples": 2,
+          "brier": 0.363806,
+          "log_loss": 0.924514,
+          "mean_predicted_probability": 0.602946,
+          "observed_win_rate": 0.0
         },
         "NEUTRAL": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 2,
+          "full_wins": 1,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 1,
+          "decisive_win_rate": 0.5,
+          "probability_samples": 2,
+          "brier": 0.26745,
+          "log_loss": 0.726754,
+          "mean_predicted_probability": 0.7033,
+          "observed_win_rate": 0.5
         },
         "NOT_COMPARABLE": {
           "samples": 0,
@@ -2653,46 +2973,46 @@
       },
       "total": {
         "ALIGNED": {
-          "samples": 0,
+          "samples": 1,
           "full_wins": 0,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 1,
+          "decisive_win_rate": 0.0,
+          "probability_samples": 1,
+          "brier": 0.346803,
+          "log_loss": 0.888918,
+          "mean_predicted_probability": 0.5889,
+          "observed_win_rate": 0.0
         },
         "CONFLICT": {
-          "samples": 0,
-          "full_wins": 0,
+          "samples": 2,
+          "full_wins": 2,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
           "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "decisive_win_rate": 1.0,
+          "probability_samples": 2,
+          "brier": 0.176256,
+          "log_loss": 0.541477,
+          "mean_predicted_probability": 0.586169,
+          "observed_win_rate": 1.0
         },
         "NEUTRAL": {
-          "samples": 0,
+          "samples": 1,
           "full_wins": 0,
           "half_wins": 0,
           "pushes": 0,
           "half_losses": 0,
-          "full_losses": 0,
-          "decisive_win_rate": null,
-          "probability_samples": 0,
-          "brier": null,
-          "log_loss": null,
-          "mean_predicted_probability": null,
-          "observed_win_rate": null
+          "full_losses": 1,
+          "decisive_win_rate": 0.0,
+          "probability_samples": 1,
+          "brier": 0.353712,
+          "log_loss": 0.90322,
+          "mean_predicted_probability": 0.594737,
+          "observed_win_rate": 0.0
         },
         "NOT_COMPARABLE": {
           "samples": 0,
