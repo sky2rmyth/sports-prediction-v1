@@ -40,8 +40,17 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
             self.assertEqual(result["model_status"], "CANDIDATE")
             self.assertEqual(result["model_input_lines"]["source"],
                              "verified_page_capture_selection")
-            self.assertIsNotNone(result["model_input_lines"]["home_handicap"])
-            self.assertIsNotNone(result["model_input_lines"]["total"])
+            # This real capture has a 4.5-point bookmaker spread dispersion.
+            # Correct behavior is to block AH selection rather than invent a line.
+            self.assertIsNone(result["model_input_lines"]["home_handicap"])
+            self.assertEqual(
+                result["automatic_market_selection"]["asian_handicap"]["status"],
+                "PASS_BOOKMAKER_DIVERGENCE",
+            )
+            self.assertTrue(
+                result["automatic_market_selection"]["asian_handicap"]["publish_blocked"]
+            )
+            self.assertEqual(result["model_input_lines"]["total"], 194.5)
             self.assertGreaterEqual(
                 result["automatic_market_selection"]["asian_handicap"]["company_count"],
                 3,
