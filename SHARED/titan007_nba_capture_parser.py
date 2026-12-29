@@ -54,14 +54,21 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
     audit = capture.get("direction_audit")
     # A direction audit is valid only for this exact event orientation.
     # A stale/copied audit from another fixture must never authorize a sign.
+    home = str(capture.get("home_team") or "").strip()
+    away = str(capture.get("away_team") or "").strip()
+    audit_home_favorite = (
+        str(audit.get("verified_live_home_favorite") or "").strip() == home
+        and str(audit.get("verified_live_away_underdog") or "").strip() == away
+    ) if isinstance(audit, dict) else False
+    audit_home_underdog = (
+        str(audit.get("verified_live_home_underdog") or "").strip() == home
+        and str(audit.get("verified_live_away_favorite") or "").strip() == away
+    ) if isinstance(audit, dict) else False
     audit_valid = (
         isinstance(audit, dict)
         and audit.get("convention") == _EXPECTED_CONVENTION
         and audit.get("page_header") == _EXPECTED_HEADER
-        and str(audit.get("verified_live_home_favorite") or "").strip()
-            == str(capture.get("home_team") or "").strip()
-        and str(audit.get("verified_live_away_underdog") or "").strip()
-            == str(capture.get("away_team") or "").strip()
+        and (audit_home_favorite or audit_home_underdog)
     )
 
     normalized = []
@@ -96,7 +103,14 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         under_odds = _decimal_from_hk(source_row[7])
 
         if raw_handicap is not None and home_odds is not None and away_odds is not None:
-            signed_line = -raw_handicap if audit_valid and row.get("direction_verified") is True else None
+            orientation_matches_raw = (
+                (raw_handicap > 0 and audit_home_favorite)
+                or (raw_handicap < 0 and audit_home_underdog)
+                or (raw_handicap == 0 and audit_valid)
+            )
+            signed_line = -raw_handicap if (
+                audit_valid and orientation_matches_raw and row.get("direction_verified") is True
+            ) else None
             source_line = _number(row.get("line"))
             source_raw = _number(row.get("raw_line"))
             evidence_valid = (
@@ -120,6 +134,8 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                 "direction_verified": evidence_valid,
                 "odds_home": home_odds,
                 "odds_away": away_odds,
+                "odds_format": "decimal",
+                "odds_format": "decimal",
                 "source_odds_format": "hong_kong",
                 "source_row": source_row,
             })
