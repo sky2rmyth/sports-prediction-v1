@@ -99,6 +99,11 @@ def build_market_movement_diagnostics(
     spread_pick = recommendations.get(recommendation_key)
     if spread_pick not in ("HOME", "AWAY"):
         spread_pick = recommendations.get("handicap_lean")
+    if spread_pick not in ("HOME", "AWAY") and sport == "FOOTBALL":
+        home_p = _number(recommendations.get("asian_handicap_home_conditional_win_probability"))
+        away_p = _number(recommendations.get("asian_handicap_away_conditional_win_probability"))
+        if home_p is not None and away_p is not None and abs(home_p-away_p) > 1e-12:
+            spread_pick = "HOME" if home_p > away_p else "AWAY"
     if spread_open is not None and spread_now is not None and spread_pick in ("HOME", "AWAY"):
         delta = spread_now - spread_open
         signal = _movement_signal(delta, "HOME", "AWAY", threshold)
@@ -123,6 +128,11 @@ def build_market_movement_diagnostics(
     total_pick = recommendations.get("total" if sport in ("NBA", "CBA") else "total_goals")
     if sport in ("NBA", "CBA") and total_pick not in ("OVER", "UNDER"):
         total_pick = recommendations.get("total_lean")
+    if sport == "FOOTBALL" and total_pick not in ("OVER", "UNDER"):
+        over_p = _number(recommendations.get("total_over_conditional_win_probability"))
+        under_p = _number(recommendations.get("total_under_conditional_win_probability"))
+        if over_p is not None and under_p is not None and abs(over_p-under_p) > 1e-12:
+            total_pick = "OVER" if over_p > under_p else "UNDER"
     if total_open is not None and total_now is not None and total_pick in ("OVER", "UNDER"):
         delta = total_now - total_open
         signal = _movement_signal(delta, "UNDER", "OVER", threshold)
@@ -153,3 +163,35 @@ def build_market_movement_diagnostics(
         "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
         "probabilities_adjusted": False,
     }
+
+
+
+def apply_market_movement_safety_gate(
+    sport: str, recommendations: dict, diagnostics: dict
+) -> dict:
+    """Downgrade only conflicted markets to PASS; retain the model's diagnostic lean.
+
+    A material line move against the model is not proof that the market is right.
+    It is, however, a reason not to publish a price-qualified pick without review.
+    """
+    sport = str(sport or "").upper()
+    output = dict(recommendations or {})
+    checks = diagnostics.get("markets", {}) if isinstance(diagnostics, dict) else {}
+    mapping = (
+        {"handicap": "handicap", "total": "total"}
+        if sport in ("NBA", "CBA")
+        else {"handicap": "asian_handicap", "total": "total_goals"}
+        if sport == "FOOTBALL" else {}
+    )
+    blocked = []
+    for diagnostic_key, recommendation_key in mapping.items():
+        check = checks.get(diagnostic_key, {})
+        if isinstance(check, dict) and check.get("conflict") is True:
+            output[recommendation_key] = "PASS_MARKET_MOVEMENT_CONFLICT"
+            blocked.append(recommendation_key)
+    output["market_movement_gate"] = {
+        "status": "PARTIAL_PASS" if blocked else "CLEAR",
+        "blocked_markets": blocked,
+        "directional_leans_preserved": True,
+    }
+    return output
