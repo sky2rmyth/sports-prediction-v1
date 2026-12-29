@@ -80,3 +80,106 @@ def test_titan007_current_hk_odds_schema_is_used(monkeypatch):
     assert rec["total_goals"] == "OVER"
     assert rec["asian_handicap"] == "HOME"
     assert rec["value_checks"]["total_goals"]["odds_format"] == "hong_kong"
+
+
+def test_extreme_favourite_reversal_blocks_1x2_and_asian_handicap(monkeypatch):
+    monkeypatch.setattr("FOOTBALL.predict.apply_market_calibration", lambda result: result)
+    forecast = {
+        "sport": "FOOTBALL",
+        "probabilities": {
+            "home_win": 0.6084741484,
+            "draw": 0.2385437731,
+            "away_win": 0.1529820785,
+        },
+        "markets": {
+            "asian_handicap_home": {
+                "home_line": 0.75,
+                "full_win": 0.8470179215,
+                "half_win": 0.0,
+                "push": 0.0,
+                "half_loss": 0.1077963738,
+                "full_loss": 0.0451857047,
+            },
+            "total": {
+                "full_win": 0.2411813104,
+                "half_win": 0.0,
+                "push": 0.2049491151,
+                "half_loss": 0.0,
+                "full_loss": 0.5538695745,
+            },
+        },
+    }
+    page = {
+        "current": {"asian_handicap_home": 0.75, "total": 3.0},
+        "odds": {
+            "odds_format": "hong_kong",
+            "current_1x2_decimal": {
+                "home": 4.20, "draw": 3.87, "away": 1.63,
+            },
+            "current_asian_handicap_hk": {"home": 1.09, "away": 0.80},
+            "current_total_hk": {"over": 1.03, "under": 0.86},
+        },
+    }
+
+    out = add_recommendations(forecast, page_markets=page)
+    rec = out["recommendations"]
+    diagnostics = out["market_divergence_diagnostics"]
+
+    assert rec["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
+    assert rec["1X2_model_lean"] == "HOME_WIN"
+    assert rec["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"
+    assert rec["asian_handicap_model_lean"] == "HOME"
+    assert diagnostics["status"] == "REVIEW_REQUIRED"
+    assert diagnostics["markets"]["1X2"]["conflict"] is True
+    assert diagnostics["markets"]["1X2"]["market_side_index"] == 2
+    assert diagnostics["markets"]["asian_handicap"]["conflict"] is True
+
+
+def test_market_divergence_gate_does_not_block_when_favourites_agree(monkeypatch):
+    monkeypatch.setattr("FOOTBALL.predict.apply_market_calibration", lambda result: result)
+    forecast = {
+        "sport": "FOOTBALL",
+        "probabilities": {"home_win": 0.20, "draw": 0.25, "away_win": 0.55},
+        "markets": {
+            "asian_handicap_home": {
+                "full_win": 0.20, "half_win": 0.0, "push": 0.0,
+                "half_loss": 0.0, "full_loss": 0.80,
+            },
+        },
+    }
+    page = {
+        "odds": {
+            "current_1x2_decimal": {"home": 4.5, "draw": 3.8, "away": 1.7},
+            "current_asian_handicap_hk": {"home": 1.00, "away": 0.80},
+            "odds_format": "hong_kong",
+        },
+    }
+    out = add_recommendations(forecast, page_markets=page)
+    assert out["recommendations"]["1X2"] == "AWAY_WIN"
+    assert out["recommendations"]["asian_handicap"] == "AWAY"
+    assert out["market_divergence_diagnostics"]["status"] == "NO_EXTREME_DIRECTION_CONFLICT"
+
+
+def test_real_coventry_chelsea_request_is_flagged_by_market_divergence_guard():
+    import json
+    from pathlib import Path
+    from FOOTBALL.predict import DEFAULT_MODEL, load_model
+    from FOOTBALL.team_aliases import resolve_team
+
+    request_path = Path(__file__).resolve().parents[1] / "requests" / "predictions" / "FOOTBALL-3004010.json"
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    model = load_model(DEFAULT_MODEL)
+    home = resolve_team(model, request["home_team"])
+    away = resolve_team(model, request["away_team"])
+    forecast = model.predict(
+        home, away,
+        asian_handicap_home=request["asian_handicap_home"],
+        total_line=request["total_line"],
+        simulations=request["simulations"],
+        seed=request["seed"],
+    )
+
+    out = add_recommendations(forecast, page_markets=request["markets"])
+    assert out["market_divergence_diagnostics"]["status"] == "REVIEW_REQUIRED"
+    assert out["recommendations"]["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
+    assert out["recommendations"]["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"

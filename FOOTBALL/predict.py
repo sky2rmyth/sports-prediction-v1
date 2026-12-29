@@ -84,6 +84,25 @@ def _current_market_odds(page_markets: dict | None) -> dict:
     if ah_hk or total_hk:
         raw_format = "hong_kong"
     out["odds_format"] = raw_format
+
+    # 1X2 prices are stored separately from Asian-handicap/total HK prices.
+    # Accept both normalized request fields and flat page-adapter aliases.
+    one_x_two = odds.get("current_1x2_decimal")
+    if not isinstance(one_x_two, dict):
+        one_x_two = {}
+    for key, aliases in {
+        "home": ("home_win_odds", "home_win", "home"),
+        "draw": ("draw_odds", "draw"),
+        "away": ("away_win_odds", "away_win", "away"),
+    }.items():
+        value = one_x_two.get(key)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 1:
+            value = next((current.get(alias) for alias in aliases
+                          if isinstance(current.get(alias), (int, float))
+                          and not isinstance(current.get(alias), bool)
+                          and current.get(alias) > 1), None)
+        if value is not None:
+            out[f"1x2_{key}_decimal"] = float(value)
     return out
 
 def _net_odds(price: float, odds_format: str) -> float:
@@ -105,6 +124,39 @@ def _expected_roi(win: float, half_win: float, loss: float, half_loss: float,
                   price: float, odds_format: str) -> float:
     profit = _net_odds(price, odds_format)
     return (win + 0.5 * half_win) * profit - loss - 0.5 * half_loss
+
+
+def _no_vig_probabilities(prices: list[float], odds_format: str) -> list[float]:
+    """Convert paired prices to normalized implied probabilities."""
+    if odds_format == "decimal":
+        implied = [1.0 / price for price in prices]
+    elif odds_format == "hong_kong":
+        implied = [1.0 / (1.0 + price) for price in prices]
+    else:
+        implied = [1.0 / price if price > 1.0 else 1.0 / (1.0 + price)
+                   for price in prices]
+    total = sum(implied)
+    return [value / total for value in implied] if total > 0 else []
+
+
+def _direction_conflict(model_probs: list[float], market_probs: list[float],
+                        threshold: float = 0.25) -> dict:
+    """Flag only extreme cases where model and no-vig market choose different sides."""
+    if len(model_probs) != len(market_probs) or not model_probs:
+        return {"conflict": False, "reason": "MISSING_PAIRED_PROBABILITIES"}
+    model_side = max(range(len(model_probs)), key=model_probs.__getitem__)
+    market_side = max(range(len(market_probs)), key=market_probs.__getitem__)
+    gap = abs(model_probs[model_side] - market_probs[model_side])
+    conflict = model_side != market_side and gap >= threshold
+    return {
+        "conflict": conflict,
+        "model_side_index": model_side,
+        "market_side_index": market_side,
+        "model_probability_on_model_side": model_probs[model_side],
+        "market_probability_on_model_side": market_probs[model_side],
+        "absolute_probability_gap": gap,
+        "threshold": threshold,
+    }
 
 
 def add_recommendations(
@@ -198,6 +250,44 @@ def add_recommendations(
                           else "MISSING_PAIRED_CURRENT_ODDS"
             }
 
+    # A very large model/market favourite reversal is treated as a data/model
+    # integrity warning, not as an automatic value opportunity. Preserve the
+    # model lean and probabilities, but block the affected recommendation.
+    divergence = {}
+    one_x_two_prices = [odds.get("1x2_home_decimal"),
+                        odds.get("1x2_draw_decimal"),
+                        odds.get("1x2_away_decimal")]
+    if all(value is not None and value > 1.0 for value in one_x_two_prices):
+        market_probs = _no_vig_probabilities(one_x_two_prices, "decimal")
+        model_probs = [float(probs["home_win"]), float(probs["draw"]),
+                       float(probs["away_win"])]
+        check = _direction_conflict(model_probs, market_probs)
+        divergence["1X2"] = {**check, "market_probabilities": {
+            "home_win": market_probs[0], "draw": market_probs[1], "away_win": market_probs[2]
+        }}
+        if check["conflict"]:
+            recommendations["1X2_model_lean"] = recommendations["1X2"]
+            recommendations["1X2"] = "PASS_MODEL_MARKET_DIVERGENCE"
+
+    if ah is not None and odds.get("home_handicap") is not None and odds.get("away_handicap") is not None:
+        paired = [float(odds["home_handicap"]), float(odds["away_handicap"])]
+        market_probs = _no_vig_probabilities(paired, odds_format)
+        if home_p is not None and away_p is not None:
+            check = _direction_conflict([home_p, away_p], market_probs)
+            divergence["asian_handicap"] = {**check, "market_probabilities": {
+                "home": market_probs[0], "away": market_probs[1]
+            }}
+            if check["conflict"]:
+                recommendations["asian_handicap_model_lean"] = recommendations["asian_handicap"]
+                recommendations["asian_handicap"] = "PASS_MODEL_MARKET_DIVERGENCE"
+
+    result["market_divergence_diagnostics"] = {
+        "status": "REVIEW_REQUIRED" if any(x.get("conflict") for x in divergence.values())
+                  else "NO_EXTREME_DIRECTION_CONFLICT",
+        "threshold": 0.25,
+        "markets": divergence,
+        "policy": "preserve_model_probabilities_and_lean; block_only_extreme_favourite_reversals",
+    }
     recommendations["minimum_expected_roi"] = min_expected_roi
     recommendations["value_checks"] = value_checks
     result["recommendations"] = recommendations
