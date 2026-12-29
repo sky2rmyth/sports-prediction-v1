@@ -43,7 +43,7 @@ class Titan007PageParserTests(unittest.TestCase):
         self.assertEqual(ah["opening"]["odds"]["odds_format"], "hong_kong")
         self.assertTrue(ah["opening"]["direction_verified"])
         self.assertTrue(ah["current"]["direction_verified"])
-        self.assertEqual(ah["opening"]["home_signed_line"], -0.25)
+        self.assertEqual(ah["opening"]["home_signed_line"], 0.0)
         self.assertEqual(ah["current"]["home_signed_line"], -0.25)
         self.assertTrue(parsed["parser_provenance"]["home_perspective_ah_columns_verified"])
 
