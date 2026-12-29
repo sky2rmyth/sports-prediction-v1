@@ -78,6 +78,27 @@ class Titan007PageParserTests(unittest.TestCase):
         self.assertEqual(crow_ah["opening"]["home_signed_line"], -0.25)
         self.assertEqual(crow_ah["current"]["home_signed_line"], -0.25)
 
+    def test_star_prefixed_handicap_means_away_team_gives(self):
+        starred = HTML.replace(
+            "<td>平/半</td><td>0.92</td>",
+            "<td>*平/半</td><td>0.92</td>",
+            1,
+        )
+        capture = {
+            "snapshot_id": "titan-star-direction",
+            "source_url": "https://zq.titan007.com/analysis/example.htm",
+            "captured_at": "2026-12-29T10:00:00+08:00",
+            "home_team": "Home FC",
+            "away_team": "Away FC",
+            "raw_excerpt": starred,
+        }
+        parsed = parse_titan007_page_capture(capture)
+        ah = next(x for x in parsed["markets"]
+                  if x["market"] == "asian_handicap" and x["timing"] == "live")
+        self.assertEqual(ah["raw_line"], "*平/半")
+        self.assertEqual(ah["line"], 0.25)
+        self.assertTrue(ah["direction_verified"])
+
     def test_missing_movement_table_fails_loudly(self):
         with self.assertRaisesRegex(ValueError, "TITAN007_TABLE_NOT_FOUND"):
             parse_titan007_page_capture({"raw_excerpt": "<html><table></table></html>"})
