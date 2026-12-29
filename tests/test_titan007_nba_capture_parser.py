@@ -1,0 +1,81 @@
+import json
+import unittest
+from pathlib import Path
+
+from SHARED.market_line_selection import select_market_lines
+from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+from SHARED.run_prediction_request import normalize_page_capture_for_sport
+from SHARED.titan007_nba_capture_parser import parse_titan007_nba_page_capture
+
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def load_capture(name):
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+class Titan007NBACaptureParserTests(unittest.TestCase):
+    def test_real_capture_preserves_opening_live_and_verified_home_sign(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        parsed = parse_titan007_nba_page_capture(capture)
+        spreads = [row for row in parsed["markets"] if row["market"] == "spread"]
+        totals = [row for row in parsed["markets"] if row["market"] == "total"]
+
+        self.assertEqual(parsed["parser_provenance"]["company_count"], 11)
+        self.assertEqual(parsed["parser_provenance"]["source_row_count"], 22)
+        self.assertEqual(len(spreads), 22)
+        self.assertEqual(len(totals), 22)
+        self.assertEqual(parsed["parser_provenance"]["verified_spread_rows"], 22)
+        self.assertTrue(all(row["direction_verified"] for row in spreads))
+
+        crow_open = next(row for row in spreads
+                         if row["source_company"] == "Crow*" and row["timing"] == "opening")
+        crow_live = next(row for row in spreads
+                         if row["source_company"] == "Crow*" and row["timing"] == "live")
+        self.assertEqual(crow_open["raw_line"], 2.0)
+        self.assertEqual(crow_open["line"], -2.0)
+        self.assertEqual(crow_live["raw_line"], 2.5)
+        self.assertEqual(crow_live["line"], -2.5)
+        self.assertAlmostEqual(crow_live["odds_home"], 1.96)
+        self.assertAlmostEqual(crow_live["odds_away"], 1.90)
+
+    def test_real_capture_flows_through_adapter_and_auto_selector(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        parsed = normalize_page_capture_for_sport("NBA", capture)
+        page_markets = build_bookmaker_market_snapshots(parsed)
+        selected = select_market_lines(page_markets)
+        self.assertEqual(selected["asian_handicap"]["status"], "SELECTED_MEDIAN")
+        self.assertEqual(selected["asian_handicap"]["line"], -2.5)
+        self.assertEqual(selected["asian_handicap"]["company_count"], 11)
+        self.assertEqual(selected["total"]["status"], "SELECTED_MEDIAN")
+        self.assertEqual(selected["total"]["company_count"], 11)
+
+    def test_capture_without_direction_audit_cannot_select_spread(self):
+        capture = load_capture("titan007_nba_728433_unverified_capture.json")
+        parsed = parse_titan007_nba_page_capture(capture)
+        spreads = [row for row in parsed["markets"] if row["market"] == "spread"]
+        self.assertTrue(spreads)
+        self.assertTrue(all(row["line"] is None for row in spreads))
+        self.assertTrue(all(row["direction_verified"] is False for row in spreads))
+        selected = select_market_lines(build_bookmaker_market_snapshots(parsed))
+        self.assertIsNone(selected["asian_handicap"]["line"])
+        self.assertEqual(selected["asian_handicap"]["status"],
+                         "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS")
+
+    def test_direction_audit_cannot_override_inconsistent_source_row(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        altered = json.loads(json.dumps(capture))
+        spread = next(row for row in altered["markets"] if row["market"] == "spread")
+        spread["line"] = 2.0
+        parsed = parse_titan007_nba_page_capture(altered)
+        matching = next(row for row in parsed["markets"]
+                        if row["market"] == "spread"
+                        and row["source_company"] == spread["source_company"]
+                        and row["timing"] == spread["timing"])
+        self.assertIsNone(matching["line"])
+        self.assertFalse(matching["direction_verified"])
+
+
+if __name__ == "__main__":
+    unittest.main()
