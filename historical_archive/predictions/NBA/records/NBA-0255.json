@@ -1,0 +1,550 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+      "handicap_lean": "HOME",
+      "handicap_lean_probability": 0.5814481146774207,
+      "market_movement_gate": {
+        "blocked_markets": [
+          "handicap"
+        ],
+        "directional_leans_preserved": true,
+        "status": "PARTIAL_PASS"
+      },
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5220254425315921,
+      "winner": "HOME",
+      "winner_probability": 0.5126493907093729
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-29T14:46:40+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/729073.htm"
+  },
+  "canonical_id": "NBA-0255",
+  "competition": "NBA Regular Season 2026-27",
+  "context": {},
+  "decision": {
+    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5814481146774207,
+    "market_movement_gate": {
+      "blocked_markets": [
+        "handicap"
+      ],
+      "directional_leans_preserved": true,
+      "status": "PARTIAL_PASS"
+    },
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5220254425315921,
+    "winner": "HOME",
+    "winner_probability": 0.5126493907093729
+  },
+  "decision_at": "2026-12-29T14:46:40+00:00",
+  "event_id": "729073",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 14,
+      "total": 14,
+      "winner": 14
+    },
+    "candidate_sources": {
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 69,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.012353,
+      "total": 1.008235,
+      "winner": 1.008235
+    }
+  },
+  "identity": {
+    "away_team": "休斯顿火箭",
+    "canonical_id": "NBA-0255",
+    "competition": "NBA Regular Season 2026-27",
+    "home_team": "洛杉矶湖人",
+    "kickoff": "2026-12-30T11:30:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 2.5,
+        "line_change": 0.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": 2.0
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 226.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "OVER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 225.5
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 2.5,
+        "line_change": 0.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": 2.0
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 226.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "OVER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 225.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.41855188532257925,
+        "home_cover": 0.5814481146774207,
+        "home_line": 2.5,
+        "raw_home_cover": 0.5824360210610915
+      },
+      "total": {
+        "line": 226.5,
+        "over": 0.5220254425315921,
+        "raw_over": 0.5222065844129713,
+        "under": 0.4779745574684079
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 2.5,
+        "total": 226.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": 2.5,
+          "raw": -2.5,
+          "source_convention": "favorite_signed"
+        }
+      },
+      "moneyline": {
+        "away": null,
+        "home": null,
+        "reason": "当前分析页未提供胜负赔率。"
+      },
+      "odds": {
+        "away_spread": 1,
+        "home_spread": 0.86,
+        "over": 0.94,
+        "under": 0.9
+      },
+      "opening": {
+        "home_spread": 2,
+        "total": 225.5
+      },
+      "source_company": "Titan007 page 729073; current home-perspective spread consensus +2.5, with Crow -3.5, 易 -3, 12 -3, 利 -3; totals predominantly 226.5."
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.4175639789389085,
+        "home_cover": 0.5824360210610915,
+        "home_line": 2.5
+      },
+      "total": {
+        "line": 226.5,
+        "over": 0.5222065844129713,
+        "under": 0.4777934155870287
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.4872464865611108,
+      "home_win": 0.5127535134388892,
+      "tie": 0.0
+    },
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.4873506092906271,
+      "home_win": 0.5126493907093729,
+      "tie": 0.0
+    },
+    "trained_games": 40508,
+    "uncertainty": {
+      "margin_sd": 14.191998256150393,
+      "total_sd": 15.450853731263477
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "away_team": "休斯顿火箭",
+      "direction_note": "Titan007 NBA raw spread uses favorite-signed convention: negative raw line identifies the favorite; raw -2.5 means away team Houston Rockets gives 2.5 points and home team Los Angeles Lakers receives 2.5.",
+      "home_team": "洛杉矶湖人",
+      "injuries": {
+        "away": [],
+        "home": [
+          "卡梅伦·卡尔：臀部受伤，缺阵1周"
+        ]
+      },
+      "page_id": "729073",
+      "page_title": "洛杉矶湖人 VS 休斯顿火箭(2026-2027赛季NBA)-数据分析",
+      "page_updated": "2026-12-29 20:00:09",
+      "source_odds_rows": [
+        {
+          "company": "Crow",
+          "current": [
+            0.86,
+            -3.5,
+            1,
+            0.94,
+            226.5,
+            0.9
+          ],
+          "opening": [
+            0.93,
+            -2,
+            0.93,
+            0.92,
+            225,
+            0.92
+          ]
+        },
+        {
+          "company": "澳",
+          "current": [
+            0.92,
+            -2.5,
+            0.8,
+            0.88,
+            226.5,
+            0.84
+          ],
+          "opening": [
+            0.85,
+            -2.5,
+            0.87,
+            0.88,
+            226.5,
+            0.84
+          ]
+        },
+        {
+          "company": "易",
+          "current": [
+            0.95,
+            -3,
+            0.99,
+            0.91,
+            226,
+            1
+          ],
+          "opening": [
+            0.97,
+            -2,
+            0.96,
+            0.95,
+            225,
+            0.96
+          ]
+        },
+        {
+          "company": "36",
+          "current": [
+            0.95,
+            -2.5,
+            0.87,
+            0.94,
+            226.5,
+            0.89
+          ],
+          "opening": [
+            0.95,
+            -1.5,
+            0.87,
+            0.93,
+            225.5,
+            0.89
+          ]
+        },
+        {
+          "company": "伟",
+          "current": [
+            0.9,
+            -2.5,
+            0.9,
+            0.9,
+            226.5,
+            0.9
+          ],
+          "opening": [
+            0.83,
+            -2.5,
+            0.8,
+            0.85,
+            225.5,
+            0.78
+          ]
+        },
+        {
+          "company": "威",
+          "current": [
+            0.91,
+            -2.5,
+            0.91,
+            0.91,
+            226.5,
+            0.91
+          ],
+          "opening": [
+            0.91,
+            -2.5,
+            0.91,
+            0.91,
+            226.5,
+            0.91
+          ]
+        },
+        {
+          "company": "Interwet",
+          "current": [
+            0.9,
+            -2.5,
+            0.8,
+            0.85,
+            226.5,
+            0.85
+          ],
+          "opening": [
+            0.9,
+            -1.5,
+            0.8,
+            0.85,
+            226.5,
+            0.85
+          ]
+        },
+        {
+          "company": "立",
+          "current": [
+            0.95,
+            -2.5,
+            0.83,
+            0.91,
+            226.5,
+            0.85
+          ],
+          "opening": [
+            0.91,
+            -1.5,
+            0.85,
+            0.85,
+            225.5,
+            0.91
+          ]
+        },
+        {
+          "company": "12",
+          "current": [
+            0.94,
+            -3,
+            0.94,
+            0.94,
+            226.5,
+            0.92
+          ],
+          "opening": [
+            0.96,
+            -1.5,
+            0.86,
+            0.86,
+            225.5,
+            0.94
+          ]
+        },
+        {
+          "company": "利",
+          "current": [
+            0.92,
+            -3,
+            0.96,
+            0.88,
+            226,
+            0.98
+          ],
+          "opening": [
+            0.86,
+            -2.5,
+            1,
+            0.96,
+            226.5,
+            0.88
+          ]
+        },
+        {
+          "company": "BWi",
+          "current": [
+            0.98,
+            -2.5,
+            0.85,
+            0.93,
+            226.5,
+            0.9
+          ],
+          "opening": [
+            0.95,
+            -1.5,
+            0.88,
+            0.88,
+            225.5,
+            0.95
+          ]
+        }
+      ],
+      "source_odds_table_header": [
+        "公司",
+        "主队",
+        "让分",
+        "客队",
+        "大分",
+        "总分",
+        "小分"
+      ],
+      "standings": {
+        "away": {
+          "away_papg": 111.6,
+          "away_ppg": 119.4,
+          "away_record": "8-6",
+          "papg": 109.4,
+          "ppg": 117.7,
+          "rank": "西3",
+          "recent6": "3胜3负",
+          "recent6_papg": 108.7,
+          "recent6_ppg": 115.3,
+          "record": "22-9"
+        },
+        "home": {
+          "home_record": "11-5",
+          "papg": 112.4,
+          "ppg": 116.5,
+          "rank": "西2",
+          "recent6": "4胜2负",
+          "recent6_papg": 114.3,
+          "recent6_ppg": 113,
+          "record": "24-8"
+        }
+      }
+    },
+    "source_url": "https://nba.titan007.com/analysis/729073.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "simulation": {
+    "counts": {
+      "away_cover": 8452,
+      "away_win": 9851,
+      "home_cover": 11548,
+      "home_win": 10149,
+      "over": 10558,
+      "under": 9442
+    },
+    "iterations": 20000,
+    "mean_away_score": 113.55670373578494,
+    "mean_home_score": 113.84066604220399,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "away_cover": 0.4226,
+      "away_win": 0.49255000000000004,
+      "home_cover": 0.5774,
+      "home_win": 0.50745,
+      "over": 0.5279,
+      "under": 0.47209999999999996
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261230
+  },
+  "source_captured_at": "2026-12-29T22:29:00+08:00",
+  "sport": "NBA"
+}
