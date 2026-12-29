@@ -1,0 +1,39 @@
+name: canonical-market-archive-audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/full-canonical-market-archive-audit]
+    paths:
+      - 'SHARED/audit_canonical_market_archive.py'
+      - '.github/workflows/canonical-market-archive-audit.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Inventory all canonical forecast archives
+        run: python -m SHARED.audit_canonical_market_archive
+      - name: Persist read-only diagnostic
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/canonical_market_archive_audit.json
+          git commit -m "Add full canonical market archive audit"
+          git push
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: canonical-market-archive-audit
+          path: reports/canonical_market_archive_audit.json
+          if-no-files-found: error
+          retention-days: 30
