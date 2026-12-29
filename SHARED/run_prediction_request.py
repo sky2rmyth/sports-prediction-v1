@@ -12,6 +12,7 @@ from SHARED.market_movement import (build_market_movement_diagnostics,
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_validation import forecast_quality_gate
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+from SHARED.titan007_page_parser import parse_titan007_page_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,7 +65,13 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
-        capture_markets = build_bookmaker_market_snapshots(capture)
+        normalized_capture = capture
+        if isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
+            source_name = str(capture.get("source_url", "")).lower()
+            if "titan007" not in source_name:
+                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw HTML parser currently supports Titan007 only")
+            normalized_capture = parse_titan007_page_capture(capture)
+        capture_markets = build_bookmaker_market_snapshots(normalized_capture)
         page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
         page_markets["bookmakers"] = capture_markets["bookmakers"]
         page_markets["company_lines"] = capture_markets["company_home_lines"]
@@ -74,6 +81,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             "captured_at": capture_markets["captured_at"],
             "company_count": capture_markets["company_count"],
             "paired_company_counts": capture_markets["paired_company_counts"],
+            "parser_provenance": normalized_capture.get("parser_provenance"),
         }
 
     if sport == "NBA":
