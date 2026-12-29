@@ -64,14 +64,16 @@ def build_bookmaker_market_snapshots(capture: dict[str, Any]) -> dict[str, Any]:
                 snap["home_signed_line"] = line
                 snap["direction_verified"] = True
                 snap["raw_line"] = row.get("raw_line")
-            home, away = _finite_number(row.get("odds_home")), _finite_number(row.get("odds_away"))
+            home = _finite_number(row.get("odds_home", row.get("home_odds")))
+            away = _finite_number(row.get("odds_away", row.get("away_odds")))
             if home is not None and away is not None:
                 snap["odds"] = {"odds_format": "decimal",
                                 "home_handicap_odds": home, "away_handicap_odds": away}
         elif market == "total":
             if line is not None:
                 snap["total_line"] = line
-            over, under = _finite_number(row.get("odds_over")), _finite_number(row.get("odds_under"))
+            over = _finite_number(row.get("odds_over", row.get("over_odds")))
+            under = _finite_number(row.get("odds_under", row.get("under_odds")))
             if over is not None and under is not None:
                 snap["odds"] = {"odds_format": "decimal", "over_odds": over, "under_odds": under}
         else:
