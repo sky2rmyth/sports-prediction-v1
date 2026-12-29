@@ -80,6 +80,47 @@ def _line(value: str) -> float | None:
     return None
 
 
+
+
+def _football_home_handicap(value: str) -> float | None:
+    """Parse Titan007's explicitly home-column Asian-handicap notation.
+
+    The visible table contract is checked separately before this conversion is
+    trusted. Unknown notation stays unverified; it is never guessed.
+    """
+    raw = re.sub(r"\\s+", "", str(value)).replace("＊", "*")
+    raw = raw.lstrip("*")
+    if not raw:
+        return None
+    receiving = raw.startswith("受") or raw.startswith("受让")
+    if raw.startswith("受让"):
+        raw = raw[2:]
+    elif raw.startswith("受"):
+        raw = raw[1:]
+    values = {
+        "平手": 0.0, "平盘": 0.0, "平手盘": 0.0,
+        "平/半": 0.25, "平半": 0.25, "平手/半球": 0.25,
+        "半球": 0.5, "半/一": 0.75, "半一": 0.75,
+        "一球": 1.0, "一/球半": 1.25, "一球/球半": 1.25,
+        "球半": 1.5, "球半/两球": 1.75, "两球": 2.0,
+        "两/两球半": 2.25, "两球半": 2.5,
+    }
+    magnitude = values.get(raw)
+    if magnitude is None:
+        return None
+    return magnitude if receiving else -magnitude
+
+
+def _has_home_perspective_ah_columns(rows: list[list[str]]) -> bool:
+    """Require the explicit Titan007 group and subcolumn headers."""
+    for index, row in enumerate(rows[:-1]):
+        if "实际最新亚盘" not in row:
+            continue
+        subheaders = [re.sub(r"\\s+", "", cell) for cell in rows[index + 1]]
+        return len(subheaders) >= 9 and subheaders[6:9] == ["主队", "亚让", "客队"]
+    return False
+
+
 def _capture_visible_rows(raw_html: str) -> list[list[str]]:
     marker = "即时走势比较"
     pos = raw_html.find(marker)
@@ -131,7 +172,8 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("TITAN007_RAW_HTML_REQUIRED: raw_excerpt is missing")
     rows = _capture_visible_rows(raw)
-    markets: list[dict[str, Any]] = []
+    home_ah_columns_verified = _has_home_perspective_ah_columns(rows)
+    markets: list[dict[str, Any]] =
     companies: dict[str, dict[str, Any]] = {}
     current_company: str | None = None
     for row in rows:
@@ -156,12 +198,18 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
             ah_home, ah_raw_line, ah_away = values[6:9]
             ahh, aha = _num(ah_home), _num(ah_away)
             if ah_raw_line.strip() and ahh is not None and aha is not None:
+                parsed_home_line = (_football_home_handicap(ah_raw_line)
+                                    if home_ah_columns_verified else None)
+                if parsed_home_line is None and not home_ah_columns_verified:
+                    parsed_home_line = _verified_home_line(
+                        capture, current_company, timing, ah_raw_line.strip()
+                    )
                 markets.append({"market": "asian_handicap",
                                 "source_company": current_company, "timing": timing,
                                 "raw_line": ah_raw_line.strip(),
-                                "line": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()),
+                                "line": parsed_home_line,
                                 "odds_home": ahh, "odds_away": aha, "odds_format": "hong_kong",
-                                "direction_verified": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()) is not None,
+                                "direction_verified": parsed_home_line is not None,
                                 "source_row": row[:14]})
             over, raw_total, under = values[9:12]
             ov, un = _num(over), _num(under)
@@ -186,11 +234,17 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                                     "source_row": row})
                 ahh, ahline, aha = _num(values[6]), values[7], _num(values[8])
                 if ahline.strip() and ahh is not None and aha is not None:
+                    parsed_home_line = (_football_home_handicap(ahline)
+                                        if home_ah_columns_verified else None)
+                    if parsed_home_line is None and not home_ah_columns_verified:
+                        parsed_home_line = _verified_home_line(
+                            capture, current_company, timing, ahline.strip()
+                        )
                     markets.append({"market": "asian_handicap", "source_company": current_company,
                                     "timing": timing, "raw_line": ahline.strip(),
-                                    "line": _verified_home_line(capture, current_company, timing, ahline.strip()),
+                                    "line": parsed_home_line,
                                     "odds_home": ahh, "odds_away": aha, "odds_format": "hong_kong",
-                                    "direction_verified": _verified_home_line(capture, current_company, timing, ahline.strip()) is not None, "source_row": row})
+                                    "direction_verified": parsed_home_line is not None, "source_row": row})
                 ov, total_raw, un = _num(values[9]), values[10], _num(values[11])
                 total_line = _line(total_raw)
                 if total_line is not None and ov is not None and un is not None:
@@ -207,6 +261,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         "source_section": "即时走势比较",
         "company_labels": sorted(companies),
         "market_rows": len(markets),
+        "home_perspective_ah_columns_verified": home_ah_columns_verified,
         "asian_handicap_direction_verified": any(x.get("market") == "asian_handicap" and x.get("direction_verified") is True for x in markets),
     }
     return result
