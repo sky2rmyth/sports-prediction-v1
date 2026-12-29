@@ -50,6 +50,20 @@ def _validate_request_handicap_provenance(request: dict) -> dict | None:
         require_market_evidence=True,
     )
 
+def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
+                               market_selection: dict | None) -> dict:
+    """Resolve actual model input lines; captured pages override request fallbacks."""
+    if capture is None:
+        handicap = request.get("asian_handicap_home") if sport == "FOOTBALL" else request.get("home_spread")
+        return {"handicap": handicap, "total": request.get("total_line"),
+                "source": "request_parameters"}
+    selection = market_selection or {}
+    ah = selection.get("asian_handicap") or {}
+    total = selection.get("total") or {}
+    return {"handicap": ah.get("line"), "total": total.get("line"),
+            "source": "verified_page_capture_selection"}
+
+
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
     root = Path(root)
@@ -95,14 +109,9 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
 
     # A supplied page capture is authoritative: never fall back to a stale or
     # manually copied request line when its verified multi-book selection fails.
-    if capture is not None:
-        selected_ah = (market_selection or {}).get("asian_handicap") or {}
-        selected_total = (market_selection or {}).get("total") or {}
-        model_handicap_line = selected_ah.get("line")
-        model_total_line = selected_total.get("line")
-    else:
-        model_handicap_line = request.get("asian_handicap_home") if sport == "FOOTBALL" else request.get("home_spread")
-        model_total_line = request.get("total_line")
+    resolved_lines = resolve_model_input_lines(sport, request, capture, market_selection)
+    model_handicap_line = resolved_lines["handicap"]
+    model_total_line = resolved_lines["total"]
 
     if sport == "NBA":
         from NBA.predict import DEFAULT_MODEL, add_recommendations, load_model
@@ -123,8 +132,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         home, away = resolve_team(model, home_label), resolve_team(model, away_label)
         result = model.predict(
             home, away,
-            home_spread=request.get("home_spread"),
-            total_line=request.get("total_line"),
+            home_spread=model_handicap_line,
+            total_line=model_total_line,
             simulations=simulations, seed=seed,
         )
         result = add_recommendations(result, page_markets=page_markets)
@@ -151,7 +160,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     result["model_input_lines"] = {
         "home_handicap": model_handicap_line,
         "total": model_total_line,
-        "source": "verified_page_capture_selection" if capture is not None else "request_parameters",
+        "source": resolved_lines["source"],
     }
     if capture is not None:
         recommendations = result.setdefault("recommendations", {})
