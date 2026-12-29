@@ -37,6 +37,11 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
             result = run_request(request_path, root=temp_root)
 
             self.assertEqual(result["sport"], "CBA")
+            # Both exact source capture and normalized parsed capture must survive into the report/archive.
+            self.assertEqual(result["page_capture_raw"], capture)
+            self.assertIsInstance(result["page_capture"], dict)
+            self.assertEqual(result["page_capture"]["parser_provenance"]["parser"],
+                             "titan007_cba_visible_odds_table_v1")
             self.assertEqual(result["model_status"], "CANDIDATE")
             self.assertEqual(result["model_input_lines"]["source"],
                              "verified_page_capture_selection")
