@@ -502,6 +502,14 @@ def build_one(record: dict, result: dict) -> dict:
         winner_pred = decision.get("winner")
         handicap_pred = decision.get("handicap") or decision.get("spread")
         total_pred = decision.get("total")
+        # Current NBA/CBA forecast records separate the market lean from
+        # price-evaluation status. Review the archived lean when the action
+        # field is NO_PRICE_EVALUATION; otherwise market outcomes silently
+        # disappear from post-match samples.
+        if handicap_pred not in ("HOME", "AWAY") and decision.get("handicap_lean") in ("HOME", "AWAY"):
+            handicap_pred = decision["handicap_lean"]
+        if total_pred not in ("OVER", "UNDER") and decision.get("total_lean") in ("OVER", "UNDER"):
+            total_pred = decision["total_lean"]
         if sport == "CBA":
             winner_pred = winner_pred if winner_pred in ("HOME", "AWAY") else direction_from_legacy_cba(winner_pred, "winner")
             if isinstance(handicap_pred, dict):
@@ -552,11 +560,15 @@ def build_one(record: dict, result: dict) -> dict:
         total_detail = decision.get("total") if isinstance(decision.get("total"), dict) else {}
         handicap_prob = decision.get("handicap_probability")
         if handicap_prob is None:
+            handicap_prob = decision.get("handicap_lean_probability")
+        if handicap_prob is None:
             handicap_prob = decision.get("spread_probability")
         if handicap_prob is None:
             side_key = "home_cover_probability" if handicap_pred == "HOME" else "away_cover_probability"
             handicap_prob = spread_detail.get(side_key)
         total_prob = decision.get("total_probability")
+        if total_prob is None:
+            total_prob = decision.get("total_lean_probability")
         if total_prob is None:
             side_key = "over_probability" if total_pred == "OVER" else "under_probability"
             total_prob = total_detail.get(side_key)

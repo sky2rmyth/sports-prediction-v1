@@ -380,3 +380,37 @@ def test_review_date_validator_allows_next_day_prediction_or_review_batch():
     }
     # A prediction can be made the previous day and its result reviewed later.
     validate_review_ledger_date(record, "2026-12-21")
+
+
+def test_basketball_review_uses_archived_market_leans_when_price_status_is_no_price_evaluation():
+    for sport in ("NBA", "CBA"):
+        record = {
+            "canonical_id": f"{sport}-9993",
+            "sport": sport,
+            "identity": {"home_team": "Home", "away_team": "Away"},
+            "decision": {
+                "winner": "HOME",
+                "winner_probability": 0.60,
+                "handicap": "NO_PRICE_EVALUATION",
+                "handicap_lean": "AWAY",
+                "handicap_lean_probability": 0.80,
+                "total": "NO_PRICE_EVALUATION",
+                "total_lean": "UNDER",
+                "total_lean_probability": 0.70,
+            },
+            "markets": {
+                "model": {
+                    "home_handicap": {"home_line": -5.5},
+                    "total": {"line": 220.5},
+                }
+            },
+        }
+
+        sample = build_one(record, {"home_score": 100, "away_score": 110})
+
+        assert sample["prediction"]["handicap"] == "AWAY"
+        assert sample["prediction"]["handicap_probability"] == 0.80
+        assert sample["prediction"]["total"] == "UNDER"
+        assert sample["prediction"]["total_probability"] == 0.70
+        assert sample["settlement"]["handicap_result"] == "full_win"
+        assert sample["settlement"]["total_result"] == "full_win"

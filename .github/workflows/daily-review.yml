@@ -8,10 +8,13 @@ on:
         required: true
         type: string
   push:
+    branches:
+      - main
     paths:
       - "historical_archive/reviews/verified_results_*.json"
       - ".github/workflows/daily-review.yml"
       - "SHARED/build_cross_date_market_audit.py"
+      - "SHARED/build_review_dataset.py"
 
 concurrency:
   group: daily-incremental-review
