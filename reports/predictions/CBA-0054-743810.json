@@ -35,21 +35,21 @@
     "counts": {
       "home_win": 12723,
       "away_win": 7277,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 8331,
+      "away_cover": 11669,
       "over": null,
       "under": null
     },
     "analytic_reference": {
       "home_win": 0.6337689157317405,
-      "home_cover": null,
+      "home_cover": 0.41989805520097045,
       "over": null
     },
     "monte_carlo_empirical": {
       "home_win": 0.63615,
       "away_win": 0.36385,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 0.41655,
+      "away_cover": 0.58345,
       "over": null,
       "under": null
     },
@@ -60,26 +60,36 @@
     "monte_carlo_empirical": {
       "home_win": 0.63615,
       "away_win": 0.36385,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 0.41655,
+      "away_cover": 0.58345,
       "over": null,
       "under": null
     },
     "analytic_reference": {
       "home_win": 0.6337689157317405,
-      "home_cover": null,
+      "home_cover": 0.41989805520097045,
       "over": null
     },
     "final_probabilities": {
       "home_win": 0.6337689157317405,
-      "home_cover": null,
+      "home_cover": 0.41989805520097045,
       "over": null
     },
     "absolute_delta_vs_analytic": {
-      "home_win": 0.002381084268259448
+      "home_win": 0.002381084268259448,
+      "home_cover": 0.003348055200970479
     },
     "absolute_delta_vs_final": {
-      "home_win": 0.002381084268259448
+      "home_win": 0.002381084268259448,
+      "home_cover": 0.003348055200970479
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -7.5,
+      "home_cover": 0.42089769213348305,
+      "away_cover": 0.579102307866517,
+      "raw_home_cover": 0.41989805520097045
     }
   },
   "baseline_probabilities": {
@@ -87,7 +97,13 @@
     "away_win": 0.36623108426825945,
     "tie": 0.0
   },
-  "baseline_markets": {},
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -7.5,
+      "home_cover": 0.41989805520097045,
+      "away_cover": 0.5801019447990295
+    }
+  },
   "probabilities_raw_market_calibration": {
     "home_win": 0.6337689157317405,
     "away_win": 0.36623108426825945,
@@ -97,7 +113,8 @@
     "status": "APPLIED",
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
-      "winner": 1.021429
+      "winner": 1.021429,
+      "handicap": 1.012857
     },
     "sample_count": 69,
     "minimum_samples_per_market": 30,
@@ -105,10 +122,12 @@
     "method": "regularized_temperature_scaling_with_multiclass_1x2",
     "forward_validation": true,
     "candidate_sources": {
-      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     },
     "candidate_fit_samples": {
-      "winner": 15
+      "winner": 15,
+      "handicap": 15
     },
     "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
     "baseline_preserved": true
@@ -121,7 +140,9 @@
   "recommendations": {
     "winner": "HOME",
     "winner_probability": 0.6310943259104302,
-    "handicap": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.579102307866517,
+    "handicap": "NO_PRICE_EVALUATION",
     "total": "PASS_BOOKMAKER_DIVERGENCE",
     "market_movement_gate": {
       "status": "CLEAR",
@@ -133,12 +154,92 @@
   "model_status": "CANDIDATE",
   "automatic_market_selection": {
     "asian_handicap": {
-      "status": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
-      "line": null,
-      "company_count": 0,
-      "required_company_count": 3,
-      "publish_blocked": true,
-      "evidence": []
+      "status": "SELECTED_MEDIAN",
+      "line": -7.5,
+      "company_count": 11,
+      "median_line": -7.5,
+      "max_gap_from_median": 1.0,
+      "publish_blocked": false,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "12*",
+          "opening_line": -7.5,
+          "current_line": -7.5,
+          "opening_raw_line": "7.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "36*",
+          "opening_line": -11.5,
+          "current_line": -6.5,
+          "opening_raw_line": "11.5",
+          "current_raw_line": "6.5"
+        },
+        {
+          "company": "BWi*",
+          "opening_line": -11.5,
+          "current_line": -6.5,
+          "opening_raw_line": "11.5",
+          "current_raw_line": "6.5"
+        },
+        {
+          "company": "Crow*",
+          "opening_line": -8.5,
+          "current_line": -7.5,
+          "opening_raw_line": "8.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "Interwet*",
+          "opening_line": -11.5,
+          "current_line": -7.5,
+          "opening_raw_line": "11.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "伟*",
+          "opening_line": -9.5,
+          "current_line": -7.5,
+          "opening_raw_line": "9.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "利*",
+          "opening_line": -8.5,
+          "current_line": -7.5,
+          "opening_raw_line": "8.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "威*",
+          "opening_line": -11.5,
+          "current_line": -7.5,
+          "opening_raw_line": "11.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "易*",
+          "opening_line": -8.5,
+          "current_line": -7.5,
+          "opening_raw_line": "8.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "澳*",
+          "opening_line": -9.5,
+          "current_line": -7.5,
+          "opening_raw_line": "9.5",
+          "current_raw_line": "7.5"
+        },
+        {
+          "company": "立*",
+          "opening_line": -11.5,
+          "current_line": -6.5,
+          "opening_raw_line": "11.5",
+          "current_raw_line": "6.5"
+        }
+      ]
     },
     "total": {
       "status": "PASS_BOOKMAKER_DIVERGENCE",
@@ -230,12 +331,12 @@
     }
   },
   "model_input_lines": {
-    "home_handicap": null,
+    "home_handicap": -7.5,
     "total": null,
     "source": "verified_page_capture_selection"
   },
   "handicap_line_provenance": null,
-  "page_snapshot": "Titan007 CBA赛前页面快照（结构化摘录）。赛事：CBA，2026-12-29 19:35，深圳马可波罗主场对宁波町渥。积分：深圳19场9胜10负，场均得81.9失88.1；主场9场5胜4负，得86.4失85.9。宁波19场2胜17负，场均得80.1失94.8；客场10场1胜9负，得78.8失94.6。深圳近10场得85失84；宁波近10场得78失91。预计阵容及伤停页面均显示暂无数据。近况：深圳12/27 97-85南京、12/25 69-70浙江、12/23 101-94天津；宁波12/27 79-98浙江、12/25 104-98江苏、12/23 66-75浙江。盘口原表和初盘/即时水位见 page_capture.raw_excerpt；页面盘口方向尚待方向证据核验。",
+  "page_snapshot": "Titan007 CBA赛前页面快照（结构化摘录）。赛事：CBA，2026-12-29 19:35，深圳马可波罗主场对宁波町渥。积分：深圳19场9胜10负，场均得81.9失88.1；主场9场5胜4负，得86.4失85.9。宁波19场2胜17负，场均得80.1失94.8；客场10场1胜9负，得78.8失94.6。深圳近10场得85失84；宁波近10场得78失91。预计阵容及伤停页面均显示暂无数据。近况：深圳12/27 97-85南京、12/25 69-70浙江、12/23 101-94天津；宁波12/27 79-98浙江、12/25 104-98江苏、12/23 66-75浙江。盘口原表和初盘/即时水位见 page_capture.raw_excerpt；页面盘口方向尚待方向证据核验。 Titan007方向核验补充：历史同源页面已确认正数盘口表示主队让分；故本场正数原始盘口统一转换为主队视角负数（主队让分），11家公司初盘/即时盘逐一完成转换并作为方向证据传入。",
   "page_markets": {
     "bookmakers": [
       {
@@ -254,7 +355,8 @@
             ""
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.93,
@@ -272,7 +374,8 @@
             "0.86"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.88,
@@ -338,7 +441,8 @@
             ""
           ],
           "raw_line": "11.5",
-          "direction_verified": false,
+          "home_signed_line": -11.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.83,
@@ -356,7 +460,8 @@
             "0.83"
           ],
           "raw_line": "6.5",
-          "direction_verified": false,
+          "home_signed_line": -6.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.87,
@@ -422,7 +527,8 @@
             ""
           ],
           "raw_line": "11.5",
-          "direction_verified": false,
+          "home_signed_line": -11.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.85,
@@ -440,7 +546,8 @@
             "0.78"
           ],
           "raw_line": "6.5",
-          "direction_verified": false,
+          "home_signed_line": -6.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.8,
@@ -506,7 +613,8 @@
             ""
           ],
           "raw_line": "8.5",
-          "direction_verified": false,
+          "home_signed_line": -8.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.9,
@@ -524,7 +632,8 @@
             "0.80"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.9,
@@ -590,7 +699,8 @@
             ""
           ],
           "raw_line": "11.5",
-          "direction_verified": false,
+          "home_signed_line": -11.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.85,
@@ -608,7 +718,8 @@
             "0.90"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.85,
@@ -674,7 +785,8 @@
             ""
           ],
           "raw_line": "9.5",
-          "direction_verified": false,
+          "home_signed_line": -9.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.83,
@@ -692,7 +804,8 @@
             "0.91"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.91,
@@ -758,7 +871,8 @@
             ""
           ],
           "raw_line": "8.5",
-          "direction_verified": false,
+          "home_signed_line": -8.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.89,
@@ -776,7 +890,8 @@
             "0.89"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.88,
@@ -842,7 +957,8 @@
             ""
           ],
           "raw_line": "11.5",
-          "direction_verified": false,
+          "home_signed_line": -11.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.85,
@@ -860,7 +976,8 @@
             "0.80"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.91,
@@ -926,7 +1043,8 @@
             ""
           ],
           "raw_line": "8.5",
-          "direction_verified": false,
+          "home_signed_line": -8.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.86,
@@ -944,7 +1062,8 @@
             "0.95"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.88,
@@ -1010,7 +1129,8 @@
             ""
           ],
           "raw_line": "9.5",
-          "direction_verified": false,
+          "home_signed_line": -9.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.83,
@@ -1028,7 +1148,8 @@
             "0.81"
           ],
           "raw_line": "7.5",
-          "direction_verified": false,
+          "home_signed_line": -7.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.94,
@@ -1094,7 +1215,8 @@
             ""
           ],
           "raw_line": "11.5",
-          "direction_verified": false,
+          "home_signed_line": -11.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.8,
@@ -1112,7 +1234,8 @@
             "0.75"
           ],
           "raw_line": "6.5",
-          "direction_verified": false,
+          "home_signed_line": -6.5,
+          "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
             "home_handicap_odds": 1.83,
@@ -1163,9 +1286,21 @@
         "closing": null
       }
     ],
-    "company_lines": [],
+    "company_lines": [
+      -7.5,
+      -6.5,
+      -6.5,
+      -7.5,
+      -7.5,
+      -7.5,
+      -7.5,
+      -7.5,
+      -7.5,
+      -7.5,
+      -6.5
+    ],
     "page_capture_metadata": {
-      "capture_id": "titan007-743810-20261229T185700+0800",
+      "capture_id": "titan007-743810-20261229T185700+0800-revision1",
       "source_url": "https://nba.titan007.com/analysis/743810.htm",
       "captured_at": "2026-12-29T18:57:00+08:00",
       "company_count": 11,
@@ -1205,12 +1340,92 @@
     },
     "automatic_line_selection": {
       "asian_handicap": {
-        "status": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
-        "line": null,
-        "company_count": 0,
-        "required_company_count": 3,
-        "publish_blocked": true,
-        "evidence": []
+        "status": "SELECTED_MEDIAN",
+        "line": -7.5,
+        "company_count": 11,
+        "median_line": -7.5,
+        "max_gap_from_median": 1.0,
+        "publish_blocked": false,
+        "selection_method": "median_of_distinct_paired_bookmakers",
+        "evidence": [
+          {
+            "company": "12*",
+            "opening_line": -7.5,
+            "current_line": -7.5,
+            "opening_raw_line": "7.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "36*",
+            "opening_line": -11.5,
+            "current_line": -6.5,
+            "opening_raw_line": "11.5",
+            "current_raw_line": "6.5"
+          },
+          {
+            "company": "BWi*",
+            "opening_line": -11.5,
+            "current_line": -6.5,
+            "opening_raw_line": "11.5",
+            "current_raw_line": "6.5"
+          },
+          {
+            "company": "Crow*",
+            "opening_line": -8.5,
+            "current_line": -7.5,
+            "opening_raw_line": "8.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "Interwet*",
+            "opening_line": -11.5,
+            "current_line": -7.5,
+            "opening_raw_line": "11.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "伟*",
+            "opening_line": -9.5,
+            "current_line": -7.5,
+            "opening_raw_line": "9.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "利*",
+            "opening_line": -8.5,
+            "current_line": -7.5,
+            "opening_raw_line": "8.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "威*",
+            "opening_line": -11.5,
+            "current_line": -7.5,
+            "opening_raw_line": "11.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "易*",
+            "opening_line": -8.5,
+            "current_line": -7.5,
+            "opening_raw_line": "8.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "澳*",
+            "opening_line": -9.5,
+            "current_line": -7.5,
+            "opening_raw_line": "9.5",
+            "current_raw_line": "7.5"
+          },
+          {
+            "company": "立*",
+            "opening_line": -11.5,
+            "current_line": -6.5,
+            "opening_raw_line": "11.5",
+            "current_raw_line": "6.5"
+          }
+        ]
       },
       "total": {
         "status": "PASS_BOOKMAKER_DIVERGENCE",
@@ -1314,7 +1529,7 @@
           "line_direction": null,
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
-          "book_line_sample_size": 0,
+          "book_line_sample_size": 10,
           "book_consensus_with_line_direction": null,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
@@ -1636,7 +1851,7 @@
           "line_direction": null,
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
-          "book_line_sample_size": 0,
+          "book_line_sample_size": 10,
           "book_consensus_with_line_direction": null,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
@@ -1952,9 +2167,10 @@
   },
   "archive": {
     "canonical_id": "CBA-0054",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0054.json",
-    "sha256": "ad5e275467bcf27a9a7a45c6d7988fbedc213cf4dc1d6803c612a0dbcffac03f"
+    "sha256": "c42412eaf3a46f00adf25a86c846ba26bc5a5582ae08b74008bc80e8854fa25e"
   },
-  "request_file": "requests/predictions/CBA-743810.json",
-  "prediction_generated_at": "2026-12-29T10:58:46+00:00"
+  "request_file": "requests/predictions/CBA-743810-revision1.json",
+  "prediction_generated_at": "2026-12-29T11:00:17+00:00"
 }
