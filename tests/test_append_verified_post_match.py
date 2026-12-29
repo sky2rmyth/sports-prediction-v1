@@ -88,3 +88,16 @@ def test_duplicate_or_missing_verified_ledger_ids_fail_closed(tmp_path):
         append_verified_post_match(
             [sample], ledger, tmp_path, "verified.json", "samples.json"
         )
+
+
+def test_sample_score_must_match_verified_ledger_before_archive_write(tmp_path):
+    sample = _sample()
+    sample["actual"] = {"home_score": 102, "away_score": 99}
+    original = {"canonical_id": "NBA-0001", "sport": "NBA", "post_match": None}
+    path = _archive(tmp_path, original)
+
+    with pytest.raises(ValueError, match="VERIFIED_RESULT_SAMPLE_SCORE_MISMATCH"):
+        append_verified_post_match(
+            [sample], _ledger(_sample()), tmp_path, "verified.json", "samples.json"
+        )
+    assert json.loads(path.read_text(encoding="utf-8")) == original
