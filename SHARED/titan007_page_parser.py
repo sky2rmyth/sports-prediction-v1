@@ -160,7 +160,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                                 "source_company": current_company, "timing": timing,
                                 "raw_line": ah_raw_line.strip(),
                                 "line": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()),
-                                "odds_home": ahh, "odds_away": aha,
+                                "odds_home": ahh, "odds_away": aha, "odds_format": "hong_kong",
                                 "direction_verified": _verified_home_line(capture, current_company, timing, ah_raw_line.strip()) is not None,
                                 "source_row": row[:14]})
             over, raw_total, under = values[9:12]
@@ -170,7 +170,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                 markets.append({"market": "total", "source_company": current_company,
                                 "timing": timing, "line": total_line,
                                 "raw_line": raw_total.strip(), "odds_over": ov,
-                                "odds_under": un, "source_row": row[:14]})
+                                "odds_under": un, "odds_format": "hong_kong", "source_row": row[:14]})
         elif len(row) >= 2 and row[0].strip() in {"即时", "滚球"}:
             # Some captures omit the repeated company label on the live row.
             if current_company is None:
@@ -189,7 +189,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                     markets.append({"market": "asian_handicap", "source_company": current_company,
                                     "timing": timing, "raw_line": ahline.strip(),
                                     "line": _verified_home_line(capture, current_company, timing, ahline.strip()),
-                                    "odds_home": ahh, "odds_away": aha,
+                                    "odds_home": ahh, "odds_away": aha, "odds_format": "hong_kong",
                                     "direction_verified": _verified_home_line(capture, current_company, timing, ahline.strip()) is not None, "source_row": row})
                 ov, total_raw, un = _num(values[9]), values[10], _num(values[11])
                 total_line = _line(total_raw)
@@ -197,7 +197,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
                     markets.append({"market": "total", "source_company": current_company,
                                     "timing": timing, "line": total_line,
                                     "raw_line": total_raw.strip(), "odds_over": ov,
-                                    "odds_under": un, "source_row": row})
+                                    "odds_under": un, "odds_format": "hong_kong", "source_row": row})
     if not markets:
         raise ValueError("TITAN007_NO_MARKET_ROWS_PARSED")
     result = {k: v for k, v in capture.items() if k != "raw_excerpt"}
