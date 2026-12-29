@@ -24,11 +24,18 @@ def _number(value: Any) -> float | None:
     return result if math.isfinite(result) else None
 
 
-def _valid_decimal_pair(odds: Any, first: str, second: str) -> bool:
-    if not isinstance(odds, dict) or odds.get("odds_format") != "decimal":
+def _valid_price_pair(odds: Any, first: str, second: str) -> bool:
+    if not isinstance(odds, dict):
         return False
+    odds_format = str(odds.get("odds_format", "")).lower()
     a, b = _number(odds.get(first)), _number(odds.get(second))
-    return a is not None and b is not None and a > 1.0 and b > 1.0
+    if a is None or b is None:
+        return False
+    if odds_format == "decimal":
+        return a > 1.0 and b > 1.0
+    if odds_format == "hong_kong":
+        return a > 0.0 and b > 0.0
+    return False
 
 
 def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int = MIN_BOOKMAKERS,
@@ -61,7 +68,7 @@ def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int
                 current_line = _number(current.get("home_signed_line"))
                 if opening_line is None or current_line is None:
                     continue
-                if not _valid_decimal_pair(opening.get("odds"), "home_handicap_odds", "away_handicap_odds"):
+                if not _valid_price_pair(opening.get("odds"), "home_handicap_odds", "away_handicap_odds"):
                     continue
                 if not _valid_decimal_pair(current.get("odds"), "home_handicap_odds", "away_handicap_odds"):
                     continue
