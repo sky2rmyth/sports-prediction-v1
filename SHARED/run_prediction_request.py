@@ -15,6 +15,7 @@ from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
 from SHARED.market_line_selection import select_market_lines
 from SHARED.titan007_page_parser import parse_titan007_page_capture
 from SHARED.titan007_cba_page_parser import parse_titan007_cba_page_capture
+from SHARED.titan007_nba_capture_parser import parse_titan007_nba_page_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -74,6 +75,12 @@ def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
         if "titan007" not in source_name:
             raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
         return parse_titan007_cba_page_capture(capture)
+    if sport == "NBA":
+        if "nba.titan007.com" not in source_name:
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA structured parser currently supports Titan007 only")
+        if not isinstance(capture.get("markets"), list):
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA raw HTML parser is not implemented")
+        return parse_titan007_nba_page_capture(capture)
     if sport == "FOOTBALL":
         if "titan007" not in source_name:
             raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: football raw parser currently supports Titan007 only")
