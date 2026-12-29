@@ -160,6 +160,24 @@ def build_market_movement_diagnostics(
     recommendations = recommendations if isinstance(recommendations, dict) else {}
     opening = markets.get("opening") if isinstance(markets.get("opening"), dict) else {}
     current = markets.get("current") if isinstance(markets.get("current"), dict) else {}
+    # Normalize root-level opening/current odds without inventing missing prices.
+    root_odds = markets.get("odds") if isinstance(markets.get("odds"), dict) else {}
+    if root_odds:
+        opening, current = dict(opening), dict(current)
+        if not isinstance(opening.get("odds"), dict):
+            opening["odds"] = {"odds_format": root_odds.get("odds_format"),
+                               "handicap": root_odds.get("opening_asian_handicap_hk", root_odds.get("opening_handicap")),
+                               "total": root_odds.get("opening_total_hk", root_odds.get("opening_total"))}
+        if not isinstance(current.get("odds"), dict):
+            current["odds"] = {"odds_format": root_odds.get("odds_format"),
+                               "handicap": root_odds.get("current_asian_handicap_hk", root_odds.get("current_handicap")),
+                               "total": root_odds.get("current_total_hk", root_odds.get("current_total"))}
+        for snap in (opening, current):
+            pair_data = snap.get("odds", {})
+            if isinstance(pair_data, dict):
+                for market in ("handicap", "total"):
+                    if isinstance(pair_data.get(market), dict):
+                        pair_data.update(pair_data[market])
     # Some archived CBA captures store opening/current consensus fields flat
     # at the page root instead of nesting them under opening/current.
     if sport == "CBA" and not opening and not current:
