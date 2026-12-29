@@ -50,7 +50,7 @@ class MarketMovementSafetyGateTests(unittest.TestCase):
         self.assertEqual(out["market_movement_gate"]["blocked_markets"], ["asian_handicap"])
 
     def test_no_conflict_leaves_recommendations_unchanged(self):
-        rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "AWAY"}
+        rec = {"handicap": "NO_PRICE_EVALUATION", "handicap_lean": "HOME"}
         diag = build_market_movement_diagnostics(
             "NBA",
             {"opening": {"home_spread": -3.5}, "current": {"home_spread": -4.5}},
