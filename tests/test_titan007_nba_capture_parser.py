@@ -63,6 +63,31 @@ class Titan007NBACaptureParserTests(unittest.TestCase):
         self.assertEqual(selected["asian_handicap"]["status"],
                          "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS")
 
+    def test_direction_audit_from_different_home_away_teams_is_rejected(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        altered = json.loads(json.dumps(capture))
+        altered["direction_audit"]["verified_live_home_favorite"] = "洛杉矶湖人"
+        altered["direction_audit"]["verified_live_away_underdog"] = "明尼苏达森林狼"
+
+        parsed = parse_titan007_nba_page_capture(altered)
+
+        self.assertFalse(parsed["parser_provenance"]["direction_audit_valid"])
+        self.assertEqual(parsed["parser_provenance"]["verified_spread_rows"], 0)
+        self.assertTrue(all(
+            row["line"] is None and row["direction_verified"] is False
+            for row in parsed["markets"] if row["market"] == "spread"
+        ))
+
+    def test_direction_audit_requires_both_event_team_identities(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        altered = json.loads(json.dumps(capture))
+        altered["direction_audit"].pop("verified_live_home_favorite")
+
+        parsed = parse_titan007_nba_page_capture(altered)
+
+        self.assertFalse(parsed["parser_provenance"]["direction_audit_valid"])
+        self.assertEqual(parsed["parser_provenance"]["verified_spread_rows"], 0)
+
     def test_direction_audit_cannot_override_inconsistent_source_row(self):
         capture = load_capture("titan007_nba_729031_capture.json")
         altered = json.loads(json.dumps(capture))
