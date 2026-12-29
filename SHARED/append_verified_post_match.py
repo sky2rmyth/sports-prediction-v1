@@ -24,6 +24,18 @@ def append_verified_post_match(
         cid = sample["canonical_id"]
         if cid not in verified:
             raise ValueError(f"{cid}: no verified result ledger entry")
+        ledger_record = verified[cid]
+        actual = sample.get("actual") or {}
+        try:
+            sample_score = (float(actual["home_score"]), float(actual["away_score"]))
+            verified_score = (float(ledger_record["home_score"]), float(ledger_record["away_score"]))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"{cid}: verified ledger and review sample must contain numeric home/away scores") from exc
+        if sample_score != verified_score:
+            raise ValueError(
+                f"{cid}: VERIFIED_RESULT_SAMPLE_SCORE_MISMATCH: "
+                f"sample={sample_score}, ledger={verified_score}"
+            )
         sport = sample["sport"]
         path = archive_root / sport / "records" / f"{cid}.json"
         record = json.loads(path.read_text(encoding="utf-8"))
