@@ -95,7 +95,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result, page_markets=request.get("markets"))
+        result = add_recommendations(result, page_markets=page_markets)
     elif sport == "CBA":
         from CBA.predict import DEFAULT_MODEL, add_recommendations, load_model
         from CBA.team_aliases import resolve_team
@@ -107,7 +107,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=request.get("total_line"),
             simulations=simulations, seed=seed,
         )
-        result = add_recommendations(result, page_markets=request.get("markets"))
+        result = add_recommendations(result, page_markets=page_markets)
     elif sport == "FOOTBALL":
         from FOOTBALL.predict import DEFAULT_MODEL, add_recommendations, load_model
         from FOOTBALL.team_aliases import resolve_team
@@ -120,7 +120,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             simulations=simulations, seed=seed,
         )
         result = add_recommendations(
-            result, page_markets=request.get("markets"),
+            result, page_markets=page_markets,
             min_expected_roi=float(request.get("min_expected_roi", 0.02)),
         )
     else:
