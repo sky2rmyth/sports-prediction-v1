@@ -162,9 +162,6 @@ def _direction_conflict(model_probs: list[float], market_probs: list[float],
 def add_recommendations(
     result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
 ) -> dict:
-def add_recommendations(
-    result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
-) -> dict:
     """Recommend only a side with positive, price-adjusted expected value.
 
     Without paired current odds, retain probabilities for analysis but do not
