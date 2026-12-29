@@ -1,0 +1,304 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40508,
+  "elo_margin_factor": 0.015,
+  "score_bias": -1.9800542404483275,
+  "home_team": "1610612763",
+  "away_team": "1610612759",
+  "home_elo": 1522.4,
+  "away_elo": 1828.3,
+  "projected_home_score": 106.89,
+  "projected_away_score": 115.08,
+  "projected_total": 221.97,
+  "projected_home_margin": -8.19,
+  "probabilities": {
+    "home_win": 0.2834323573496731,
+    "away_win": 0.7165676426503269,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 14.191998256150393,
+    "total_sd": 15.450853731263477
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261220,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "mean_home_score": 107.01179164604852,
+    "mean_away_score": 115.14892188498877,
+    "probability_source": "analytic_normal_marginals",
+    "counts": {
+      "home_win": 5651,
+      "away_win": 14349,
+      "home_cover": 3691,
+      "away_cover": 16309,
+      "over": 12345,
+      "under": 7655
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.28255,
+      "away_win": 0.7174499999999999,
+      "home_cover": 0.18455,
+      "away_cover": 0.81545,
+      "over": 0.61725,
+      "under": 0.38275000000000003
+    }
+  },
+  "probability_diagnostics": {
+    "final_probability_source": "analytic_normal_marginals",
+    "monte_carlo_empirical": {
+      "home_win": 0.28255,
+      "away_win": 0.7174499999999999,
+      "home_cover": 0.18455,
+      "away_cover": 0.81545,
+      "over": 0.61725,
+      "under": 0.38275000000000003
+    },
+    "analytic_reference": {
+      "home_win": 0.28188366963941525,
+      "home_cover": 0.18557136901225557,
+      "over": 0.6138745514914876
+    },
+    "absolute_delta": {
+      "home_win": 0.000666330360584777,
+      "home_cover": 0.0010213690122555796,
+      "over": 0.0033754485085123465
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -4.5,
+      "home_cover": 0.18831449772344167,
+      "away_cover": 0.8116855022765583,
+      "raw_home_cover": 0.18557136901225557
+    },
+    "total": {
+      "line": 217.5,
+      "over": 0.6129765716100138,
+      "under": 0.38702342838998616,
+      "raw_over": 0.6138745514914876
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.28188366963941525,
+    "away_win": 0.7181163303605848,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -4.5,
+      "home_cover": 0.18557136901225557,
+      "away_cover": 0.8144286309877444
+    },
+    "total": {
+      "line": 217.5,
+      "over": 0.6138745514914876,
+      "under": 0.3861254485085124
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.28188366963941525,
+    "away_win": 0.7181163303605848,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 1.008235,
+      "handicap": 1.012353,
+      "total": 1.008235
+    },
+    "sample_count": 69,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 14,
+      "handicap": 14,
+      "total": 14
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "NBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.7165676426503269,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.8116855022765583,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.6129765716100138,
+    "total": "NO_PRICE_EVALUATION",
+    "market_movement_gate": {
+      "status": "CLEAR",
+      "blocked_markets": [],
+      "directional_leans_preserved": true
+    }
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "automatic_market_selection": null,
+  "model_input_lines": {
+    "home_handicap": -4.5,
+    "total": 217.5,
+    "source": "request_parameters"
+  },
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": -4.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed_line": -4.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -4.5,
+        "company_median_home_signed_line": -4.5,
+        "company_count": 9,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007 analysis page 729068. Home Memphis Grizzlies, away San Antonio Spurs, NBA, scheduled 2026-12-30 09:00 Malaysia time, FedExForum. Season records: Memphis 22-12, home 9-8, season points 115.2 scored/108.5 allowed, home 117.2/111.5; San Antonio 28-6, away 15-2, season points 115.4 scored/104.9 allowed, away 115.3/105.7. Last 10 Memphis 114 scored/109 allowed; San Antonio 110/99. Last 10 recent stats Memphis FG 46.8%, 3P 36.2%, rebounds 43.5, assists 26.3, turnovers 16.1; San Antonio FG 43.6%, 3P 33.1%, rebounds 47.4, assists 25.8, turnovers 12.4. Injuries on page: Memphis Karim Lopez, Quinten Post, Ty Jerome, Lawson Lovering, Richie Saunders, GG Jackson out; San Antonio De'Aaron Fox, Keldon Johnson, Jayden Quaintance out. Wembanyama listed in expected bench/roster but current injury status questionable per official NBA injury report. Opening/current bookmaker odds: Crow initial home spread -5, home odds .96 away .90; current -4.5, home .90 away .96, total 217.5 over .98 under .86. Australia initial -5.5 current -4.5, total 217.5. 易* initial -5 current -5 total 218. 36*, 伟*, 威*, 立*, 12*, 利*, BWi* initial mostly -5.5 current -4.5; Interwet* initial -5.5 current -3.5. Total mostly initial/current 217.5, some 216.5/218/217. Current main consensus total 217.5. Source spread convention: home-signed, negative means Memphis home favorite.",
+  "page_markets": {
+    "opening": {
+      "home_spread": -5.5,
+      "total": 217.5
+    },
+    "current": {
+      "home_spread": -4.5,
+      "total": 217.5
+    },
+    "odds": {
+      "home_spread": 0.9,
+      "away_spread": 0.96,
+      "over": 0.98,
+      "under": 0.86
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": -4.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed": -4.5
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -5.5,
+        "current_home_signed_line": -4.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "conflict": false,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "AWAY",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "opening_line": 217.5,
+        "current_line": 217.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "conflict": false,
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "move_quality_summary": {
+      "handicap": {
+        "opening_home_signed_line": -5.5,
+        "current_home_signed_line": -4.5,
+        "line_change": 1.0,
+        "market_movement_direction": "AWAY",
+        "model_direction": "AWAY",
+        "conflict": false,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "AWAY",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "opening_line": 217.5,
+        "current_line": 217.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "conflict": false,
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      }
+    },
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "archive": {
+    "canonical_id": "NBA-0250",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0250.json",
+    "sha256": "0bd58c98b719d3104c6854427e3cd92dd8f0444be046afa9bd478f4f1c08a435"
+  },
+  "request_file": "requests/predictions/NBA-729068.json",
+  "prediction_generated_at": "2026-12-29T14:10:48+00:00"
+}
