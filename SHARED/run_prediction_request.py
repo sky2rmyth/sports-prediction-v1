@@ -7,7 +7,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from SHARED.market_movement import build_market_movement_diagnostics
+from SHARED.market_movement import (build_market_movement_diagnostics,\n                                    apply_market_movement_safety_gate)
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_validation import forecast_quality_gate
 
@@ -106,6 +106,12 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     result["page_markets"] = request.get("markets", {})
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
         sport, request.get("markets"), result.get("recommendations")
+    )
+    # A material line move against a model lean downgrades only that market to
+    # PASS. Keep the underlying lean/probability for diagnostics and review.
+    result["recommendations"] = apply_market_movement_safety_gate(
+        sport, result.get("recommendations", {}),
+        result["market_movement_diagnostics"],
     )
     archive = archive_forecast(
         root / "historical_archive" / "predictions",
