@@ -31,16 +31,16 @@
     "counts": {
       "home_win": 5651,
       "away_win": 14349,
-      "home_cover": 3691,
-      "away_cover": 16309,
+      "home_cover": 7993,
+      "away_cover": 12007,
       "over": 12345,
       "under": 7655
     },
     "monte_carlo_empirical": {
       "home_win": 0.28255,
       "away_win": 0.7174499999999999,
-      "home_cover": 0.18455,
-      "away_cover": 0.81545,
+      "home_cover": 0.39965,
+      "away_cover": 0.6003499999999999,
       "over": 0.61725,
       "under": 0.38275000000000003
     }
@@ -50,28 +50,28 @@
     "monte_carlo_empirical": {
       "home_win": 0.28255,
       "away_win": 0.7174499999999999,
-      "home_cover": 0.18455,
-      "away_cover": 0.81545,
+      "home_cover": 0.39965,
+      "away_cover": 0.6003499999999999,
       "over": 0.61725,
       "under": 0.38275000000000003
     },
     "analytic_reference": {
       "home_win": 0.28188366963941525,
-      "home_cover": 0.18557136901225557,
+      "home_cover": 0.3973645012780048,
       "over": 0.6138745514914876
     },
     "absolute_delta": {
       "home_win": 0.000666330360584777,
-      "home_cover": 0.0010213690122555796,
+      "home_cover": 0.0022854987219951828,
       "over": 0.0033754485085123465
     }
   },
   "markets": {
     "home_handicap": {
-      "home_line": -4.5,
-      "home_cover": 0.18831449772344167,
-      "away_cover": 0.8116855022765583,
-      "raw_home_cover": 0.18557136901225557
+      "home_line": 4.5,
+      "home_cover": 0.398582036824642,
+      "away_cover": 0.601417963175358,
+      "raw_home_cover": 0.3973645012780048
     },
     "total": {
       "line": 217.5,
@@ -87,9 +87,9 @@
   },
   "baseline_markets": {
     "home_handicap": {
-      "home_line": -4.5,
-      "home_cover": 0.18557136901225557,
-      "away_cover": 0.8144286309877444
+      "home_line": 4.5,
+      "home_cover": 0.3973645012780048,
+      "away_cover": 0.6026354987219952
     },
     "total": {
       "line": 217.5,
@@ -137,14 +137,16 @@
     "winner": "AWAY",
     "winner_probability": 0.7165676426503269,
     "handicap_lean": "AWAY",
-    "handicap_lean_probability": 0.8116855022765583,
-    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean_probability": 0.601417963175358,
+    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
     "total_lean": "OVER",
     "total_lean_probability": 0.6129765716100138,
     "total": "NO_PRICE_EVALUATION",
     "market_movement_gate": {
-      "status": "CLEAR",
-      "blocked_markets": [],
+      "status": "PARTIAL_PASS",
+      "blocked_markets": [
+        "handicap"
+      ],
       "directional_leans_preserved": true
     }
   },
@@ -152,7 +154,7 @@
   "model_status": "CANDIDATE",
   "automatic_market_selection": null,
   "model_input_lines": {
-    "home_handicap": -4.5,
+    "home_handicap": 4.5,
     "total": 217.5,
     "source": "request_parameters"
   },
@@ -161,16 +163,16 @@
     "market_checks": [
       {
         "raw_source_line": -4.5,
-        "source_convention": "home_signed",
-        "normalized_home_signed_line": -4.5,
-        "home_is_favorite": true,
-        "away_is_favorite": false,
+        "source_convention": "favorite_signed",
+        "normalized_home_signed_line": 4.5,
+        "home_is_favorite": false,
+        "away_is_favorite": true,
         "validated": true
       },
       {
         "status": "VALID",
-        "selected_home_signed_line": -4.5,
-        "company_median_home_signed_line": -4.5,
+        "selected_home_signed_line": 4.5,
+        "company_median_home_signed_line": 4.5,
         "company_count": 3,
         "absolute_gap": 0.0,
         "publish_blocked": false
@@ -246,11 +248,11 @@
   },
   "page_markets": {
     "opening": {
-      "home_spread": -5,
+      "home_spread": 5,
       "total": 217.5
     },
     "current": {
-      "home_spread": -4.5,
+      "home_spread": 4.5,
       "total": 217.5
     },
     "odds": {
@@ -262,8 +264,8 @@
     "line_provenance": {
       "home_spread": {
         "raw": -4.5,
-        "source_convention": "home_signed",
-        "normalized_home_signed": -4.5
+        "source_convention": "favorite_signed",
+        "normalized_home_signed": 4.5
       }
     },
     "moneyline": {
@@ -274,20 +276,20 @@
     "source_company": "Crow* current quote; other listed companies show current home lines mainly -4.5, with observed -5 and -3.5."
   },
   "market_movement_diagnostics": {
-    "status": "NO_DIRECTIONAL_CONFLICT",
+    "status": "MARKET_MOVEMENT_CONFLICT",
     "comparable_markets": 2,
-    "conflict_markets": 0,
+    "conflict_markets": 1,
     "markets": {
       "handicap": {
-        "opening_home_signed_line": -5.0,
-        "current_home_signed_line": -4.5,
-        "line_change": 0.5,
-        "market_movement_direction": "AWAY",
+        "opening_home_signed_line": 5.0,
+        "current_home_signed_line": 4.5,
+        "line_change": -0.5,
+        "market_movement_direction": "HOME",
         "model_direction": "AWAY",
-        "conflict": false,
+        "conflict": true,
         "move_quality": {
           "status": "LINE_MOVE_UNCONFIRMED",
-          "line_direction": "AWAY",
+          "line_direction": "HOME",
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 0,
@@ -323,15 +325,15 @@
     "probabilities_adjusted": false,
     "move_quality_summary": {
       "handicap": {
-        "opening_home_signed_line": -5.0,
-        "current_home_signed_line": -4.5,
-        "line_change": 0.5,
-        "market_movement_direction": "AWAY",
+        "opening_home_signed_line": 5.0,
+        "current_home_signed_line": 4.5,
+        "line_change": -0.5,
+        "market_movement_direction": "HOME",
         "model_direction": "AWAY",
-        "conflict": false,
+        "conflict": true,
         "move_quality": {
           "status": "LINE_MOVE_UNCONFIRMED",
-          "line_direction": "AWAY",
+          "line_direction": "HOME",
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 0,
@@ -367,10 +369,10 @@
   },
   "archive": {
     "canonical_id": "NBA-0250",
-    "revision_id": "forecast-001",
+    "revision_id": "forecast-002",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0250.json",
-    "sha256": "3e54307c206276939584c2d67dc4d2b673f20184acf8c0332fd028c63fd55007"
+    "sha256": "ea25dfd932d4ec0a6a6e710f26bba023c6868fbaa8d5da1f0f4922690ec572ba"
   },
-  "request_file": "requests/predictions/NBA-729068-20261229T2210.json",
-  "prediction_generated_at": "2026-12-29T14:11:20+00:00"
+  "request_file": "requests/predictions/NBA-729068-20261229T2230-corrected.json",
+  "prediction_generated_at": "2026-12-29T14:15:11+00:00"
 }
