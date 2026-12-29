@@ -12,7 +12,9 @@ from SHARED.market_movement import (build_market_movement_diagnostics,
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_validation import forecast_quality_gate
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+from SHARED.market_line_selection import select_market_lines
 from SHARED.titan007_page_parser import parse_titan007_page_capture
+from SHARED.titan007_cba_page_parser import parse_titan007_cba_page_capture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,12 +64,17 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     handicap_provenance = _validate_request_handicap_provenance(request)
     page_markets = request.get("markets", {})
     capture = request.get("page_capture")
+    market_selection = None
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
         normalized_capture = capture
-        if isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
-            source_name = str(capture.get("source_url", "")).lower()
+        source_name = str(capture.get("source_url", "")).lower()
+        if isinstance(capture.get("raw_excerpt"), str) and sport == "CBA":
+            if "titan007" not in source_name:
+                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+            normalized_capture = parse_titan007_cba_page_capture(capture)
+        elif isinstance(capture.get("raw_excerpt"), str) and not isinstance(capture.get("markets"), list):
             if "titan007" not in source_name:
                 raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: raw HTML parser currently supports Titan007 only")
             normalized_capture = parse_titan007_page_capture(capture)
@@ -83,6 +90,19 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             "paired_company_counts": capture_markets["paired_company_counts"],
             "parser_provenance": normalized_capture.get("parser_provenance"),
         }
+        market_selection = select_market_lines(page_markets)
+        page_markets["automatic_line_selection"] = market_selection
+
+    # A supplied page capture is authoritative: never fall back to a stale or
+    # manually copied request line when its verified multi-book selection fails.
+    if capture is not None:
+        selected_ah = (market_selection or {}).get("asian_handicap") or {}
+        selected_total = (market_selection or {}).get("total") or {}
+        model_handicap_line = selected_ah.get("line")
+        model_total_line = selected_total.get("line")
+    else:
+        model_handicap_line = request.get("asian_handicap_home") if sport == "FOOTBALL" else request.get("home_spread")
+        model_total_line = request.get("total_line")
 
     if sport == "NBA":
         from NBA.predict import DEFAULT_MODEL, add_recommendations, load_model
@@ -127,6 +147,20 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         raise ValueError("sport must be NBA, CBA, or FOOTBALL")
 
     result["model_status"] = "CANDIDATE"
+    result["automatic_market_selection"] = market_selection
+    result["model_input_lines"] = {
+        "home_handicap": model_handicap_line,
+        "total": model_total_line,
+        "source": "verified_page_capture_selection" if capture is not None else "request_parameters",
+    }
+    if capture is not None:
+        recommendations = result.setdefault("recommendations", {})
+        ah_decision = (market_selection or {}).get("asian_handicap") or {}
+        total_decision = (market_selection or {}).get("total") or {}
+        if ah_decision.get("line") is None:
+            recommendations["handicap" if sport in {"NBA", "CBA"} else "asian_handicap"] = ah_decision.get("status", "PASS_NO_VERIFIED_LINE")
+        if total_decision.get("line") is None:
+            recommendations["total" if sport in {"NBA", "CBA"} else "total_goals"] = total_decision.get("status", "PASS_NO_VERIFIED_LINE")
     result["handicap_line_provenance"] = handicap_provenance
     result["page_snapshot"] = request.get("page_snapshot")
     result["page_markets"] = page_markets
