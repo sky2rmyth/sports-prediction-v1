@@ -161,6 +161,8 @@ class FootballPregameModel:
                 for ag, probability in enumerate(row):
                     ou[_settlement_bucket(hg+ag, -total_line)] += probability
         one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
+        ah_counts = {k: 0 for k in buckets}
+        ou_counts = {k: 0 for k in buckets}
         if exact_only:
             raw_probs = [home_prob, draw_prob, away_prob]
             simulation_iterations = 0
@@ -172,11 +174,63 @@ class FootballPregameModel:
             samples = rng.choices(flat, weights=weights, k=simulations)
             for hg, ag, _ in samples:
                 one_x_two_counts["home_win" if hg > ag else "away_win" if hg < ag else "draw"] += 1
+                if asian_handicap_home is not None:
+                    ah_counts[_settlement_bucket(hg-ag, asian_handicap_home)] += 1
+                if total_line is not None:
+                    ou_counts[_settlement_bucket(hg+ag, -total_line)] += 1
             raw_probs = [home_prob, draw_prob, away_prob]
             simulation_iterations = simulations
             simulation_method = "monte_carlo_scoreline_sampling"
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
+        # Empirical Monte Carlo estimates are diagnostics; exact score-matrix
+        # marginals remain authoritative until a separate validation gate promotes them.
+        monte_carlo_empirical = None
+        if not exact_only:
+            monte_carlo_empirical = {
+                "one_x_two": {key: value / simulations for key, value in one_x_two_counts.items()},
+                "asian_handicap_home": (
+                    {key: value / simulations for key, value in ah_counts.items()}
+                    if asian_handicap_home is not None else None
+                ),
+                "total_over": (
+                    {key: value / simulations for key, value in ou_counts.items()}
+                    if total_line is not None else None
+                ),
+                "total_under": (
+                    {key: value / simulations for key, value in {
+                        "full_win": ou_counts["full_loss"],
+                        "half_win": ou_counts["half_loss"],
+                        "push": ou_counts["push"],
+                        "half_loss": ou_counts["half_win"],
+                        "full_loss": ou_counts["full_win"],
+                    }.items()} if total_line is not None else None
+                ),
+            }
+        analytic_reference = {
+            "one_x_two": exact_probs,
+            "asian_handicap_home": dict(ah) if asian_handicap_home is not None else None,
+            "total_over": dict(ou) if total_line is not None else None,
+        }
+        probability_diagnostics = {
+            "final_probability_source": "calibrated_exact_score_matrix",
+            "monte_carlo_empirical": monte_carlo_empirical,
+            "analytic_reference": analytic_reference,
+            "absolute_delta": ({
+                "one_x_two": {
+                    key: abs(monte_carlo_empirical["one_x_two"][key] - exact_probs[key])
+                    for key in exact_probs
+                },
+                "asian_handicap_home": ({
+                    key: abs(monte_carlo_empirical["asian_handicap_home"][key] - ah[key])
+                    for key in ah
+                } if asian_handicap_home is not None else None),
+                "total_over": ({
+                    key: abs(monte_carlo_empirical["total_over"][key] - ou[key])
+                    for key in ou
+                } if total_line is not None else None),
+            } if monte_carlo_empirical is not None else None),
+        }
         # 1X2 is already the marginal of the calibrated joint score matrix.
         calibrated_probs = [home_prob, draw_prob, away_prob]
         out = {
@@ -193,8 +247,10 @@ class FootballPregameModel:
                                          "away_win": calibrated_probs[2]},
             "simulation": {"iterations": simulation_iterations, "seed": seed,
                            "method": simulation_method,
-                           "one_x_two_counts": one_x_two_counts},
+                           "one_x_two_counts": one_x_two_counts,
+                           "monte_carlo_empirical": monte_carlo_empirical},
             "score_matrix": matrix,
+            "probability_diagnostics": probability_diagnostics,
             "score_matrix_calibration": {
                 "method": "joint_score_matrix_power_temperature",
                 "temperature": temperature,
