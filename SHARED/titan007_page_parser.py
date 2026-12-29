@@ -173,7 +173,7 @@ def parse_titan007_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("TITAN007_RAW_HTML_REQUIRED: raw_excerpt is missing")
     rows = _capture_visible_rows(raw)
     home_ah_columns_verified = _has_home_perspective_ah_columns(rows)
-    markets: list[dict[str, Any]] =
+    markets: list[dict[str, Any]] = []
     companies: dict[str, dict[str, Any]] = {}
     current_company: str | None = None
     for row in rows:
