@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 
 from SHARED.run_prediction_request import run_request
+from FOOTBALL.predict import DEFAULT_MODEL, load_model
+from FOOTBALL.team_aliases import resolve_team
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,10 +15,9 @@ FIXTURE = ROOT / "tests" / "fixtures" / "titan007_3041417_capture.json"
 class FootballCaptureToModelEndToEndTests(unittest.TestCase):
     def test_real_historical_capture_reaches_football_model_simulation_and_archive(self):
         capture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        from FOOTBALL.predict import DEFAULT_MODEL, load_model
         model = load_model(DEFAULT_MODEL)
-        matches = [name for name in model.teams if any(token in name.casefold() for token in ('adelaide', 'newcastle', 'jets'))]
-        self.fail('CORPUS_TEAM_DIAGNOSTIC=' + repr(matches) + '; team_count=' + str(len(model.teams)) + '; sample=' + repr(list(model.teams)[:80]))
+        self.assertEqual(resolve_team(model, capture['home_team']), 'Adelaide United')
+        self.assertEqual(resolve_team(model, capture['away_team']), 'Newcastle United Jets')
         request = {
             "sport": "FOOTBALL",
             "competition": capture["competition"],
