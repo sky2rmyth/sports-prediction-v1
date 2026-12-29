@@ -88,7 +88,7 @@ def _football_home_handicap(value: str) -> float | None:
     The visible table contract is checked separately before this conversion is
     trusted. Unknown notation stays unverified; it is never guessed.
     """
-    raw = re.sub(r"\\s+", "", str(value)).replace("＊", "*")
+    raw = re.sub(r"\s+", "", str(value)).replace("＊", "*")
     raw = raw.lstrip("*")
     if not raw:
         return None
@@ -116,7 +116,7 @@ def _has_home_perspective_ah_columns(rows: list[list[str]]) -> bool:
     for index, row in enumerate(rows[:-1]):
         if "实际最新亚盘" not in row:
             continue
-        subheaders = [re.sub(r"\\s+", "", cell) for cell in rows[index + 1]]
+        subheaders = [re.sub(r"\s+", "", cell) for cell in rows[index + 1]]
         return len(subheaders) >= 9 and subheaders[6:9] == ["主队", "亚让", "客队"]
     return False
 
