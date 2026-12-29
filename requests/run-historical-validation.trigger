@@ -8,3 +8,4 @@ reason=full-independent-walk-forward-validation-using-all-verified-review-sample
 
 run=2026-12-29
 reason=full-independent-walk-forward-validation-and-model-optimization-after-dec-28-review
+CBA deployment fix 3fd09044b8f570c7473bb9d5cacac8d1072d7412
