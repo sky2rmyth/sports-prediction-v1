@@ -150,7 +150,7 @@ def test_market_divergence_gate_does_not_block_when_favourites_agree(monkeypatch
     page = {
         "odds": {
             "current_1x2_decimal": {"home": 4.5, "draw": 3.8, "away": 1.7},
-            "current_asian_handicap_hk": {"home": 0.80, "away": 1.00},
+            "current_asian_handicap_hk": {"home": 1.00, "away": 0.80},
             "odds_format": "hong_kong",
         },
     }
