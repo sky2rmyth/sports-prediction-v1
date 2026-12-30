@@ -60,10 +60,20 @@ jobs:
               raise SystemExit(f'CBA row-count gate failed: {len(rows)}')
           print(f'CBA restored and checksum verified: {len(rows)} completed games; source rows={manifest["source_rows"]}')
           PY
+      - name: Ingest verified current-season CBA results
+        run: |
+          python -m CBA.ingest_current_season \
+            --min-season-games 150 \
+            --max-date 2026-12-29
       - name: Verify imported historical data
         run: |
           test -s historical_archive/NBA/normalized/completed_games.csv.gz
           test -s historical_archive/FOOTBALL/normalized/completed_matches.csv.gz
+      - name: Ingest verified current-season football results
+        run: |
+          python -m FOOTBALL.ingest_current_season \
+            --min-new-games 250 \
+            --max-date 2026-12-29
           python - <<'PY'
           import csv, gzip
           for path in (
