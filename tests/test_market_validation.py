@@ -90,7 +90,7 @@ class MarketValidationTests(unittest.TestCase):
             "simulation": {
                 "iterations": 1000, "seed": 7, "probability_source": "monte_carlo_empirical",
                 "counts": {"home_win": 550, "away_win": 450,
-                           "home_cover": 620, "away_cover": 380},
+                           "home_cover": 620, "away_cover": 370},
                 "monte_carlo_empirical": {"home_win": 0.55, "away_win": 0.45,
                                           "home_cover": 0.62, "away_cover": 0.38},
             },
