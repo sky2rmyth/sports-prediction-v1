@@ -31,28 +31,31 @@
     "exact_score_log_loss": 0.01201680255751203,
     "score_mae_per_team": 0.0
   },
-  "paired_bootstrap_3000": {
+  "paired_date_cluster_bootstrap_3000": {
     "winner_log_loss": {
+      "dates": 1367,
       "games": 27337,
       "iterations": 3000,
       "mean_delta_candidate_minus_production": 0.0007866785093996994,
       "ci_95": [
-        0.000602251735828117,
-        0.0009697476858141586
+        0.0005908696894425799,
+        0.0009819849085438387
       ],
-      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+      "interpretation": "negative favors candidate; whole dates are resampled to preserve same-day dependence"
     },
     "exact_score_log_loss": {
+      "dates": 1367,
       "games": 27337,
       "iterations": 3000,
       "mean_delta_candidate_minus_production": 0.012016802557510272,
       "ci_95": [
-        0.011314973819470407,
-        0.01269241912875341
+        0.011238449516741954,
+        0.012786620704610995
       ],
-      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+      "interpretation": "negative favors candidate; whole dates are resampled to preserve same-day dependence"
     },
     "score_mae_per_team": {
+      "dates": 1367,
       "games": 27337,
       "iterations": 3000,
       "mean_delta_candidate_minus_production": 0.0,
@@ -60,8 +63,3182 @@
         0.0,
         0.0
       ],
-      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+      "interpretation": "negative favors candidate; whole dates are resampled to preserve same-day dependence"
     }
+  },
+  "diagnostic_slices": {
+    "by_competition_min_30_games": {
+      "Algeria | Ligue 1 2024/25": {
+        "games": 160,
+        "candidate": {
+          "games": 160,
+          "accuracy": 0.48125,
+          "multiclass_brier": 0.6318645337784894,
+          "multiclass_log_loss": 1.0483134082470094,
+          "exact_score_log_loss": 2.51329125588686,
+          "exact_score_log_loss_games": 160,
+          "score_mae_per_team": 0.7708062499999998
+        },
+        "production": {
+          "games": 160,
+          "accuracy": 0.48125,
+          "multiclass_brier": 0.6328802787949732,
+          "multiclass_log_loss": 1.0503042363071315,
+          "exact_score_log_loss": 2.5222617531154734,
+          "exact_score_log_loss_games": 160,
+          "score_mae_per_team": 0.7708062499999998
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0010157450164838266,
+          "multiclass_log_loss": -0.001990828060122185,
+          "exact_score_log_loss": -0.008970497228613539,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Argentina Primera Division 2025": {
+        "games": 206,
+        "candidate": {
+          "games": 206,
+          "accuracy": 0.5339805825242718,
+          "multiclass_brier": 0.6128258139761827,
+          "multiclass_log_loss": 1.023618847099535,
+          "exact_score_log_loss": 2.697788487343333,
+          "exact_score_log_loss_games": 206,
+          "score_mae_per_team": 0.7607014563106798
+        },
+        "production": {
+          "games": 206,
+          "accuracy": 0.5436893203883495,
+          "multiclass_brier": 0.6111984008776377,
+          "multiclass_log_loss": 1.021182174287926,
+          "exact_score_log_loss": 2.6973761434982113,
+          "exact_score_log_loss_games": 206,
+          "score_mae_per_team": 0.7607014563106798
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.009708737864077666,
+          "multiclass_brier": 0.001627413098545083,
+          "multiclass_log_loss": 0.0024366728116091974,
+          "exact_score_log_loss": 0.0004123438451215655,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Australia | A-League 2024/25": {
+        "games": 169,
+        "candidate": {
+          "games": 169,
+          "accuracy": 0.38461538461538464,
+          "multiclass_brier": 0.662446851989689,
+          "multiclass_log_loss": 1.0918615704743053,
+          "exact_score_log_loss": 3.377533876469219,
+          "exact_score_log_loss_games": 169,
+          "score_mae_per_team": 1.071032544378698
+        },
+        "production": {
+          "games": 169,
+          "accuracy": 0.38461538461538464,
+          "multiclass_brier": 0.6616612188257738,
+          "multiclass_log_loss": 1.0904750012312727,
+          "exact_score_log_loss": 3.3528152018404462,
+          "exact_score_log_loss_games": 169,
+          "score_mae_per_team": 1.071032544378698
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0007856331639152225,
+          "multiclass_log_loss": 0.0013865692430325982,
+          "exact_score_log_loss": 0.024718674628772863,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Austria | Bundesliga 2025/26": {
+        "games": 195,
+        "candidate": {
+          "games": 195,
+          "accuracy": 0.4564102564102564,
+          "multiclass_brier": 0.655915106604182,
+          "multiclass_log_loss": 1.0841526733621194,
+          "exact_score_log_loss": 3.0097749170136834,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9014051282051275
+        },
+        "production": {
+          "games": 195,
+          "accuracy": 0.4564102564102564,
+          "multiclass_brier": 0.6550867273467831,
+          "multiclass_log_loss": 1.0825134204033926,
+          "exact_score_log_loss": 2.9992822656145637,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9014051282051275
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0008283792573988702,
+          "multiclass_log_loss": 0.0016392529587268,
+          "exact_score_log_loss": 0.010492651399119701,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Belgium First Division A 2024/25": {
+        "games": 313,
+        "candidate": {
+          "games": 313,
+          "accuracy": 0.4696485623003195,
+          "multiclass_brier": 0.62149057408959,
+          "multiclass_log_loss": 1.033537690780973,
+          "exact_score_log_loss": 3.030982251031382,
+          "exact_score_log_loss_games": 313,
+          "score_mae_per_team": 0.9408769968051126
+        },
+        "production": {
+          "games": 313,
+          "accuracy": 0.4728434504792332,
+          "multiclass_brier": 0.621919452005182,
+          "multiclass_log_loss": 1.0344894258417274,
+          "exact_score_log_loss": 3.0176882345446505,
+          "exact_score_log_loss_games": 313,
+          "score_mae_per_team": 0.9408769968051126
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.003194888178913724,
+          "multiclass_brier": -0.0004288779155919853,
+          "multiclass_log_loss": -0.0009517350607544106,
+          "exact_score_log_loss": 0.013294016486731675,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Belgium First Division A 2025/26": {
+        "games": 104,
+        "candidate": {
+          "games": 104,
+          "accuracy": 0.4807692307692308,
+          "multiclass_brier": 0.6168330136675829,
+          "multiclass_log_loss": 1.027444948345394,
+          "exact_score_log_loss": 2.869112203772197,
+          "exact_score_log_loss_games": 104,
+          "score_mae_per_team": 0.8304375000000005
+        },
+        "production": {
+          "games": 104,
+          "accuracy": 0.4807692307692308,
+          "multiclass_brier": 0.6170126454181066,
+          "multiclass_log_loss": 1.027891594097268,
+          "exact_score_log_loss": 2.864719174741325,
+          "exact_score_log_loss_games": 104,
+          "score_mae_per_team": 0.8304375000000005
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.00017963175052371216,
+          "multiclass_log_loss": -0.00044664575187391975,
+          "exact_score_log_loss": 0.004393029030871798,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Brasileiro Série A 2025": {
+        "games": 353,
+        "candidate": {
+          "games": 353,
+          "accuracy": 0.546742209631728,
+          "multiclass_brier": 0.599810040177685,
+          "multiclass_log_loss": 1.0047522609811959,
+          "exact_score_log_loss": 2.917492602467512,
+          "exact_score_log_loss_games": 353,
+          "score_mae_per_team": 0.8538399433427766
+        },
+        "production": {
+          "games": 353,
+          "accuracy": 0.546742209631728,
+          "multiclass_brier": 0.5989947910288138,
+          "multiclass_log_loss": 1.0035489039883285,
+          "exact_score_log_loss": 2.912393806211572,
+          "exact_score_log_loss_games": 353,
+          "score_mae_per_team": 0.8538399433427766
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.000815249148871211,
+          "multiclass_log_loss": 0.0012033569928673327,
+          "exact_score_log_loss": 0.005098796255940119,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Brasileiro Série A 2026": {
+        "games": 261,
+        "candidate": {
+          "games": 261,
+          "accuracy": 0.5057471264367817,
+          "multiclass_brier": 0.6141559372332812,
+          "multiclass_log_loss": 1.023772204417531,
+          "exact_score_log_loss": 2.887839745326317,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7856360153256702
+        },
+        "production": {
+          "games": 261,
+          "accuracy": 0.5057471264367817,
+          "multiclass_brier": 0.6137433134414486,
+          "multiclass_log_loss": 1.0232558474996722,
+          "exact_score_log_loss": 2.885326773699176,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7856360153256702
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00041262379183260034,
+          "multiclass_log_loss": 0.0005163569178587846,
+          "exact_score_log_loss": 0.0025129716271412583,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Brasileiro Série B 2025": {
+        "games": 53,
+        "candidate": {
+          "games": 53,
+          "accuracy": 0.6037735849056604,
+          "multiclass_brier": 0.608954744230923,
+          "multiclass_log_loss": 1.0189336557157407,
+          "exact_score_log_loss": 2.5929261806639237,
+          "exact_score_log_loss_games": 53,
+          "score_mae_per_team": 0.7317169811320754
+        },
+        "production": {
+          "games": 53,
+          "accuracy": 0.6037735849056604,
+          "multiclass_brier": 0.6082447242640766,
+          "multiclass_log_loss": 1.0178585466647287,
+          "exact_score_log_loss": 2.6071718110527153,
+          "exact_score_log_loss_games": 53,
+          "score_mae_per_team": 0.7317169811320754
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0007100199668463869,
+          "multiclass_log_loss": 0.0010751090510119354,
+          "exact_score_log_loss": -0.014245630388791675,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "China | Super League 2025": {
+        "games": 77,
+        "candidate": {
+          "games": 77,
+          "accuracy": 0.5064935064935064,
+          "multiclass_brier": 0.6183026692441209,
+          "multiclass_log_loss": 1.0290000465094635,
+          "exact_score_log_loss": 3.121212030752459,
+          "exact_score_log_loss_games": 77,
+          "score_mae_per_team": 0.9234285714285713
+        },
+        "production": {
+          "games": 77,
+          "accuracy": 0.5064935064935064,
+          "multiclass_brier": 0.6184897241349393,
+          "multiclass_log_loss": 1.0294235875092095,
+          "exact_score_log_loss": 3.1137737698527386,
+          "exact_score_log_loss_games": 77,
+          "score_mae_per_team": 0.9234285714285713
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.00018705489081838333,
+          "multiclass_log_loss": -0.0004235409997459527,
+          "exact_score_log_loss": 0.00743826089972055,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Colombia Primera A 2025": {
+        "games": 139,
+        "candidate": {
+          "games": 139,
+          "accuracy": 0.539568345323741,
+          "multiclass_brier": 0.598078127063813,
+          "multiclass_log_loss": 1.0017734254680493,
+          "exact_score_log_loss": 2.742723604388156,
+          "exact_score_log_loss_games": 139,
+          "score_mae_per_team": 0.7803597122302157
+        },
+        "production": {
+          "games": 139,
+          "accuracy": 0.539568345323741,
+          "multiclass_brier": 0.5976130459572949,
+          "multiclass_log_loss": 1.0010797864266054,
+          "exact_score_log_loss": 2.7492171890665946,
+          "exact_score_log_loss_games": 139,
+          "score_mae_per_team": 0.7803597122302157
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00046508110651810597,
+          "multiclass_log_loss": 0.0006936390414438165,
+          "exact_score_log_loss": -0.006493584678438413,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Copa Libertadores 2025": {
+        "games": 140,
+        "candidate": {
+          "games": 140,
+          "accuracy": 0.5642857142857143,
+          "multiclass_brier": 0.6028557338834412,
+          "multiclass_log_loss": 1.0071968870768047,
+          "exact_score_log_loss": 2.9055576507608456,
+          "exact_score_log_loss_games": 140,
+          "score_mae_per_team": 0.9158107142857141
+        },
+        "production": {
+          "games": 140,
+          "accuracy": 0.5642857142857143,
+          "multiclass_brier": 0.6014536958589382,
+          "multiclass_log_loss": 1.004870163605903,
+          "exact_score_log_loss": 2.9081798770647946,
+          "exact_score_log_loss_games": 140,
+          "score_mae_per_team": 0.9158107142857141
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.001402038024503005,
+          "multiclass_log_loss": 0.0023267234709016815,
+          "exact_score_log_loss": -0.002622226303949038,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Czech Republic First League 2020/21": {
+        "games": 36,
+        "candidate": {
+          "games": 36,
+          "accuracy": 0.4444444444444444,
+          "multiclass_brier": 0.6300486836871027,
+          "multiclass_log_loss": 1.040051664188651,
+          "exact_score_log_loss": 3.2129779887798655,
+          "exact_score_log_loss_games": 36,
+          "score_mae_per_team": 0.9727499999999998
+        },
+        "production": {
+          "games": 36,
+          "accuracy": 0.4444444444444444,
+          "multiclass_brier": 0.6291214743236131,
+          "multiclass_log_loss": 1.0388843998181134,
+          "exact_score_log_loss": 3.1875818757721905,
+          "exact_score_log_loss_games": 36,
+          "score_mae_per_team": 0.9727499999999998
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0009272093634895562,
+          "multiclass_log_loss": 0.0011672643705376018,
+          "exact_score_log_loss": 0.02539611300767497,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche 2. Bundesliga 2021/22": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.4150326797385621,
+          "multiclass_brier": 0.6569683302110598,
+          "multiclass_log_loss": 1.085165534614187,
+          "exact_score_log_loss": 3.1197961369180582,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9428872549019601
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.4150326797385621,
+          "multiclass_brier": 0.6566720983151916,
+          "multiclass_log_loss": 1.0845233336323883,
+          "exact_score_log_loss": 3.1042239398259,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9428872549019601
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0002962318958682486,
+          "multiclass_log_loss": 0.0006422009817987906,
+          "exact_score_log_loss": 0.01557219709215829,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche 2. Bundesliga 2022/23": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.48366013071895425,
+          "multiclass_brier": 0.6280549573356135,
+          "multiclass_log_loss": 1.0445479980023122,
+          "exact_score_log_loss": 3.1376401766505286,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9664558823529413
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.48366013071895425,
+          "multiclass_brier": 0.6273280268158093,
+          "multiclass_log_loss": 1.0434585944683383,
+          "exact_score_log_loss": 3.120685481893201,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9664558823529413
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0007269305198041032,
+          "multiclass_log_loss": 0.0010894035339739094,
+          "exact_score_log_loss": 0.016954694757327804,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche 2. Bundesliga 2023/24": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.4934640522875817,
+          "multiclass_brier": 0.622065047116893,
+          "multiclass_log_loss": 1.0365433225048837,
+          "exact_score_log_loss": 3.2031931769643376,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9916323529411764
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.4934640522875817,
+          "multiclass_brier": 0.6215443439793555,
+          "multiclass_log_loss": 1.0355569899182568,
+          "exact_score_log_loss": 3.185805370231301,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9916323529411764
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0005207031375374926,
+          "multiclass_log_loss": 0.0009863325866268369,
+          "exact_score_log_loss": 0.017387806733036637,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche 2. Bundesliga 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.4150326797385621,
+          "multiclass_brier": 0.6510799712314377,
+          "multiclass_log_loss": 1.0755826899835579,
+          "exact_score_log_loss": 3.217536473133821,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9874150326797382
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.4150326797385621,
+          "multiclass_brier": 0.6509053923892899,
+          "multiclass_log_loss": 1.0752679571014616,
+          "exact_score_log_loss": 3.1976863055869424,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9874150326797382
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00017457884214777675,
+          "multiclass_log_loss": 0.00031473288209626915,
+          "exact_score_log_loss": 0.019850167546878517,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche 2. Bundesliga 2025/26": {
+        "games": 94,
+        "candidate": {
+          "games": 94,
+          "accuracy": 0.5106382978723404,
+          "multiclass_brier": 0.6215196124281401,
+          "multiclass_log_loss": 1.0351045200814593,
+          "exact_score_log_loss": 3.116218878618433,
+          "exact_score_log_loss_games": 94,
+          "score_mae_per_team": 0.9214095744680854
+        },
+        "production": {
+          "games": 94,
+          "accuracy": 0.5106382978723404,
+          "multiclass_brier": 0.6191966896761072,
+          "multiclass_log_loss": 1.0308601509445157,
+          "exact_score_log_loss": 3.1041539266633453,
+          "exact_score_log_loss_games": 94,
+          "score_mae_per_team": 0.9214095744680854
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.002322922752032941,
+          "multiclass_log_loss": 0.004244369136943593,
+          "exact_score_log_loss": 0.012064951955087722,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2021/22": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.49673202614379086,
+          "multiclass_brier": 0.6138837253055155,
+          "multiclass_log_loss": 1.0242270178917579,
+          "exact_score_log_loss": 3.210096681975614,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9859281045751626
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.49673202614379086,
+          "multiclass_brier": 0.6136029872724563,
+          "multiclass_log_loss": 1.0237209027975696,
+          "exact_score_log_loss": 3.1914173568230844,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9859281045751626
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0002807380330591691,
+          "multiclass_log_loss": 0.0005061150941882975,
+          "exact_score_log_loss": 0.018679325152529458,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2022/23": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.477124183006536,
+          "multiclass_brier": 0.6199009660433751,
+          "multiclass_log_loss": 1.031924781727376,
+          "exact_score_log_loss": 3.276919746706908,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0289133986928107
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.477124183006536,
+          "multiclass_brier": 0.6196380281380605,
+          "multiclass_log_loss": 1.0315788614437276,
+          "exact_score_log_loss": 3.255757143307984,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0289133986928107
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0002629379053146197,
+          "multiclass_log_loss": 0.00034592028364843763,
+          "exact_score_log_loss": 0.021162603398924063,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2023/24": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5228758169934641,
+          "multiclass_brier": 0.6035588293042511,
+          "multiclass_log_loss": 1.00738916230677,
+          "exact_score_log_loss": 3.21367534327701,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9904068627450983
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5228758169934641,
+          "multiclass_brier": 0.604030904719548,
+          "multiclass_log_loss": 1.0085380227066632,
+          "exact_score_log_loss": 3.1961315364012637,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9904068627450983
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0004720754152969242,
+          "multiclass_log_loss": -0.001148860399893259,
+          "exact_score_log_loss": 0.017543806875746526,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.41830065359477125,
+          "multiclass_brier": 0.6436147489862307,
+          "multiclass_log_loss": 1.0670032059696892,
+          "exact_score_log_loss": 3.279709156060046,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0537794117647064
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.41830065359477125,
+          "multiclass_brier": 0.6429897207339119,
+          "multiclass_log_loss": 1.065799469205901,
+          "exact_score_log_loss": 3.258246557125081,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0537794117647064
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006250282523188044,
+          "multiclass_log_loss": 0.0012037367637882657,
+          "exact_score_log_loss": 0.02146259893496527,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2025/26": {
+        "games": 294,
+        "candidate": {
+          "games": 294,
+          "accuracy": 0.5272108843537415,
+          "multiclass_brier": 0.5959118077867784,
+          "multiclass_log_loss": 0.9991297506878399,
+          "exact_score_log_loss": 3.2801815819372115,
+          "exact_score_log_loss_games": 294,
+          "score_mae_per_team": 1.0102261904761904
+        },
+        "production": {
+          "games": 294,
+          "accuracy": 0.5272108843537415,
+          "multiclass_brier": 0.5955069191064145,
+          "multiclass_log_loss": 0.9984699101352889,
+          "exact_score_log_loss": 3.260642056618072,
+          "exact_score_log_loss_games": 294,
+          "score_mae_per_team": 1.0102261904761904
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.000404888680363924,
+          "multiclass_log_loss": 0.0006598405525510831,
+          "exact_score_log_loss": 0.019539525319139717,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Deutsche Bundesliga 2026/27": {
+        "games": 33,
+        "candidate": {
+          "games": 33,
+          "accuracy": 0.5757575757575758,
+          "multiclass_brier": 0.5625183434266365,
+          "multiclass_log_loss": 0.9530322852602389,
+          "exact_score_log_loss": 3.739269360469972,
+          "exact_score_log_loss_games": 33,
+          "score_mae_per_team": 1.292893939393939
+        },
+        "production": {
+          "games": 33,
+          "accuracy": 0.5757575757575758,
+          "multiclass_brier": 0.5611006941860079,
+          "multiclass_log_loss": 0.9505205351137302,
+          "exact_score_log_loss": 3.701473189551347,
+          "exact_score_log_loss_games": 33,
+          "score_mae_per_team": 1.292893939393939
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0014176492406285934,
+          "multiclass_log_loss": 0.002511750146508618,
+          "exact_score_log_loss": 0.03779617091862475,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Dutch Eredivisie": {
+        "games": 88,
+        "candidate": {
+          "games": 88,
+          "accuracy": 0.4318181818181818,
+          "multiclass_brier": 0.6467281280378973,
+          "multiclass_log_loss": 1.069589897740846,
+          "exact_score_log_loss": 3.530776503951726,
+          "exact_score_log_loss_games": 88,
+          "score_mae_per_team": 1.1454147727272719
+        },
+        "production": {
+          "games": 88,
+          "accuracy": 0.4318181818181818,
+          "multiclass_brier": 0.6461841481459544,
+          "multiclass_log_loss": 1.068529535731516,
+          "exact_score_log_loss": 3.50181629686268,
+          "exact_score_log_loss_games": 88,
+          "score_mae_per_team": 1.1454147727272719
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0005439798919428807,
+          "multiclass_log_loss": 0.001060362009329907,
+          "exact_score_log_loss": 0.02896020708904601,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Egypt | Premiership 2024/25": {
+        "games": 183,
+        "candidate": {
+          "games": 183,
+          "accuracy": 0.40437158469945356,
+          "multiclass_brier": 0.657817892064878,
+          "multiclass_log_loss": 1.0838934897417045,
+          "exact_score_log_loss": 2.7307908692726937,
+          "exact_score_log_loss_games": 183,
+          "score_mae_per_team": 0.8779781420765024
+        },
+        "production": {
+          "games": 183,
+          "accuracy": 0.40437158469945356,
+          "multiclass_brier": 0.6575260380045086,
+          "multiclass_log_loss": 1.0836735817936396,
+          "exact_score_log_loss": 2.72946871985235,
+          "exact_score_log_loss_games": 183,
+          "score_mae_per_team": 0.8779781420765024
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00029185406036935646,
+          "multiclass_log_loss": 0.00021990794806492353,
+          "exact_score_log_loss": 0.001322149420343699,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "England | Premier League 2025/26": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.45789473684210524,
+          "multiclass_brier": 0.6311630292295142,
+          "multiclass_log_loss": 1.0477415353880946,
+          "exact_score_log_loss": 2.975570814963566,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8930407894736839
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.45789473684210524,
+          "multiclass_brier": 0.6311289831736474,
+          "multiclass_log_loss": 1.0477617825035939,
+          "exact_score_log_loss": 2.9660416927311135,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8930407894736839
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 3.404605586676546e-05,
+          "multiclass_log_loss": -2.024711549930558e-05,
+          "exact_score_log_loss": 0.00952912223245228,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship": {
+        "games": 193,
+        "candidate": {
+          "games": 193,
+          "accuracy": 0.43005181347150256,
+          "multiclass_brier": 0.6482132156431517,
+          "multiclass_log_loss": 1.0733517013071296,
+          "exact_score_log_loss": 3.1473286950771793,
+          "exact_score_log_loss_games": 193,
+          "score_mae_per_team": 0.9449507772020719
+        },
+        "production": {
+          "games": 193,
+          "accuracy": 0.43005181347150256,
+          "multiclass_brier": 0.6478133178437617,
+          "multiclass_log_loss": 1.0725755822356895,
+          "exact_score_log_loss": 3.128409174723685,
+          "exact_score_log_loss_games": 193,
+          "score_mae_per_team": 0.9449507772020719
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00039989779938998105,
+          "multiclass_log_loss": 0.0007761190714401511,
+          "exact_score_log_loss": 0.018919520353494423,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2021/22": {
+        "games": 557,
+        "candidate": {
+          "games": 557,
+          "accuracy": 0.4578096947935368,
+          "multiclass_brier": 0.6399638244658886,
+          "multiclass_log_loss": 1.0616182061586157,
+          "exact_score_log_loss": 2.90621492949555,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8684703770197494
+        },
+        "production": {
+          "games": 557,
+          "accuracy": 0.4614003590664273,
+          "multiclass_brier": 0.6389926809361981,
+          "multiclass_log_loss": 1.0599565466461855,
+          "exact_score_log_loss": 2.8954408682227912,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8684703770197494
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.003590664272890509,
+          "multiclass_brier": 0.0009711435296905213,
+          "multiclass_log_loss": 0.0016616595124301359,
+          "exact_score_log_loss": 0.010774061272758928,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2022/23": {
+        "games": 557,
+        "candidate": {
+          "games": 557,
+          "accuracy": 0.43447037701974867,
+          "multiclass_brier": 0.6513890830248479,
+          "multiclass_log_loss": 1.0775191978627365,
+          "exact_score_log_loss": 2.8573948510961005,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8526059245960508
+        },
+        "production": {
+          "games": 557,
+          "accuracy": 0.4380610412926391,
+          "multiclass_brier": 0.6506106532325571,
+          "multiclass_log_loss": 1.0761110773155083,
+          "exact_score_log_loss": 2.8485619696336624,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8526059245960508
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0035906642728904536,
+          "multiclass_brier": 0.0007784297922908134,
+          "multiclass_log_loss": 0.0014081205472282754,
+          "exact_score_log_loss": 0.008832881462438102,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2023/24": {
+        "games": 557,
+        "candidate": {
+          "games": 557,
+          "accuracy": 0.4488330341113106,
+          "multiclass_brier": 0.6379295479811075,
+          "multiclass_log_loss": 1.0596866453226852,
+          "exact_score_log_loss": 2.9842550665797423,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.9074811490125669
+        },
+        "production": {
+          "games": 557,
+          "accuracy": 0.4506283662477558,
+          "multiclass_brier": 0.6368690159417804,
+          "multiclass_log_loss": 1.0577689224708322,
+          "exact_score_log_loss": 2.972920655960272,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.9074811490125669
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0017953321364452268,
+          "multiclass_brier": 0.0010605320393271,
+          "multiclass_log_loss": 0.0019177228518529876,
+          "exact_score_log_loss": 0.011334410619470159,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2024/25": {
+        "games": 557,
+        "candidate": {
+          "games": 557,
+          "accuracy": 0.4649910233393178,
+          "multiclass_brier": 0.6336011395125088,
+          "multiclass_log_loss": 1.050685657258924,
+          "exact_score_log_loss": 2.829934894600354,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8273204667863555
+        },
+        "production": {
+          "games": 557,
+          "accuracy": 0.4631956912028725,
+          "multiclass_brier": 0.6333899571021018,
+          "multiclass_log_loss": 1.0504881455875452,
+          "exact_score_log_loss": 2.8228658554228545,
+          "exact_score_log_loss_games": 557,
+          "score_mae_per_team": 0.8273204667863555
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0017953321364452823,
+          "multiclass_brier": 0.00021118241040707364,
+          "multiclass_log_loss": 0.00019751167137882497,
+          "exact_score_log_loss": 0.007069039177499459,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2025/26": {
+        "games": 521,
+        "candidate": {
+          "games": 521,
+          "accuracy": 0.472168905950096,
+          "multiclass_brier": 0.6366179662005383,
+          "multiclass_log_loss": 1.056380242308188,
+          "exact_score_log_loss": 2.927541016097942,
+          "exact_score_log_loss_games": 521,
+          "score_mae_per_team": 0.81709980806142
+        },
+        "production": {
+          "games": 521,
+          "accuracy": 0.472168905950096,
+          "multiclass_brier": 0.6352587510799266,
+          "multiclass_log_loss": 1.0540007922821288,
+          "exact_score_log_loss": 2.921357059067688,
+          "exact_score_log_loss_games": 521,
+          "score_mae_per_team": 0.81709980806142
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0013592151206117675,
+          "multiclass_log_loss": 0.0023794500260592155,
+          "exact_score_log_loss": 0.006183957030253762,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Championship 2026/27": {
+        "games": 88,
+        "candidate": {
+          "games": 88,
+          "accuracy": 0.4318181818181818,
+          "multiclass_brier": 0.6436672407852336,
+          "multiclass_log_loss": 1.0646261433660769,
+          "exact_score_log_loss": 3.0589588298400234,
+          "exact_score_log_loss_games": 88,
+          "score_mae_per_team": 0.8455795454545456
+        },
+        "production": {
+          "games": 88,
+          "accuracy": 0.4318181818181818,
+          "multiclass_brier": 0.6431418574308657,
+          "multiclass_log_loss": 1.0636828868421062,
+          "exact_score_log_loss": 3.0503524547279115,
+          "exact_score_log_loss_games": 88,
+          "score_mae_per_team": 0.8455795454545456
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0005253833543679143,
+          "multiclass_log_loss": 0.0009432565239706481,
+          "exact_score_log_loss": 0.00860637511211193,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English League One 2024/25": {
+        "games": 552,
+        "candidate": {
+          "games": 552,
+          "accuracy": 0.46195652173913043,
+          "multiclass_brier": 0.6359496365937914,
+          "multiclass_log_loss": 1.0545178297296967,
+          "exact_score_log_loss": 2.940984441812104,
+          "exact_score_log_loss_games": 552,
+          "score_mae_per_team": 0.8859275362318852
+        },
+        "production": {
+          "games": 552,
+          "accuracy": 0.463768115942029,
+          "multiclass_brier": 0.634790381077087,
+          "multiclass_log_loss": 1.0527310393352185,
+          "exact_score_log_loss": 2.929599596540976,
+          "exact_score_log_loss_games": 552,
+          "score_mae_per_team": 0.8859275362318852
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0018115942028985588,
+          "multiclass_brier": 0.0011592555167044827,
+          "multiclass_log_loss": 0.001786790394478155,
+          "exact_score_log_loss": 0.011384845271128263,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English League One 2025/26": {
+        "games": 261,
+        "candidate": {
+          "games": 261,
+          "accuracy": 0.5517241379310345,
+          "multiclass_brier": 0.5998542522504935,
+          "multiclass_log_loss": 1.0053403955516542,
+          "exact_score_log_loss": 2.692783961918779,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7464904214559388
+        },
+        "production": {
+          "games": 261,
+          "accuracy": 0.5517241379310345,
+          "multiclass_brier": 0.5980996422516845,
+          "multiclass_log_loss": 1.0025667566330458,
+          "exact_score_log_loss": 2.6954997332161215,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7464904214559388
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0017546099988089425,
+          "multiclass_log_loss": 0.0027736389186083787,
+          "exact_score_log_loss": -0.002715771297342684,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English League Two 2024/25": {
+        "games": 552,
+        "candidate": {
+          "games": 552,
+          "accuracy": 0.4221014492753623,
+          "multiclass_brier": 0.6536194378672148,
+          "multiclass_log_loss": 1.080517507748368,
+          "exact_score_log_loss": 2.922943007063345,
+          "exact_score_log_loss_games": 552,
+          "score_mae_per_team": 0.8806132246376803
+        },
+        "production": {
+          "games": 552,
+          "accuracy": 0.41847826086956524,
+          "multiclass_brier": 0.6531779410041476,
+          "multiclass_log_loss": 1.0796953808658245,
+          "exact_score_log_loss": 2.911275308424434,
+          "exact_score_log_loss_games": 552,
+          "score_mae_per_team": 0.8806132246376803
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.003623188405797062,
+          "multiclass_brier": 0.00044149686306715896,
+          "multiclass_log_loss": 0.0008221268825434613,
+          "exact_score_log_loss": 0.011667698638911261,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English League Two 2025/26": {
+        "games": 261,
+        "candidate": {
+          "games": 261,
+          "accuracy": 0.4789272030651341,
+          "multiclass_brier": 0.6288180074575456,
+          "multiclass_log_loss": 1.0469535133579755,
+          "exact_score_log_loss": 2.8349485188054935,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7716762452107278
+        },
+        "production": {
+          "games": 261,
+          "accuracy": 0.4827586206896552,
+          "multiclass_brier": 0.6277926251982171,
+          "multiclass_log_loss": 1.0451589263353582,
+          "exact_score_log_loss": 2.8318853228258765,
+          "exact_score_log_loss_games": 261,
+          "score_mae_per_team": 0.7716762452107278
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.003831417624521105,
+          "multiclass_brier": 0.0010253822593284667,
+          "multiclass_log_loss": 0.0017945870226172556,
+          "exact_score_log_loss": 0.003063195979617017,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League": {
+        "games": 123,
+        "candidate": {
+          "games": 123,
+          "accuracy": 0.44715447154471544,
+          "multiclass_brier": 0.6358329598200401,
+          "multiclass_log_loss": 1.0523219703646363,
+          "exact_score_log_loss": 3.0463975814963518,
+          "exact_score_log_loss_games": 123,
+          "score_mae_per_team": 0.9269999999999995
+        },
+        "production": {
+          "games": 123,
+          "accuracy": 0.44715447154471544,
+          "multiclass_brier": 0.6360933968471786,
+          "multiclass_log_loss": 1.0529545214164795,
+          "exact_score_log_loss": 3.0330466124869013,
+          "exact_score_log_loss_games": 123,
+          "score_mae_per_team": 0.9269999999999995
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0002604370271385159,
+          "multiclass_log_loss": -0.0006325510518432331,
+          "exact_score_log_loss": 0.01335096900945043,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2020/21": {
+        "games": 42,
+        "candidate": {
+          "games": 42,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6322420876094085,
+          "multiclass_log_loss": 1.0552859816642488,
+          "exact_score_log_loss": 3.180920766260288,
+          "exact_score_log_loss_games": 42,
+          "score_mae_per_team": 0.9735595238095236
+        },
+        "production": {
+          "games": 42,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6274594330320572,
+          "multiclass_log_loss": 1.046907988931052,
+          "exact_score_log_loss": 3.1582479692546266,
+          "exact_score_log_loss_games": 42,
+          "score_mae_per_team": 0.9735595238095236
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.004782654577351275,
+          "multiclass_log_loss": 0.008377992733196837,
+          "exact_score_log_loss": 0.022672797005661494,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2021/22": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.5131578947368421,
+          "multiclass_brier": 0.6104101121782137,
+          "multiclass_log_loss": 1.0199950781731628,
+          "exact_score_log_loss": 3.0847713375966777,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9602723684210529
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.5184210526315789,
+          "multiclass_brier": 0.6097019712937203,
+          "multiclass_log_loss": 1.0189328195576486,
+          "exact_score_log_loss": 3.067619738016543,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9602723684210529
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0052631578947367474,
+          "multiclass_brier": 0.0007081408844934467,
+          "multiclass_log_loss": 0.0010622586155142333,
+          "exact_score_log_loss": 0.01715159958013457,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2022/23": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.5210526315789473,
+          "multiclass_brier": 0.6030186760801671,
+          "multiclass_log_loss": 1.0080986707319124,
+          "exact_score_log_loss": 3.1127454537944694,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.965738157894737
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.5210526315789473,
+          "multiclass_brier": 0.6024696967581753,
+          "multiclass_log_loss": 1.0073573086512368,
+          "exact_score_log_loss": 3.0946960858275494,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.965738157894737
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0005489793219918271,
+          "multiclass_log_loss": 0.000741362080675545,
+          "exact_score_log_loss": 0.018049367966920027,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2023/24": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.5289473684210526,
+          "multiclass_brier": 0.6049930793668182,
+          "multiclass_log_loss": 1.0120199264296585,
+          "exact_score_log_loss": 3.2751517231242855,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 1.0098697368421057
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.5289473684210526,
+          "multiclass_brier": 0.6044069351887625,
+          "multiclass_log_loss": 1.0111218140077292,
+          "exact_score_log_loss": 3.2544883194498313,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 1.0098697368421057
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.000586144178055692,
+          "multiclass_log_loss": 0.0008981124219293868,
+          "exact_score_log_loss": 0.020663403674454184,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2024/25": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.4921052631578947,
+          "multiclass_brier": 0.6235130951943582,
+          "multiclass_log_loss": 1.0372144501309728,
+          "exact_score_log_loss": 3.0953922065259114,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.938186842105263
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4921052631578947,
+          "multiclass_brier": 0.6231227268318688,
+          "multiclass_log_loss": 1.0365147856981676,
+          "exact_score_log_loss": 3.0823795502102396,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.938186842105263
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00039036836248940165,
+          "multiclass_log_loss": 0.0006996644328052248,
+          "exact_score_log_loss": 0.013012656315671833,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2025/26": {
+        "games": 353,
+        "candidate": {
+          "games": 353,
+          "accuracy": 0.4985835694050991,
+          "multiclass_brier": 0.6222070956351802,
+          "multiclass_log_loss": 1.0352853785526674,
+          "exact_score_log_loss": 3.0141729680715863,
+          "exact_score_log_loss_games": 353,
+          "score_mae_per_team": 0.8671218130311614
+        },
+        "production": {
+          "games": 353,
+          "accuracy": 0.4985835694050991,
+          "multiclass_brier": 0.6212263634340849,
+          "multiclass_log_loss": 1.0337488627198634,
+          "exact_score_log_loss": 3.0056178062476775,
+          "exact_score_log_loss_games": 353,
+          "score_mae_per_team": 0.8671218130311614
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0009807322010952912,
+          "multiclass_log_loss": 0.0015365158328040085,
+          "exact_score_log_loss": 0.008555161823908808,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "English Premier League 2026/27": {
+        "games": 45,
+        "candidate": {
+          "games": 45,
+          "accuracy": 0.4444444444444444,
+          "multiclass_brier": 0.6369049228874479,
+          "multiclass_log_loss": 1.05761778274656,
+          "exact_score_log_loss": 3.2358786244620945,
+          "exact_score_log_loss_games": 45,
+          "score_mae_per_team": 0.9738444444444447
+        },
+        "production": {
+          "games": 45,
+          "accuracy": 0.4444444444444444,
+          "multiclass_brier": 0.6364381043025334,
+          "multiclass_log_loss": 1.0567558668443313,
+          "exact_score_log_loss": 3.2178575894316435,
+          "exact_score_log_loss_games": 45,
+          "score_mae_per_team": 0.9738444444444447
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0004668185849144857,
+          "multiclass_log_loss": 0.000861915902228727,
+          "exact_score_log_loss": 0.01802103503045105,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1": {
+        "games": 81,
+        "candidate": {
+          "games": 81,
+          "accuracy": 0.5061728395061729,
+          "multiclass_brier": 0.6130975315208008,
+          "multiclass_log_loss": 1.0227312898596665,
+          "exact_score_log_loss": 3.120643293532431,
+          "exact_score_log_loss_games": 81,
+          "score_mae_per_team": 0.9670123456790125
+        },
+        "production": {
+          "games": 81,
+          "accuracy": 0.5061728395061729,
+          "multiclass_brier": 0.6111802213522677,
+          "multiclass_log_loss": 1.0192898655459548,
+          "exact_score_log_loss": 3.108497205421594,
+          "exact_score_log_loss_games": 81,
+          "score_mae_per_team": 0.9670123456790125
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0019173101685331373,
+          "multiclass_log_loss": 0.0034414243137117495,
+          "exact_score_log_loss": 0.012146088110837283,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2021/22": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.46578947368421053,
+          "multiclass_brier": 0.636391944475457,
+          "multiclass_log_loss": 1.0565853880382652,
+          "exact_score_log_loss": 3.059058002121667,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.923521052631579
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.46578947368421053,
+          "multiclass_brier": 0.6361066327154323,
+          "multiclass_log_loss": 1.056084109056697,
+          "exact_score_log_loss": 3.044262894284214,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.923521052631579
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00028531176002466463,
+          "multiclass_log_loss": 0.000501278981568154,
+          "exact_score_log_loss": 0.014795107837453081,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2022/23": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6086847107604162,
+          "multiclass_log_loss": 1.0170001110517615,
+          "exact_score_log_loss": 3.0040793742749625,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8928565789473693
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.49736842105263157,
+          "multiclass_brier": 0.6084311028060178,
+          "multiclass_log_loss": 1.0166302410272183,
+          "exact_score_log_loss": 2.993016122405481,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8928565789473693
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0026315789473684292,
+          "multiclass_brier": 0.0002536079543984382,
+          "multiclass_log_loss": 0.00036987002454313966,
+          "exact_score_log_loss": 0.011063251869481316,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2023/24": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.43137254901960786,
+          "multiclass_brier": 0.6443188686759802,
+          "multiclass_log_loss": 1.0656979996799505,
+          "exact_score_log_loss": 2.9972441624063464,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.911666666666667
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.42810457516339867,
+          "multiclass_brier": 0.6436504633412705,
+          "multiclass_log_loss": 1.0647096302488637,
+          "exact_score_log_loss": 2.9846734438610776,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.911666666666667
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0032679738562091942,
+          "multiclass_brier": 0.0006684053347096874,
+          "multiclass_log_loss": 0.0009883694310868218,
+          "exact_score_log_loss": 0.01257071854526881,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5196078431372549,
+          "multiclass_brier": 0.6045936433080286,
+          "multiclass_log_loss": 1.0106671435066827,
+          "exact_score_log_loss": 3.1238782735259516,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9659852941176463
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5196078431372549,
+          "multiclass_brier": 0.6035825175254412,
+          "multiclass_log_loss": 1.0090596899233328,
+          "exact_score_log_loss": 3.1087048863657696,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9659852941176463
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0010111257825873299,
+          "multiclass_log_loss": 0.0016074535833499048,
+          "exact_score_log_loss": 0.015173387160182017,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2025/26": {
+        "games": 282,
+        "candidate": {
+          "games": 282,
+          "accuracy": 0.5283687943262412,
+          "multiclass_brier": 0.6082743053583682,
+          "multiclass_log_loss": 1.0165241553107427,
+          "exact_score_log_loss": 3.196739912876084,
+          "exact_score_log_loss_games": 282,
+          "score_mae_per_team": 0.9853014184397165
+        },
+        "production": {
+          "games": 282,
+          "accuracy": 0.5283687943262412,
+          "multiclass_brier": 0.6068066650629081,
+          "multiclass_log_loss": 1.0140003335780552,
+          "exact_score_log_loss": 3.1788313895901332,
+          "exact_score_log_loss_games": 282,
+          "score_mae_per_team": 0.9853014184397165
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0014676402954600931,
+          "multiclass_log_loss": 0.0025238217326875034,
+          "exact_score_log_loss": 0.017908523285950828,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 1 2026/27": {
+        "games": 41,
+        "candidate": {
+          "games": 41,
+          "accuracy": 0.5365853658536586,
+          "multiclass_brier": 0.6215054470487946,
+          "multiclass_log_loss": 1.0348867425041857,
+          "exact_score_log_loss": 3.0702292043536152,
+          "exact_score_log_loss_games": 41,
+          "score_mae_per_team": 0.8709512195121949
+        },
+        "production": {
+          "games": 41,
+          "accuracy": 0.5365853658536586,
+          "multiclass_brier": 0.6208425213996708,
+          "multiclass_log_loss": 1.0335422861291033,
+          "exact_score_log_loss": 3.0612240291573474,
+          "exact_score_log_loss_games": 41,
+          "score_mae_per_team": 0.8709512195121949
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006629256491238467,
+          "multiclass_log_loss": 0.0013444563750824035,
+          "exact_score_log_loss": 0.009005175196267867,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 2 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.4803921568627451,
+          "multiclass_brier": 0.6292520797192848,
+          "multiclass_log_loss": 1.0475309594774698,
+          "exact_score_log_loss": 2.941112662493872,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8920179738562093
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.48366013071895425,
+          "multiclass_brier": 0.6281331372552509,
+          "multiclass_log_loss": 1.0457333248410454,
+          "exact_score_log_loss": 2.928607929147489,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8920179738562093
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0032679738562091387,
+          "multiclass_brier": 0.0011189424640338785,
+          "multiclass_log_loss": 0.00179763463642435,
+          "exact_score_log_loss": 0.012504733346383023,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "French Ligue 2 2025/26": {
+        "games": 107,
+        "candidate": {
+          "games": 107,
+          "accuracy": 0.42990654205607476,
+          "multiclass_brier": 0.6638648766075295,
+          "multiclass_log_loss": 1.0951281158342976,
+          "exact_score_log_loss": 3.0864677378605676,
+          "exact_score_log_loss_games": 107,
+          "score_mae_per_team": 0.9104485981308409
+        },
+        "production": {
+          "games": 107,
+          "accuracy": 0.42990654205607476,
+          "multiclass_brier": 0.6623570562954526,
+          "multiclass_log_loss": 1.0922354653455597,
+          "exact_score_log_loss": 3.0720165368324905,
+          "exact_score_log_loss_games": 107,
+          "score_mae_per_team": 0.9104485981308409
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0015078203120768574,
+          "multiclass_log_loss": 0.00289265048873788,
+          "exact_score_log_loss": 0.014451201028077065,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "German Bundesliga": {
+        "games": 90,
+        "candidate": {
+          "games": 90,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6182599413299329,
+          "multiclass_log_loss": 1.0273552768889709,
+          "exact_score_log_loss": 3.3941078420589474,
+          "exact_score_log_loss_games": 90,
+          "score_mae_per_team": 1.0637833333333335
+        },
+        "production": {
+          "games": 90,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6176537284916389,
+          "multiclass_log_loss": 1.0264063355172628,
+          "exact_score_log_loss": 3.3707564834871198,
+          "exact_score_log_loss_games": 90,
+          "score_mae_per_team": 1.0637833333333335
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006062128382939846,
+          "multiclass_log_loss": 0.0009489413717080897,
+          "exact_score_log_loss": 0.023351358571827685,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Germany | Bundesliga 2025/26": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5065359477124183,
+          "multiclass_brier": 0.6070446862469626,
+          "multiclass_log_loss": 1.0149458568889682,
+          "exact_score_log_loss": 3.2435090188056046,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0179918300653599
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5065359477124183,
+          "multiclass_brier": 0.6071288582567942,
+          "multiclass_log_loss": 1.015101591773127,
+          "exact_score_log_loss": 3.2257544576040362,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0179918300653599
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -8.417200983157347e-05,
+          "multiclass_log_loss": -0.00015573488415876469,
+          "exact_score_log_loss": 0.017754561201568375,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Greek Super League 2024/25": {
+        "games": 236,
+        "candidate": {
+          "games": 236,
+          "accuracy": 0.4449152542372881,
+          "multiclass_brier": 0.6344341706821301,
+          "multiclass_log_loss": 1.0530907537268988,
+          "exact_score_log_loss": 2.8412295720730065,
+          "exact_score_log_loss_games": 236,
+          "score_mae_per_team": 0.8406059322033899
+        },
+        "production": {
+          "games": 236,
+          "accuracy": 0.4576271186440678,
+          "multiclass_brier": 0.6327193079578485,
+          "multiclass_log_loss": 1.050322008402487,
+          "exact_score_log_loss": 2.832367026970247,
+          "exact_score_log_loss_games": 236,
+          "score_mae_per_team": 0.8406059322033899
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.012711864406779683,
+          "multiclass_brier": 0.0017148627242816739,
+          "multiclass_log_loss": 0.0027687453244118476,
+          "exact_score_log_loss": 0.008862545102759523,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Greek Super League 2025/26": {
+        "games": 61,
+        "candidate": {
+          "games": 61,
+          "accuracy": 0.47540983606557374,
+          "multiclass_brier": 0.6032418994170055,
+          "multiclass_log_loss": 1.0109140346613061,
+          "exact_score_log_loss": 2.9720477597013466,
+          "exact_score_log_loss_games": 61,
+          "score_mae_per_team": 0.8642868852459016
+        },
+        "production": {
+          "games": 61,
+          "accuracy": 0.47540983606557374,
+          "multiclass_brier": 0.6027430537066735,
+          "multiclass_log_loss": 1.010203621220953,
+          "exact_score_log_loss": 2.9608732474387334,
+          "exact_score_log_loss_games": 61,
+          "score_mae_per_team": 0.8642868852459016
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0004988457103319854,
+          "multiclass_log_loss": 0.0007104134403530526,
+          "exact_score_log_loss": 0.011174512262613234,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A": {
+        "games": 110,
+        "candidate": {
+          "games": 110,
+          "accuracy": 0.5454545454545454,
+          "multiclass_brier": 0.5947311318140712,
+          "multiclass_log_loss": 0.9987683119928809,
+          "exact_score_log_loss": 3.2929513306288722,
+          "exact_score_log_loss_games": 110,
+          "score_mae_per_team": 1.051918181818182
+        },
+        "production": {
+          "games": 110,
+          "accuracy": 0.5454545454545454,
+          "multiclass_brier": 0.5940380208232168,
+          "multiclass_log_loss": 0.9975912283909869,
+          "exact_score_log_loss": 3.270715865283659,
+          "exact_score_log_loss_games": 110,
+          "score_mae_per_team": 1.051918181818182
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006931109908544508,
+          "multiclass_log_loss": 0.0011770836018939468,
+          "exact_score_log_loss": 0.022235465345213257,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2020/21": {
+        "games": 41,
+        "candidate": {
+          "games": 41,
+          "accuracy": 0.3902439024390244,
+          "multiclass_brier": 0.629672188247578,
+          "multiclass_log_loss": 1.0417158048329482,
+          "exact_score_log_loss": 3.4050005234926535,
+          "exact_score_log_loss_games": 41,
+          "score_mae_per_team": 1.1387439024390242
+        },
+        "production": {
+          "games": 41,
+          "accuracy": 0.3902439024390244,
+          "multiclass_brier": 0.630169538656779,
+          "multiclass_log_loss": 1.0428923937027368,
+          "exact_score_log_loss": 3.3779682046856605,
+          "exact_score_log_loss_games": 41,
+          "score_mae_per_team": 1.1387439024390242
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0004973504092010694,
+          "multiclass_log_loss": -0.001176588869788553,
+          "exact_score_log_loss": 0.027032318806992972,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2021/22": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.4421052631578947,
+          "multiclass_brier": 0.6322343397962944,
+          "multiclass_log_loss": 1.049984307292059,
+          "exact_score_log_loss": 3.051580177993292,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9195184210526313
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4421052631578947,
+          "multiclass_brier": 0.6318540924589312,
+          "multiclass_log_loss": 1.0493429221058068,
+          "exact_score_log_loss": 3.0388774355637906,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9195184210526313
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00038024733736319316,
+          "multiclass_log_loss": 0.0006413851862521192,
+          "exact_score_log_loss": 0.012702742429501424,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2022/23": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.4789473684210526,
+          "multiclass_brier": 0.6165991293959799,
+          "multiclass_log_loss": 1.0265428340914227,
+          "exact_score_log_loss": 2.8734032911078167,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.844986842105263
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4789473684210526,
+          "multiclass_brier": 0.6164364677001228,
+          "multiclass_log_loss": 1.0264607755552044,
+          "exact_score_log_loss": 2.8658609869307567,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.844986842105263
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00016266169585710255,
+          "multiclass_log_loss": 8.205853621823245e-05,
+          "exact_score_log_loss": 0.007542304177059922,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2023/24": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.49736842105263157,
+          "multiclass_brier": 0.608958159761148,
+          "multiclass_log_loss": 1.0143339838512138,
+          "exact_score_log_loss": 2.876799799346455,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8545644736842113
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.49736842105263157,
+          "multiclass_brier": 0.6096358681025134,
+          "multiclass_log_loss": 1.0157716520439257,
+          "exact_score_log_loss": 2.868953810045706,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8545644736842113
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0006777083413653795,
+          "multiclass_log_loss": -0.0014376681927119606,
+          "exact_score_log_loss": 0.007845989300748979,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2024/25": {
+        "games": 370,
+        "candidate": {
+          "games": 370,
+          "accuracy": 0.4945945945945946,
+          "multiclass_brier": 0.6128849043380188,
+          "multiclass_log_loss": 1.0197452911963145,
+          "exact_score_log_loss": 2.850293846326337,
+          "exact_score_log_loss_games": 370,
+          "score_mae_per_team": 0.8432594594594589
+        },
+        "production": {
+          "games": 370,
+          "accuracy": 0.4918918918918919,
+          "multiclass_brier": 0.6134637356986317,
+          "multiclass_log_loss": 1.0209456857908865,
+          "exact_score_log_loss": 2.844239737463118,
+          "exact_score_log_loss_games": 370,
+          "score_mae_per_team": 0.8432594594594589
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.002702702702702675,
+          "multiclass_brier": -0.0005788313606128748,
+          "multiclass_log_loss": -0.0012003945945719963,
+          "exact_score_log_loss": 0.00605410886321911,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2025/26": {
+        "games": 344,
+        "candidate": {
+          "games": 344,
+          "accuracy": 0.5406976744186046,
+          "multiclass_brier": 0.6108877076991452,
+          "multiclass_log_loss": 1.0199401031775266,
+          "exact_score_log_loss": 2.899413320558395,
+          "exact_score_log_loss_games": 344,
+          "score_mae_per_team": 0.8473343023255814
+        },
+        "production": {
+          "games": 344,
+          "accuracy": 0.5406976744186046,
+          "multiclass_brier": 0.6091109702196634,
+          "multiclass_log_loss": 1.0170168115687375,
+          "exact_score_log_loss": 2.892388665113952,
+          "exact_score_log_loss_games": 344,
+          "score_mae_per_team": 0.8473343023255814
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0017767374794818158,
+          "multiclass_log_loss": 0.0029232916087891248,
+          "exact_score_log_loss": 0.007024655444443084,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie A 2026/27": {
+        "games": 50,
+        "candidate": {
+          "games": 50,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.609412321551536,
+          "multiclass_log_loss": 1.0224563619881402,
+          "exact_score_log_loss": 2.9921532048497927,
+          "exact_score_log_loss_games": 50,
+          "score_mae_per_team": 0.8487100000000001
+        },
+        "production": {
+          "games": 50,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6079253605993579,
+          "multiclass_log_loss": 1.0194797551372492,
+          "exact_score_log_loss": 2.98229896483288,
+          "exact_score_log_loss_games": 50,
+          "score_mae_per_team": 0.8487100000000001
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0014869609521781513,
+          "multiclass_log_loss": 0.0029766068508909616,
+          "exact_score_log_loss": 0.009854240016912819,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie B 2024/25": {
+        "games": 387,
+        "candidate": {
+          "games": 387,
+          "accuracy": 0.4160206718346253,
+          "multiclass_brier": 0.650802607101312,
+          "multiclass_log_loss": 1.075122996604583,
+          "exact_score_log_loss": 2.8300461677956434,
+          "exact_score_log_loss_games": 387,
+          "score_mae_per_team": 0.834285529715763
+        },
+        "production": {
+          "games": 387,
+          "accuracy": 0.4108527131782946,
+          "multiclass_brier": 0.6516340330194316,
+          "multiclass_log_loss": 1.0764410262541548,
+          "exact_score_log_loss": 2.8250673126486894,
+          "exact_score_log_loss_games": 387,
+          "score_mae_per_team": 0.834285529715763
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.00516795865633074,
+          "multiclass_brier": -0.0008314259181195771,
+          "multiclass_log_loss": -0.001318029649571839,
+          "exact_score_log_loss": 0.004978855146954064,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Italian Serie B 2025/26": {
+        "games": 283,
+        "candidate": {
+          "games": 283,
+          "accuracy": 0.49823321554770317,
+          "multiclass_brier": 0.620435937199654,
+          "multiclass_log_loss": 1.0333098786377994,
+          "exact_score_log_loss": 2.893986972077884,
+          "exact_score_log_loss_games": 283,
+          "score_mae_per_team": 0.7952226148409897
+        },
+        "production": {
+          "games": 283,
+          "accuracy": 0.49823321554770317,
+          "multiclass_brier": 0.6203655547630187,
+          "multiclass_log_loss": 1.0332118542165822,
+          "exact_score_log_loss": 2.8886737386306898,
+          "exact_score_log_loss_games": 283,
+          "score_mae_per_team": 0.7952226148409897
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 7.038243663526345e-05,
+          "multiclass_log_loss": 9.802442121720212e-05,
+          "exact_score_log_loss": 0.005313233447194143,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Japan | J1 League 2025": {
+        "games": 127,
+        "candidate": {
+          "games": 127,
+          "accuracy": 0.47244094488188976,
+          "multiclass_brier": 0.6537143062897057,
+          "multiclass_log_loss": 1.080828113086808,
+          "exact_score_log_loss": 2.726008550859215,
+          "exact_score_log_loss_games": 127,
+          "score_mae_per_team": 0.7472952755905511
+        },
+        "production": {
+          "games": 127,
+          "accuracy": 0.47244094488188976,
+          "multiclass_brier": 0.6515674816123654,
+          "multiclass_log_loss": 1.0771773051416837,
+          "exact_score_log_loss": 2.727553111465366,
+          "exact_score_log_loss_games": 127,
+          "score_mae_per_team": 0.7472952755905511
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0021468246773402866,
+          "multiclass_log_loss": 0.0036508079451242903,
+          "exact_score_log_loss": -0.0015445606061512684,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Liga MX 2024/25": {
+        "games": 340,
+        "candidate": {
+          "games": 340,
+          "accuracy": 0.5088235294117647,
+          "multiclass_brier": 0.6094635010437174,
+          "multiclass_log_loss": 1.0165618451460614,
+          "exact_score_log_loss": 2.97899145017838,
+          "exact_score_log_loss_games": 340,
+          "score_mae_per_team": 0.890797058823529
+        },
+        "production": {
+          "games": 340,
+          "accuracy": 0.5058823529411764,
+          "multiclass_brier": 0.6089960478809849,
+          "multiclass_log_loss": 1.015981430436651,
+          "exact_score_log_loss": 2.967372833381469,
+          "exact_score_log_loss_games": 340,
+          "score_mae_per_team": 0.890797058823529
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.002941176470588225,
+          "multiclass_brier": 0.0004674531627324452,
+          "multiclass_log_loss": 0.0005804147094103929,
+          "exact_score_log_loss": 0.01161861679691123,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Major League Soccer 2025": {
+        "games": 146,
+        "candidate": {
+          "games": 146,
+          "accuracy": 0.5342465753424658,
+          "multiclass_brier": 0.6128748868661684,
+          "multiclass_log_loss": 1.0216070708175267,
+          "exact_score_log_loss": 3.1212643929466903,
+          "exact_score_log_loss_games": 146,
+          "score_mae_per_team": 0.9517020547945205
+        },
+        "production": {
+          "games": 146,
+          "accuracy": 0.5342465753424658,
+          "multiclass_brier": 0.6108580382072637,
+          "multiclass_log_loss": 1.0179689045405194,
+          "exact_score_log_loss": 3.113277793810375,
+          "exact_score_log_loss_games": 146,
+          "score_mae_per_team": 0.9517020547945205
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.002016848658904724,
+          "multiclass_log_loss": 0.003638166277007304,
+          "exact_score_log_loss": 0.007986599136315498,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Morocco | Botola Pro 1 2024/25": {
+        "games": 200,
+        "candidate": {
+          "games": 200,
+          "accuracy": 0.485,
+          "multiclass_brier": 0.6209930504835489,
+          "multiclass_log_loss": 1.0311824142808856,
+          "exact_score_log_loss": 2.7294190586448366,
+          "exact_score_log_loss_games": 200,
+          "score_mae_per_team": 0.8313774999999999
+        },
+        "production": {
+          "games": 200,
+          "accuracy": 0.485,
+          "multiclass_brier": 0.621706554951814,
+          "multiclass_log_loss": 1.0328154810057981,
+          "exact_score_log_loss": 2.729843673657231,
+          "exact_score_log_loss_games": 200,
+          "score_mae_per_team": 0.8313774999999999
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0007135044682651248,
+          "multiclass_log_loss": -0.0016330667249124797,
+          "exact_score_log_loss": -0.0004246150123945469,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2021/22": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.49019607843137253,
+          "multiclass_brier": 0.6076285574643626,
+          "multiclass_log_loss": 1.0158593324260188,
+          "exact_score_log_loss": 3.0627409926947724,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9291029411764707
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.4934640522875817,
+          "multiclass_brier": 0.6066003567324002,
+          "multiclass_log_loss": 1.014133858741305,
+          "exact_score_log_loss": 3.0482197459818727,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9291029411764707
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0032679738562091942,
+          "multiclass_brier": 0.0010282007319624142,
+          "multiclass_log_loss": 0.001725473684713874,
+          "exact_score_log_loss": 0.014521246712899671,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2022/23": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5228758169934641,
+          "multiclass_brier": 0.5905374253889941,
+          "multiclass_log_loss": 0.9888468513646086,
+          "exact_score_log_loss": 3.233532001866489,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0527238562091508
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5228758169934641,
+          "multiclass_brier": 0.5905194860775912,
+          "multiclass_log_loss": 0.9891961678024367,
+          "exact_score_log_loss": 3.211695124169749,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0527238562091508
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 1.7939311402925817e-05,
+          "multiclass_log_loss": -0.0003493164378280955,
+          "exact_score_log_loss": 0.021836877696740142,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2023/24": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5326797385620915,
+          "multiclass_brier": 0.5939227929122453,
+          "multiclass_log_loss": 0.9965421759817881,
+          "exact_score_log_loss": 3.29346048550454,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0571895424836595
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5326797385620915,
+          "multiclass_brier": 0.5942929798002123,
+          "multiclass_log_loss": 0.9972329051311649,
+          "exact_score_log_loss": 3.2711517823426313,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 1.0571895424836595
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0003701868879670833,
+          "multiclass_log_loss": -0.0006907291493768453,
+          "exact_score_log_loss": 0.022308703161908916,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5196078431372549,
+          "multiclass_brier": 0.5988441099159859,
+          "multiclass_log_loss": 1.002287431934252,
+          "exact_score_log_loss": 3.119650786329676,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.957009803921568
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5196078431372549,
+          "multiclass_brier": 0.5990359626539599,
+          "multiclass_log_loss": 1.002795877524186,
+          "exact_score_log_loss": 3.1044425021470468,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.957009803921568
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.00019185273797395208,
+          "multiclass_log_loss": -0.0005084455899340146,
+          "exact_score_log_loss": 0.015208284182629317,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2025/26": {
+        "games": 295,
+        "candidate": {
+          "games": 295,
+          "accuracy": 0.49830508474576274,
+          "multiclass_brier": 0.6086083758372073,
+          "multiclass_log_loss": 1.016799491425572,
+          "exact_score_log_loss": 3.1787523936735633,
+          "exact_score_log_loss_games": 295,
+          "score_mae_per_team": 0.932979661016949
+        },
+        "production": {
+          "games": 295,
+          "accuracy": 0.49830508474576274,
+          "multiclass_brier": 0.6085566876922271,
+          "multiclass_log_loss": 1.016778596612074,
+          "exact_score_log_loss": 3.165134661632724,
+          "exact_score_log_loss_games": 295,
+          "score_mae_per_team": 0.932979661016949
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 5.168814498013319e-05,
+          "multiclass_log_loss": 2.0894813498095743e-05,
+          "exact_score_log_loss": 0.013617732040839492,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Netherlands Eredivisie 2026/27": {
+        "games": 62,
+        "candidate": {
+          "games": 62,
+          "accuracy": 0.43548387096774194,
+          "multiclass_brier": 0.6435985687582323,
+          "multiclass_log_loss": 1.0631672732563575,
+          "exact_score_log_loss": 3.5906198814193306,
+          "exact_score_log_loss_games": 62,
+          "score_mae_per_team": 1.1487822580645162
+        },
+        "production": {
+          "games": 62,
+          "accuracy": 0.43548387096774194,
+          "multiclass_brier": 0.6432749872518215,
+          "multiclass_log_loss": 1.0628332006120784,
+          "exact_score_log_loss": 3.560808955698824,
+          "exact_score_log_loss_games": 62,
+          "score_mae_per_team": 1.1487822580645162
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0003235815064107639,
+          "multiclass_log_loss": 0.0003340726442790931,
+          "exact_score_log_loss": 0.02981092572050681,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga": {
+        "games": 78,
+        "candidate": {
+          "games": 78,
+          "accuracy": 0.5641025641025641,
+          "multiclass_brier": 0.5790913321863526,
+          "multiclass_log_loss": 0.9756951287404806,
+          "exact_score_log_loss": 3.0203377114730507,
+          "exact_score_log_loss_games": 78,
+          "score_mae_per_team": 0.9182948717948716
+        },
+        "production": {
+          "games": 78,
+          "accuracy": 0.5641025641025641,
+          "multiclass_brier": 0.5786351925916475,
+          "multiclass_log_loss": 0.9748568552356233,
+          "exact_score_log_loss": 3.0084384912692976,
+          "exact_score_log_loss_games": 78,
+          "score_mae_per_team": 0.9182948717948716
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0004561395947050295,
+          "multiclass_log_loss": 0.0008382735048573231,
+          "exact_score_log_loss": 0.011899220203753114,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2021/22": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5065359477124183,
+          "multiclass_brier": 0.608888470953725,
+          "multiclass_log_loss": 1.0159051479220609,
+          "exact_score_log_loss": 2.8855502924083027,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8455735294117647
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5065359477124183,
+          "multiclass_brier": 0.6093965958642198,
+          "multiclass_log_loss": 1.0169939594082684,
+          "exact_score_log_loss": 2.8782839452818876,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8455735294117647
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0005081249104947894,
+          "multiclass_log_loss": -0.0010888114862075415,
+          "exact_score_log_loss": 0.0072663471264151624,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2022/23": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5980392156862745,
+          "multiclass_brier": 0.5759224220971125,
+          "multiclass_log_loss": 0.97204256159829,
+          "exact_score_log_loss": 2.8588334711194703,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.875367647058823
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.6078431372549019,
+          "multiclass_brier": 0.574540522791643,
+          "multiclass_log_loss": 0.9701366539262526,
+          "exact_score_log_loss": 2.8492247940197295,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.875367647058823
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.009803921568627416,
+          "multiclass_brier": 0.0013818993054695028,
+          "multiclass_log_loss": 0.0019059076720373547,
+          "exact_score_log_loss": 0.009608677099740781,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2023/24": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.5130718954248366,
+          "multiclass_brier": 0.6065453062623435,
+          "multiclass_log_loss": 1.0144598195329366,
+          "exact_score_log_loss": 3.0916819251162986,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9560849673202612
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5130718954248366,
+          "multiclass_brier": 0.6064110342778073,
+          "multiclass_log_loss": 1.0142248735015496,
+          "exact_score_log_loss": 3.0757822814765436,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.9560849673202612
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00013427198453619393,
+          "multiclass_log_loss": 0.00023494603138707326,
+          "exact_score_log_loss": 0.015899643639754935,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2024/25": {
+        "games": 306,
+        "candidate": {
+          "games": 306,
+          "accuracy": 0.49673202614379086,
+          "multiclass_brier": 0.6027603776035043,
+          "multiclass_log_loss": 1.0080580111738238,
+          "exact_score_log_loss": 2.8517965468657076,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8560915032679745
+        },
+        "production": {
+          "games": 306,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6027508610666755,
+          "multiclass_log_loss": 1.0082294447527436,
+          "exact_score_log_loss": 2.844741240226651,
+          "exact_score_log_loss_games": 306,
+          "score_mae_per_team": 0.8560915032679745
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0032679738562091387,
+          "multiclass_brier": 9.516536828790834e-06,
+          "multiclass_log_loss": -0.0001714335789197996,
+          "exact_score_log_loss": 0.007055306639056624,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2025/26": {
+        "games": 287,
+        "candidate": {
+          "games": 287,
+          "accuracy": 0.5853658536585366,
+          "multiclass_brier": 0.5725521154079319,
+          "multiclass_log_loss": 0.964527294576871,
+          "exact_score_log_loss": 2.943739225374445,
+          "exact_score_log_loss_games": 287,
+          "score_mae_per_team": 0.8751864111498256
+        },
+        "production": {
+          "games": 287,
+          "accuracy": 0.5853658536585366,
+          "multiclass_brier": 0.5723563235940453,
+          "multiclass_log_loss": 0.9645289131690113,
+          "exact_score_log_loss": 2.9362884342558178,
+          "exact_score_log_loss_games": 287,
+          "score_mae_per_team": 0.8751864111498256
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00019579181388662548,
+          "multiclass_log_loss": -1.6185921403177872e-06,
+          "exact_score_log_loss": 0.007450791118627453,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Portuguese Primeira Liga 2026/27": {
+        "games": 58,
+        "candidate": {
+          "games": 58,
+          "accuracy": 0.5344827586206896,
+          "multiclass_brier": 0.5805863315170409,
+          "multiclass_log_loss": 0.9792073674593633,
+          "exact_score_log_loss": 2.993323973597976,
+          "exact_score_log_loss_games": 58,
+          "score_mae_per_team": 0.8705517241379311
+        },
+        "production": {
+          "games": 58,
+          "accuracy": 0.5344827586206896,
+          "multiclass_brier": 0.5810309608547337,
+          "multiclass_log_loss": 0.9800683140899682,
+          "exact_score_log_loss": 2.98482225531588,
+          "exact_score_log_loss_games": 58,
+          "score_mae_per_team": 0.8705517241379311
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.00044462933769284785,
+          "multiclass_log_loss": -0.0008609466306048752,
+          "exact_score_log_loss": 0.008501718282096338,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Primera División de España 2020/21": {
+        "games": 39,
+        "candidate": {
+          "games": 39,
+          "accuracy": 0.5641025641025641,
+          "multiclass_brier": 0.6078345129954972,
+          "multiclass_log_loss": 1.0153505540247278,
+          "exact_score_log_loss": 3.086338340761405,
+          "exact_score_log_loss_games": 39,
+          "score_mae_per_team": 0.947897435897436
+        },
+        "production": {
+          "games": 39,
+          "accuracy": 0.5641025641025641,
+          "multiclass_brier": 0.6071755198330122,
+          "multiclass_log_loss": 1.014400577791509,
+          "exact_score_log_loss": 3.0673980788069795,
+          "exact_score_log_loss_games": 39,
+          "score_mae_per_team": 0.947897435897436
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006589931624849665,
+          "multiclass_log_loss": 0.0009499762332187967,
+          "exact_score_log_loss": 0.01894026195442544,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Primera División de España 2021/22": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.4605263157894737,
+          "multiclass_brier": 0.6254465678712086,
+          "multiclass_log_loss": 1.0388729915658823,
+          "exact_score_log_loss": 2.9140673909266948,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9016605263157887
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4710526315789474,
+          "multiclass_brier": 0.6256799072116369,
+          "multiclass_log_loss": 1.0394993131545003,
+          "exact_score_log_loss": 2.902961468810652,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9016605263157887
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.010526315789473717,
+          "multiclass_brier": -0.00023333934042835125,
+          "multiclass_log_loss": -0.0006263215886179729,
+          "exact_score_log_loss": 0.011105922116042777,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Primera División de España 2022/23": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.4921052631578947,
+          "multiclass_brier": 0.6219701405441269,
+          "multiclass_log_loss": 1.0349174877571492,
+          "exact_score_log_loss": 2.8412409950192052,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8305986842105262
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.49473684210526314,
+          "multiclass_brier": 0.6208613591570311,
+          "multiclass_log_loss": 1.033361351339462,
+          "exact_score_log_loss": 2.8331807393454254,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8305986842105262
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0026315789473684292,
+          "multiclass_brier": 0.001108781387095803,
+          "multiclass_log_loss": 0.0015561364176872594,
+          "exact_score_log_loss": 0.008060255673779881,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Primera División de España 2023/24": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.48947368421052634,
+          "multiclass_brier": 0.6118608850949135,
+          "multiclass_log_loss": 1.019536737278308,
+          "exact_score_log_loss": 2.9690242126354827,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9210697368421054
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4842105263157895,
+          "multiclass_brier": 0.6122185642765631,
+          "multiclass_log_loss": 1.0204047514956582,
+          "exact_score_log_loss": 2.9562977400854864,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.9210697368421054
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0052631578947368585,
+          "multiclass_brier": -0.0003576791816495284,
+          "multiclass_log_loss": -0.000868014217350277,
+          "exact_score_log_loss": 0.01272647254999626,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Scottish Premiership 2024/25": {
+        "games": 228,
+        "candidate": {
+          "games": 228,
+          "accuracy": 0.5263157894736842,
+          "multiclass_brier": 0.6010099579812613,
+          "multiclass_log_loss": 1.007693183167871,
+          "exact_score_log_loss": 3.110330459669667,
+          "exact_score_log_loss_games": 228,
+          "score_mae_per_team": 0.9611666666666666
+        },
+        "production": {
+          "games": 228,
+          "accuracy": 0.5350877192982456,
+          "multiclass_brier": 0.6001179969921178,
+          "multiclass_log_loss": 1.006257526496804,
+          "exact_score_log_loss": 3.0927108877175358,
+          "exact_score_log_loss_games": 228,
+          "score_mae_per_team": 0.9611666666666666
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.00877192982456143,
+          "multiclass_brier": 0.0008919609891435698,
+          "multiclass_log_loss": 0.0014356566710671537,
+          "exact_score_log_loss": 0.017619571952131263,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Scottish Premiership 2025/26": {
+        "games": 58,
+        "candidate": {
+          "games": 58,
+          "accuracy": 0.43103448275862066,
+          "multiclass_brier": 0.628562749347964,
+          "multiclass_log_loss": 1.0454847520140853,
+          "exact_score_log_loss": 2.9516310790329072,
+          "exact_score_log_loss_games": 58,
+          "score_mae_per_team": 0.8649741379310345
+        },
+        "production": {
+          "games": 58,
+          "accuracy": 0.43103448275862066,
+          "multiclass_brier": 0.6292258241626709,
+          "multiclass_log_loss": 1.0468011830140767,
+          "exact_score_log_loss": 2.9472824425659008,
+          "exact_score_log_loss_games": 58,
+          "score_mae_per_team": 0.8649741379310345
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0006630748147069543,
+          "multiclass_log_loss": -0.001316430999991347,
+          "exact_score_log_loss": 0.00434863646700645,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Segunda División de España 2020/21": {
+        "games": 54,
+        "candidate": {
+          "games": 54,
+          "accuracy": 0.46296296296296297,
+          "multiclass_brier": 0.661025474356866,
+          "multiclass_log_loss": 1.092867205237,
+          "exact_score_log_loss": 2.7726140908583887,
+          "exact_score_log_loss_games": 54,
+          "score_mae_per_team": 0.8148055555555557
+        },
+        "production": {
+          "games": 54,
+          "accuracy": 0.46296296296296297,
+          "multiclass_brier": 0.658905377071163,
+          "multiclass_log_loss": 1.0893773358197703,
+          "exact_score_log_loss": 2.7622150295017,
+          "exact_score_log_loss_games": 54,
+          "score_mae_per_team": 0.8148055555555557
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0021200972857029488,
+          "multiclass_log_loss": 0.0034898694172298406,
+          "exact_score_log_loss": 0.010399061356688666,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spain Primera División 2024/25": {
+        "games": 380,
+        "candidate": {
+          "games": 380,
+          "accuracy": 0.48157894736842105,
+          "multiclass_brier": 0.611611728047724,
+          "multiclass_log_loss": 1.0205513012676684,
+          "exact_score_log_loss": 2.8731830013665105,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8369749999999998
+        },
+        "production": {
+          "games": 380,
+          "accuracy": 0.4842105263157895,
+          "multiclass_brier": 0.611449301618898,
+          "multiclass_log_loss": 1.0204525751486262,
+          "exact_score_log_loss": 2.8664767959083957,
+          "exact_score_log_loss_games": 380,
+          "score_mae_per_team": 0.8369749999999998
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0026315789473684292,
+          "multiclass_brier": 0.00016242642882602354,
+          "multiclass_log_loss": 9.872611904215844e-05,
+          "exact_score_log_loss": 0.0067062054581148445,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spain Primera División 2025/26": {
+        "games": 365,
+        "candidate": {
+          "games": 365,
+          "accuracy": 0.5232876712328767,
+          "multiclass_brier": 0.6017683327849711,
+          "multiclass_log_loss": 1.0076942419520334,
+          "exact_score_log_loss": 2.8874556030364826,
+          "exact_score_log_loss_games": 365,
+          "score_mae_per_team": 0.8051602739726025
+        },
+        "production": {
+          "games": 365,
+          "accuracy": 0.5260273972602739,
+          "multiclass_brier": 0.6010792061852689,
+          "multiclass_log_loss": 1.0066393729320717,
+          "exact_score_log_loss": 2.8831989759956795,
+          "exact_score_log_loss_games": 365,
+          "score_mae_per_team": 0.8051602739726025
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.002739726027397249,
+          "multiclass_brier": 0.0006891265997022167,
+          "multiclass_log_loss": 0.0010548690199616573,
+          "exact_score_log_loss": 0.004256627040803096,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spain Primera División 2026/27": {
+        "games": 64,
+        "candidate": {
+          "games": 64,
+          "accuracy": 0.515625,
+          "multiclass_brier": 0.6022068048625377,
+          "multiclass_log_loss": 1.0083546392557665,
+          "exact_score_log_loss": 3.239265668866963,
+          "exact_score_log_loss_games": 64,
+          "score_mae_per_team": 0.9925703124999998
+        },
+        "production": {
+          "games": 64,
+          "accuracy": 0.515625,
+          "multiclass_brier": 0.6011757397673287,
+          "multiclass_log_loss": 1.0064939981009413,
+          "exact_score_log_loss": 3.220851930039418,
+          "exact_score_log_loss_games": 64,
+          "score_mae_per_team": 0.9925703124999998
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.001031065095209005,
+          "multiclass_log_loss": 0.0018606411548252044,
+          "exact_score_log_loss": 0.018413738827545156,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spain Segunda División 2024/25": {
+        "games": 453,
+        "candidate": {
+          "games": 453,
+          "accuracy": 0.45916114790286977,
+          "multiclass_brier": 0.6359387029950623,
+          "multiclass_log_loss": 1.054807373171007,
+          "exact_score_log_loss": 2.88330088647449,
+          "exact_score_log_loss_games": 453,
+          "score_mae_per_team": 0.8476578366445909
+        },
+        "production": {
+          "games": 453,
+          "accuracy": 0.45916114790286977,
+          "multiclass_brier": 0.6357902641186615,
+          "multiclass_log_loss": 1.0546937991309306,
+          "exact_score_log_loss": 2.873861976508992,
+          "exact_score_log_loss_games": 453,
+          "score_mae_per_team": 0.8476578366445909
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00014843887640081377,
+          "multiclass_log_loss": 0.00011357404007639182,
+          "exact_score_log_loss": 0.0094389099654979,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spain Segunda División 2025/26": {
+        "games": 115,
+        "candidate": {
+          "games": 115,
+          "accuracy": 0.46956521739130436,
+          "multiclass_brier": 0.638202316900083,
+          "multiclass_log_loss": 1.0601788436061796,
+          "exact_score_log_loss": 3.012982312050059,
+          "exact_score_log_loss_games": 115,
+          "score_mae_per_team": 0.8478869565217388
+        },
+        "production": {
+          "games": 115,
+          "accuracy": 0.46956521739130436,
+          "multiclass_brier": 0.6364359643265067,
+          "multiclass_log_loss": 1.0568693754241152,
+          "exact_score_log_loss": 3.004119293259882,
+          "exact_score_log_loss_games": 115,
+          "score_mae_per_team": 0.8478869565217388
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0017663525735762686,
+          "multiclass_log_loss": 0.0033094681820644567,
+          "exact_score_log_loss": 0.008863018790177257,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Spanish Primera Division": {
+        "games": 103,
+        "candidate": {
+          "games": 103,
+          "accuracy": 0.49514563106796117,
+          "multiclass_brier": 0.6129922775493917,
+          "multiclass_log_loss": 1.0248291761229658,
+          "exact_score_log_loss": 3.2446825105927073,
+          "exact_score_log_loss_games": 103,
+          "score_mae_per_team": 1.0390631067961165
+        },
+        "production": {
+          "games": 103,
+          "accuracy": 0.49514563106796117,
+          "multiclass_brier": 0.6130053550941267,
+          "multiclass_log_loss": 1.0248256890630139,
+          "exact_score_log_loss": 3.2233206226849727,
+          "exact_score_log_loss_games": 103,
+          "score_mae_per_team": 1.0390631067961165
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -1.307754473500733e-05,
+          "multiclass_log_loss": 3.487059951901017e-06,
+          "exact_score_log_loss": 0.021361887907734634,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Turkish Süper Lig 2020/21": {
+        "games": 30,
+        "candidate": {
+          "games": 30,
+          "accuracy": 0.36666666666666664,
+          "multiclass_brier": 0.63920623271547,
+          "multiclass_log_loss": 1.0626308194494916,
+          "exact_score_log_loss": 3.29338805615628,
+          "exact_score_log_loss_games": 30,
+          "score_mae_per_team": 1.0182166666666665
+        },
+        "production": {
+          "games": 30,
+          "accuracy": 0.36666666666666664,
+          "multiclass_brier": 0.6374852421973431,
+          "multiclass_log_loss": 1.058998766808401,
+          "exact_score_log_loss": 3.266842729857837,
+          "exact_score_log_loss_games": 30,
+          "score_mae_per_team": 1.0182166666666665
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.001720990518126797,
+          "multiclass_log_loss": 0.0036320526410904552,
+          "exact_score_log_loss": 0.026545326298442973,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Turkish Süper Lig 2024/25": {
+        "games": 338,
+        "candidate": {
+          "games": 338,
+          "accuracy": 0.5414201183431953,
+          "multiclass_brier": 0.5962635597320924,
+          "multiclass_log_loss": 1.0002810171415435,
+          "exact_score_log_loss": 3.115379162873986,
+          "exact_score_log_loss_games": 338,
+          "score_mae_per_team": 0.9602322485207099
+        },
+        "production": {
+          "games": 338,
+          "accuracy": 0.5443786982248521,
+          "multiclass_brier": 0.5961600135561766,
+          "multiclass_log_loss": 1.0001141134168172,
+          "exact_score_log_loss": 3.0989454403234142,
+          "exact_score_log_loss_games": 338,
+          "score_mae_per_team": 0.9602322485207099
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.00295857988165682,
+          "multiclass_brier": 0.00010354617591579185,
+          "multiclass_log_loss": 0.00016690372472627502,
+          "exact_score_log_loss": 0.01643372255057196,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Turkish Süper Lig 2025/26": {
+        "games": 90,
+        "candidate": {
+          "games": 90,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6056184409480753,
+          "multiclass_log_loss": 1.0126466781416297,
+          "exact_score_log_loss": 2.9111855736977947,
+          "exact_score_log_loss_games": 90,
+          "score_mae_per_team": 0.829066666666667
+        },
+        "production": {
+          "games": 90,
+          "accuracy": 0.5,
+          "multiclass_brier": 0.6049222446062313,
+          "multiclass_log_loss": 1.0114347860036794,
+          "exact_score_log_loss": 2.9077537162237213,
+          "exact_score_log_loss_games": 90,
+          "score_mae_per_team": 0.829066666666667
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0006961963418439243,
+          "multiclass_log_loss": 0.0012118921379502545,
+          "exact_score_log_loss": 0.0034318574740734853,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "UEFA Champions League 2024/25": {
+        "games": 188,
+        "candidate": {
+          "games": 188,
+          "accuracy": 0.5212765957446809,
+          "multiclass_brier": 0.6013927419801965,
+          "multiclass_log_loss": 1.0047406255316889,
+          "exact_score_log_loss": 3.424580975955332,
+          "exact_score_log_loss_games": 188,
+          "score_mae_per_team": 1.1399441489361706
+        },
+        "production": {
+          "games": 188,
+          "accuracy": 0.5212765957446809,
+          "multiclass_brier": 0.5992274552440223,
+          "multiclass_log_loss": 1.0011584545326782,
+          "exact_score_log_loss": 3.398413929117274,
+          "exact_score_log_loss_games": 188,
+          "score_mae_per_team": 1.1399441489361706
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.002165286736174221,
+          "multiclass_log_loss": 0.003582170999010703,
+          "exact_score_log_loss": 0.026167046838057928,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. 2. Liga 2024/25": {
+        "games": 240,
+        "candidate": {
+          "games": 240,
+          "accuracy": 0.4583333333333333,
+          "multiclass_brier": 0.6370309370153467,
+          "multiclass_log_loss": 1.0571098018116158,
+          "exact_score_log_loss": 3.159345851675496,
+          "exact_score_log_loss_games": 240,
+          "score_mae_per_team": 0.9778604166666663
+        },
+        "production": {
+          "games": 240,
+          "accuracy": 0.45416666666666666,
+          "multiclass_brier": 0.6355536558883442,
+          "multiclass_log_loss": 1.0543916117659946,
+          "exact_score_log_loss": 3.141219270538501,
+          "exact_score_log_loss_games": 240,
+          "score_mae_per_team": 0.9778604166666663
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.004166666666666652,
+          "multiclass_brier": 0.0014772811270025166,
+          "multiclass_log_loss": 0.0027181900456212382,
+          "exact_score_log_loss": 0.018126581136995057,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. 2. Liga 2025/26": {
+        "games": 89,
+        "candidate": {
+          "games": 89,
+          "accuracy": 0.4157303370786517,
+          "multiclass_brier": 0.650652166820382,
+          "multiclass_log_loss": 1.0795893933233403,
+          "exact_score_log_loss": 3.1162742317529846,
+          "exact_score_log_loss_games": 89,
+          "score_mae_per_team": 0.9432584269662925
+        },
+        "production": {
+          "games": 89,
+          "accuracy": 0.4157303370786517,
+          "multiclass_brier": 0.650259628719742,
+          "multiclass_log_loss": 1.078481497262062,
+          "exact_score_log_loss": 3.104765020315229,
+          "exact_score_log_loss_games": 89,
+          "score_mae_per_team": 0.9432584269662925
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00039253810063999417,
+          "multiclass_log_loss": 0.0011078960612782573,
+          "exact_score_log_loss": 0.011509211437755518,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. Bundesliga 2021/22": {
+        "games": 195,
+        "candidate": {
+          "games": 195,
+          "accuracy": 0.4358974358974359,
+          "multiclass_brier": 0.6414600925753547,
+          "multiclass_log_loss": 1.0627139646884414,
+          "exact_score_log_loss": 3.0564524766150445,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9040717948717949
+        },
+        "production": {
+          "games": 195,
+          "accuracy": 0.4358974358974359,
+          "multiclass_brier": 0.6421195629902249,
+          "multiclass_log_loss": 1.063917552213617,
+          "exact_score_log_loss": 3.0436034189894348,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9040717948717949
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": -0.0006594704148701336,
+          "multiclass_log_loss": -0.0012035875251756867,
+          "exact_score_log_loss": 0.012849057625609728,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. Bundesliga 2022/23": {
+        "games": 195,
+        "candidate": {
+          "games": 195,
+          "accuracy": 0.4666666666666667,
+          "multiclass_brier": 0.633892033516208,
+          "multiclass_log_loss": 1.0507413824962675,
+          "exact_score_log_loss": 3.0874543706670434,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9234128205128198
+        },
+        "production": {
+          "games": 195,
+          "accuracy": 0.4666666666666667,
+          "multiclass_brier": 0.6336280878825048,
+          "multiclass_log_loss": 1.0503425949881777,
+          "exact_score_log_loss": 3.074741727549558,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9234128205128198
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.0002639456337032442,
+          "multiclass_log_loss": 0.0003987875080897485,
+          "exact_score_log_loss": 0.012712643117485545,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. Bundesliga 2023/24": {
+        "games": 195,
+        "candidate": {
+          "games": 195,
+          "accuracy": 0.4205128205128205,
+          "multiclass_brier": 0.6379816208456358,
+          "multiclass_log_loss": 1.0551898992877446,
+          "exact_score_log_loss": 3.0141045135594875,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9559589743589739
+        },
+        "production": {
+          "games": 195,
+          "accuracy": 0.4256410256410256,
+          "multiclass_brier": 0.6381465693685217,
+          "multiclass_log_loss": 1.0556319621490615,
+          "exact_score_log_loss": 2.998305358502082,
+          "exact_score_log_loss_games": 195,
+          "score_mae_per_team": 0.9559589743589739
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.00512820512820511,
+          "multiclass_brier": -0.00016494852288584383,
+          "multiclass_log_loss": -0.000442062861316872,
+          "exact_score_log_loss": 0.01579915505740548,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. Bundesliga 2024/25": {
+        "games": 194,
+        "candidate": {
+          "games": 194,
+          "accuracy": 0.4536082474226804,
+          "multiclass_brier": 0.6301978808180445,
+          "multiclass_log_loss": 1.0475219238231053,
+          "exact_score_log_loss": 3.009911212400766,
+          "exact_score_log_loss_games": 194,
+          "score_mae_per_team": 0.9062783505154632
+        },
+        "production": {
+          "games": 194,
+          "accuracy": 0.4536082474226804,
+          "multiclass_brier": 0.629838609276103,
+          "multiclass_log_loss": 1.0468982850772655,
+          "exact_score_log_loss": 2.9976615578046553,
+          "exact_score_log_loss_games": 194,
+          "score_mae_per_team": 0.9062783505154632
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00035927154194148603,
+          "multiclass_log_loss": 0.0006236387458398163,
+          "exact_score_log_loss": 0.012249654596110826,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "Österr. Bundesliga 2025/26": {
+        "games": 67,
+        "candidate": {
+          "games": 67,
+          "accuracy": 0.43283582089552236,
+          "multiclass_brier": 0.6641455496936199,
+          "multiclass_log_loss": 1.0963475257734807,
+          "exact_score_log_loss": 3.09819497627056,
+          "exact_score_log_loss_games": 67,
+          "score_mae_per_team": 0.9415970149253732
+        },
+        "production": {
+          "games": 67,
+          "accuracy": 0.43283582089552236,
+          "multiclass_brier": 0.661210636210453,
+          "multiclass_log_loss": 1.0909512742518306,
+          "exact_score_log_loss": 3.081580805318315,
+          "exact_score_log_loss_games": 67,
+          "score_mae_per_team": 0.9415970149253732
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0,
+          "multiclass_brier": 0.00293491348316699,
+          "multiclass_log_loss": 0.0053962515216501306,
+          "exact_score_log_loss": 0.016614170952244933,
+          "score_mae_per_team": 0.0
+        }
+      }
+    },
+    "by_actual_outcome_min_30_games": {
+      "away_win": {
+        "games": 8517,
+        "candidate": {
+          "games": 8517,
+          "accuracy": 0.21956087824351297,
+          "multiclass_brier": 0.7476770719576696,
+          "multiclass_log_loss": 1.2213346049446843,
+          "exact_score_log_loss": 3.3787878155768136,
+          "exact_score_log_loss_games": 8517,
+          "score_mae_per_team": 1.0777801455911724
+        },
+        "production": {
+          "games": 8517,
+          "accuracy": 0.22249618410238348,
+          "multiclass_brier": 0.7391215065583456,
+          "multiclass_log_loss": 1.2053176826495275,
+          "exact_score_log_loss": 3.3487924934357176,
+          "exact_score_log_loss_games": 8517,
+          "score_mae_per_team": 1.0777801455911724
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0029353058588705017,
+          "multiclass_brier": 0.008555565399324006,
+          "multiclass_log_loss": 0.01601692229515672,
+          "exact_score_log_loss": 0.029995322141096015,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "draw": {
+        "games": 6689,
+        "candidate": {
+          "games": 6689,
+          "accuracy": 0.007026461354462551,
+          "multiclass_brier": 0.7755905014184635,
+          "multiclass_log_loss": 1.2394532453518334,
+          "exact_score_log_loss": 2.549226591678866,
+          "exact_score_log_loss_games": 6689,
+          "score_mae_per_team": 0.6495662281357438
+        },
+        "production": {
+          "games": 6689,
+          "accuracy": 0.0031394827328449695,
+          "multiclass_brier": 0.78885830267676,
+          "multiclass_log_loss": 1.2623056363595173,
+          "exact_score_log_loss": 2.5602261646884927,
+          "exact_score_log_loss_games": 6689,
+          "score_mae_per_team": 0.6495662281357438
+        },
+        "candidate_minus_production": {
+          "accuracy": 0.0038869786216175813,
+          "multiclass_brier": -0.013267801258296519,
+          "multiclass_log_loss": -0.02285239100768388,
+          "exact_score_log_loss": -0.01099957300962684,
+          "score_mae_per_team": 0.0
+        }
+      },
+      "home_win": {
+        "games": 12131,
+        "candidate": {
+          "games": 12131,
+          "accuracy": 0.9357843541340367,
+          "multiclass_brier": 0.44840215920775445,
+          "multiclass_log_loss": 0.7912917234751001,
+          "exact_score_log_loss": 3.021598979446042,
+          "exact_score_log_loss_games": 12131,
+          "score_mae_per_team": 0.935767249196271
+        },
+        "production": {
+          "games": 12131,
+          "accuracy": 0.937597889704064,
+          "multiclass_brier": 0.44594519710182323,
+          "multiclass_log_loss": 0.788163461446078,
+          "exact_score_log_loss": 3.00951346986725,
+          "exact_score_log_loss_games": 12131,
+          "score_mae_per_team": 0.935767249196271
+        },
+        "candidate_minus_production": {
+          "accuracy": -0.0018135355700272804,
+          "multiclass_brier": 0.0024569621059312152,
+          "multiclass_log_loss": 0.0031282620290221663,
+          "exact_score_log_loss": 0.012085509578791953,
+          "score_mae_per_team": 0.0
+        }
+      }
+    }
+  },
+  "market_validation": {
+    "status": "NOT_EVALUATED",
+    "reason": "verified historical pregame 1X2, Asian handicap, and total odds are not joined to every holdout fixture"
   },
   "promotion_gates": {
     "winner_log_loss_ci_upper_below_zero": false,
