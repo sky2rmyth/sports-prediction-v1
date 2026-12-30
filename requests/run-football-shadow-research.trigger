@@ -1,1 +1,1 @@
-Rerun independent football candidate-only research after fixing report persistence rebase handling; do not promote production unless untouched holdout gates pass.
+Run isolated football shadow candidate research with the corrected total-goals marginal tuning objective merged in main. Rebuild candidate, evaluate on untouched chronological holdout, retain research_only=true, production_promoted=false unless separately authorized and all promotion gates pass.
