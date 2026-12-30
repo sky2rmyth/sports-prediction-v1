@@ -1,0 +1,113 @@
+{
+  "canonical_id": "CBA-0061",
+  "identity": {
+    "sport": "CBA",
+    "canonical_id": "CBA-0061",
+    "event_id": "743947",
+    "competition": "CBA常规赛",
+    "home_team": "天津先行者",
+    "away_team": "南京同曦宙光",
+    "kickoff": "2026-12-30T19:35:00+08:00"
+  },
+  "archive": {
+    "created_at": "2026-12-30T19:23:00+08:00",
+    "source_url": "https://nba.titan007.com/analysis/743947.htm"
+  },
+  "source": {
+    "captured_at": "2026-12-30T19:20:00+08:00",
+    "venue": "东丽体育馆",
+    "page_status": "pregame_zero_score"
+  },
+  "model": {
+    "model_version": "CBA-V1 / cba-ewma-elo-score-v2",
+    "status": "CANDIDATE",
+    "artifact": "artifacts/CBA/model.json",
+    "artifact_blob_sha": "5e1cdcd828a077c0eb79be8fca26939b42325639",
+    "trained_games": 4539,
+    "margin_sigma": 12.913264714432072,
+    "total_sigma": 20.181765978438033,
+    "elo_margin_factor": 0.023,
+    "score_bias": -0.8195268805162509
+  },
+  "page_snapshot": {
+    "home": {
+      "record": "6-13",
+      "ppg": 94.7,
+      "opp_ppg": 97.6,
+      "home_record": "5-5",
+      "home_ppg": 94.9,
+      "home_opp_ppg": 93.4,
+      "last6": "2-4",
+      "last6_ppg": 98.5,
+      "last6_opp_ppg": 101
+    },
+    "away": {
+      "record": "4-15",
+      "ppg": 88.5,
+      "opp_ppg": 97.2,
+      "away_record": "2-7",
+      "away_ppg": 88.3,
+      "away_opp_ppg": 96,
+      "last6": "1-5",
+      "last6_ppg": 87.7,
+      "last6_opp_ppg": 95.8
+    },
+    "rest_days": {
+      "home": 2,
+      "away": 3
+    },
+    "injury_note": "外部赛前报道：南京外援Jonathan Williams停赛5场，本场开始执行；未见Titan007页面正式伤停表。"
+  },
+  "page_markets": {
+    "opening": {
+      "home_spread": -11.5,
+      "total_median": 194.5
+    },
+    "current": {
+      "home_spread": -7.5,
+      "total_median": 194.5
+    },
+    "companies": 11,
+    "spread_note": "初盘主让中位数约11.5，即时主让中位数约7.5；个别公司即时9.5。总分中位数维持194.5。原始页面让分数值为正数，按主队让分符号转换为-7.5。"
+  },
+  "simulation": {
+    "method": "CBA/model.py correlated-normal Monte Carlo",
+    "iterations": 20000,
+    "seed": 20261230,
+    "mean_home_score": 99.67962993451533,
+    "mean_away_score": 93.80131272038443,
+    "mean_total": 193.4809426554,
+    "empirical": {
+      "home_win": 0.6781,
+      "away_win": 0.3219,
+      "home_cover_minus7_5": 0.4485,
+      "away_cover_plus7_5": 0.5515,
+      "over194_5": 0.48335,
+      "under194_5": 0.51665
+    }
+  },
+  "probabilities": {
+    "home_win": 0.6798146508253151,
+    "away_win": 0.3201853491746849,
+    "home_cover_minus7_5": 0.4547704806954064,
+    "away_cover_plus7_5": 0.5452295193045936,
+    "over194_5": 0.4894074134672512,
+    "under194_5": 0.5105925865327487,
+    "source": "CBA model analytic normal marginals; total probability shrunk 50% toward 0.5; MC empirical rates retained separately"
+  },
+  "decision": {
+    "winner": "HOME",
+    "handicap": "AWAY",
+    "handicap_line": "+7.5",
+    "total": "UNDER",
+    "total_line": 194.5,
+    "confidence": "低至中等；大小分方向优势很小"
+  },
+  "limitations": [
+    "仓库CBA模型元数据标记为CANDIDATE，不能据此宣称已验证V11.1正式版。",
+    "本次按仓库CBA/model.py和已提交模型参数复现模型公式及20,000次固定种子模拟；没有在浏览器会话中启动GitHub Actions或仓库CLI。",
+    "仓库模型元数据明确注明让分及大小分缺乏历史验证。",
+    "Titan007原始让分列未在本会话通过仓库页面解析器的规范化签名校验；-7.5按主队让分方向及交叉盘口信息解释。",
+    "Titan007当前页面未提供可读取的胜负赔率；胜负概率为模型概率。"
+  ]
+}
