@@ -14,12 +14,12 @@
   "probabilities": {
     "home_win": 0.08699256468553984,
     "away_win": 0.9130074353144602,
-    "tie": 0.0
+    "tie": 0
   },
   "raw_probabilities": {
     "home_win": 0.08699256468553984,
     "away_win": 0.9130074353144602,
-    "tie": 0.0
+    "tie": 0
   },
   "uncertainty": {
     "margin_sd": 12.913264714432072,
@@ -108,7 +108,7 @@
     "official_forecast_source": "production_baseline_only",
     "production_artifact_modified": false,
     "candidate_parameters": {
-      "home_advantage": 1.0,
+      "home_advantage": 1,
       "score_bias_alpha": 0.03,
       "ewma_alpha": 0.22,
       "residual_alpha": 0.02,
@@ -126,7 +126,7 @@
         "probabilities": {
           "home_win": 0.08699256468553984,
           "away_win": 0.9130074353144602,
-          "tie": 0.0
+          "tie": 0
         },
         "markets": {
           "home_handicap": {
@@ -155,7 +155,7 @@
         "probabilities": {
           "home_win": 0.06963062013277987,
           "away_win": 0.9303693798672201,
-          "tie": 0.0
+          "tie": 0
         },
         "markets": {
           "home_handicap": {
@@ -181,7 +181,7 @@
   "baseline_probabilities": {
     "home_win": 0.08699256468553984,
     "away_win": 0.9130074353144602,
-    "tie": 0.0
+    "tie": 0
   },
   "baseline_markets": {
     "home_handicap": {
@@ -199,15 +199,15 @@
   "probabilities_raw_market_calibration": {
     "home_win": 0.08699256468553984,
     "away_win": 0.9130074353144602,
-    "tie": 0.0
+    "tie": 0
   },
   "market_calibration": {
     "status": "APPLIED",
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
-      "winner": 1.0,
-      "handicap": 1.0,
-      "total": 1.0
+      "winner": 1,
+      "handicap": 1,
+      "total": 1
     },
     "sample_count": 82,
     "minimum_samples_per_market": 30,
@@ -237,16 +237,20 @@
     "winner_probability": 0.9130074353144602,
     "handicap_lean": "HOME",
     "handicap_lean_probability": 0.5291469478380064,
-    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "handicap": "PREDICT_HOME_PLUS_18_5_BACKTEST",
     "total_lean": "OVER",
     "total_lean_probability": 0.532119981454261,
-    "total": "NO_PRICE_EVALUATION",
+    "total": "PREDICT_OVER_188_5_BACKTEST",
     "market_movement_gate": {
       "status": "PARTIAL_PASS",
       "blocked_markets": [
         "handicap"
       ],
       "directional_leans_preserved": true
+    },
+    "staking_action": {
+      "handicap": "PASS_FOR_STAKING_ONLY",
+      "total": "NO_PRICE_EVALUATION"
     }
   },
   "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
@@ -257,13 +261,13 @@
       "line": 18.5,
       "company_count": 11,
       "median_line": 18.5,
-      "max_gap_from_median": 1.0,
+      "max_gap_from_median": 1,
       "publish_blocked": false,
       "selection_method": "median_of_distinct_paired_bookmakers",
       "evidence": [
         {
           "company": "12*",
-          "opening_line": 14.0,
+          "opening_line": 14,
           "current_line": 19.5,
           "opening_raw_line": "-14",
           "current_raw_line": "-19.5"
@@ -345,13 +349,13 @@
       "line": 188.5,
       "company_count": 11,
       "median_line": 188.5,
-      "max_gap_from_median": 0.0,
+      "max_gap_from_median": 0,
       "publish_blocked": false,
       "selection_method": "median_of_distinct_paired_bookmakers",
       "evidence": [
         {
           "company": "12*",
-          "opening_line": 186.0,
+          "opening_line": 186,
           "current_line": 188.5,
           "opening_raw_line": null,
           "current_raw_line": null
@@ -393,7 +397,7 @@
         },
         {
           "company": "利*",
-          "opening_line": 186.0,
+          "opening_line": 186,
           "current_line": 188.5,
           "opening_raw_line": null,
           "current_raw_line": null
@@ -407,7 +411,7 @@
         },
         {
           "company": "易*",
-          "opening_line": 186.0,
+          "opening_line": 186,
           "current_line": 188.5,
           "opening_raw_line": null,
           "current_raw_line": null
@@ -814,7 +818,7 @@
         "market": "total",
         "source_company": "易*",
         "timing": "opening",
-        "line": 186.0,
+        "line": 186,
         "raw_line": "186",
         "odds_over": 1.88,
         "odds_under": 1.91,
@@ -1274,7 +1278,7 @@
         "source_company": "12*",
         "timing": "opening",
         "raw_line": "-14",
-        "line": 14.0,
+        "line": 14,
         "direction_verified": true,
         "odds_home": 1.93,
         "odds_away": 1.89,
@@ -1294,7 +1298,7 @@
         "market": "total",
         "source_company": "12*",
         "timing": "opening",
-        "line": 186.0,
+        "line": 186,
         "raw_line": "186",
         "odds_over": 1.88,
         "odds_under": 1.92,
@@ -1374,7 +1378,7 @@
         "market": "total",
         "source_company": "利*",
         "timing": "opening",
-        "line": 186.0,
+        "line": 186,
         "raw_line": "186",
         "odds_over": 1.93,
         "odds_under": 1.89,
@@ -1577,7 +1581,7 @@
             "0.92"
           ],
           "raw_line": "-14",
-          "home_signed_line": 14.0,
+          "home_signed_line": 14,
           "direction_verified": true,
           "odds": {
             "odds_format": "decimal",
@@ -1620,7 +1624,7 @@
             "186",
             "0.92"
           ],
-          "total_line": 186.0,
+          "total_line": 186,
           "odds": {
             "odds_format": "decimal",
             "over_odds": 1.88,
@@ -2124,7 +2128,7 @@
             "186",
             "0.89"
           ],
-          "total_line": 186.0,
+          "total_line": 186,
           "odds": {
             "odds_format": "decimal",
             "over_odds": 1.93,
@@ -2292,7 +2296,7 @@
             "186",
             "0.91"
           ],
-          "total_line": 186.0,
+          "total_line": 186,
           "odds": {
             "odds_format": "decimal",
             "over_odds": 1.88,
@@ -2545,13 +2549,13 @@
         "line": 18.5,
         "company_count": 11,
         "median_line": 18.5,
-        "max_gap_from_median": 1.0,
+        "max_gap_from_median": 1,
         "publish_blocked": false,
         "selection_method": "median_of_distinct_paired_bookmakers",
         "evidence": [
           {
             "company": "12*",
-            "opening_line": 14.0,
+            "opening_line": 14,
             "current_line": 19.5,
             "opening_raw_line": "-14",
             "current_raw_line": "-19.5"
@@ -2633,13 +2637,13 @@
         "line": 188.5,
         "company_count": 11,
         "median_line": 188.5,
-        "max_gap_from_median": 0.0,
+        "max_gap_from_median": 0,
         "publish_blocked": false,
         "selection_method": "median_of_distinct_paired_bookmakers",
         "evidence": [
           {
             "company": "12*",
-            "opening_line": 186.0,
+            "opening_line": 186,
             "current_line": 188.5,
             "opening_raw_line": null,
             "current_raw_line": null
@@ -2681,7 +2685,7 @@
           },
           {
             "company": "利*",
-            "opening_line": 186.0,
+            "opening_line": 186,
             "current_line": 188.5,
             "opening_raw_line": null,
             "current_raw_line": null
@@ -2695,7 +2699,7 @@
           },
           {
             "company": "易*",
-            "opening_line": 186.0,
+            "opening_line": 186,
             "current_line": 188.5,
             "opening_raw_line": null,
             "current_raw_line": null
@@ -2726,7 +2730,7 @@
       "handicap": {
         "opening_home_signed_line": 13.5,
         "current_home_signed_line": 18.5,
-        "line_change": 5.0,
+        "line_change": 5,
         "market_movement_direction": "AWAY",
         "model_direction": "HOME",
         "conflict": true,
@@ -2736,7 +2740,7 @@
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 11,
-          "book_consensus_with_line_direction": 1.0,
+          "book_consensus_with_line_direction": 1,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
             {
@@ -2788,7 +2792,7 @@
                 1.9,
                 1.9
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -2840,7 +2844,7 @@
                 1.85,
                 1.85
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -2890,7 +2894,7 @@
       "total": {
         "opening_line": 186.5,
         "current_line": 188.5,
-        "line_change": 2.0,
+        "line_change": 2,
         "market_movement_direction": "OVER",
         "model_direction": "OVER",
         "conflict": false,
@@ -2900,7 +2904,7 @@
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 11,
-          "book_consensus_with_line_direction": 1.0,
+          "book_consensus_with_line_direction": 1,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
             {
@@ -2926,7 +2930,7 @@
                 1.83,
                 1.83
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -2939,7 +2943,7 @@
                 1.87,
                 1.87
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -2952,7 +2956,7 @@
                 1.88,
                 1.88
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3043,7 +3047,7 @@
                 1.83,
                 1.83
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             }
           ],
@@ -3058,7 +3062,7 @@
       "handicap": {
         "opening_home_signed_line": 13.5,
         "current_home_signed_line": 18.5,
-        "line_change": 5.0,
+        "line_change": 5,
         "market_movement_direction": "AWAY",
         "model_direction": "HOME",
         "conflict": true,
@@ -3068,7 +3072,7 @@
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 11,
-          "book_consensus_with_line_direction": 1.0,
+          "book_consensus_with_line_direction": 1,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
             {
@@ -3120,7 +3124,7 @@
                 1.9,
                 1.9
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3172,7 +3176,7 @@
                 1.85,
                 1.85
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3222,7 +3226,7 @@
       "total": {
         "opening_line": 186.5,
         "current_line": 188.5,
-        "line_change": 2.0,
+        "line_change": 2,
         "market_movement_direction": "OVER",
         "model_direction": "OVER",
         "conflict": false,
@@ -3232,7 +3236,7 @@
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 11,
-          "book_consensus_with_line_direction": 1.0,
+          "book_consensus_with_line_direction": 1,
           "book_paired_price_sample_size": 11,
           "book_paired_price_evidence": [
             {
@@ -3258,7 +3262,7 @@
                 1.83,
                 1.83
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3271,7 +3275,7 @@
                 1.87,
                 1.87
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3284,7 +3288,7 @@
                 1.88,
                 1.88
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             },
             {
@@ -3375,7 +3379,7 @@
                 1.83,
                 1.83
               ],
-              "no_vig_first_side_probability_shift": 0.0,
+              "no_vig_first_side_probability_shift": 0,
               "price_direction": null
             }
           ],
@@ -3393,5 +3397,33 @@
     "sha256": "9f24a063f4db5b0e1345bf013dbbaef77329d11ee2afc3302be1e4a25a3083cc"
   },
   "request_file": "requests/predictions/CBA-743812-20261230-corrected-v2.json",
-  "prediction_generated_at": "2026-12-30T11:01:36+00:00"
+  "prediction_generated_at": "2026-12-30T11:01:36+00:00",
+  "prediction": {
+    "status": "RECORDED_FOR_BACKTEST",
+    "model_version": "cba-ewma-elo-score-v2",
+    "winner": {
+      "pick": "AWAY",
+      "team": "北京首钢",
+      "probability": 0.9130074353144602
+    },
+    "handicap": {
+      "pick": "HOME",
+      "team": "广州智都集团",
+      "line": "+18.5",
+      "probability": 0.5291469478380064,
+      "monte_carlo_empirical_probability": 0.5226,
+      "market_conflict": true
+    },
+    "total": {
+      "pick": "OVER",
+      "line": 188.5,
+      "probability": 0.532119981454261,
+      "monte_carlo_empirical_probability": 0.5697
+    },
+    "betting_action": {
+      "handicap": "PASS_FOR_STAKING_ONLY",
+      "total": "NO_PRICE_EVALUATION"
+    },
+    "note": "PASS applies only to staking/price confidence. The model directional picks above remain mandatory backtest predictions and must be graded after settlement."
+  }
 }
