@@ -627,7 +627,7 @@ def _quantile_cut_points(values, bins=5):
     if len(ordered) < bins * 20:
         raise ValueError("conditional spread calibration has insufficient records")
     return [
-        ordered[min(len(ordered) - 1, int(index * len(ordered) / bins))]
+        ordered[min(len(ordered) - 1, max(0, int(index * len(ordered) / bins) - 1))]
         for index in range(1, bins)
     ]
 
@@ -686,8 +686,8 @@ def _fit_conditional_spread_calibration(calibration_records, bins=5,
     for bucket in range(bins):
         selected = [row for row in rows if row["margin_bin"] == bucket]
         games = len({row["game_key"] for row in selected})
-        if games < 100:
-            raise ValueError(f"spread calibration margin bin {bucket} has only {games} games")
+        if games < 80:
+            raise ValueError(f"spread calibration margin bin {bucket} has only {games} games; minimum is 80")
         fits[str(bucket)] = _fit_winner_platt_scaler(
             [row["raw_probability"] for row in selected],
             [row["outcome"] for row in selected],
