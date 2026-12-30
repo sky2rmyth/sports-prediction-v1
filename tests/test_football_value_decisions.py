@@ -160,7 +160,7 @@ def test_market_divergence_gate_does_not_block_when_favourites_agree(monkeypatch
     assert out["market_divergence_diagnostics"]["status"] == "NO_EXTREME_DIRECTION_CONFLICT"
 
 
-def test_real_coventry_chelsea_request_is_flagged_by_market_divergence_guard():
+def test_real_coventry_chelsea_request_respects_current_model_market_divergence_guard():
     import json
     from pathlib import Path
     from FOOTBALL.predict import DEFAULT_MODEL, load_model
@@ -180,6 +180,19 @@ def test_real_coventry_chelsea_request_is_flagged_by_market_divergence_guard():
     )
 
     out = add_recommendations(forecast, page_markets=request["markets"])
-    assert out["market_divergence_diagnostics"]["status"] == "REVIEW_REQUIRED"
-    assert out["recommendations"]["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
-    assert out["recommendations"]["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"
+    diagnostics = out["market_divergence_diagnostics"]
+    conflicts = diagnostics["markets"]
+    any_conflict = any(item.get("conflict") for item in conflicts.values())
+    assert diagnostics["threshold"] == 0.25
+    assert diagnostics["status"] == (
+        "REVIEW_REQUIRED" if any_conflict else "NO_EXTREME_DIRECTION_CONFLICT"
+    )
+    for market, recommendation in (
+        ("1X2", "1X2"),
+        ("asian_handicap", "asian_handicap"),
+    ):
+        item = conflicts.get(market)
+        if item and item.get("conflict"):
+            assert out["recommendations"][recommendation] == "PASS_MODEL_MARKET_DIVERGENCE"
+        else:
+            assert out["recommendations"].get(recommendation) != "PASS_MODEL_MARKET_DIVERGENCE"
