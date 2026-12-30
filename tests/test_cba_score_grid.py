@@ -153,6 +153,7 @@ def test_conditional_spread_calibration_fits_only_margin_bins_and_applies_frozen
     from CBA.backtest import (
         _fit_conditional_spread_calibration,
         _apply_conditional_spread_calibration,
+        _conditional_residual_diagnostics,
     )
 
     def records(start, count):
@@ -193,3 +194,6 @@ def test_conditional_spread_calibration_fits_only_margin_bins_and_applies_frozen
     assert len(calibrated) == 2500
     assert all(0.0 < row["calibrated_probability"] < 1.0 for row in calibrated)
     assert {row["margin_bin"] for row in calibrated} == {0, 1, 2, 3, 4}
+    diagnostics = _conditional_residual_diagnostics(holdout)
+    assert len(diagnostics["by_predicted_margin_quintile"]["bins"]) == 5
+    assert len(diagnostics["by_pregame_elo_difference_quintile"]["bins"]) == 5
