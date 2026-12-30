@@ -257,8 +257,23 @@ def _forward_candidate_temperature(research: dict, sport: str, market: str,
     else:
         entry = research.get("markets", {}).get(sport, {}).get(market, {})
     samples = int(entry.get("samples", 0) or 0)
+    validation_samples = int(entry.get("validation_samples", 0) or 0)
     temperature = float(entry.get("temperature", 1.0))
-    if samples < MIN_FORWARD_VALIDATION_SAMPLES or not math.isfinite(temperature) or not 0.90 <= temperature <= 1.10:
+    # Old research artifacts were fitted and scored on the same observations.
+    # They are not eligible for forward application; require a later, separate
+    # holdout that improved both Brier and log loss.
+    forward_validated = (
+        entry.get("validation_status") == "PASSED"
+        and validation_samples >= MIN_FORWARD_VALIDATION_SAMPLES
+        and entry.get("candidate_brier") is not None
+        and entry.get("baseline_brier") is not None
+        and entry.get("candidate_log_loss") is not None
+        and entry.get("baseline_log_loss") is not None
+        and float(entry["candidate_brier"]) <= float(entry["baseline_brier"]) + 1e-12
+        and float(entry["candidate_log_loss"]) <= float(entry["baseline_log_loss"]) + 1e-12
+    )
+    if (not forward_validated or samples < MIN_FORWARD_VALIDATION_SAMPLES
+            or not math.isfinite(temperature) or not 0.90 <= temperature <= 1.10):
         return fallback, "PRODUCTION_OR_IDENTITY_FALLBACK", samples
     shrink_weight = samples / (samples + 20.0)
     effective_temperature = 1.0 + (temperature - 1.0) * shrink_weight
