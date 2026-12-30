@@ -14,7 +14,7 @@ def _write(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload), encoding="utf-8")
 
 
-def test_same_day_deployment_supersedes_incremental_review_count(tmp_path):
+def test_same_day_deployment_with_higher_training_count_supersedes_review(tmp_path):
     reports = tmp_path / "reports"
     _write(reports / "review_training_update_2026-12-26.json", {
         "review_date": "2026-12-26",
@@ -24,11 +24,11 @@ def test_same_day_deployment_supersedes_incremental_review_count(tmp_path):
         "deployment_id": "CBA-RESIDUAL-UNCERTAINTY-2026-12-26",
         "sport": "CBA",
         "status": "DEPLOYED_PRODUCTION_SMOKE_TEST_PASSED",
-        "training_games": 4366,
+        "training_games": 4373,
     })
 
     assert expected_training_state("CBA", reports) == (
-        4366,
+        4373,
         str(reports / "deployments" / "CBA_RESIDUAL_UNCERTAINTY_2026-12-26.json"),
     )
 
@@ -69,3 +69,19 @@ def test_matching_artifact_passes_provenance_gate(tmp_path):
 
     result = validate_artifact_training_count("FOOTBALL", 90059, reports)
     assert result["status"] == "MATCHED"
+
+def test_same_day_later_review_with_higher_count_supersedes_deployment(tmp_path):
+    reports = tmp_path / "reports"
+    _write(reports / "deployments" / "CBA_CURRENT_SEASON_2026-12-30.json", {
+        "deployment_id": "CBA-CURRENT-SEASON-2026-12-30",
+        "sport": "CBA",
+        "status": "DEPLOYED_PRODUCTION_SMOKE_TEST_PASSED",
+        "training_games": 4539,
+    })
+    _write(reports / "review_training_update_2026-12-30.json", {
+        "review_date": "2026-12-30",
+        "sports": {"CBA": {"trained_games_after": 4540}},
+    })
+
+    assert expected_training_state("CBA", reports)[0] == 4540
+
