@@ -617,8 +617,54 @@ def _rolling_team_score_residual_validation(calibration_records, test_records,
             "margin_mae": _margin_mae(adjusted_all) - _margin_mae(baseline_all),
             "joint_distribution_nll": _distribution_metrics(adjusted_all)["joint_margin_total_gaussian_nll"] - _distribution_metrics(baseline_all)["joint_margin_total_gaussian_nll"],
         },
+        "paired_bootstrap_3000": {
+            "total_mae": _paired_bootstrap_total_mae_delta(adjusted_all, baseline_all, seed=20261231),
+            "per_team_mae": _paired_bootstrap_per_team_mae_delta(adjusted_all, baseline_all, seed=20261232),
+            "margin_mae": _paired_bootstrap_margin_mae_delta(adjusted_all, baseline_all, seed=20261233),
+            "joint_distribution_nll": _paired_bootstrap_joint_gaussian_nll_delta(adjusted_all, baseline_all, seed=20261234),
+        },
         "probabilities_changed": False,
         "production_integration": "not_attempted_candidate_only",
+    }
+
+
+
+def _paired_bootstrap_joint_gaussian_nll_delta(candidate_records, baseline_records,
+                                               seed=20261230, iterations=3000):
+    baseline = {
+        (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
+        for r in baseline_records
+    }
+    deltas = []
+    for row in candidate_records:
+        key = (row["game"]["date"], row["game"]["home_team"], row["game"]["away_team"])
+        base = baseline[key]
+        game = row["game"]
+        actual_total = float(game["home_score"]) + float(game["away_score"])
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        def joint_nll(record):
+            total_error = actual_total - float(record["total_score_pred"])
+            margin_error = actual_margin - float(record["margin_pred"])
+            total_sd = max(1e-12, float(record["total_sd"]))
+            margin_sd = max(1e-12, float(record["margin_sd"]))
+            return (
+                0.5 * math.log(2.0 * math.pi * total_sd * total_sd)
+                + 0.5 * (total_error / total_sd) ** 2
+                + 0.5 * math.log(2.0 * math.pi * margin_sd * margin_sd)
+                + 0.5 * (margin_error / margin_sd) ** 2
+            )
+        deltas.append(joint_nll(row) - joint_nll(base))
+    rng = random.Random(seed)
+    n = len(deltas)
+    samples = sorted(
+        sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+        for _ in range(iterations)
+    )
+    return {
+        "games": n, "iterations": iterations, "mean_delta": sum(deltas) / n,
+        "ci_95": [samples[int(0.025 * iterations)],
+                  samples[min(iterations - 1, int(0.975 * iterations))]],
+        "interpretation": "negative favors candidate; interval excluding zero indicates paired evidence",
     }
 
 
