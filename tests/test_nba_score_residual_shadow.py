@@ -60,3 +60,22 @@ def test_predict_entrypoint_can_select_candidate_only_for_isolated_validation():
     assert out["probability_diagnostics"]["final_probability_source"] == "candidate_adjusted_analytic_normal_marginals"
     assert out["probability_diagnostics"]["analytic_reference"]["home_win"] == 0.58
     assert out["recommendations"]["winner"] == "HOME"
+
+
+
+def test_nba_winner_probability_metrics_use_adjusted_margin_and_market_validation_boundary():
+    from NBA.score_residual_rolling import winner_probability_stats
+
+    rows = [{
+        "date": "2026-01-01",
+        "actual_home": 115.0,
+        "actual_away": 110.0,
+        "pred_home": 110.0,
+        "pred_away": 109.0,
+        "margin_sd": 12.5,
+    }]
+    baseline = winner_probability_stats(rows)
+    adjusted = winner_probability_stats(rows, (-0.5, -1.0))
+    assert baseline["games"] == adjusted["games"] == 1
+    assert adjusted["log_loss"] < baseline["log_loss"]
+    assert adjusted["brier"] < baseline["brier"]
