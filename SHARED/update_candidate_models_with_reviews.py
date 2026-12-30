@@ -195,7 +195,11 @@ def main():
             artifact_path = artifact_root / "CBA/model.json"
             model = CBAPregameModel.from_dict(json.loads(artifact_path.read_text(encoding="utf-8")))
         else:
-            data_path = data_root / "FOOTBALL/normalized/completed_matches.csv.gz"
+            current_season_path = data_root / "FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz"
+            data_path = (
+                current_season_path if current_season_path.is_file()
+                else data_root / "FOOTBALL/normalized/completed_matches.csv.gz"
+            )
             artifact_path = artifact_root / "FOOTBALL/model.pkl"
             model = pickle.loads(artifact_path.read_bytes())
 
