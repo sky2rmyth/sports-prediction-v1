@@ -154,8 +154,10 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
             raise ValueError("an active revision requires forecast.recommendations")
         if "initial_decision" not in record:
             record["initial_decision"] = record.get("decision", {})
+            record["initial_decision_at"] = record.get("decision_at")
         record["current_revision_id"] = revision["revision_id"]
         record["active_decision_at"] = revision["created_at"]
+        record["decision_at"] = revision["created_at"]
         record["decision"] = recommendations
         if isinstance(record.get("analysis"), dict):
             record["analysis"]["recommendations"] = recommendations
