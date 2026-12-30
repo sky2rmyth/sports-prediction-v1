@@ -498,25 +498,47 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
         if declares_empirical_output:
             decision = record.get("decision", {}) if isinstance(record.get("decision"), dict) else {}
             markets = record.get("markets", {}) if isinstance(record.get("markets"), dict) else {}
+            model_record = record.get("model", {}) if isinstance(record.get("model"), dict) else {}
             model_markets = markets.get("model", markets) if isinstance(markets.get("model", markets), dict) else {}
             home_market = model_markets.get("home_handicap", {}) if isinstance(model_markets.get("home_handicap"), dict) else {}
             total_market = model_markets.get("total", {}) if isinstance(model_markets.get("total"), dict) else {}
             empirical = simulation.get("monte_carlo_empirical") or simulation.get("empirical_probabilities") or simulation.get("probabilities") or simulation.get("empirical") or {}
             root_probabilities = record.get("probabilities", {}) if isinstance(record.get("probabilities"), dict) else {}
-            # Only compare final fields when their market-side semantics are explicit.
-            expected_fields = []
-            for field, value in (("home_win", root_probabilities.get("home_win")),
-                                 ("home_cover", home_market.get("home_cover")),
-                                 ("over", total_market.get("over"))):
-                if value is not None:
-                    expected_fields.append((field, value))
-            for field, value in (("home_cover", decision.get("home_cover_probability")), ("over", decision.get("over_probability"))):
-                if value is not None:
-                    expected_fields.append((field, value))
-            if decision.get("winner") == "HOME" and decision.get("winner_probability") is not None:
-                expected_fields.append(("home_win", decision.get("winner_probability")))
-            if decision.get("winner") == "AWAY" and decision.get("winner_probability") is not None:
-                expected_fields.append(("away_win", decision.get("winner_probability")))
+            # Archived pipelines may apply calibration after the raw simulation.
+            # When an immutable baseline snapshot exists, compare the MC output
+            # against that pre-calibration baseline, not the calibrated decision.
+            baseline_markets = model_record.get("baseline_markets")
+            baseline_probabilities = model_record.get("baseline_probabilities")
+            has_baseline = isinstance(baseline_markets, dict) or isinstance(baseline_probabilities, dict)
+            if has_baseline:
+                baseline_markets = baseline_markets if isinstance(baseline_markets, dict) else {}
+                baseline_probabilities = baseline_probabilities if isinstance(baseline_probabilities, dict) else {}
+                baseline_handicap = baseline_markets.get("home_handicap", {})
+                baseline_total = baseline_markets.get("total", {})
+                expected_fields = [
+                    ("home_win", baseline_probabilities.get("home_win")),
+                    ("home_cover", baseline_handicap.get("home_cover")),
+                    ("over", baseline_total.get("over")),
+                ]
+            else:
+                # No post-calibration baseline exists: only compare the current
+                # output when there is no evidence of a downstream calibration.
+                calibrated = bool(record.get("market_calibration") or model_record.get("market_calibration")
+                                  or model_record.get("baseline_markets") is not None)
+                expected_fields = []
+                if not calibrated:
+                    for field, value in (("home_win", root_probabilities.get("home_win")),
+                                         ("home_cover", home_market.get("home_cover")),
+                                         ("over", total_market.get("over"))):
+                        if value is not None:
+                            expected_fields.append((field, value))
+                    for field, value in (("home_cover", decision.get("home_cover_probability")), ("over", decision.get("over_probability"))):
+                        if value is not None:
+                            expected_fields.append((field, value))
+                    if decision.get("winner") == "HOME" and decision.get("winner_probability") is not None:
+                        expected_fields.append(("home_win", decision.get("winner_probability")))
+                    if decision.get("winner") == "AWAY" and decision.get("winner_probability") is not None:
+                        expected_fields.append(("away_win", decision.get("winner_probability")))
             for field, final_value in expected_fields:
                 empirical_value = empirical.get(field)
                 # Legacy CBA records qualify empirical keys with the exact
