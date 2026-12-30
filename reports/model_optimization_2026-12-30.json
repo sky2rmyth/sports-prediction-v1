@@ -1,0 +1,70 @@
+{
+  "review_date": "2026-12-30",
+  "scope": {
+    "prediction_batch": "2026-12-29",
+    "verified_completed_fixtures": 13,
+    "excluded_fixture": "NBA-0255",
+    "exclusion_reason": "game was still in progress at review time"
+  },
+  "completed_actions": [
+    {
+      "area": "NBA source parsing",
+      "finding": "opening spread rows were incorrectly checked against the live favourite direction, dropping valid opening rows when the favourite changed",
+      "change": "opening rows retain and validate their own source handicap sign; live rows still use the live-direction audit",
+      "validation": "model-tests workflow passed after parser change"
+    },
+    {
+      "area": "market probability calibration",
+      "finding": "research calibration was fitted and evaluated on the same historical observations, so it was not a valid forward-validation result",
+      "change": "research calibration now fits on earlier dated review reports and evaluates on the latest dated report; aggregate rebuild reports are excluded; candidates require non-regression in both Brier and log loss",
+      "validation": "NBA total candidate temperature 1.01 passed on 8 holdout fixtures; Brier 0.264876 -> 0.264713; log loss 0.738548 -> 0.737768; after 26-fit-sample shrinkage the prospective temperature is approximately 1.005652"
+    }
+  ],
+  "market_calibration_decisions": {
+    "NBA": {
+      "winner": "IDENTITY_FALLBACK",
+      "handicap": "IDENTITY_FALLBACK",
+      "total": "FORWARD_VALIDATED_CANDIDATE",
+      "reason": "only totals improved both holdout metrics"
+    },
+    "CBA": {
+      "winner": "IDENTITY_FALLBACK",
+      "handicap": "IDENTITY_FALLBACK",
+      "total": "IDENTITY_FALLBACK",
+      "reason": "latest holdout had only 1-2 evaluable fixtures; below minimum validation sample"
+    },
+    "FOOTBALL": {
+      "one_x_two": "IDENTITY_FALLBACK",
+      "handicap": "IDENTITY_FALLBACK",
+      "total": "IDENTITY_FALLBACK",
+      "reason": "latest holdout had only 1-3 evaluable fixtures; below minimum validation sample"
+    }
+  },
+  "unresolved_root_causes": [
+    {
+      "sport": "CBA",
+      "finding": "base training corpus cutoff is 2025-12-31; only two 2026-27 reviewed fixtures were incrementally added, leaving most current-season games absent",
+      "evidence": "CBA-0055 pregame model used Jiangsu Dragons Elo 1201.42 and Xinjiang Flying Tigers Elo 1598.06; predicted away win 75.89%, while Jiangsu won 98-74",
+      "required_action": "ingest and validate 2026-27 CBA completed games, rebuild the CBA-only corpus, then compare seasonal Elo regression and recency candidates on a chronological holdout before deployment"
+    },
+    {
+      "sport": "FOOTBALL",
+      "finding": "base training corpus cutoff is 2026-09-20; only three reviewed December fixtures were added",
+      "required_action": "refresh completed-match data through the latest available date, verify competition and team mapping, then rerun nested chronological tuning and outer holdout validation"
+    },
+    {
+      "sport": "NBA",
+      "finding": "cross-date diagnostics show mean total-score overprojection of 3.258 points over 29 reviewed fixtures, but the 12,155-game historical backtest does not justify changing core score parameters from this small recent sample",
+      "required_action": "continue collecting verified score residuals and test any score-bias/variance candidate on a separate chronological holdout"
+    }
+  ],
+  "acceptance": {
+    "model_tests": "252 passed",
+    "daily_review_workflow": "success",
+    "production_smoke_test": "success",
+    "cba_core_parameter_change": "not applied; current-season data refresh required",
+    "football_core_parameter_change": "not applied; current-season data refresh required",
+    "nba_core_mean_parameters": "unchanged",
+    "deployment_status": "candidate calibration applied prospectively by the prediction pipeline; no separate production deployment record created"
+  }
+}
