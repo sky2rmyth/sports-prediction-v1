@@ -460,7 +460,7 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
         if a is None or b is None:
             # Several legacy CBA archives retain only one empirical marginal
             # because the complementary side is derivable from the count pair.
-            count_pair = count_pair_values.get(label)
+            count_pair = count_pair_values.get(label.split(".", 1)[0])
             if count_pair is not None:
                 observed = _finite(a if a is not None else b, f"{label}.empirical")
                 expected = count_pair[0] if a is not None else count_pair[1]
