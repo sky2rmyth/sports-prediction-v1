@@ -2,7 +2,7 @@
   "report_type": "diagnostic_only_archived_basketball_monte_carlo_integrity",
   "generated_at": "2026-12-31",
   "branch": "audit/cba-titan007-sign-guard-20261231",
-  "verification_commit": "75cb1757b626226c91878bf6e4b815f5e7052e72",
+  "verification_commit": "577313aa2b2474b498e4734c4c7f81a33b77aaef",
   "ci": {
     "run_id": 52840136623,
     "result": "success",
@@ -26,9 +26,9 @@
   },
   "summary": {
     "VALID": 63,
-    "INVALID": 2,
+    "INVALID": 1,
     "UNVERIFIABLE": 46,
-    "PARTIALLY_VERIFIABLE": 0
+    "PARTIALLY_VERIFIABLE": 1
   },
   "invalid_records": [
     {
@@ -39,28 +39,8 @@
         "away_minus_6_5_cover_frequency": 0.292475,
         "sum": 0.913215,
         "expected_sum": 1
-      }
-    },
-    {
-      "canonical_id": "NBA-0242",
-      "reason": "Archive declares monte_carlo_empirical_frequencies, but published market probabilities do not equal the archived empirical frequencies.",
-      "details": {
-        "home_cover": {
-          "empirical": 0.63395,
-          "published": 0.6323934791902776,
-          "absolute_gap": 0.0015565208097224
-        },
-        "home_win": {
-          "empirical": 0.70825,
-          "published": 0.7067509102933021,
-          "absolute_gap": 0.0014990897066979
-        },
-        "over": {
-          "empirical": 0.55655,
-          "published": 0.5560920154272878,
-          "absolute_gap": 0.0004579845727122
-        }
-      }
+      },
+      "root_cause_assessment": "The record was explicitly archived as a temporary, unvalidated independent Gaussian simulation, not a production CBA model forecast. The original archive commit contains the only available generation evidence; no versioned source generator is present. The archived model probability for AWAY_MINUS_6_5 is 0.37926 (the complement of HOME_PLUS_6_5 0.62074), while the raw simulation field says 0.292475. This is an archive-generation/data-integrity inconsistency; exact faulty predicate cannot be proven from the retained repository source."
     }
   ],
   "unverifiable_records": {
@@ -188,11 +168,42 @@
     "Stored empirical frequencies are checked against count-derived frequencies, including legacy line-qualified and one-sided schemas.",
     "Complementary empirical market pairs must sum to one where the archive schema supplies both sides.",
     "Final probabilities are compared to empirical frequencies only when the archive explicitly declares empirical Monte Carlo frequencies as its published probability source; analytic_normal_marginals outputs are not incorrectly forced to equal raw simulation frequencies.",
-    "Missing market lines or incomplete empirical evidence are UNVERIFIABLE, not silently treated as valid."
+    "Missing market lines or incomplete empirical evidence are UNVERIFIABLE, not silently treated as valid.",
+    "When immutable pre-market-calibration baseline probabilities are archived, compare raw empirical MC frequencies against those baseline values, not downstream calibrated decision probabilities.",
+    "A one-sided empirical marginal with iterations and seed but no count pair is PARTIALLY_VERIFIABLE, not INVALID or fully VALID."
   ],
   "safety": [
     "Diagnostic only; no historical forecast or result was rewritten.",
     "No production model, calibration, or training artifact was updated.",
     "The two INVALID records remain preserved as original evidence pending source-level investigation."
-  ]
+  ],
+  "partially_verifiable_records": [
+    {
+      "canonical_id": "NBA-0242",
+      "reason": "The three stored one-sided empirical marginals match the immutable pre-market-calibration baseline values. The final decision/market fields differ because downstream market calibration was applied. The archive contains iterations and seed but no count pairs, so it is not fully count-verifiable.",
+      "details": {
+        "empirical": {
+          "home_win": 0.70825,
+          "home_cover": 0.63395,
+          "over": 0.55655
+        },
+        "baseline": {
+          "home_win": 0.70825,
+          "home_cover": 0.63395,
+          "over": 0.55655
+        },
+        "calibrated_final": {
+          "home_win": 0.7067509102933021,
+          "home_cover": 0.6323934791902776,
+          "over": 0.5560920154272878
+        },
+        "status": "PARTIALLY_VERIFIABLE",
+        "root_cause": "The previous audit compared raw pre-calibration Monte Carlo frequencies with post-calibration published probabilities. That was a false positive. The validator now compares against baseline_markets and baseline_probabilities when those immutable snapshots exist."
+      }
+    }
+  ],
+  "root_cause_summary": {
+    "CBA_0017": "Confirmed as an unvalidated temporary simulation archive with contradictory stored away-cover frequency; original generator not retained, so exact faulty code path cannot be proven.",
+    "NBA_0242": "False positive corrected: raw Monte Carlo marginals match pre-calibration baseline; post-calibration final probabilities are expected to differ. Missing count pairs prevent full validation."
+  }
 }
