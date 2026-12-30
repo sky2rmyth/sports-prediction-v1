@@ -414,3 +414,73 @@ def test_basketball_review_uses_archived_market_leans_when_price_status_is_no_pr
         assert sample["prediction"]["total_probability"] == 0.70
         assert sample["settlement"]["handicap_result"] == "full_win"
         assert sample["settlement"]["total_result"] == "full_win"
+
+
+
+def test_legacy_cba_record_without_top_level_sport_is_reviewable(tmp_path):
+    import json
+    from SHARED.build_review_dataset import load_record
+
+    record = {
+        "canonical_id": "CBA-0061",
+        "identity": {
+            "sport": "CBA",
+            "canonical_id": "CBA-0061",
+            "home_team": "天津先行者",
+            "away_team": "南京同曦宙光",
+            "kickoff": "2026-12-30T19:35:00+08:00",
+        },
+        "archive": {
+            "created_at": "2026-12-30T19:23:00+08:00",
+            "source_url": "https://nba.titan007.com/analysis/743947.htm",
+        },
+        "page_markets": {
+            "opening": {"home_spread": -11.5, "total_median": 194.5},
+            "current": {"home_spread": -7.5, "total_median": 194.5},
+            "companies": 11,
+        },
+        "simulation": {
+            "iterations": 20000,
+            "mean_home_score": 99.67962993451533,
+            "mean_away_score": 93.80131272038443,
+        },
+        "probabilities": {
+            "home_win": 0.6798146508253151,
+            "away_win": 0.3201853491746849,
+            "home_cover_minus7_5": 0.4547704806954064,
+            "away_cover_plus7_5": 0.5452295193045936,
+            "over194_5": 0.4894074134672512,
+            "under194_5": 0.5105925865327487,
+        },
+        "decision": {
+            "winner": "HOME",
+            "handicap": "AWAY",
+            "handicap_line": "+7.5",
+            "total": "UNDER",
+            "total_line": 194.5,
+        },
+        "model": {"trained_games": 4539, "status": "CANDIDATE"},
+    }
+    records_dir = tmp_path / "CBA" / "records"
+    records_dir.mkdir(parents=True)
+    (records_dir / "CBA-0061.json").write_text(
+        json.dumps(record, ensure_ascii=False), encoding="utf-8"
+    )
+
+    loaded = load_record(tmp_path, "CBA-0061")
+    sample = build_one(loaded, {"home_score": 102, "away_score": 97})
+
+    assert sample["decision_at"] == "2026-12-30T19:23:00+08:00"
+    assert sample["pregame_verified"] is True
+    assert sample["production_calibration_eligible"] is False
+    assert sample["prediction"]["winner"] == "HOME"
+    assert sample["prediction"]["winner_probability"] == 0.6798146508253151
+    assert sample["prediction"]["handicap"] == "AWAY"
+    assert sample["prediction"]["handicap_probability"] == 0.5452295193045936
+    assert sample["prediction"]["total"] == "UNDER"
+    assert sample["prediction"]["total_probability"] == 0.5105925865327487
+    assert sample["prediction"]["score_projection"]["total"] == 193.4809426554
+    assert sample["market_lines"] == {"handicap": -7.5, "total": 194.5}
+    assert sample["settlement"]["winner_correct"] is True
+    assert sample["settlement"]["handicap_result"] == "full_win"
+    assert sample["settlement"]["total_result"] == "full_loss"
