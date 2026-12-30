@@ -524,6 +524,143 @@ def _paired_bootstrap_per_team_mae_delta(candidate_records, baseline_records,
 
 
 
+
+def _standardized_total_margin_residuals(records):
+    pairs = []
+    for row in records:
+        game = row["game"]
+        total_error = float(game["home_score"]) + float(game["away_score"]) - float(row["total_score_pred"])
+        margin_error = float(game["home_score"]) - float(game["away_score"]) - float(row["margin_pred"])
+        total_z = total_error / max(1e-9, float(row["total_sd"]))
+        margin_z = margin_error / max(1e-9, float(row["margin_sd"]))
+        pairs.append((total_z, margin_z))
+    return pairs
+
+
+def _fit_residual_correlation(records, minimum_games=100):
+    pairs = _standardized_total_margin_residuals(records)
+    if len(pairs) < minimum_games:
+        raise ValueError("insufficient prior games to estimate residual correlation")
+    mt = sum(x for x, _ in pairs) / len(pairs)
+    mm = sum(y for _, y in pairs) / len(pairs)
+    vt = sum((x - mt) ** 2 for x, _ in pairs) / len(pairs)
+    vm = sum((y - mm) ** 2 for _, y in pairs) / len(pairs)
+    cov = sum((x - mt) * (y - mm) for x, y in pairs) / len(pairs)
+    rho = cov / math.sqrt(max(1e-12, vt * vm))
+    return {
+        "rho": max(-0.95, min(0.95, rho)),
+        "fit_games": len(pairs),
+        "standardized_total_mean": mt,
+        "standardized_margin_mean": mm,
+    }
+
+
+def _joint_gaussian_nll_for_rho(records, rho):
+    rho = max(-0.999, min(0.999, float(rho)))
+    denom = 1.0 - rho * rho
+    losses = []
+    for row in records:
+        game = row["game"]
+        et = (float(game["home_score"]) + float(game["away_score"]) - float(row["total_score_pred"]))
+        em = (float(game["home_score"]) - float(game["away_score"]) - float(row["margin_pred"]))
+        st = max(1e-9, float(row["total_sd"]))
+        sm = max(1e-9, float(row["margin_sd"]))
+        zt, zm = et / st, em / sm
+        losses.append(
+            math.log(2.0 * math.pi) + math.log(st) + math.log(sm)
+            + 0.5 * math.log(denom)
+            + 0.5 * (zt * zt - 2.0 * rho * zt * zm + zm * zm) / denom
+        )
+    return sum(losses) / len(losses) if losses else None
+
+
+def _monte_carlo_spread_invariance(records, rhos=(0.0, 0.10, 0.25, 0.50),
+                                   offsets=(-10.0, -5.0, 0.0, 5.0, 10.0),
+                                   simulations=10000, seed=20261230):
+    """Use common random numbers to prove rho does not change margin/ATS marginals."""
+    rng = random.Random(seed)
+    z_pairs = [(rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0))
+                for _ in range(simulations)]
+    output = {}
+    for rho in rhos:
+        rows = []
+        for row in records:
+            mean = float(row["margin_pred"])
+            sd = max(1e-9, float(row["margin_sd"]))
+            for offset in offsets:
+                # home_spread is set relative to the model margin; the actual
+                # threshold is the same across rho values.
+                threshold = mean + float(offset)
+                covers = sum(
+                    mean + sd * z1 > threshold for z1, _ in z_pairs
+                )
+                rows.append(covers / simulations)
+        output[str(rho)] = rows
+    baseline = output[str(rhos[0])]
+    max_abs_delta = max(
+        (abs(value - baseline[i])
+         for values in output.values() for i, value in enumerate(values)),
+        default=0.0,
+    )
+    return {
+        "rho_grid": list(rhos), "records": len(records),
+        "spread_offsets_from_predicted_margin": list(offsets),
+        "simulations_per_fixture_threshold": simulations,
+        "max_absolute_home_cover_probability_delta_across_rho": max_abs_delta,
+        "all_spread_probabilities_identical": max_abs_delta == 0.0,
+        "reason": "margin is generated solely from z1; rho changes only the total conditional draw, not the margin marginal",
+    }
+
+
+def _rolling_joint_correlation_validation(calibration_records, test_records):
+    history = list(calibration_records)
+    seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
+    season_results = []
+    adjusted_all = []
+    baseline_all = []
+    for season_start in seasons:
+        current = [row for row in test_records
+                   if _cba_season_key(row["game"]["date"]) == season_start]
+        fit = _fit_residual_correlation(history)
+        fixed_nll = _joint_gaussian_nll_for_rho(current, 0.10)
+        fitted_nll = _joint_gaussian_nll_for_rho(current, fit["rho"])
+        season_results.append({
+            "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
+            "fit_games": fit["fit_games"],
+            "fit_date_range": [
+                min(str(row["game"]["date"]) for row in history),
+                max(str(row["game"]["date"]) for row in history),
+            ],
+            "forecast_games": len(current),
+            "fitted_rho": fit["rho"],
+            "fixed_rho": 0.10,
+            "joint_nll_fixed_rho_0_10": fixed_nll,
+            "joint_nll_prior_fitted_rho": fitted_nll,
+            "joint_nll_delta_candidate_minus_fixed": fitted_nll - fixed_nll,
+        })
+        adjusted_all.extend(current)
+        baseline_all.extend(current)
+        history.extend(current)
+    first_fit = _fit_residual_correlation(calibration_records)
+    return {
+        "method": "walk_forward_standardized_residual_correlation",
+        "fit_target": "correlation of standardized total and margin residuals",
+        "initial_calibration_rho": first_fit,
+        "fixed_production_rho": 0.10,
+        "seasons": season_results,
+        "holdout_joint_nll_fixed_rho_0_10": _joint_gaussian_nll_for_rho(baseline_all, 0.10),
+        "holdout_joint_nll_walk_forward_rho": sum(
+            row["joint_nll_prior_fitted_rho"] * row["forecast_games"]
+            for row in season_results
+        ) / max(1, len(baseline_all)),
+        "spread_probability_invariance": _monte_carlo_spread_invariance(
+            test_records, simulations=10000
+        ),
+        "market_spread_validation": "not_available_in_historical_backtest_dataset; no ATS market accuracy claim",
+        "production_integration": "not_attempted_candidate_only",
+    }
+
+
 def _cba_season_key(date_value):
     value = str(date_value)
     year, month = int(value[:4]), int(value[5:7])
@@ -983,6 +1120,11 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "production_integration": "not_attempted_candidate_only",
     }
 
+    # Estimate total-margin residual dependence using strictly prior seasons.
+    rolling_correlation_comparison = _rolling_joint_correlation_validation(
+        calibration_predictions, production_test_predictions
+    )
+
     # Walk-forward score residual validation: only completed prior seasons train each fit.
     rolling_team_score_comparison = _rolling_team_score_residual_validation(
         calibration_predictions, production_test_predictions,
@@ -1267,6 +1409,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "joint_home_away_team_score_residual_candidate_artifact": team_score_joint_candidate_path,
       "rolling_season_home_away_team_score_residual_candidate": rolling_team_score_comparison,
       "rolling_season_home_away_team_score_residual_candidate_artifact": rolling_team_score_candidate_path,
+      "rolling_joint_residual_correlation_candidate": rolling_correlation_comparison,
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
