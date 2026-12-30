@@ -157,8 +157,9 @@ jobs:
             git add reports/backtest/CBA_SCORE_CANDIDATE_VALIDATION.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json reports/backtest/CBA_2026_27_INGEST_MANIFEST.json artifacts/CBA/candidates/season_2026_27/
             if ! git diff --cached --quiet; then
               git commit -m "Record CBA score candidate grid validation"
-              # Other audit workflows may commit to main while this backtest runs.
-              # Rebase the generated candidate report on the latest main before pushing.
+              # The validation job restores datasets and creates temporary files.
+              # Stash those workspace changes before rebasing the committed report.
+              git stash push --include-untracked -m "temporary CBA validation workspace"
               git pull --rebase origin main
               git push || {
                 git pull --rebase origin main
