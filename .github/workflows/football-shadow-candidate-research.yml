@@ -76,9 +76,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH.json
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json
           git add artifacts/FOOTBALL/candidates/shadow_research/
+          if ! git diff --quiet; then
+            echo "Unexpected unstaged tracked changes remain after staging research outputs"
+            git status --short
+            exit 1
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "Record football shadow research candidate without promotion"
             git pull --rebase origin main
