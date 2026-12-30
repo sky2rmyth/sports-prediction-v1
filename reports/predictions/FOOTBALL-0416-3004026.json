@@ -42,7 +42,13 @@
         "draw": 0.2824,
         "away_win": 0.296
       },
-      "asian_handicap_home": null,
+      "asian_handicap_home": {
+        "full_win": 0.201,
+        "half_win": 0.0,
+        "push": 0.2206,
+        "half_loss": 0.0,
+        "full_loss": 0.5784
+      },
       "total_over": {
         "full_win": 0.20375,
         "half_win": 0.1928,
@@ -264,7 +270,13 @@
         "draw": 0.2824,
         "away_win": 0.296
       },
-      "asian_handicap_home": null,
+      "asian_handicap_home": {
+        "full_win": 0.201,
+        "half_win": 0.0,
+        "push": 0.2206,
+        "half_loss": 0.0,
+        "full_loss": 0.5784
+      },
       "total_over": {
         "full_win": 0.20375,
         "half_win": 0.1928,
@@ -286,7 +298,13 @@
         "draw": 0.28676321957047096,
         "away_win": 0.2929259114895566
       },
-      "asian_handicap_home": null,
+      "asian_handicap_home": {
+        "full_win": 0.1997551650192705,
+        "half_win": 0.0,
+        "push": 0.22055570392070156,
+        "half_loss": 0.0,
+        "full_loss": 0.5796891310600275
+      },
       "total_over": {
         "full_win": 0.2048524228405421,
         "half_win": 0.19053906716104368,
@@ -301,7 +319,13 @@
         "draw": 0.0043632195704709775,
         "away_win": 0.0030740885104433846
       },
-      "asian_handicap_home": null,
+      "asian_handicap_home": {
+        "full_win": 0.0012448349807295256,
+        "half_win": 0.0,
+        "push": 4.429607929842816e-05,
+        "half_loss": 0.0,
+        "full_loss": 0.001289131060027482
+      },
       "total_over": {
         "full_win": 0.0011024228405421,
         "half_win": 0.0022609328389563144,
@@ -322,6 +346,14 @@
     "applied_before_all_market_marginals": true
   },
   "markets": {
+    "asian_handicap_home": {
+      "home_line": -1.0,
+      "full_win": 0.1997551650192705,
+      "half_win": 0.0,
+      "push": 0.22055570392070156,
+      "half_loss": 0.0,
+      "full_loss": 0.5796891310600275
+    },
     "total": {
       "line": 2.75,
       "over": {
@@ -360,6 +392,14 @@
     "away_win": 0.2929259114895566
   },
   "baseline_markets": {
+    "asian_handicap_home": {
+      "home_line": -1.0,
+      "full_win": 0.1997551650192705,
+      "half_win": 0.0,
+      "push": 0.22055570392070156,
+      "half_loss": 0.0,
+      "full_loss": 0.5796891310600275
+    },
     "total": {
       "line": 2.75,
       "over": {
@@ -420,6 +460,19 @@
           "draw": 0.22115198317141355,
           "away_win": 0.1609233579672839
         }
+      },
+      "asian_handicap": {
+        "conflict": false,
+        "model_side_index": 1,
+        "market_side_index": 1,
+        "model_probability_on_model_side": 0.7437210509794429,
+        "market_probability_on_model_side": 0.500646830530401,
+        "absolute_probability_gap": 0.2430742204490418,
+        "threshold": 0.25,
+        "market_probabilities": {
+          "home": 0.499353169469599,
+          "away": 0.500646830530401
+        }
       }
     },
     "policy": "preserve_model_probabilities_and_lean; block_only_extreme_favourite_reversals"
@@ -427,6 +480,11 @@
   "recommendations": {
     "1X2": "HOME_WIN",
     "1X2_probability": 0.4203108689399719,
+    "asian_handicap_home_conditional_win_probability": 0.2562789490205572,
+    "asian_handicap_away_conditional_win_probability": 0.7437210509794429,
+    "asian_handicap_push_probability": 0.22055570392070156,
+    "asian_handicap": "AWAY",
+    "asian_handicap_expected_roi": 0.33935572686655513,
     "total_over_conditional_win_probability": 0.3953914900015859,
     "total_under_conditional_win_probability": 0.6046085099984141,
     "total_push_probability": 0.0,
@@ -434,6 +492,13 @@
     "total_goals_expected_roi": 0.24704874512750072,
     "minimum_expected_roi": 0.02,
     "value_checks": {
+      "asian_handicap": {
+        "home_expected_roi": -0.39291805176700956,
+        "away_expected_roi": 0.33935572686655513,
+        "home_odds": 0.935,
+        "away_odds": 0.93,
+        "odds_format": "hong_kong"
+      },
       "total_goals": {
         "over_expected_roi": -0.31949265139840327,
         "under_expected_roi": 0.24704874512750072,
@@ -442,7 +507,6 @@
         "odds_format": "hong_kong"
       }
     },
-    "asian_handicap": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
     "market_movement_gate": {
       "status": "CLEAR",
       "blocked_markets": [],
@@ -453,12 +517,57 @@
   "model_status": "CANDIDATE",
   "automatic_market_selection": {
     "asian_handicap": {
-      "status": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
-      "line": null,
-      "company_count": 0,
-      "required_company_count": 3,
-      "publish_blocked": true,
-      "evidence": []
+      "status": "SELECTED_MEDIAN",
+      "line": -1.0,
+      "company_count": 6,
+      "median_line": -1.0,
+      "max_gap_from_median": 0.0,
+      "publish_blocked": false,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "36*",
+          "opening_line": -0.75,
+          "current_line": -1.0,
+          "opening_raw_line": "半/一",
+          "current_raw_line": "一球"
+        },
+        {
+          "company": "Crow*",
+          "opening_line": -0.75,
+          "current_line": -1.0,
+          "opening_raw_line": "半/一",
+          "current_raw_line": "一球"
+        },
+        {
+          "company": "伟*",
+          "opening_line": -0.75,
+          "current_line": -1.0,
+          "opening_raw_line": "半/一",
+          "current_raw_line": "一球"
+        },
+        {
+          "company": "明*",
+          "opening_line": -0.75,
+          "current_line": -1.0,
+          "opening_raw_line": "半/一",
+          "current_raw_line": "一球"
+        },
+        {
+          "company": "易*",
+          "opening_line": -1.0,
+          "current_line": -1.0,
+          "opening_raw_line": "一球",
+          "current_raw_line": "一球"
+        },
+        {
+          "company": "澳*",
+          "opening_line": -0.75,
+          "current_line": -1.0,
+          "opening_raw_line": "半/一",
+          "current_raw_line": "一球"
+        }
+      ]
     },
     "total": {
       "status": "SELECTED_MEDIAN",
@@ -515,26 +624,19 @@
     }
   },
   "model_input_lines": {
-    "home_handicap": null,
+    "home_handicap": -1.0,
     "total": 2.75,
     "source": "verified_page_capture_selection"
   },
   "handicap_line_provenance": null,
-  "page_snapshot": "Titan007 analysis page title: 曼联 VS 桑德兰(2026-2027赛季英超)-数据分析. Venue Old Trafford. Weather: light rain, 4-5C. Page last updated 2026/12/30 11:21:28. Standings/team context shown: Manchester United 17 matches, 3 wins 5 draws 9 losses; 23 scored/35 conceded, home 1.88 scored and 2.00 conceded per match, last six 9 scored/12 conceded. Sunderland 17 matches, 4 wins 5 draws 8 losses; 16 scored/25 conceded, away 1.11 scored and 1.67 conceded per match, last six 8 scored/8 conceded. Match brief: Manchester United missing striker, defensive midfielder and centre-back; Sunderland absences across centre-back, striker, wing, defensive midfield and right-back, with one red-card suspension. These are page-reported, not independently verified.",
+  "page_snapshot": "Titan007 match page. Home Manchester United (曼联), away Sunderland (桑德兰), Premier League Round 18, Old Trafford, kickoff 2026-12-31 03:30 +08. Page reports light rain 4-5C. Team season data: Manchester United 17 matches, 3W-5D-9L, 23 GF/35 GA, home average 1.88 GF/2.00 GA, last six 9 GF/12 GA. Sunderland 17 matches, 4W-5D-8L, 16 GF/25 GA, away average 1.11 GF/1.67 GA, last six 8 GF/8 GA. Page brief reports absences for both teams (not independently verified). The visible movement table contains six companies with 1X2, actual AH and total opening/current rows. AH actual columns explicitly headed 主队 / 亚让 / 客队; plain 半/一 and 一球 are Manchester United home-giving lines, normalized as -0.75 and -1.0 from the home-team perspective.",
   "page_capture_raw": {
-    "snapshot_id": "titan007-3004026-20261230-224600",
+    "snapshot_id": "titan007-3004026-20261230-225200-revision2",
     "source_url": "https://zq.titan007.com/analysis/3004026sb.htm",
-    "captured_at": "2026-12-30T22:46:00+08:00",
+    "captured_at": "2026-12-30T22:52:00+08:00",
     "home_team": "曼联",
     "away_team": "桑德兰",
-    "raw_excerpt": "即时走势比较\n<table>\n<tr><td>公司</td><td></td><td>欧洲指数</td><td>欧转亚盘</td><td>实际最新亚盘</td><td>进球数</td></tr>\n<tr><td>公司</td><td></td><td>主胜</td><td>和局</td><td>客胜</td><td>主队</td><td>亚让</td><td>客队</td><td>主队</td><td>亚让</td><td>客队</td><td>大球</td><td>盘口</td><td>小球</td></tr>\n<tr><td>澳*</td><td>初</td><td>1.53</td><td>3.88</td><td>4.95</td><td>1.05</td><td>一球</td><td>0.80</td><td>0.78</td><td>半/一</td><td>1.06</td><td>0.92</td><td>2.5/3</td><td>0.88</td></tr>\n<tr><td>澳*</td><td>即时</td><td>1.45</td><td>4.30</td><td>5.40</td><td>0.90</td><td>一球</td><td>0.95</td><td>0.92</td><td>一球</td><td>0.92</td><td>0.93</td><td>2.5/3</td><td>0.87</td></tr>\n<tr><td>Crow*</td><td>初</td><td>1.69</td><td>4.05</td><td>4.90</td><td>1.10</td><td>半/一</td><td>0.75</td><td>0.89</td><td>半/一</td><td>0.99</td><td>1.00</td><td>2.5/3</td><td>0.86</td></tr>\n<tr><td>Crow*</td><td>即时</td><td>1.55</td><td>4.35</td><td>6.00</td><td>1.10</td><td>一球</td><td>0.75</td><td>0.94</td><td>一球</td><td>0.95</td><td>0.98</td><td>2.5/3</td><td>0.91</td></tr>\n<tr><td>36*</td><td>初</td><td>1.70</td><td>3.70</td><td>4.75</td><td>1.05</td><td>半/一</td><td>0.80</td><td>0.95</td><td>半/一</td><td>0.90</td><td>0.85</td><td>2.5</td><td>1.00</td></tr>\n<tr><td>36*</td><td>即时</td><td>1.53</td><td>4.20</td><td>6.00</td><td>1.05</td><td>一球</td><td>0.80</td><td>0.93</td><td>一球</td><td>0.93</td><td>0.95</td><td>2.5/3</td><td>0.90</td></tr>\n<tr><td>易*</td><td>初</td><td>1.62</td><td>3.90</td><td>5.00</td><td>0.925</td><td>半/一</td><td>0.925</td><td>1.03</td><td>一球</td><td>0.78</td><td>0.93</td><td>2.5/3</td><td>0.89</td></tr>\n<tr><td>易*</td><td>即时</td><td>1.53</td><td>4.30</td><td>6.00</td><td>1.05</td><td>一球</td><td>0.80</td><td>0.97</td><td>一球</td><td>0.93</td><td>0.96</td><td>2.5/3</td><td>0.92</td></tr>\n<tr><td>伟*</td><td>初</td><td>1.73</td><td>3.75</td><td>4.33</td><td>1.10</td><td>半/一</td><td>0.75</td><td>0.97</td><td>半/一</td><td>0.83</td><td>0.97</td><td>2.5/3</td><td>0.83</td></tr>\n<tr><td>伟*</td><td>即时</td><td>1.50</td><td>4.10</td><td>5.75</td><td>1.00</td><td>一球</td><td>0.85</td><td>0.90</td><td>一球</td><td>0.90</td><td>0.91</td><td>2.5/3</td><td>0.88</td></tr>\n<tr><td>明*</td><td>初</td><td>1.68</td><td>3.80</td><td>4.50</td><td>1.10</td><td>半/一</td><td>0.75</td><td>0.92</td><td>半/一</td><td>0.96</td><td>1.03</td><td>2.5/3</td><td>0.83</td></tr>\n<tr><td>明*</td><td>即时</td><td>1.57</td><td>4.25</td><td>5.60</td><td>0.85</td><td>半/一</td><td>1.00</td><td>0.97</td><td>一球</td><td>0.97</td><td>0.95</td><td>2.5/3</td><td>0.97</td></tr>\n</table>"
-  },
-  "page_capture": {
-    "snapshot_id": "titan007-3004026-20261230-224600",
-    "source_url": "https://zq.titan007.com/analysis/3004026sb.htm",
-    "captured_at": "2026-12-30T22:46:00+08:00",
-    "home_team": "曼联",
-    "away_team": "桑德兰",
+    "source_table_excerpt": "Titan007 即时走势比较. Visible headers: 实际最新亚盘 -> 主队 / 亚让 / 客队; opening/current rows for 澳*, Crow*, 36*, 易*, 伟*, 明*. Raw line labels: 半/一 and 一球. Exact per-company prices and lines are preserved in page_capture.markets.",
     "markets": [
       {
         "market": "1x2",
@@ -543,76 +645,29 @@
         "odds_home": 1.53,
         "odds_draw": 3.88,
         "odds_away": 4.95,
-        "odds_format": "decimal",
-        "source_row": [
-          "澳*",
-          "初",
-          "1.53",
-          "3.88",
-          "4.95",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.78",
-          "半/一",
-          "1.06",
-          "0.92",
-          "2.5/3",
-          "0.88"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "澳*",
         "timing": "opening",
         "raw_line": "半/一",
-        "line": null,
+        "line": -0.75,
         "odds_home": 0.78,
         "odds_away": 1.06,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "澳*",
-          "初",
-          "1.53",
-          "3.88",
-          "4.95",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.78",
-          "半/一",
-          "1.06",
-          "0.92",
-          "2.5/3",
-          "0.88"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "澳*",
         "timing": "opening",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.92,
         "odds_under": 0.88,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "澳*",
-          "初",
-          "1.53",
-          "3.88",
-          "4.95",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.78",
-          "半/一",
-          "1.06",
-          "0.92",
-          "2.5/3",
-          "0.88"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -621,76 +676,29 @@
         "odds_home": 1.45,
         "odds_draw": 4.3,
         "odds_away": 5.4,
-        "odds_format": "decimal",
-        "source_row": [
-          "澳*",
-          "即时",
-          "1.45",
-          "4.30",
-          "5.40",
-          "0.90",
-          "一球",
-          "0.95",
-          "0.92",
-          "一球",
-          "0.92",
-          "0.93",
-          "2.5/3",
-          "0.87"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "澳*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.92,
         "odds_away": 0.92,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "澳*",
-          "即时",
-          "1.45",
-          "4.30",
-          "5.40",
-          "0.90",
-          "一球",
-          "0.95",
-          "0.92",
-          "一球",
-          "0.92",
-          "0.93",
-          "2.5/3",
-          "0.87"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "澳*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.93,
         "odds_under": 0.87,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "澳*",
-          "即时",
-          "1.45",
-          "4.30",
-          "5.40",
-          "0.90",
-          "一球",
-          "0.95",
-          "0.92",
-          "一球",
-          "0.92",
-          "0.93",
-          "2.5/3",
-          "0.87"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -699,76 +707,29 @@
         "odds_home": 1.69,
         "odds_draw": 4.05,
         "odds_away": 4.9,
-        "odds_format": "decimal",
-        "source_row": [
-          "Crow*",
-          "初",
-          "1.69",
-          "4.05",
-          "4.90",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.89",
-          "半/一",
-          "0.99",
-          "1.00",
-          "2.5/3",
-          "0.86"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "Crow*",
         "timing": "opening",
         "raw_line": "半/一",
-        "line": null,
+        "line": -0.75,
         "odds_home": 0.89,
         "odds_away": 0.99,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "Crow*",
-          "初",
-          "1.69",
-          "4.05",
-          "4.90",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.89",
-          "半/一",
-          "0.99",
-          "1.00",
-          "2.5/3",
-          "0.86"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "Crow*",
         "timing": "opening",
         "line": 2.75,
-        "raw_line": "2.5/3",
-        "odds_over": 1.0,
+        "raw_line": "2.75",
+        "odds_over": 1,
         "odds_under": 0.86,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "Crow*",
-          "初",
-          "1.69",
-          "4.05",
-          "4.90",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.89",
-          "半/一",
-          "0.99",
-          "1.00",
-          "2.5/3",
-          "0.86"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -776,77 +737,30 @@
         "timing": "live",
         "odds_home": 1.55,
         "odds_draw": 4.35,
-        "odds_away": 6.0,
-        "odds_format": "decimal",
-        "source_row": [
-          "Crow*",
-          "即时",
-          "1.55",
-          "4.35",
-          "6.00",
-          "1.10",
-          "一球",
-          "0.75",
-          "0.94",
-          "一球",
-          "0.95",
-          "0.98",
-          "2.5/3",
-          "0.91"
-        ]
+        "odds_away": 6,
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "Crow*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.94,
         "odds_away": 0.95,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "Crow*",
-          "即时",
-          "1.55",
-          "4.35",
-          "6.00",
-          "1.10",
-          "一球",
-          "0.75",
-          "0.94",
-          "一球",
-          "0.95",
-          "0.98",
-          "2.5/3",
-          "0.91"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "Crow*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.98,
         "odds_under": 0.91,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "Crow*",
-          "即时",
-          "1.55",
-          "4.35",
-          "6.00",
-          "1.10",
-          "一球",
-          "0.75",
-          "0.94",
-          "一球",
-          "0.95",
-          "0.98",
-          "2.5/3",
-          "0.91"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -855,50 +769,19 @@
         "odds_home": 1.7,
         "odds_draw": 3.7,
         "odds_away": 4.75,
-        "odds_format": "decimal",
-        "source_row": [
-          "36*",
-          "初",
-          "1.70",
-          "3.70",
-          "4.75",
-          "1.05",
-          "半/一",
-          "0.80",
-          "0.95",
-          "半/一",
-          "0.90",
-          "0.85",
-          "2.5",
-          "1.00"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "36*",
         "timing": "opening",
         "raw_line": "半/一",
-        "line": null,
+        "line": -0.75,
         "odds_home": 0.95,
         "odds_away": 0.9,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "36*",
-          "初",
-          "1.70",
-          "3.70",
-          "4.75",
-          "1.05",
-          "半/一",
-          "0.80",
-          "0.95",
-          "半/一",
-          "0.90",
-          "0.85",
-          "2.5",
-          "1.00"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
@@ -907,24 +790,8 @@
         "line": 2.5,
         "raw_line": "2.5",
         "odds_over": 0.85,
-        "odds_under": 1.0,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "36*",
-          "初",
-          "1.70",
-          "3.70",
-          "4.75",
-          "1.05",
-          "半/一",
-          "0.80",
-          "0.95",
-          "半/一",
-          "0.90",
-          "0.85",
-          "2.5",
-          "1.00"
-        ]
+        "odds_under": 1,
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -932,77 +799,30 @@
         "timing": "live",
         "odds_home": 1.53,
         "odds_draw": 4.2,
-        "odds_away": 6.0,
-        "odds_format": "decimal",
-        "source_row": [
-          "36*",
-          "即时",
-          "1.53",
-          "4.20",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.93",
-          "一球",
-          "0.93",
-          "0.95",
-          "2.5/3",
-          "0.90"
-        ]
+        "odds_away": 6,
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "36*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.93,
         "odds_away": 0.93,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "36*",
-          "即时",
-          "1.53",
-          "4.20",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.93",
-          "一球",
-          "0.93",
-          "0.95",
-          "2.5/3",
-          "0.90"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "36*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.95,
         "odds_under": 0.9,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "36*",
-          "即时",
-          "1.53",
-          "4.20",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.93",
-          "一球",
-          "0.93",
-          "0.95",
-          "2.5/3",
-          "0.90"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1010,77 +830,30 @@
         "timing": "opening",
         "odds_home": 1.62,
         "odds_draw": 3.9,
-        "odds_away": 5.0,
-        "odds_format": "decimal",
-        "source_row": [
-          "易*",
-          "初",
-          "1.62",
-          "3.90",
-          "5.00",
-          "0.925",
-          "半/一",
-          "0.925",
-          "1.03",
-          "一球",
-          "0.78",
-          "0.93",
-          "2.5/3",
-          "0.89"
-        ]
+        "odds_away": 5,
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "易*",
         "timing": "opening",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 1.03,
         "odds_away": 0.78,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "易*",
-          "初",
-          "1.62",
-          "3.90",
-          "5.00",
-          "0.925",
-          "半/一",
-          "0.925",
-          "1.03",
-          "一球",
-          "0.78",
-          "0.93",
-          "2.5/3",
-          "0.89"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "易*",
         "timing": "opening",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.93,
         "odds_under": 0.89,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "易*",
-          "初",
-          "1.62",
-          "3.90",
-          "5.00",
-          "0.925",
-          "半/一",
-          "0.925",
-          "1.03",
-          "一球",
-          "0.78",
-          "0.93",
-          "2.5/3",
-          "0.89"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1088,77 +861,30 @@
         "timing": "live",
         "odds_home": 1.53,
         "odds_draw": 4.3,
-        "odds_away": 6.0,
-        "odds_format": "decimal",
-        "source_row": [
-          "易*",
-          "即时",
-          "1.53",
-          "4.30",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.97",
-          "一球",
-          "0.93",
-          "0.96",
-          "2.5/3",
-          "0.92"
-        ]
+        "odds_away": 6,
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "易*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.97,
         "odds_away": 0.93,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "易*",
-          "即时",
-          "1.53",
-          "4.30",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.97",
-          "一球",
-          "0.93",
-          "0.96",
-          "2.5/3",
-          "0.92"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "易*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.96,
         "odds_under": 0.92,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "易*",
-          "即时",
-          "1.53",
-          "4.30",
-          "6.00",
-          "1.05",
-          "一球",
-          "0.80",
-          "0.97",
-          "一球",
-          "0.93",
-          "0.96",
-          "2.5/3",
-          "0.92"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1167,76 +893,29 @@
         "odds_home": 1.73,
         "odds_draw": 3.75,
         "odds_away": 4.33,
-        "odds_format": "decimal",
-        "source_row": [
-          "伟*",
-          "初",
-          "1.73",
-          "3.75",
-          "4.33",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.97",
-          "半/一",
-          "0.83",
-          "0.97",
-          "2.5/3",
-          "0.83"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "伟*",
         "timing": "opening",
         "raw_line": "半/一",
-        "line": null,
+        "line": -0.75,
         "odds_home": 0.97,
         "odds_away": 0.83,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "伟*",
-          "初",
-          "1.73",
-          "3.75",
-          "4.33",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.97",
-          "半/一",
-          "0.83",
-          "0.97",
-          "2.5/3",
-          "0.83"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "伟*",
         "timing": "opening",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.97,
         "odds_under": 0.83,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "伟*",
-          "初",
-          "1.73",
-          "3.75",
-          "4.33",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.97",
-          "半/一",
-          "0.83",
-          "0.97",
-          "2.5/3",
-          "0.83"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1245,76 +924,29 @@
         "odds_home": 1.5,
         "odds_draw": 4.1,
         "odds_away": 5.75,
-        "odds_format": "decimal",
-        "source_row": [
-          "伟*",
-          "即时",
-          "1.50",
-          "4.10",
-          "5.75",
-          "1.00",
-          "一球",
-          "0.85",
-          "0.90",
-          "一球",
-          "0.90",
-          "0.91",
-          "2.5/3",
-          "0.88"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "伟*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.9,
         "odds_away": 0.9,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "伟*",
-          "即时",
-          "1.50",
-          "4.10",
-          "5.75",
-          "1.00",
-          "一球",
-          "0.85",
-          "0.90",
-          "一球",
-          "0.90",
-          "0.91",
-          "2.5/3",
-          "0.88"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "伟*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.91,
         "odds_under": 0.88,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "伟*",
-          "即时",
-          "1.50",
-          "4.10",
-          "5.75",
-          "1.00",
-          "一球",
-          "0.85",
-          "0.90",
-          "一球",
-          "0.90",
-          "0.91",
-          "2.5/3",
-          "0.88"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1323,76 +955,29 @@
         "odds_home": 1.68,
         "odds_draw": 3.8,
         "odds_away": 4.5,
-        "odds_format": "decimal",
-        "source_row": [
-          "明*",
-          "初",
-          "1.68",
-          "3.80",
-          "4.50",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.92",
-          "半/一",
-          "0.96",
-          "1.03",
-          "2.5/3",
-          "0.83"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "明*",
         "timing": "opening",
         "raw_line": "半/一",
-        "line": null,
+        "line": -0.75,
         "odds_home": 0.92,
         "odds_away": 0.96,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "明*",
-          "初",
-          "1.68",
-          "3.80",
-          "4.50",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.92",
-          "半/一",
-          "0.96",
-          "1.03",
-          "2.5/3",
-          "0.83"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "明*",
         "timing": "opening",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 1.03,
         "odds_under": 0.83,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "明*",
-          "初",
-          "1.68",
-          "3.80",
-          "4.50",
-          "1.10",
-          "半/一",
-          "0.75",
-          "0.92",
-          "半/一",
-          "0.96",
-          "1.03",
-          "2.5/3",
-          "0.83"
-        ]
+        "odds_format": "hong_kong"
       },
       {
         "market": "1x2",
@@ -1401,93 +986,413 @@
         "odds_home": 1.57,
         "odds_draw": 4.25,
         "odds_away": 5.6,
-        "odds_format": "decimal",
-        "source_row": [
-          "明*",
-          "即时",
-          "1.57",
-          "4.25",
-          "5.60",
-          "0.85",
-          "半/一",
-          "1.00",
-          "0.97",
-          "一球",
-          "0.97",
-          "0.95",
-          "2.5/3",
-          "0.97"
-        ]
+        "odds_format": "decimal"
       },
       {
         "market": "asian_handicap",
         "source_company": "明*",
         "timing": "live",
         "raw_line": "一球",
-        "line": null,
+        "line": -1,
         "odds_home": 0.97,
         "odds_away": 0.97,
         "odds_format": "hong_kong",
-        "direction_verified": false,
-        "source_row": [
-          "明*",
-          "即时",
-          "1.57",
-          "4.25",
-          "5.60",
-          "0.85",
-          "半/一",
-          "1.00",
-          "0.97",
-          "一球",
-          "0.97",
-          "0.95",
-          "2.5/3",
-          "0.97"
-        ]
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
       },
       {
         "market": "total",
         "source_company": "明*",
         "timing": "live",
         "line": 2.75,
-        "raw_line": "2.5/3",
+        "raw_line": "2.75",
         "odds_over": 0.95,
         "odds_under": 0.97,
-        "odds_format": "hong_kong",
-        "source_row": [
-          "明*",
-          "即时",
-          "1.57",
-          "4.25",
-          "5.60",
-          "0.85",
-          "半/一",
-          "1.00",
-          "0.97",
-          "一球",
-          "0.97",
-          "0.95",
-          "2.5/3",
-          "0.97"
-        ]
+        "odds_format": "hong_kong"
       }
-    ],
-    "parser_provenance": {
-      "parser": "titan007_visible_movement_table_v1",
-      "source_section": "即时走势比较",
-      "company_labels": [
-        "36*",
-        "Crow*",
-        "伟*",
-        "明*",
-        "易*",
-        "澳*"
-      ],
-      "market_rows": 36,
-      "home_perspective_ah_columns_verified": false,
-      "asian_handicap_direction_verified": false
-    }
+    ]
+  },
+  "page_capture": {
+    "snapshot_id": "titan007-3004026-20261230-225200-revision2",
+    "source_url": "https://zq.titan007.com/analysis/3004026sb.htm",
+    "captured_at": "2026-12-30T22:52:00+08:00",
+    "home_team": "曼联",
+    "away_team": "桑德兰",
+    "source_table_excerpt": "Titan007 即时走势比较. Visible headers: 实际最新亚盘 -> 主队 / 亚让 / 客队; opening/current rows for 澳*, Crow*, 36*, 易*, 伟*, 明*. Raw line labels: 半/一 and 一球. Exact per-company prices and lines are preserved in page_capture.markets.",
+    "markets": [
+      {
+        "market": "1x2",
+        "source_company": "澳*",
+        "timing": "opening",
+        "odds_home": 1.53,
+        "odds_draw": 3.88,
+        "odds_away": 4.95,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "澳*",
+        "timing": "opening",
+        "raw_line": "半/一",
+        "line": -0.75,
+        "odds_home": 0.78,
+        "odds_away": 1.06,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "opening",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.92,
+        "odds_under": 0.88,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "澳*",
+        "timing": "live",
+        "odds_home": 1.45,
+        "odds_draw": 4.3,
+        "odds_away": 5.4,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "澳*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.92,
+        "odds_away": 0.92,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.93,
+        "odds_under": 0.87,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "odds_home": 1.69,
+        "odds_draw": 4.05,
+        "odds_away": 4.9,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "raw_line": "半/一",
+        "line": -0.75,
+        "odds_home": 0.89,
+        "odds_away": 0.99,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 1,
+        "odds_under": 0.86,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "Crow*",
+        "timing": "live",
+        "odds_home": 1.55,
+        "odds_draw": 4.35,
+        "odds_away": 6,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "Crow*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.94,
+        "odds_away": 0.95,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.98,
+        "odds_under": 0.91,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "36*",
+        "timing": "opening",
+        "odds_home": 1.7,
+        "odds_draw": 3.7,
+        "odds_away": 4.75,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "36*",
+        "timing": "opening",
+        "raw_line": "半/一",
+        "line": -0.75,
+        "odds_home": 0.95,
+        "odds_away": 0.9,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "opening",
+        "line": 2.5,
+        "raw_line": "2.5",
+        "odds_over": 0.85,
+        "odds_under": 1,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "36*",
+        "timing": "live",
+        "odds_home": 1.53,
+        "odds_draw": 4.2,
+        "odds_away": 6,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "36*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.93,
+        "odds_away": 0.93,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.95,
+        "odds_under": 0.9,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "易*",
+        "timing": "opening",
+        "odds_home": 1.62,
+        "odds_draw": 3.9,
+        "odds_away": 5,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "易*",
+        "timing": "opening",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 1.03,
+        "odds_away": 0.78,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "opening",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.93,
+        "odds_under": 0.89,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "易*",
+        "timing": "live",
+        "odds_home": 1.53,
+        "odds_draw": 4.3,
+        "odds_away": 6,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "易*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.97,
+        "odds_away": 0.93,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.96,
+        "odds_under": 0.92,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "伟*",
+        "timing": "opening",
+        "odds_home": 1.73,
+        "odds_draw": 3.75,
+        "odds_away": 4.33,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "伟*",
+        "timing": "opening",
+        "raw_line": "半/一",
+        "line": -0.75,
+        "odds_home": 0.97,
+        "odds_away": 0.83,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "opening",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.97,
+        "odds_under": 0.83,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "伟*",
+        "timing": "live",
+        "odds_home": 1.5,
+        "odds_draw": 4.1,
+        "odds_away": 5.75,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "伟*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.9,
+        "odds_away": 0.9,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.91,
+        "odds_under": 0.88,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "明*",
+        "timing": "opening",
+        "odds_home": 1.68,
+        "odds_draw": 3.8,
+        "odds_away": 4.5,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "明*",
+        "timing": "opening",
+        "raw_line": "半/一",
+        "line": -0.75,
+        "odds_home": 0.92,
+        "odds_away": 0.96,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "明*",
+        "timing": "opening",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 1.03,
+        "odds_under": 0.83,
+        "odds_format": "hong_kong"
+      },
+      {
+        "market": "1x2",
+        "source_company": "明*",
+        "timing": "live",
+        "odds_home": 1.57,
+        "odds_draw": 4.25,
+        "odds_away": 5.6,
+        "odds_format": "decimal"
+      },
+      {
+        "market": "asian_handicap",
+        "source_company": "明*",
+        "timing": "live",
+        "raw_line": "一球",
+        "line": -1,
+        "odds_home": 0.97,
+        "odds_away": 0.97,
+        "odds_format": "hong_kong",
+        "direction_verified": true,
+        "source_orientation": "visible_actual_latest_asian_handicap_columns_home_team_handicap_away_team"
+      },
+      {
+        "market": "total",
+        "source_company": "明*",
+        "timing": "live",
+        "line": 2.75,
+        "raw_line": "2.75",
+        "odds_over": 0.95,
+        "odds_under": 0.97,
+        "odds_format": "hong_kong"
+      }
+    ]
   },
   "page_markets": {
     "bookmakers": [
@@ -1495,22 +1400,7 @@
         "company": "36*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "36*",
-            "初",
-            "1.70",
-            "3.70",
-            "4.75",
-            "1.05",
-            "半/一",
-            "0.80",
-            "0.95",
-            "半/一",
-            "0.90",
-            "0.85",
-            "2.5",
-            "1.00"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.7,
@@ -1519,22 +1409,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "36*",
-            "即时",
-            "1.53",
-            "4.20",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.93",
-            "一球",
-            "0.93",
-            "0.95",
-            "2.5/3",
-            "0.90"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.53,
@@ -1548,24 +1423,10 @@
         "company": "36*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "36*",
-            "初",
-            "1.70",
-            "3.70",
-            "4.75",
-            "1.05",
-            "半/一",
-            "0.80",
-            "0.95",
-            "半/一",
-            "0.90",
-            "0.85",
-            "2.5",
-            "1.00"
-          ],
+          "source_row": null,
           "raw_line": "半/一",
-          "direction_verified": false,
+          "home_signed_line": -0.75,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.95,
@@ -1573,24 +1434,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "36*",
-            "即时",
-            "1.53",
-            "4.20",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.93",
-            "一球",
-            "0.93",
-            "0.95",
-            "2.5/3",
-            "0.90"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.93,
@@ -1603,22 +1450,7 @@
         "company": "36*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "36*",
-            "初",
-            "1.70",
-            "3.70",
-            "4.75",
-            "1.05",
-            "半/一",
-            "0.80",
-            "0.95",
-            "半/一",
-            "0.90",
-            "0.85",
-            "2.5",
-            "1.00"
-          ],
+          "source_row": null,
           "total_line": 2.5,
           "odds": {
             "odds_format": "hong_kong",
@@ -1627,22 +1459,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "36*",
-            "即时",
-            "1.53",
-            "4.20",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.93",
-            "一球",
-            "0.93",
-            "0.95",
-            "2.5/3",
-            "0.90"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -1656,22 +1473,7 @@
         "company": "Crow*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "Crow*",
-            "初",
-            "1.69",
-            "4.05",
-            "4.90",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.89",
-            "半/一",
-            "0.99",
-            "1.00",
-            "2.5/3",
-            "0.86"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.69,
@@ -1680,22 +1482,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "Crow*",
-            "即时",
-            "1.55",
-            "4.35",
-            "6.00",
-            "1.10",
-            "一球",
-            "0.75",
-            "0.94",
-            "一球",
-            "0.95",
-            "0.98",
-            "2.5/3",
-            "0.91"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.55,
@@ -1709,24 +1496,10 @@
         "company": "Crow*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "Crow*",
-            "初",
-            "1.69",
-            "4.05",
-            "4.90",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.89",
-            "半/一",
-            "0.99",
-            "1.00",
-            "2.5/3",
-            "0.86"
-          ],
+          "source_row": null,
           "raw_line": "半/一",
-          "direction_verified": false,
+          "home_signed_line": -0.75,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.89,
@@ -1734,24 +1507,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "Crow*",
-            "即时",
-            "1.55",
-            "4.35",
-            "6.00",
-            "1.10",
-            "一球",
-            "0.75",
-            "0.94",
-            "一球",
-            "0.95",
-            "0.98",
-            "2.5/3",
-            "0.91"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.94,
@@ -1764,22 +1523,7 @@
         "company": "Crow*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "Crow*",
-            "初",
-            "1.69",
-            "4.05",
-            "4.90",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.89",
-            "半/一",
-            "0.99",
-            "1.00",
-            "2.5/3",
-            "0.86"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -1788,22 +1532,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "Crow*",
-            "即时",
-            "1.55",
-            "4.35",
-            "6.00",
-            "1.10",
-            "一球",
-            "0.75",
-            "0.94",
-            "一球",
-            "0.95",
-            "0.98",
-            "2.5/3",
-            "0.91"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -1817,22 +1546,7 @@
         "company": "伟*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "伟*",
-            "初",
-            "1.73",
-            "3.75",
-            "4.33",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.97",
-            "半/一",
-            "0.83",
-            "0.97",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.73,
@@ -1841,22 +1555,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "伟*",
-            "即时",
-            "1.50",
-            "4.10",
-            "5.75",
-            "1.00",
-            "一球",
-            "0.85",
-            "0.90",
-            "一球",
-            "0.90",
-            "0.91",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.5,
@@ -1870,24 +1569,10 @@
         "company": "伟*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "伟*",
-            "初",
-            "1.73",
-            "3.75",
-            "4.33",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.97",
-            "半/一",
-            "0.83",
-            "0.97",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "raw_line": "半/一",
-          "direction_verified": false,
+          "home_signed_line": -0.75,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.97,
@@ -1895,24 +1580,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "伟*",
-            "即时",
-            "1.50",
-            "4.10",
-            "5.75",
-            "1.00",
-            "一球",
-            "0.85",
-            "0.90",
-            "一球",
-            "0.90",
-            "0.91",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.9,
@@ -1925,22 +1596,7 @@
         "company": "伟*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "伟*",
-            "初",
-            "1.73",
-            "3.75",
-            "4.33",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.97",
-            "半/一",
-            "0.83",
-            "0.97",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -1949,22 +1605,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "伟*",
-            "即时",
-            "1.50",
-            "4.10",
-            "5.75",
-            "1.00",
-            "一球",
-            "0.85",
-            "0.90",
-            "一球",
-            "0.90",
-            "0.91",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -1978,22 +1619,7 @@
         "company": "明*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "明*",
-            "初",
-            "1.68",
-            "3.80",
-            "4.50",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.92",
-            "半/一",
-            "0.96",
-            "1.03",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.68,
@@ -2002,22 +1628,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "明*",
-            "即时",
-            "1.57",
-            "4.25",
-            "5.60",
-            "0.85",
-            "半/一",
-            "1.00",
-            "0.97",
-            "一球",
-            "0.97",
-            "0.95",
-            "2.5/3",
-            "0.97"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.57,
@@ -2031,24 +1642,10 @@
         "company": "明*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "明*",
-            "初",
-            "1.68",
-            "3.80",
-            "4.50",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.92",
-            "半/一",
-            "0.96",
-            "1.03",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "raw_line": "半/一",
-          "direction_verified": false,
+          "home_signed_line": -0.75,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.92,
@@ -2056,24 +1653,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "明*",
-            "即时",
-            "1.57",
-            "4.25",
-            "5.60",
-            "0.85",
-            "半/一",
-            "1.00",
-            "0.97",
-            "一球",
-            "0.97",
-            "0.95",
-            "2.5/3",
-            "0.97"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.97,
@@ -2086,22 +1669,7 @@
         "company": "明*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "明*",
-            "初",
-            "1.68",
-            "3.80",
-            "4.50",
-            "1.10",
-            "半/一",
-            "0.75",
-            "0.92",
-            "半/一",
-            "0.96",
-            "1.03",
-            "2.5/3",
-            "0.83"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2110,22 +1678,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "明*",
-            "即时",
-            "1.57",
-            "4.25",
-            "5.60",
-            "0.85",
-            "半/一",
-            "1.00",
-            "0.97",
-            "一球",
-            "0.97",
-            "0.95",
-            "2.5/3",
-            "0.97"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2139,22 +1692,7 @@
         "company": "易*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "易*",
-            "初",
-            "1.62",
-            "3.90",
-            "5.00",
-            "0.925",
-            "半/一",
-            "0.925",
-            "1.03",
-            "一球",
-            "0.78",
-            "0.93",
-            "2.5/3",
-            "0.89"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.62,
@@ -2163,22 +1701,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "易*",
-            "即时",
-            "1.53",
-            "4.30",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.97",
-            "一球",
-            "0.93",
-            "0.96",
-            "2.5/3",
-            "0.92"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.53,
@@ -2192,24 +1715,10 @@
         "company": "易*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "易*",
-            "初",
-            "1.62",
-            "3.90",
-            "5.00",
-            "0.925",
-            "半/一",
-            "0.925",
-            "1.03",
-            "一球",
-            "0.78",
-            "0.93",
-            "2.5/3",
-            "0.89"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 1.03,
@@ -2217,24 +1726,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "易*",
-            "即时",
-            "1.53",
-            "4.30",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.97",
-            "一球",
-            "0.93",
-            "0.96",
-            "2.5/3",
-            "0.92"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.97,
@@ -2247,22 +1742,7 @@
         "company": "易*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "易*",
-            "初",
-            "1.62",
-            "3.90",
-            "5.00",
-            "0.925",
-            "半/一",
-            "0.925",
-            "1.03",
-            "一球",
-            "0.78",
-            "0.93",
-            "2.5/3",
-            "0.89"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2271,22 +1751,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "易*",
-            "即时",
-            "1.53",
-            "4.30",
-            "6.00",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.97",
-            "一球",
-            "0.93",
-            "0.96",
-            "2.5/3",
-            "0.92"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2300,22 +1765,7 @@
         "company": "澳*",
         "market": "1x2",
         "opening": {
-          "source_row": [
-            "澳*",
-            "初",
-            "1.53",
-            "3.88",
-            "4.95",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.78",
-            "半/一",
-            "1.06",
-            "0.92",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.53,
@@ -2324,22 +1774,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "澳*",
-            "即时",
-            "1.45",
-            "4.30",
-            "5.40",
-            "0.90",
-            "一球",
-            "0.95",
-            "0.92",
-            "一球",
-            "0.92",
-            "0.93",
-            "2.5/3",
-            "0.87"
-          ],
+          "source_row": null,
           "odds": {
             "odds_format": "decimal",
             "home": 1.45,
@@ -2353,24 +1788,10 @@
         "company": "澳*",
         "market": "asian_handicap",
         "opening": {
-          "source_row": [
-            "澳*",
-            "初",
-            "1.53",
-            "3.88",
-            "4.95",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.78",
-            "半/一",
-            "1.06",
-            "0.92",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "raw_line": "半/一",
-          "direction_verified": false,
+          "home_signed_line": -0.75,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.78,
@@ -2378,24 +1799,10 @@
           }
         },
         "current": {
-          "source_row": [
-            "澳*",
-            "即时",
-            "1.45",
-            "4.30",
-            "5.40",
-            "0.90",
-            "一球",
-            "0.95",
-            "0.92",
-            "一球",
-            "0.92",
-            "0.93",
-            "2.5/3",
-            "0.87"
-          ],
+          "source_row": null,
           "raw_line": "一球",
-          "direction_verified": false,
+          "home_signed_line": -1.0,
+          "direction_verified": true,
           "odds": {
             "odds_format": "hong_kong",
             "home_handicap_odds": 0.92,
@@ -2408,22 +1815,7 @@
         "company": "澳*",
         "market": "total",
         "opening": {
-          "source_row": [
-            "澳*",
-            "初",
-            "1.53",
-            "3.88",
-            "4.95",
-            "1.05",
-            "一球",
-            "0.80",
-            "0.78",
-            "半/一",
-            "1.06",
-            "0.92",
-            "2.5/3",
-            "0.88"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2432,22 +1824,7 @@
           }
         },
         "current": {
-          "source_row": [
-            "澳*",
-            "即时",
-            "1.45",
-            "4.30",
-            "5.40",
-            "0.90",
-            "一球",
-            "0.95",
-            "0.92",
-            "一球",
-            "0.92",
-            "0.93",
-            "2.5/3",
-            "0.87"
-          ],
+          "source_row": null,
           "total_line": 2.75,
           "odds": {
             "odds_format": "hong_kong",
@@ -2458,41 +1835,79 @@
         "closing": null
       }
     ],
-    "company_lines": [],
+    "company_lines": [
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0
+    ],
     "page_capture_metadata": {
-      "capture_id": "titan007-3004026-20261230-224600",
+      "capture_id": "titan007-3004026-20261230-225200-revision2",
       "source_url": "https://zq.titan007.com/analysis/3004026sb.htm",
-      "captured_at": "2026-12-30T22:46:00+08:00",
+      "captured_at": "2026-12-30T22:52:00+08:00",
       "company_count": 6,
       "paired_company_counts": {
         "asian_handicap": 6,
         "total": 6,
         "1x2": 6
       },
-      "parser_provenance": {
-        "parser": "titan007_visible_movement_table_v1",
-        "source_section": "即时走势比较",
-        "company_labels": [
-          "36*",
-          "Crow*",
-          "伟*",
-          "明*",
-          "易*",
-          "澳*"
-        ],
-        "market_rows": 36,
-        "home_perspective_ah_columns_verified": false,
-        "asian_handicap_direction_verified": false
-      }
+      "parser_provenance": null
     },
     "automatic_line_selection": {
       "asian_handicap": {
-        "status": "PASS_INSUFFICIENT_VERIFIED_BOOKMAKERS",
-        "line": null,
-        "company_count": 0,
-        "required_company_count": 3,
-        "publish_blocked": true,
-        "evidence": []
+        "status": "SELECTED_MEDIAN",
+        "line": -1.0,
+        "company_count": 6,
+        "median_line": -1.0,
+        "max_gap_from_median": 0.0,
+        "publish_blocked": false,
+        "selection_method": "median_of_distinct_paired_bookmakers",
+        "evidence": [
+          {
+            "company": "36*",
+            "opening_line": -0.75,
+            "current_line": -1.0,
+            "opening_raw_line": "半/一",
+            "current_raw_line": "一球"
+          },
+          {
+            "company": "Crow*",
+            "opening_line": -0.75,
+            "current_line": -1.0,
+            "opening_raw_line": "半/一",
+            "current_raw_line": "一球"
+          },
+          {
+            "company": "伟*",
+            "opening_line": -0.75,
+            "current_line": -1.0,
+            "opening_raw_line": "半/一",
+            "current_raw_line": "一球"
+          },
+          {
+            "company": "明*",
+            "opening_line": -0.75,
+            "current_line": -1.0,
+            "opening_raw_line": "半/一",
+            "current_raw_line": "一球"
+          },
+          {
+            "company": "易*",
+            "opening_line": -1.0,
+            "current_line": -1.0,
+            "opening_raw_line": "一球",
+            "current_raw_line": "一球"
+          },
+          {
+            "company": "澳*",
+            "opening_line": -0.75,
+            "current_line": -1.0,
+            "opening_raw_line": "半/一",
+            "current_raw_line": "一球"
+          }
+        ]
       },
       "total": {
         "status": "SELECTED_MEDIAN",
@@ -2561,7 +1976,7 @@
           "line_direction": null,
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
-          "book_line_sample_size": 0,
+          "book_line_sample_size": 5,
           "book_consensus_with_line_direction": null,
           "book_paired_price_sample_size": 6,
           "book_paired_price_evidence": [
@@ -2753,7 +2168,7 @@
           "line_direction": null,
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
-          "book_line_sample_size": 0,
+          "book_line_sample_size": 5,
           "book_consensus_with_line_direction": null,
           "book_paired_price_sample_size": 6,
           "book_paired_price_evidence": [
@@ -2939,9 +2354,10 @@
   },
   "archive": {
     "canonical_id": "FOOTBALL-0416",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/FOOTBALL/records/FOOTBALL-0416.json",
-    "sha256": "1459c4901d357fc423e7f4601ab6abc70db249d6676b063f6f415bf4a79ada58"
+    "sha256": "d9e7aeaf7dca5feb171ed8ece0d056872496d827a116b698ca670d4c8918ac1a"
   },
-  "request_file": "requests/predictions/football-3004026-20261230.json",
-  "prediction_generated_at": "2026-12-30T14:49:23+00:00"
+  "request_file": "requests/predictions/football-3004026-20261230-revision2.json",
+  "prediction_generated_at": "2026-12-30T14:51:03+00:00"
 }
