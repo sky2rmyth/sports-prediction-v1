@@ -507,7 +507,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       },
       "out_of_sample_distribution_comparison": {
         "selected_candidate": _distribution_metrics(test_predictions),
-        "baseline_same_mean_params_residual_alpha_0_10": _distribution_metrics(baseline_test_predictions),
+        "baseline_same_mean_params_production_residual_alpha": _distribution_metrics(baseline_test_predictions),
       },
       "production_mean_residual_alpha_selection": {
         "objective": "chronological calibration joint Gaussian NLL using prior production mean parameters; this candidate changes residual uncertainty only",
