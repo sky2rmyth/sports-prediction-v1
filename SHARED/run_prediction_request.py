@@ -186,8 +186,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         # notifications, or the official production model.
         try:
             from CBA.score_projection_shadow import (
-                CANDIDATE_PARAMETERS,
                 DEFAULT_CANDIDATE_MODEL,
+                describe_candidate,
                 forecast_pair as cba_score_forecast_pair,
                 load_candidate_model,
                 validate_pair as validate_cba_score_pair,
@@ -207,7 +207,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
                 "market_probabilities_are_diagnostic_only": True,
                 "official_forecast_source": "production_baseline_only",
                 "production_artifact_modified": False,
-                "candidate_parameters": CANDIDATE_PARAMETERS,
+                "candidate_parameters": describe_candidate(candidate_model),
+                "candidate_trained_games": candidate_model.trained_games,
                 "candidate_artifact": str(DEFAULT_CANDIDATE_MODEL.relative_to(ROOT)),
                 "monte_carlo_iterations": 1000,
                 "forecasts": shadow_pair,
