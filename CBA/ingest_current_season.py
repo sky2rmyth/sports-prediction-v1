@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 from CBA.team_aliases import resolve_team
 
-BASE_URL = "https://cba.sports.sina.com.cn/cba/schedule/all/?qmonth={month}"
+BASE_URL = "https://cba.sports.sina.com.cn/cba/schedule?qmonth={month}"
 UA = "Mozilla/5.0 (compatible; sports-prediction-v1/2.0; verified-CBA-season-ingest)"
 FIELDS = ["source", "source_url", "season_year", "date", "home_team", "away_team",
           "home_score", "away_score", "home_odds_close", "away_odds_close"]
