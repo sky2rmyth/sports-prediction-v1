@@ -304,3 +304,26 @@ def test_cba_rolling_winner_calibration_uses_only_prior_seasons():
     assert fits[1]["history_end_date"] == "2023-01-020"
     assert len(history) == 160
     assert all(0 < row["model"] < 1 for row in calibrated)
+
+
+def test_cba_residual_shape_diagnostics_report_holdout_only_statistics():
+    from CBA.backtest import _residual_shape_metrics
+
+    records = []
+    for i in range(20):
+        actual_total = 190 + i
+        actual_margin = i - 10
+        records.append({
+            "game": {"home_score": (actual_total + actual_margin) / 2,
+                     "away_score": (actual_total - actual_margin) / 2},
+            "total_score_pred": 190.0,
+            "margin_pred": 0.0,
+        })
+    result = _residual_shape_metrics(records, bucket_count=4)
+
+    assert result["games"] == 20
+    assert result["total_residual"]["mean"] == 9.5
+    assert result["margin_residual"]["mean"] == -0.5
+    assert len(result["by_predicted_total_decile"]) == 4
+    assert len(result["by_predicted_margin_decile"]) == 4
+    assert "no parameter is fitted" in result["interpretation"]
