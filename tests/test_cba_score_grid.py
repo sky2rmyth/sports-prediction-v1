@@ -197,3 +197,87 @@ def test_conditional_spread_calibration_fits_only_margin_bins_and_applies_frozen
     diagnostics = _conditional_residual_diagnostics(holdout)
     assert len(diagnostics["by_predicted_margin_quintile"]["bins"]) == 5
     assert len(diagnostics["by_pregame_elo_difference_quintile"]["bins"]) == 5
+
+
+
+def test_margin_mean_calibration_shrinks_affine_fit_toward_identity():
+    from CBA.backtest import _fit_margin_mean_calibration, _apply_margin_mean_calibration
+
+    records = []
+    for i in range(500):
+        predicted = -25.0 + i * 0.1
+        actual = 3.0 + 0.8 * predicted + ((i % 5) - 2) * 0.05
+        records.append({
+            "game": {"date": "2022-08-01", "home_team": f"H{i}",
+                     "away_team": f"A{i}", "home_score": 100 + actual / 2,
+                     "away_score": 100 - actual / 2},
+            "margin_pred": predicted,
+        })
+    fit = _fit_margin_mean_calibration(records, shrinkage=0.50)
+    assert abs(fit["slope"] - 0.90) < 0.01
+    assert abs(fit["intercept"] - 1.50) < 0.02
+    applied = _apply_margin_mean_calibration(records[:2], fit)
+    assert applied[0]["margin_pred"] != records[0]["margin_pred"]
+    assert records[0]["margin_pred"] == -25.0
+
+
+def test_conditional_margin_sigma_fit_tracks_larger_residuals_in_high_margin_bins():
+    from CBA.backtest import (
+        _fit_conditional_margin_sigma,
+        _apply_conditional_margin_sigma,
+    )
+
+    records = []
+    for i in range(500):
+        predicted = float(i) / 10.0
+        bucket = i // 100
+        residual = (1.0 if i % 2 else -1.0) * (3.0 + bucket * 2.0)
+        actual = predicted + residual
+        records.append({
+            "game": {"date": "2022-08-01", "home_team": f"H{i}",
+                     "away_team": f"A{i}", "home_score": 100 + actual / 2,
+                     "away_score": 100 - actual / 2},
+            "margin_pred": predicted,
+            "margin_sd": 10.0,
+        })
+    fit = _fit_conditional_margin_sigma(records, bins=5, shrinkage=0.50)
+    assert fit["bin_factors"]["4"]["sigma_multiplier"] > fit["bin_factors"]["0"]["sigma_multiplier"]
+    applied = _apply_conditional_margin_sigma(records[-20:], fit)
+    assert all(row["margin_sd"] > 10.0 for row in applied)
+
+
+def test_rolling_margin_mean_sigma_validation_keeps_current_season_out_of_fit():
+    from CBA.backtest import _rolling_margin_mean_sigma_validation
+
+    def make_records(start, count, date):
+        records = []
+        for i in range(count):
+            predicted = -20.0 + (i % 400) * 0.1
+            residual = 2.0 - 0.15 * predicted + ((i * 7) % 9 - 4) * 0.4
+            actual = predicted + residual
+            records.append({
+                "game": {"date": date, "home_team": f"H{start+i}",
+                         "away_team": f"A{start+i}", "home_score": 100 + actual / 2,
+                         "away_score": 100 - actual / 2},
+                "margin_pred": predicted,
+                "margin_sd": 12.0,
+                "total_score_pred": 200.0,
+                "total_sd": 20.0,
+                "home_score_pred": 100 + predicted / 2,
+                "away_score_pred": 100 - predicted / 2,
+                "elo_diff": predicted * 10,
+            })
+        return records
+
+    calibration = make_records(0, 500, "2022-08-01")
+    holdout = make_records(500, 120, "2023-08-01")
+    result = _rolling_margin_mean_sigma_validation(
+        calibration, holdout, bins=5, mean_shrinkage=0.50,
+        sigma_shrinkage=0.50, simulations=500,
+    )
+    assert result["aggregate"]["baseline"]["games"] == 120
+    assert result["aggregate"]["joint"]["games"] == 120
+    assert result["seasons"][0]["fit_games"] == 500
+    assert result["seasons"][0]["forecast_games"] == 120
+    assert result["market_ats_validation"] == "not_evaluated"
+    assert result["production_integration"] == "not_attempted_candidate_only"
