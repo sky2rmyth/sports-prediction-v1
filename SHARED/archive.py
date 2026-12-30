@@ -126,8 +126,8 @@ def write_match_record(root: str | Path, record: dict[str, Any]) -> tuple[Path, 
 
 
 def append_match_revision(root: str | Path, sport: str, canonical_id: str,
-                          revision: dict[str, Any]) -> tuple[Path, str]:
-    """Append a revision while preserving the original prediction payload."""
+                          revision: dict[str, Any], *, activate: bool = False) -> tuple[Path, str]:
+    """Append a revision; optionally make its forecast the explicit active decision."""
     if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
         raise ValueError("sport and canonical_id do not match")
     path = Path(root) / sport / "records" / f"{canonical_id}.json"
@@ -144,6 +144,36 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
     if any(item.get("revision_id") == revision["revision_id"] for item in revisions):
         raise ValueError("revision_id already exists")
     revisions.append(revision)
+
+    if activate:
+        forecast = revision.get("forecast")
+        if not isinstance(forecast, dict):
+            raise ValueError("an active revision requires a forecast object")
+        recommendations = forecast.get("recommendations")
+        if not isinstance(recommendations, dict):
+            raise ValueError("an active revision requires forecast.recommendations")
+        if "initial_decision" not in record:
+            record["initial_decision"] = record.get("decision", {})
+        record["current_revision_id"] = revision["revision_id"]
+        record["active_decision_at"] = revision["created_at"]
+        record["decision"] = recommendations
+        if isinstance(record.get("analysis"), dict):
+            record["analysis"]["recommendations"] = recommendations
+        if isinstance(record.get("model"), dict):
+            for key in ("probabilities", "baseline_probabilities", "baseline_markets",
+                        "uncertainty", "projected_home_score", "projected_away_score",
+                        "projected_total", "projected_home_margin"):
+                if key in forecast:
+                    record["model"][key] = forecast[key]
+        if isinstance(record.get("markets"), dict):
+            record["markets"]["model"] = forecast.get("markets", {})
+            if "page_markets" in forecast:
+                record["markets"]["page"] = forecast["page_markets"]
+        if "simulation" in forecast:
+            record["simulation"] = forecast["simulation"]
+        if "market_movement_diagnostics" in forecast:
+            record["market_movement_diagnostics"] = forecast["market_movement_diagnostics"]
+
     serialized = json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     temporary = path.with_suffix(path.suffix + ".tmp")
     with temporary.open("x", encoding="utf-8") as stream:
