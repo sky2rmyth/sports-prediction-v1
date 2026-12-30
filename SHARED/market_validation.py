@@ -249,6 +249,89 @@ def validate_football_score_matrix_consistency(result: dict, *, tolerance: float
             "markets_checked": ["1X2", "asian_handicap", "totals"]}
 
 
+
+def validate_football_monte_carlo_integrity(result: dict, *, tolerance: float = 1e-9) -> dict:
+    """Validate persisted football MC counts/frequencies for every priced market."""
+    if str(result.get("sport", "")).upper() != "FOOTBALL":
+        raise ValueError("FOOTBALL_MONTE_CARLO_VALIDATOR_REQUIRES_FOOTBALL")
+    simulation = result.get("simulation")
+    if not isinstance(simulation, dict):
+        raise ValueError("FOOTBALL_MONTE_CARLO_MISSING")
+    iterations_value = simulation.get("iterations")
+    iterations = _finite(iterations_value, "simulation.iterations")
+    if iterations < 1000 or iterations != int(iterations):
+        raise ValueError("FOOTBALL_MONTE_CARLO_ITERATIONS_INVALID")
+    iterations = int(iterations)
+    if simulation.get("seed") is None:
+        raise ValueError("FOOTBALL_MONTE_CARLO_SEED_MISSING")
+
+    buckets = ("full_win", "half_win", "push", "half_loss", "full_loss")
+    empirical = simulation.get("monte_carlo_empirical")
+    if not isinstance(empirical, dict):
+        raise ValueError("FOOTBALL_MONTE_CARLO_EMPIRICAL_MISSING")
+
+    def check_counts(name: str, counts: object, frequencies: object, expected_keys: tuple[str, ...]) -> dict:
+        if not isinstance(counts, dict) or not isinstance(frequencies, dict):
+            raise ValueError(f"FOOTBALL_MONTE_CARLO_{name.upper()}_COUNTS_OR_FREQUENCIES_MISSING")
+        normalized = {}
+        for key in expected_keys:
+            value = _finite(counts.get(key), f"{name}.counts.{key}")
+            if value < 0 or value != int(value):
+                raise ValueError(f"FOOTBALL_MONTE_CARLO_COUNT_INVALID:{name}.{key}")
+            normalized[key] = int(value)
+            observed = _finite(frequencies.get(key), f"{name}.frequencies.{key}")
+            if not 0.0 <= observed <= 1.0:
+                raise ValueError(f"FOOTBALL_MONTE_CARLO_FREQUENCY_OUT_OF_RANGE:{name}.{key}")
+            if abs(observed - normalized[key] / iterations) > tolerance:
+                raise ValueError(f"FOOTBALL_MONTE_CARLO_COUNT_FREQUENCY_MISMATCH:{name}.{key}")
+        if sum(normalized.values()) != iterations:
+            raise ValueError(f"FOOTBALL_MONTE_CARLO_COUNTS_DO_NOT_SUM_TO_ITERATIONS:{name}")
+        if abs(sum(_finite(frequencies.get(key), f"{name}.frequencies.{key}") for key in expected_keys) - 1.0) > tolerance:
+            raise ValueError(f"FOOTBALL_MONTE_CARLO_FREQUENCIES_DO_NOT_SUM_TO_ONE:{name}")
+        return normalized
+
+    one_counts = check_counts(
+        "one_x_two", simulation.get("one_x_two_counts"),
+        empirical.get("one_x_two"), ("home_win", "draw", "away_win")
+    )
+    checked = ["1X2"]
+
+    markets = result.get("markets", {})
+    ah = markets.get("asian_handicap_home") if isinstance(markets, dict) else None
+    ah_counts_obj = simulation.get("asian_handicap_home_counts")
+    ah_freq_obj = empirical.get("asian_handicap_home")
+    if ah is not None:
+        check_counts("asian_handicap_home", ah_counts_obj, ah_freq_obj, buckets)
+        checked.append("asian_handicap")
+    elif ah_counts_obj is not None or ah_freq_obj is not None:
+        raise ValueError("FOOTBALL_MONTE_CARLO_UNPRICED_HANDICAP_HAS_COUNTS")
+
+    total = markets.get("total") if isinstance(markets, dict) else None
+    over_counts_obj = simulation.get("total_over_counts")
+    under_counts_obj = simulation.get("total_under_counts")
+    over_freq_obj = empirical.get("total_over")
+    under_freq_obj = empirical.get("total_under")
+    if total is not None:
+        over_counts = check_counts("total_over", over_counts_obj, over_freq_obj, buckets)
+        under_counts = check_counts("total_under", under_counts_obj, under_freq_obj, buckets)
+        inverse = {"full_win": "full_loss", "half_win": "half_loss", "push": "push",
+                   "half_loss": "half_win", "full_loss": "full_win"}
+        for key, opposite in inverse.items():
+            if under_counts[key] != over_counts[opposite]:
+                raise ValueError(f"FOOTBALL_MONTE_CARLO_TOTAL_OVER_UNDER_COUNT_MISMATCH:{key}")
+        checked.append("totals")
+    elif any(value is not None for value in (over_counts_obj, under_counts_obj, over_freq_obj, under_freq_obj)):
+        raise ValueError("FOOTBALL_MONTE_CARLO_UNPRICED_TOTAL_HAS_COUNTS")
+
+    return {
+        "status": "VALID",
+        "iterations": iterations,
+        "seed": simulation.get("seed"),
+        "count_pairs_checked": checked,
+        "one_x_two_counts": one_counts,
+    }
+
+
 def validate_basketball_probability_consistency(result: dict) -> dict:
     """Fail closed on current NBA/CBA forecast MC evidence before publication."""
     sport = str(result.get("sport", "")).upper()
