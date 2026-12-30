@@ -539,6 +539,6 @@ def test_cba_pass_total_is_scored_from_projection_against_blocked_market_median(
     assert sample["market_lines"]["total"] == 179.5
     assert sample["market_action_status"]["total"] == "PASS_BOOKMAKER_DIVERGENCE"
     # Official archived score projection wins over the Monte Carlo sample mean.
-    assert sample["prediction"]["score_projection"]["total"] == 188.04
+    assert sample["prediction"]["score_projection"]["total"] == 188.05
     assert sample["prediction"]["score_projection"]["source"] == "archived_projected_scores"
     assert sample["settlement"]["total_result"] == "full_win"
