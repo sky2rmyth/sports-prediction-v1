@@ -317,7 +317,10 @@ class MarketValidationTests(unittest.TestCase):
     def test_football_monte_carlo_rejects_over_under_settlement_mismatch(self):
         result = self._football_mc_fixture()
         result["simulation"]["total_under_counts"]["full_win"] = 549
-        with self.assertRaisesRegex(ValueError, "COUNTS_DO_NOT_SUM_TO_ITERATIONS"):
+        result["simulation"]["total_under_counts"]["full_loss"] = 201
+        result["simulation"]["monte_carlo_empirical"]["total_under"]["full_win"] = 0.549
+        result["simulation"]["monte_carlo_empirical"]["total_under"]["full_loss"] = 0.201
+        with self.assertRaisesRegex(ValueError, "TOTAL_OVER_UNDER_COUNT_MISMATCH"):
             validate_football_monte_carlo_integrity(result)
 
 
