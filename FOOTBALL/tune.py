@@ -1,7 +1,6 @@
-"""Football-only nested temporal tuning for result and score-distribution accuracy.
+"""Football-only nested temporal tuning for result and total-goals accuracy.
 
-The candidate objective balances normalized 1X2 log loss with exact-score
-log loss. Temperature is still fitted on a later, independent calibration block.
+The candidate objective balances 1X2, exact-score, and match-total log loss.
 No outer holdout data participates in parameter selection.
 """
 from __future__ import annotations
@@ -45,6 +44,25 @@ def _score_loss(rows):
         matrix = row["score_matrix"]
         if hg < len(matrix) and ag < len(matrix[hg]):
             losses.append(-math.log(max(1e-12, float(matrix[hg][ag]))))
+    return {
+        "games": len(losses),
+        "coverage": len(losses) / len(rows) if rows else 0.0,
+        "log_loss": sum(losses) / len(losses) if losses else None,
+    }
+
+
+def _total_loss(rows):
+    """Evaluate the marginal distribution of total goals, not only exact scores."""
+    losses = []
+    for row in rows:
+        matrix = row["score_matrix"]
+        actual_total = int(row["home_score"]) + int(row["away_score"])
+        total_probs = [0.0] * (2 * len(matrix) - 1)
+        for home_goals, score_row in enumerate(matrix):
+            for away_goals, probability in enumerate(score_row):
+                total_probs[home_goals + away_goals] += float(probability)
+        if 0 <= actual_total < len(total_probs):
+            losses.append(-math.log(max(1e-12, total_probs[actual_total])))
     return {
         "games": len(losses),
         "coverage": len(losses) / len(rows) if rows else 0.0,
@@ -107,13 +125,17 @@ def tune_parameters(path):
     baseline_rows = _evaluate(train, tune, baseline_params)
     baseline_1x2 = _loss(baseline_rows)
     baseline_score = _score_loss(baseline_rows)
+    baseline_total = _total_loss(baseline_rows)
     print(
         f"FOOTBALL baseline complete: 1X2 log-loss={baseline_1x2:.6f}, "
-        f"score log-loss={baseline_score['log_loss']:.6f}",
+        f"score log-loss={baseline_score['log_loss']:.6f}, "
+        f"total-goals log-loss={baseline_total['log_loss']:.6f}",
         flush=True,
     )
     if baseline_score["log_loss"] is None or baseline_score["coverage"] < 0.995:
         raise ValueError("score-likelihood tuning lacks adequate exact-score coverage")
+    if baseline_total["log_loss"] is None or baseline_total["coverage"] < 0.995:
+        raise ValueError("total-goals tuning lacks adequate match-total coverage")
 
     # A balanced 27-point, three-level screening design replaces the
     # prohibitively expensive 135-point full factorial. Every parameter level
@@ -149,23 +171,28 @@ def tune_parameters(path):
         outputs = _evaluate(train, tune, params)
         one_x_two = _loss(outputs)
         score = _score_loss(outputs)
-        if score["log_loss"] is None or score["coverage"] < 0.995:
+        total = _total_loss(outputs)
+        if (score["log_loss"] is None or score["coverage"] < 0.995
+                or total["log_loss"] is None or total["coverage"] < 0.995):
             print(
                 f"FOOTBALL candidate {candidate_no}/{total_candidates}: "
-                "rejected for exact-score coverage",
+                "rejected for score/total-goals coverage",
                 flush=True,
             )
             continue
-        # Equal relative weight prevents the larger numerical scale of score
-        # NLL from dominating the 1X2 objective.
-        objective = 0.5 * (one_x_two / baseline_1x2) + 0.5 * (
-            score["log_loss"] / baseline_score["log_loss"]
-        )
+        # Equal relative weights give match-total probabilities an explicit objective.
+        objective = (
+            (one_x_two / baseline_1x2)
+            + (score["log_loss"] / baseline_score["log_loss"])
+            + (total["log_loss"] / baseline_total["log_loss"])
+        ) / 3.0
         candidates.append({
             "objective": objective,
             "one_x_two_log_loss": one_x_two,
             "score_log_loss": score["log_loss"],
             "score_coverage": score["coverage"],
+            "total_goals_log_loss": total["log_loss"],
+            "total_goals_coverage": total["coverage"],
             "parameters": params,
         })
         print(
@@ -198,7 +225,7 @@ def tune_parameters(path):
             "parameter selection, 7% independent 1X2 temperature calibration, "
             "final 30% reserved for outer walk-forward"
         ),
-        "objective": "equal-weight mean of candidate/baseline relative 1X2 log-loss and exact-score log-loss; includes Poisson vs NB2 goal-dispersion search and coherent outcome-region score-matrix calibration",
+        "objective": "equal-weight mean of candidate/baseline relative 1X2, exact-score, and match-total-goals log-loss; includes Poisson vs NB2 goal-dispersion search and coherent outcome-region score-matrix calibration",
         "training_games": len(train),
         "parameter_selection_games": len(tune),
         "calibration_games": len(calibration),
@@ -207,6 +234,8 @@ def tune_parameters(path):
             "one_x_two_log_loss": baseline_1x2,
             "score_log_loss": baseline_score["log_loss"],
             "score_coverage": baseline_score["coverage"],
+            "total_goals_log_loss": baseline_total["log_loss"],
+            "total_goals_coverage": baseline_total["coverage"],
         },
         "candidate_count": len(candidates),
         "selected_candidate": selected,
