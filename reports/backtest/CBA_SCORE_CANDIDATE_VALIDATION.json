@@ -1329,6 +1329,113 @@
     "production_integration": "not_attempted_candidate_only"
   },
   "rolling_season_home_away_team_score_residual_candidate_artifact": "artifacts/CBA/candidates/season_2026_27/team_score_rolling_walk_forward_candidate.json",
+  "rolling_joint_residual_correlation_candidate": {
+    "method": "walk_forward_standardized_residual_correlation",
+    "fit_target": "correlation of standardized total and margin residuals",
+    "initial_calibration_rho": {
+      "rho": 0.029332102683438065,
+      "fit_games": 641,
+      "standardized_total_mean": -0.16452782627364287,
+      "standardized_margin_mean": -0.1698566065021761
+    },
+    "fixed_production_rho": 0.1,
+    "seasons": [
+      {
+        "forecast_season": "2022-23",
+        "fit_games": 641,
+        "fit_date_range": [
+          "2021-10-28",
+          "2023-03-15"
+        ],
+        "forecast_games": 96,
+        "fitted_rho": 0.029332102683438065,
+        "fixed_rho": 0.1,
+        "joint_nll_fixed_rho_0_10": 8.34288586474223,
+        "joint_nll_prior_fitted_rho": 8.336238833569732,
+        "joint_nll_delta_candidate_minus_fixed": -0.00664703117249843
+      },
+      {
+        "forecast_season": "2023-24",
+        "fit_games": 737,
+        "fit_date_range": [
+          "2021-10-28",
+          "2023-05-15"
+        ],
+        "forecast_games": 524,
+        "fitted_rho": 0.026942845196981955,
+        "fixed_rho": 0.1,
+        "joint_nll_fixed_rho_0_10": 8.349264962887329,
+        "joint_nll_prior_fitted_rho": 8.345950657134479,
+        "joint_nll_delta_candidate_minus_fixed": -0.0033143057528501885
+      },
+      {
+        "forecast_season": "2024-25",
+        "fit_games": 1261,
+        "fit_date_range": [
+          "2021-10-28",
+          "2024-05-22"
+        ],
+        "forecast_games": 480,
+        "fitted_rho": 0.03569150727498497,
+        "fixed_rho": 0.1,
+        "joint_nll_fixed_rho_0_10": 8.467874030946227,
+        "joint_nll_prior_fitted_rho": 8.460028477646633,
+        "joint_nll_delta_candidate_minus_fixed": -0.007845553299594243
+      },
+      {
+        "forecast_season": "2025-26",
+        "fit_games": 1741,
+        "fit_date_range": [
+          "2021-10-28",
+          "2025-05-20"
+        ],
+        "forecast_games": 70,
+        "fitted_rho": 0.017013077506439978,
+        "fixed_rho": 0.1,
+        "joint_nll_fixed_rho_0_10": 8.574722207392432,
+        "joint_nll_prior_fitted_rho": 8.57163477611421,
+        "joint_nll_delta_candidate_minus_fixed": -0.0030874312782209756
+      },
+      {
+        "forecast_season": "2026-27",
+        "fit_games": 1811,
+        "fit_date_range": [
+          "2021-10-28",
+          "2025-12-31"
+        ],
+        "forecast_games": 192,
+        "fitted_rho": 0.018655676405356186,
+        "fixed_rho": 0.1,
+        "joint_nll_fixed_rho_0_10": 8.33823157657287,
+        "joint_nll_prior_fitted_rho": 8.339877487742173,
+        "joint_nll_delta_candidate_minus_fixed": 0.00164591116930346
+      }
+    ],
+    "holdout_joint_nll_fixed_rho_0_10": 8.400647896947042,
+    "holdout_joint_nll_walk_forward_rho": 8.396212667845843,
+    "spread_probability_invariance": {
+      "rho_grid": [
+        0.0,
+        0.1,
+        0.25,
+        0.5
+      ],
+      "records": 1362,
+      "spread_offsets_from_predicted_margin": [
+        -10.0,
+        -5.0,
+        0.0,
+        5.0,
+        10.0
+      ],
+      "simulations_per_fixture_threshold": 10000,
+      "max_absolute_home_cover_probability_delta_across_rho": 0.0,
+      "all_spread_probabilities_identical": true,
+      "reason": "margin is generated solely from z1; rho changes only the total conditional draw, not the margin marginal"
+    },
+    "market_spread_validation": "not_available_in_historical_backtest_dataset; no ATS market accuracy claim",
+    "production_integration": "not_attempted_candidate_only"
+  },
   "winner_probability_calibration_rolling": {
     "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
     "yearly_fits": [
