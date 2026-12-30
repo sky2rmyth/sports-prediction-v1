@@ -3,6 +3,16 @@ from __future__ import annotations
 import re
 
 ALIASES = {
+    # Short labels used by the official monthly schedule page.
+    "北京":"Beijing Ducks", "新疆":"Xinjiang Flying Tigers", "江苏":"Jiangsu Dragons",
+    "深圳":"Shenzhen Leopards", "宁波":"Ningbo Rockets", "四川":"Sichuan Blue Whales",
+    "广州":"Guangzhou Loong Lions", "天津":"Tianjin Pioneers", "福建":"Fujian Sturgeons",
+    "辽宁":"Liaoning Flying Leopards", "青岛":"Qingdao Eagles", "上海":"Shanghai Sharks",
+    "浙江":"Zhejiang Golden Bulls", "广厦":"Zhejiang Guangsha Lions",
+    "广东":"Guangdong Southern Tigers", "山东":"Shandong Heroes",
+    "山西":"Shanxi Loongs", "吉林":"Jilin Northeast Tigers",
+    "北控":"Beijing Royal Fighters", "同曦":"Nanjing Monkey Kings",
+
     "北京首钢":"Beijing Ducks", "北京鸭":"Beijing Ducks",
     "新疆广汇":"Xinjiang Flying Tigers", "新疆广汇能源":"Xinjiang Flying Tigers", "新疆飞虎":"Xinjiang Flying Tigers",
     "八一":"Bayi Rockets", "八一火箭":"Bayi Rockets",
