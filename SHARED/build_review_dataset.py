@@ -634,6 +634,8 @@ def build_one(record: dict, result: dict) -> dict:
         winner_prob = decision.get("winner_probability")
         if winner_prob is None:
             winner_prob = decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
+        if winner_prob is None and isinstance(record.get("probabilities"), dict):
+            winner_prob = record["probabilities"].get("home_win" if winner_pred == "HOME" else "away_win")
         spread_detail = decision.get("spread") if isinstance(decision.get("spread"), dict) else {}
         total_detail = decision.get("total") if isinstance(decision.get("total"), dict) else {}
         handicap_prob = decision.get("handicap_probability")
