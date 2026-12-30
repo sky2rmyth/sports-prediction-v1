@@ -50,3 +50,44 @@ def test_poisson_default_remains_backward_compatible():
     assert model.goal_dispersion is None
     matrix = model._score_matrix(1.42, 1.16)
     assert abs(sum(map(sum, matrix)) - 1.0) < 1e-9
+
+
+def test_total_goals_log_loss_uses_sum_marginal_not_exact_score_probability():
+    from FOOTBALL.tune import _total_loss
+
+    # Both rows assign the same probability to the exact score (2-1), but
+    # the first matrix assigns much more probability to the actual total of 3.
+    good = {
+        "home_score": 2, "away_score": 1,
+        "score_matrix": [
+            [0.01, 0.01, 0.01],
+            [0.01, 0.02, 0.01],
+            [0.01, 0.01, 0.20],
+        ],
+    }
+    bad = {
+        "home_score": 2, "away_score": 1,
+        "score_matrix": [
+            [0.20, 0.01, 0.01],
+            [0.01, 0.02, 0.01],
+            [0.01, 0.01, 0.20],
+        ],
+    }
+    # Change only the scoreline allocation at total=2 vs total=3:
+    good["score_matrix"][0][2] = 0.20
+    good["score_matrix"][2][0] = 0.01
+    bad["score_matrix"][0][2] = 0.01
+    bad["score_matrix"][2][0] = 0.01
+    assert _total_loss([good])["log_loss"] < _total_loss([bad])["log_loss"]
+
+
+def test_total_goals_log_loss_reports_coverage_for_scores_outside_matrix():
+    from FOOTBALL.tune import _total_loss
+
+    rows = [
+        {"home_score": 1, "away_score": 1, "score_matrix": [[0.25, 0.25], [0.25, 0.25]]},
+        {"home_score": 5, "away_score": 0, "score_matrix": [[0.25, 0.25], [0.25, 0.25]]},
+    ]
+    result = _total_loss(rows)
+    assert result["games"] == 1
+    assert result["coverage"] == 0.5
