@@ -254,7 +254,7 @@ def test_football_default_parameters_match_chronological_tuning_selection():
 def test_cba_winner_platt_calibration_is_monotonic_and_reduces_synthetic_miscalibration():
     from CBA.backtest import _apply_winner_platt_scaler, _fit_winner_platt_scaler
 
-    probabilities = [0.10 + 0.08 * i for i in range(10)] * 20
+    probabilities = sorted([0.10 + 0.08 * i for i in range(10)] * 20)
     outcomes = [int(p >= 0.45) for p in probabilities]
     calibration = _fit_winner_platt_scaler(probabilities, outcomes)
     adjusted = _apply_winner_platt_scaler(probabilities, calibration)
