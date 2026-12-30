@@ -17,6 +17,7 @@ CLASSES = ("home_win", "draw", "away_win")
 PRODUCTION_HYPERPARAMETERS = (
     "home_advantage_log", "ewma_alpha", "dc_rho",
     "probability_temperature", "max_goals", "goal_dispersion",
+    "result_home_bias", "result_draw_bias",
 )
 
 
@@ -265,9 +266,9 @@ def main():
     with open(args.production_model, "rb") as stream:
         old_model = pickle.load(stream)
     production_params = {
-        key: getattr(old_model, key)
+        key: getattr(old_model, key, 0.0 if key in ("result_home_bias", "result_draw_bias") else None)
         for key in PRODUCTION_HYPERPARAMETERS
-        if hasattr(old_model, key)
+        if hasattr(old_model, key) or key in ("result_home_bias", "result_draw_bias")
     }
     # League scoring priors and pseudo-counts remain at constructor defaults;
     # copying post-fit cumulative means from the old artifact would leak holdout data.
