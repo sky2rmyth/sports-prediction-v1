@@ -45,7 +45,6 @@ class CBAPregameModel:
             self.teams[name] = TeamState()
         return self.teams[name]
 
-
     def to_dict(self) -> dict:
         """Portable, auditable JSON representation of the fitted CBA state."""
         return {
@@ -212,14 +211,24 @@ class CBAPregameModel:
                 "under": 1.0 - overs / simulations if total_line is not None else None,
             }
 
-        # In simulation mode, empirical Monte Carlo frequencies are the final
-        # market probabilities. Analytic marginals remain diagnostics only.
-        # exact_probabilities is retained for deterministic research/backtests.
+        # The configured total-probability shrinkage must apply to the actual
+        # production Monte Carlo probability as well as deterministic research
+        # probabilities. Previously it was applied only in exact mode, so the
+        # production runner silently bypassed the calibrated setting.
+        raw_over_probability = over_prob
         raw_home_win_prob = home_win_prob
         probability_source = ("analytic_normal_marginals_research_only"
                               if exact_probabilities else "monte_carlo_empirical")
-        if exact_probabilities and over_prob is not None:
-            over_prob = (0.5 + self.total_probability_shrinkage * (over_prob - 0.5))
+        if over_prob is not None:
+            shrinkage = min(1.0, max(0.0, float(self.total_probability_shrinkage)))
+            over_prob = 0.5 + shrinkage * (over_prob - 0.5)
+            simulation_info["total_probability_calibration"] = {
+                "method": "shrinkage_toward_0.5",
+                "shrinkage": shrinkage,
+                "raw_over": raw_over_probability,
+                "calibrated_over": over_prob,
+                "source": "analytic" if exact_probabilities else "monte_carlo_empirical",
+            }
         if not exact_probabilities:
             simulation_info["probability_source"] = probability_source
 
@@ -279,5 +288,6 @@ class CBAPregameModel:
         if total_line is not None:
             out.setdefault("markets", {})["total"] = {"line": total_line,
                             "over": over_prob, "under": 1.0-over_prob,
-                            "raw_over": analytic_over_prob}
+                            "raw_over": raw_over_probability,
+                            "analytic_over": analytic_over_prob}
         return out
