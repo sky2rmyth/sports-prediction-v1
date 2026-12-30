@@ -253,6 +253,78 @@ def _distribution_metrics(records):
     return out
 
 
+def _residual_shape_metrics(records, bucket_count=10):
+    """Describe holdout residual shape and conditional bias without fitting on holdout."""
+    if not records:
+        return {"games": 0}
+    def summarize(values):
+        ordered = sorted(float(v) for v in values)
+        n = len(ordered)
+        mean = sum(ordered) / n
+        variance = sum((v - mean) ** 2 for v in ordered) / n
+        sd = math.sqrt(max(0.0, variance))
+        if sd > 0:
+            skew = sum((v - mean) ** 3 for v in ordered) / n / (sd ** 3)
+            excess_kurtosis = sum((v - mean) ** 4 for v in ordered) / n / (sd ** 4) - 3.0
+        else:
+            skew = excess_kurtosis = 0.0
+        def quantile(q):
+            return ordered[min(n - 1, max(0, int(q * (n - 1))))]
+        return {
+            "games": n, "mean": mean, "sd": sd, "skew": skew,
+            "excess_kurtosis": excess_kurtosis,
+            "quantiles": {str(int(q * 100)): quantile(q)
+                          for q in (0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99)},
+            "outside_2sd": sum(abs(v - mean) > 2.0 * sd for v in ordered) / n if sd else 0.0,
+            "outside_3sd": sum(abs(v - mean) > 3.0 * sd for v in ordered) / n if sd else 0.0,
+        }
+    rows = []
+    for row in records:
+        game = row["game"]
+        actual_total = float(game["home_score"]) + float(game["away_score"])
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        rows.append({
+            "pred_total": float(row["total_score_pred"]),
+            "pred_margin": float(row["margin_pred"]),
+            "total_error": actual_total - float(row["total_score_pred"]),
+            "margin_error": actual_margin - float(row["margin_pred"]),
+        })
+    total = summarize([row["total_error"] for row in rows])
+    margin = summarize([row["margin_error"] for row in rows])
+    x = [row["total_error"] for row in rows]
+    y = [row["margin_error"] for row in rows]
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    denom = math.sqrt(sum((v - mx) ** 2 for v in x) * sum((v - my) ** 2 for v in y))
+    correlation = sum((a - mx) * (b - my) for a, b in zip(x, y)) / denom if denom else 0.0
+    def deciles(sort_key, error_key):
+        ordered = sorted(rows, key=lambda row: row[sort_key])
+        groups = []
+        for index in range(bucket_count):
+            bucket = ordered[index * len(ordered) // bucket_count:
+                             (index + 1) * len(ordered) // bucket_count]
+            if not bucket:
+                continue
+            errors = [row[error_key] for row in bucket]
+            groups.append({
+                "bucket": index + 1, "games": len(bucket),
+                "prediction_min": bucket[0][sort_key],
+                "prediction_max": bucket[-1][sort_key],
+                "residual_bias_actual_minus_predicted": sum(errors) / len(errors),
+                "residual_mae": sum(abs(v) for v in errors) / len(errors),
+                "residual_sd": summarize(errors)["sd"],
+            })
+        return groups
+    return {
+        "games": len(rows),
+        "total_residual": total,
+        "margin_residual": margin,
+        "total_margin_residual_correlation": correlation,
+        "by_predicted_total_decile": deciles("pred_total", "total_error"),
+        "by_predicted_margin_decile": deciles("pred_margin", "margin_error"),
+        "interpretation": "descriptive holdout diagnostics only; no parameter is fitted from these holdout residuals",
+    }
+
+
 def _select_residual_alpha(fit_rows, calibration_rows, mean_params, baseline_alpha=0.10):
     """Select uncertainty update speed against the explicitly supplied baseline."""
     candidates = []
@@ -715,6 +787,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "baseline_calibration": {k:v for k,v in production_residual_baseline.items() if k != "parameters"},
         "selected_parameters": production_residual_params,
       },
+      "out_of_sample_residual_shape_diagnostics": _residual_shape_metrics(production_test_predictions),
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
