@@ -89,3 +89,40 @@ def test_predict_loader_uses_eligible_1x2_temperature_for_joint_matrix(tmp_path,
     loaded = runner.load_model(model_path)
     expected = 1.0 + (1.08 - 1.0) * 10 / 30
     assert abs(loaded.probability_temperature - expected) < 1e-12
+
+
+
+def test_outcome_region_bias_reweights_one_joint_matrix_for_all_markets():
+    baseline = FootballPregameModel(probability_temperature=1.0)
+    candidate = FootballPregameModel(
+        probability_temperature=1.0,
+        result_home_bias=0.08,
+        result_draw_bias=0.12,
+    )
+    base = baseline.predict(
+        "Home FC", "Away FC", asian_handicap_home=-0.25,
+        total_line=2.5, simulations=1000, seed=23,
+    )
+    adjusted = candidate.predict(
+        "Home FC", "Away FC", asian_handicap_home=-0.25,
+        total_line=2.5, simulations=1000, seed=23,
+    )
+    assert adjusted["probabilities"]["home_win"] > base["probabilities"]["home_win"]
+    assert adjusted["probabilities"]["draw"] > base["probabilities"]["draw"]
+    assert abs(sum(map(sum, adjusted["score_matrix"])) - 1.0) < 1e-12
+    matrix = adjusted["score_matrix"]
+    home = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i > j)
+    draw = sum(matrix[i][i] for i in range(len(matrix)))
+    away = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
+    assert abs(adjusted["probabilities"]["home_win"] - home) < 1e-12
+    assert abs(adjusted["probabilities"]["draw"] - draw) < 1e-12
+    assert abs(adjusted["probabilities"]["away_win"] - away) < 1e-12
+    assert abs(sum(adjusted["markets"]["asian_handicap_home"][k] for k in (
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    )) - 1.0) < 1e-12
+    assert abs(sum(adjusted["markets"]["total"][k] for k in (
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    )) - 1.0) < 1e-12
+    assert adjusted["score_matrix_calibration"]["outcome_region_log_weights"] == {
+        "home_win": 0.08, "draw": 0.12, "away_win": 0.0
+    }
