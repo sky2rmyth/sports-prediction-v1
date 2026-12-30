@@ -38,8 +38,8 @@ def test_football_recommendations_expose_both_conditional_market_probabilities()
     assert abs(rec["total_over_conditional_win_probability"] - over / (over + under)) < 1e-12
     assert abs(rec["total_under_conditional_win_probability"] - under / (over + under)) < 1e-12
     assert rec["total_push_probability"] == total["push"]
-    assert output["market_calibration"]["candidate_sources"]["handicap"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
-    assert output["market_calibration"]["candidate_sources"]["total"] == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    assert output["market_calibration"]["candidate_sources"]["handicap"] == "PRODUCTION_OR_IDENTITY_FALLBACK"
+    assert output["market_calibration"]["candidate_sources"]["total"] == "PRODUCTION_OR_IDENTITY_FALLBACK"
 
 
 def test_football_recommendations_do_not_invent_direction_when_market_has_no_decisive_mass():
