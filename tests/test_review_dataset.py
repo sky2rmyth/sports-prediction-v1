@@ -484,3 +484,61 @@ def test_legacy_cba_record_without_top_level_sport_is_reviewable(tmp_path):
     assert sample["settlement"]["winner_correct"] is True
     assert sample["settlement"]["handicap_result"] == "full_win"
     assert sample["settlement"]["total_result"] == "full_loss"
+
+
+
+def test_cba_pass_total_is_scored_from_projection_against_blocked_market_median():
+    record = {
+        "canonical_id": "CBA-0058",
+        "sport": "CBA",
+        "decision_at": "2026-12-30T11:10:16+00:00",
+        "identity": {
+            "home_team": "山西",
+            "away_team": "北控",
+            "kickoff": "2026-12-30T19:35:00+08:00",
+        },
+        "decision": {
+            "winner": "HOME",
+            "winner_probability": 0.6789572099034448,
+            "handicap": "NO_PRICE_EVALUATION",
+            "handicap_lean": "HOME",
+            "handicap_lean_probability": 0.5155014526840349,
+            "total": "PASS_BOOKMAKER_DIVERGENCE",
+        },
+        "model": {
+            "projected_home_score": 97.02,
+            "projected_away_score": 91.02,
+            "projected_total": 188.05,
+            "probabilities": {"home_win": 0.6789572099034448, "away_win": 0.3210427900965552},
+        },
+        "simulation": {
+            "iterations": 20000,
+            "mean_home_score": 96.97354478547821,
+            "mean_away_score": 91.12616481349369,
+        },
+        "markets": {
+            "model": {
+                "home_handicap": {"home_line": -5.5, "home_cover": 0.5155014526840349},
+            },
+            "page": {
+                "automatic_line_selection": {
+                    "total": {
+                        "status": "PASS_BOOKMAKER_DIVERGENCE",
+                        "median_line": 179.5,
+                        "publish_blocked": True,
+                    }
+                }
+            },
+        },
+    }
+
+    sample = build_one(record, {"home_score": 97, "away_score": 98})
+
+    assert sample["prediction"]["total"] == "OVER"
+    assert sample["prediction"]["total_probability"] is None
+    assert sample["market_lines"]["total"] == 179.5
+    assert sample["market_action_status"]["total"] == "PASS_BOOKMAKER_DIVERGENCE"
+    # Official archived score projection wins over the Monte Carlo sample mean.
+    assert sample["prediction"]["score_projection"]["total"] == 188.04
+    assert sample["prediction"]["score_projection"]["source"] == "archived_projected_scores"
+    assert sample["settlement"]["total_result"] == "full_win"
