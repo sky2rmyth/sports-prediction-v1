@@ -21,11 +21,11 @@ def _game(date, home, away, hs, aws):
 
 def test_score_parameter_grid_has_real_competition_and_includes_baseline():
     grid = list(_score_parameter_grid())
-    assert len(grid) == 49
+    assert len(grid) == 175
     assert all(
         isinstance(row[key], float)
         for row in grid
-        for key in ("ewma_alpha", "home_advantage")
+        for key in ("ewma_alpha", "home_advantage", "score_bias_alpha")
     )
 
 
@@ -63,7 +63,7 @@ def test_score_parameter_search_selects_only_from_chronological_calibration():
     best, results, baseline = _select_score_parameters(
         fit_rows, calibration_rows, elo_factor=0.021
     )
-    assert len(results) == 50
+    assert len(results) == 175
     assert best["total_mae"] == min(row["total_mae"] for row in results)
     assert baseline["parameters"]["league_points"] == 101.0
     assert best["parameters"]["elo_margin_factor"] == 0.021
