@@ -1,1 +1,1 @@
-Run independent CBA candidate-only validation; production artifact must remain unchanged.
+Rerun CBA candidate-only validation with count derived from verified review additions; keep production unchanged.
