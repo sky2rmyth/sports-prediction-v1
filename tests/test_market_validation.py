@@ -234,7 +234,7 @@ if __name__ == "__main__":
         for sport in ("NBA", "CBA"):
             for archive in sorted((root / sport / "records").glob("*.json")):
                 record = json.loads(archive.read_text(encoding="utf-8"))
-                if record.get("record_type") == "post_match_training_only" or not record.get("decision"):
+                if record.get("record_type") == "post_match_training_only":
                     excluded += 1
                     continue
                 scanned += 1
