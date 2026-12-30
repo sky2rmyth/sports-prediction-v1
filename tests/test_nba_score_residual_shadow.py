@@ -57,4 +57,6 @@ def test_predict_entrypoint_can_select_candidate_only_for_isolated_validation():
     assert out["probabilities"]["home_win"] == 0.58
     assert out["markets"]["total"]["over"] == 0.40
     assert out["simulation"]["iterations"] == 1000
+    assert out["probability_diagnostics"]["final_probability_source"] == "candidate_adjusted_analytic_normal_marginals"
+    assert out["probability_diagnostics"]["analytic_reference"]["home_win"] == 0.58
     assert out["recommendations"]["winner"] == "HOME"
