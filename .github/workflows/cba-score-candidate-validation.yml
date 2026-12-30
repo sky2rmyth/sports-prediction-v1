@@ -122,13 +122,19 @@ jobs:
           p="historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz"
           with gzip.open(p,"rt",encoding="utf-8",newline="") as f:
               rows=list(csv.DictReader(f))
-          teams={r["home_team"] for r in rows}|{r["away_team"] for r in rows}
+          season_path="historical_archive/CBA/normalized/season_2026_27_completed_games.csv.gz"
+          with gzip.open(season_path,"rt",encoding="utf-8",newline="") as f:
+              season=list(csv.DictReader(f))
+          season_teams={r["home_team"] for r in season}|{r["away_team"] for r in season}
           if len(rows)!=m["combined_games"] or len(rows)!=4539:
               raise SystemExit(f"current production corpus count mismatch: {len(rows)} vs {m['combined_games']}")
-          if len(teams)!=20 or max(r["date"] for r in rows)!="2026-12-29":
-              raise SystemExit("current production corpus coverage gate failed")
-          print(json.dumps({"combined_games":len(rows),"current_season_games":m["current_season_games"],
-                            "teams":len(teams),"date_range":[min(r["date"] for r in rows),max(r["date"] for r in rows)]},
+          if len(season)!=m["current_season_games"] or len(season_teams)!=20:
+              raise SystemExit("current-season CBA coverage gate failed")
+          if max(r["date"] for r in rows)!="2026-12-29":
+              raise SystemExit("combined CBA corpus does not reach 2026-12-29")
+          print(json.dumps({"combined_games":len(rows),"current_season_games":len(season),
+                            "current_season_teams":len(season_teams),
+                            "date_range":[min(r["date"] for r in rows),max(r["date"] for r in rows)]},
                            ensure_ascii=False,indent=2))
           PY
       - name: Run CBA chronological candidate search against current production baseline
