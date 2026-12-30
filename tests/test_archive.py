@@ -153,6 +153,16 @@ def test_prediction_archive_revision_becomes_active_without_losing_initial_decis
     revised["recommendations"]["handicap_probability"] = 0.6
     revised["markets"]["home_handicap"]["home_cover"] = 0.6
     revised["markets"]["home_handicap"]["away_cover"] = 0.4
+    revised["trained_games"] = 2345
+    revised["model"] = "nba-revision-model-v2"
+    revised["market_calibration"] = {"status": "REVISION_VALIDATED", "forward_validation": True}
+    revised["market_movement_diagnostics"] = {"status": "CLEAR", "probabilities_adjusted": False}
+    revised["page_snapshot"] = {"page_title": "Revised page snapshot"}
+    revised["page_markets"] = {
+        "opening": {"home_spread": -3.5},
+        "current": {"home_spread": -4.5},
+        "odds": {"home_spread": 0.91, "away_spread": 0.91},
+    }
     second = archive_forecast(
         tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
         result=revised, event_id="same-event",
@@ -166,3 +176,38 @@ def test_prediction_archive_revision_becomes_active_without_losing_initial_decis
     assert record["analysis"]["recommendations"]["handicap"] == "HOME"
     assert record["current_revision_id"] == "forecast-001"
     assert record["revisions"][0]["forecast"]["recommendations"]["handicap"] == "HOME"
+    assert record["decision_at"] == record["active_decision_at"]
+    assert record["model"]["trained_games"] == 2345
+    assert record["model"]["model_name"] == "nba-revision-model-v2"
+    assert record["model_version"] == "nba-revision-model-v2"
+    assert record["forward_validation"]["status"] == "REVISION_VALIDATED"
+    assert record["market_movement_diagnostics"]["status"] == "CLEAR"
+    assert record["page_extraction"]["page_snapshot"]["page_title"] == "Revised page snapshot"
+    assert record["markets"]["page"]["current"]["home_spread"] == -4.5
+
+
+
+def test_active_revision_rejects_older_timestamp(tmp_path):
+    import json
+    from SHARED.archive import append_match_revision
+    from SHARED.prediction_archive import archive_forecast
+
+    first = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=_basketball_archive_result(), event_id="stale-revision-event",
+    )
+    with pytest.raises(ValueError, match="older revision cannot replace"):
+        append_match_revision(
+            tmp_path, "NBA", first["canonical_id"],
+            {
+                "revision_id": "stale-forecast",
+                "created_at": "2020-01-01T00:00:00Z",
+                "reason": "stale revision test",
+                "forecast": {"recommendations": {"handicap": "HOME"}},
+            },
+            activate=True,
+        )
+    record_path = tmp_path / "NBA" / "records" / f'{first["canonical_id"]}.json'
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert "current_revision_id" not in record
+    assert record["decision"]["handicap"] == "AWAY"
