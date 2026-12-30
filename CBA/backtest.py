@@ -1364,7 +1364,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     )
     Path(conditional_spread_candidate_path).parent.mkdir(parents=True, exist_ok=True)
     Path(conditional_spread_candidate_path).write_text(
-        json.dumps(conditional_spread_calibration, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(conditional_spread_calibration, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
