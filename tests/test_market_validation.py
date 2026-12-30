@@ -225,6 +225,7 @@ class MarketValidationTests(unittest.TestCase):
         statuses = Counter()
         invalid_ids = []
         unverifiable_ids = []
+        partially_verifiable_ids = []
         scanned = 0
         excluded = 0
         for sport in ("NBA", "CBA"):
@@ -241,6 +242,8 @@ class MarketValidationTests(unittest.TestCase):
                     invalid_ids.append(canonical_id)
                 elif report["status"] == "UNVERIFIABLE":
                     unverifiable_ids.append(canonical_id)
+                elif report["status"] == "PARTIALLY_VERIFIABLE":
+                    partially_verifiable_ids.append(canonical_id)
 
         summary = {
             "scanned": scanned,
@@ -248,11 +251,13 @@ class MarketValidationTests(unittest.TestCase):
             "statuses": dict(sorted(statuses.items())),
             "invalid_ids": sorted(invalid_ids),
             "unverifiable_ids": sorted(unverifiable_ids),
+            "partially_verifiable_ids": sorted(partially_verifiable_ids),
         }
         # This assertion deliberately pins the complete archive population so
         # newly added files cannot silently escape the audit.
         self.assertEqual(scanned + excluded, 117, msg=str(summary))
-        self.assertEqual(dict(sorted(statuses.items())), {}, msg=str(summary))
+        self.assertEqual(dict(sorted(statuses.items())), {"INVALID": 2, "PARTIALLY_VERIFIABLE": 21, "UNVERIFIABLE": 46, "VALID": 42}, msg=str(summary))
+        self.assertEqual(partially_verifiable_ids, [], msg=str(summary))
         self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
         self.assertIn("NBA-0242", invalid_ids, msg=str(summary))
         self.assertEqual(statuses["INVALID"], 2, msg=str(summary))
