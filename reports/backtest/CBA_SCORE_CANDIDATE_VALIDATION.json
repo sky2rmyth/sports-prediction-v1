@@ -236,6 +236,86 @@
       "elo_margin_factor": 0.023
     }
   },
+  "winner_probability_calibration_rolling": {
+    "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
+    "yearly_fits": [
+      {
+        "forecast_year": "2023",
+        "fit_games": 641,
+        "fit_intercept": -0.2089854206369734,
+        "fit_slope": 0.9741771831165176,
+        "history_end_date": "2023-03-15"
+      },
+      {
+        "forecast_year": "2024",
+        "fit_games": 955,
+        "fit_intercept": 0.018992646233748287,
+        "fit_slope": 0.9386951608263873,
+        "history_end_date": "2023-12-31"
+      },
+      {
+        "forecast_year": "2025",
+        "fit_games": 1491,
+        "fit_intercept": 0.1658846970766446,
+        "fit_slope": 0.9537096575442611,
+        "history_end_date": "2024-12-31"
+      },
+      {
+        "forecast_year": "2026",
+        "fit_games": 1811,
+        "fit_intercept": 0.18786102433969323,
+        "fit_slope": 0.9691553752224619,
+        "history_end_date": "2025-12-31"
+      }
+    ],
+    "raw_production": {
+      "games": 1362,
+      "accuracy": 0.7422907488986784,
+      "brier": 0.1737955690161525,
+      "log_loss": 0.5180064843876502,
+      "ece_10_bins": 0.06862334801762107,
+      "mean_home_probability": 0.5525220264317183
+    },
+    "rolling_calibrated_production": {
+      "games": 1362,
+      "accuracy": 0.737885462555066,
+      "brier": 0.17457196212957574,
+      "log_loss": 0.5201226083511151,
+      "ece_10_bins": 0.06558498710105325,
+      "mean_home_probability": 0.555560387348286
+    },
+    "rolling_calibrated_market_matched": {
+      "games": 1098,
+      "accuracy": 0.7240437158469946,
+      "brier": 0.18363445404046116,
+      "log_loss": 0.5451442449318985,
+      "ece_10_bins": 0.07441391841097492,
+      "mean_home_probability": 0.5342406940338559
+    },
+    "paired_bootstrap_3000": {
+      "winner_log_loss_delta": {
+        "games": 1362,
+        "iterations": 3000,
+        "mean_delta": 0.0021161239634653823,
+        "ci_95": [
+          -0.0012741370456711882,
+          0.005533185811772402
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      },
+      "brier_delta": {
+        "games": 1362,
+        "iterations": 3000,
+        "mean_delta": 0.0007763931134227972,
+        "ci_95": [
+          -0.0006078372169575635,
+          0.0021793210630897566
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      }
+    },
+    "candidate_artifact_path": "artifacts/CBA/candidates/season_2026_27/winner_probability_calibration_rolling.json"
+  },
   "winner_probability_calibration_candidate": {
     "fit": {
       "sport": "CBA",
