@@ -147,6 +147,28 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=model_total_line,
             simulations=simulations, seed=seed,
         )
+        from NBA.score_residual_shadow import (
+            CANDIDATE as SCORE_RESIDUAL_CANDIDATE,
+            forecast_pair as score_residual_forecast_pair,
+            validate_pair as validate_score_residual_pair,
+        )
+        shadow_pair = score_residual_forecast_pair(
+            model, home, away,
+            home_spread=model_handicap_line,
+            total_line=model_total_line,
+            simulations=1000, seed=seed + 1,
+            offsets=SCORE_RESIDUAL_CANDIDATE,
+        )
+        validate_score_residual_pair(shadow_pair, 1000)
+        result["score_residual_shadow"] = {
+            "status": "SHADOW_ONLY",
+            "candidate_published": False,
+            "official_forecast_source": "baseline_only",
+            "production_artifact_modified": False,
+            "candidate_offsets": SCORE_RESIDUAL_CANDIDATE,
+            "monte_carlo_iterations": 1000,
+            "forecasts": shadow_pair,
+        }
         result = add_recommendations(result, page_markets=page_markets)
     elif sport == "CBA":
         from CBA.predict import DEFAULT_MODEL, add_recommendations, load_model
