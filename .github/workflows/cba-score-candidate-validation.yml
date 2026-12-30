@@ -109,12 +109,35 @@ jobs:
                   f"expected={expected_final}, actual={len(rows)}"
               )
           PY
-      - name: Run CBA chronological candidate parameter search on clean corpus
+      - name: Download and normalize verified 2026-27 CBA season results
+        run: |
+          python -m CBA.ingest_current_season \
+            --min-season-games 150 \
+            --max-date 2026-12-29
+      - name: Verify full current production corpus
+        run: |
+          python - <<'PY'
+          import csv,gzip,json
+          m=json.load(open("reports/backtest/CBA_2026_27_INGEST_MANIFEST.json",encoding="utf-8"))
+          p="historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz"
+          with gzip.open(p,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          teams={r["home_team"] for r in rows}|{r["away_team"] for r in rows}
+          if len(rows)!=m["combined_games"] or len(rows)!=4539:
+              raise SystemExit(f"current production corpus count mismatch: {len(rows)} vs {m['combined_games']}")
+          if len(teams)!=20 or max(r["date"] for r in rows)!="2026-12-29":
+              raise SystemExit("current production corpus coverage gate failed")
+          print(json.dumps({"combined_games":len(rows),"current_season_games":m["current_season_games"],
+                            "teams":len(teams),"date_range":[min(r["date"] for r in rows),max(r["date"] for r in rows)]},
+                           ensure_ascii=False,indent=2))
+          PY
+      - name: Run CBA chronological candidate search against current production baseline
         run: |
           python -m CBA.backtest \
-            --input historical_archive/CBA/normalized/clean_completed_games.csv.gz \
-            --report reports/backtest/CBA_CLEAN_REBUILD.json \
-            --model artifacts/CBA/candidates/clean_rebuild_model.json \
+            --input historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz \
+            --report reports/backtest/CBA_SCORE_CANDIDATE_VALIDATION.json \
+            --model artifacts/CBA/candidates/season_2026_27/score_candidate_model.json \
+            --production-model artifacts/CBA/model.json \
             --simulations 1000
       - name: Ensure production model was not changed
         run: git diff --exit-code -- artifacts/CBA/model.json
@@ -125,7 +148,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add reports/backtest/CBA_CLEAN_REBUILD.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json artifacts/CBA/candidates/clean_rebuild_model.json artifacts/CBA/candidates/production_mean_residual_candidate.json
+            git add reports/backtest/CBA_SCORE_CANDIDATE_VALIDATION.json reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json reports/backtest/CBA_2026_27_INGEST_MANIFEST.json artifacts/CBA/candidates/season_2026_27/
             if ! git diff --cached --quiet; then
               git commit -m "Record CBA score candidate grid validation"
               # Other audit workflows may commit to main while this backtest runs.
@@ -144,10 +167,10 @@ jobs:
         with:
           name: cba-score-grid-candidate-validation
           path: |
-            reports/backtest/CBA_CLEAN_REBUILD.json
+            reports/backtest/CBA_SCORE_CANDIDATE_VALIDATION.json
             reports/backtest/CBA_CLEAN_REBUILD_MANIFEST.json
-            artifacts/CBA/candidates/clean_rebuild_model.json
-            artifacts/CBA/candidates/production_mean_residual_candidate.json
-            historical_archive/CBA/normalized/clean_completed_games.csv.gz
+            reports/backtest/CBA_2026_27_INGEST_MANIFEST.json
+            artifacts/CBA/candidates/season_2026_27/
+            historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz
           if-no-files-found: error
           retention-days: 30
