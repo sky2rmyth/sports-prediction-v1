@@ -1,1 +1,1 @@
-Verify NBA shadow candidate is persisted separately in immutable prediction archive.
+Validate shadow candidate on the automated NBA request runner and immutable archive.
