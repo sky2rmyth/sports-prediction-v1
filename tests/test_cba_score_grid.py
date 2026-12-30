@@ -146,3 +146,50 @@ def test_paired_bootstrap_loss_delta_preserves_paired_improvement():
     assert result["games"] == 4
     assert abs(result["mean_delta"] + 0.1) < 1e-12
     assert all(abs(value + 0.1) < 1e-12 for value in result["ci_95"])
+
+
+
+def test_conditional_spread_calibration_fits_only_margin_bins_and_applies_frozen_map():
+    from CBA.backtest import (
+        _fit_conditional_spread_calibration,
+        _apply_conditional_spread_calibration,
+    )
+
+    def records(start, count):
+        rows = []
+        for i in range(count):
+            margin_pred = -24.0 + (i % 500) * 0.096
+            residual = ((i * 17) % 31 - 15) * 0.8
+            actual_margin = margin_pred + residual
+            rows.append({
+                "game": {
+                    "date": f"2025-01-{(i % 28) + 1:02d}",
+                    "home_team": f"H{i % 20}",
+                    "away_team": f"A{i % 17}",
+                    "home_score": 100.0 + actual_margin / 2.0,
+                    "away_score": 100.0 - actual_margin / 2.0,
+                },
+                "margin_pred": margin_pred,
+                "margin_sd": 12.0 + (i % 3),
+                "home_score_pred": 100.0 + margin_pred / 2.0,
+                "away_score_pred": 100.0 - margin_pred / 2.0,
+                "elo_diff": -400.0 + (i % 500) * 1.6,
+            })
+        # Keep unique match keys for cluster bootstrap / calibration grouping.
+        for index, row in enumerate(rows):
+            row["game"]["date"] = f"{2020 + start // 500}-{(index // 28) % 12 + 1:02d}-{index % 28 + 1:02d}"
+            row["game"]["home_team"] = f"HOME-{start + index}"
+            row["game"]["away_team"] = f"AWAY-{start + index}"
+        return rows
+
+    calibration = records(0, 500)
+    holdout = records(500, 500)
+    fitted = _fit_conditional_spread_calibration(calibration)
+    calibrated = _apply_conditional_spread_calibration(holdout, fitted)
+
+    assert fitted["fit_games"] == 500
+    assert fitted["expanded_threshold_observations"] == 2500
+    assert len(fitted["margin_bin_fits"]) == 5
+    assert len(calibrated) == 2500
+    assert all(0.0 < row["calibrated_probability"] < 1.0 for row in calibrated)
+    assert {row["margin_bin"] for row in calibrated} == {0, 1, 2, 3, 4}
