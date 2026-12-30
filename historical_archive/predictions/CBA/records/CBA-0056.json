@@ -48,7 +48,7 @@
   "competition": "CBA",
   "context": {},
   "decision": {
-    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "handicap": "PREDICT_HOME_PLUS_18_5_BACKTEST",
     "handicap_lean": "HOME",
     "handicap_lean_probability": 0.5291469478380064,
     "market_movement_gate": {
@@ -58,11 +58,15 @@
       "directional_leans_preserved": true,
       "status": "PARTIAL_PASS"
     },
-    "total": "NO_PRICE_EVALUATION",
+    "total": "PREDICT_OVER_188_5_BACKTEST",
     "total_lean": "OVER",
     "total_lean_probability": 0.532119981454261,
     "winner": "AWAY",
-    "winner_probability": 0.9130074353144602
+    "winner_probability": 0.9130074353144602,
+    "staking_action": {
+      "handicap": "PASS_FOR_STAKING_ONLY",
+      "total": "NO_PRICE_EVALUATION"
+    }
   },
   "decision_at": "2026-12-30T10:59:06+00:00",
   "event_id": "743812",
@@ -4307,5 +4311,33 @@
     "seed": 20261230
   },
   "source_captured_at": "2026-12-30T12:00:00+08:00",
-  "sport": "CBA"
+  "sport": "CBA",
+  "prediction": {
+    "status": "RECORDED_FOR_BACKTEST",
+    "model_version": "cba-ewma-elo-score-v2",
+    "winner": {
+      "pick": "AWAY",
+      "team": "北京首钢",
+      "probability": 0.9130074353144602
+    },
+    "handicap": {
+      "pick": "HOME",
+      "team": "广州智都集团",
+      "line": "+18.5",
+      "probability": 0.5291469478380064,
+      "monte_carlo_empirical_probability": 0.5226,
+      "market_conflict": true
+    },
+    "total": {
+      "pick": "OVER",
+      "line": 188.5,
+      "probability": 0.532119981454261,
+      "monte_carlo_empirical_probability": 0.5697
+    },
+    "betting_action": {
+      "handicap": "PASS_FOR_STAKING_ONLY",
+      "total": "NO_PRICE_EVALUATION"
+    },
+    "note": "PASS applies only to staking/price confidence. The model directional picks above remain mandatory backtest predictions and must be graded after settlement."
+  }
 }
