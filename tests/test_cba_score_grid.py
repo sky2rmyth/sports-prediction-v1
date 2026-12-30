@@ -238,12 +238,12 @@ def test_conditional_margin_sigma_fit_tracks_larger_residuals_in_high_margin_bin
                      "away_team": f"A{i}", "home_score": 100 + actual / 2,
                      "away_score": 100 - actual / 2},
             "margin_pred": predicted,
-            "margin_sd": 10.0,
+            "margin_sd": 5.0,
         })
     fit = _fit_conditional_margin_sigma(records, bins=5, shrinkage=0.50)
     assert fit["bin_factors"]["4"]["sigma_multiplier"] > fit["bin_factors"]["0"]["sigma_multiplier"]
     applied = _apply_conditional_margin_sigma(records[-20:], fit)
-    assert all(row["margin_sd"] > 10.0 for row in applied)
+    assert all(row["margin_sd"] > 5.0 for row in applied)
 
 
 def test_rolling_margin_mean_sigma_validation_keeps_current_season_out_of_fit():
