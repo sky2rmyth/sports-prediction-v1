@@ -43,6 +43,66 @@ def _odds(v):
     except (TypeError, ValueError):
         return None
 
+def _logit_probability(p):
+    p = min(1.0 - 1e-6, max(1e-6, float(p)))
+    return math.log(p / (1.0 - p))
+
+
+def _sigmoid(value):
+    if value >= 0:
+        z = math.exp(-min(700.0, value))
+        return 1.0 / (1.0 + z)
+    z = math.exp(max(-700.0, value))
+    return z / (1.0 + z)
+
+
+def _fit_winner_platt_scaler(probabilities, outcomes, ridge=0.01, max_iter=100):
+    """Fit a regularized two-parameter Platt map on chronological calibration data."""
+    if len(probabilities) != len(outcomes) or len(outcomes) < 100:
+        raise ValueError("winner calibration requires at least 100 paired observations")
+    if len(set(int(y) for y in outcomes)) < 2:
+        raise ValueError("winner calibration requires both outcome classes")
+    xs = [_logit_probability(p) for p in probabilities]
+    ys = [float(y) for y in outcomes]
+    intercept, slope = 0.0, 1.0
+    for _ in range(max_iter):
+        g0 = ridge * intercept
+        g1 = ridge * (slope - 1.0)
+        h00 = ridge
+        h01 = 0.0
+        h11 = ridge
+        for x, y in zip(xs, ys):
+            q = _sigmoid(intercept + slope * x)
+            w = max(1e-9, q * (1.0 - q))
+            error = q - y
+            g0 += error
+            g1 += error * x
+            h00 += w
+            h01 += w * x
+            h11 += w * x * x
+        determinant = h00 * h11 - h01 * h01
+        if determinant <= 1e-18:
+            raise ValueError("winner calibration Hessian is singular")
+        step0 = (g0 * h11 - g1 * h01) / determinant
+        step1 = (g1 * h00 - g0 * h01) / determinant
+        intercept -= step0
+        slope -= step1
+        if max(abs(step0), abs(step1)) < 1e-8:
+            break
+    if not math.isfinite(intercept) or not math.isfinite(slope) or slope <= 0:
+        raise ValueError("winner calibration fit produced invalid parameters")
+    return {"method": "platt_logit", "intercept": intercept, "slope": slope,
+            "ridge": ridge, "fit_games": len(ys)}
+
+
+def _apply_winner_platt_scaler(probabilities, calibration):
+    intercept = float(calibration["intercept"])
+    slope = float(calibration["slope"])
+    if slope <= 0:
+        raise ValueError("winner calibration slope must be positive")
+    return [_sigmoid(intercept + slope * _logit_probability(p)) for p in probabilities]
+
+
 def _metrics(probs, outcomes):
     n = len(outcomes)
     if n == 0:
@@ -345,6 +405,17 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     if len(fit_rows)<100 or len(cal_rows)<100: raise ValueError("insufficient tuning split")
 
     production_params = _production_baseline_parameters(0.023, production_model_path)
+    # Fit a separate winner-probability calibrator using only the earlier
+    # chronological calibration block. The untouched holdout remains unseen.
+    calibration_model = CBAPregameModel(**production_params).fit(fit_rows)
+    calibration_predictions = _predict_period(
+        calibration_model, cal_rows, seed+50000, simulations, run_simulation=True
+    )
+    calibration_params = _fit_winner_platt_scaler(
+        [row["model"] for row in calibration_predictions],
+        [row["actual"] for row in calibration_predictions],
+    )
+
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
     score_selected,score_grid,score_baseline=_select_score_parameters(
         fit_rows,cal_rows,best_factor["factor"],production_params=production_params
@@ -402,6 +473,32 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     if len(production_market_records) != len(market_records):
         raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
     production_model_probs=[r["model"] for r in production_test_predictions]
+    calibrated_production_model_probs = _apply_winner_platt_scaler(
+        production_model_probs, calibration_params
+    )
+    production_market_indices = [
+        i for i, row in enumerate(production_test_predictions) if row["market"] is not None
+    ]
+    calibrated_production_market_probs = [
+        calibrated_production_model_probs[i] for i in production_market_indices
+    ]
+    raw_production_metrics = _metrics(production_model_probs, outcomes)
+    calibrated_production_metrics = _metrics(calibrated_production_model_probs, outcomes)
+    raw_market_metrics = _metrics(production_market_model_probs, market_outcomes)
+    calibrated_market_metrics = _metrics(calibrated_production_market_probs, market_outcomes)
+    raw_winner_losses = [
+        -(y * math.log(max(1e-12, min(1-1e-12, p))) +
+          (1-y) * math.log(max(1e-12, min(1-1e-12, 1-p))))
+        for p, y in zip(production_model_probs, outcomes)
+    ]
+    calibrated_winner_losses = [
+        -(y * math.log(max(1e-12, min(1-1e-12, p))) +
+          (1-y) * math.log(max(1e-12, min(1-1e-12, 1-p))))
+        for p, y in zip(calibrated_production_model_probs, outcomes)
+    ]
+    raw_brier_losses = [(p-y)**2 for p, y in zip(production_model_probs, outcomes)]
+    calibrated_brier_losses = [(p-y)**2 for p, y in zip(calibrated_production_model_probs, outcomes)]
+
     production_market_model_probs=[r["model"] for r in production_market_records]
     def _joint_record_loss(row):
         actual_total = float(row["game"]["home_score"]) + float(row["game"]["away_score"])
@@ -464,6 +561,28 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         with open(model_path,"wb") as f:
             pickle.dump(score_candidate_final_model,f,pickle.HIGHEST_PROTOCOL)
         production_residual_candidate_path = None
+    calibration_candidate_path = str(
+        Path(model_path).with_name("winner_probability_calibration.json")
+    )
+    calibration_artifact = {
+        "sport": "CBA",
+        "calibration_type": "winner_probability_only",
+        "method": calibration_params["method"],
+        "intercept": calibration_params["intercept"],
+        "slope": calibration_params["slope"],
+        "ridge": calibration_params["ridge"],
+        "fit_games": calibration_params["fit_games"],
+        "fit_date_range": [cal_rows[0]["date"], cal_rows[-1]["date"]],
+        "base_model_parameters": production_params,
+        "monte_carlo_iterations_per_game": simulations,
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "note": "Must pass untouched chronological holdout gates before production integration.",
+    }
+    Path(calibration_candidate_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(calibration_candidate_path).write_text(
+        json.dumps(calibration_artifact, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
     report={
       "sport":"CBA",
       "validation":"date-grouped chronological holdout; Elo and score parameters selected only on earlier calibration period; final holdout is not used for parameter selection; no same-date result leakage",
@@ -515,6 +634,24 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "selected_candidate_calibration": {k:v for k,v in production_residual_selected.items() if k != "parameters"},
         "baseline_calibration": {k:v for k,v in production_residual_baseline.items() if k != "parameters"},
         "selected_parameters": production_residual_params,
+      },
+      "winner_probability_calibration_candidate": {
+        "fit": calibration_artifact,
+        "holdout_games": len(outcomes),
+        "raw_production": raw_production_metrics,
+        "calibrated_production": calibrated_production_metrics,
+        "raw_market_matched": raw_market_metrics,
+        "calibrated_market_matched": calibrated_market_metrics,
+        "paired_bootstrap_3000": {
+          "winner_log_loss_delta": _paired_bootstrap_loss_delta(
+              calibrated_winner_losses, raw_winner_losses, seed=seed+70001
+          ),
+          "brier_delta": _paired_bootstrap_loss_delta(
+              calibrated_brier_losses, raw_brier_losses, seed=seed+70002
+          ),
+        },
+        "candidate_artifact_path": calibration_candidate_path,
+        "promotion_gate": "candidate must improve holdout log loss and Brier, avoid material accuracy regression, and show no ECE deterioration before integration",
       },
       "out_of_sample_production_residual_candidate_comparison": {
         "production_mean_parameters_preserved": {
