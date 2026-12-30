@@ -256,6 +256,7 @@ if __name__ == "__main__":
         # This assertion deliberately pins the complete archive population so
         # newly added files cannot silently escape the audit.
         self.assertEqual(scanned + excluded, 117, msg=str(summary))
+        self.assertEqual(dict(sorted(statuses.items())), {}, msg=str(summary))
         self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
         self.assertIn("NBA-0242", invalid_ids, msg=str(summary))
         self.assertEqual(statuses["INVALID"], 2, msg=str(summary))
