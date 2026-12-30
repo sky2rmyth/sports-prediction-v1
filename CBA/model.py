@@ -187,7 +187,8 @@ class CBAPregameModel:
             home_cover_prob = home_covers / simulations if home_spread is not None else None
             over_prob = overs / simulations if total_line is not None else None
             simulation_info = {
-                "iterations": simulations, "seed": seed, "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+                "iterations": simulations, "seed": seed, "method": "monte_carlo_joint_normal_margin_total",
+                "probability_source": "monte_carlo_empirical",
                 "mean_home_score": simulated_home_sum / simulations,
                 "mean_away_score": simulated_away_sum / simulations,
                 "counts": {"home_win": home_wins,
@@ -201,24 +202,14 @@ class CBAPregameModel:
                                        "over": analytic_over_prob}
             }
 
-        # Use the fitted residual marginals as the authoritative market probabilities.
-        # Monte Carlo remains mandatory for score-distribution summaries and its empirical
-        # frequencies are retained as diagnostics, not mixed into final probabilities.
-        home_win_prob = analytic_home_win_prob
-        home_cover_prob = analytic_home_cover_prob
-        over_prob = (0.5 + self.total_probability_shrinkage * (analytic_over_prob - 0.5)
-                     if analytic_over_prob is not None else None)
+        # In simulation mode, empirical Monte Carlo frequencies are the final
+        # market probabilities. Analytic marginals remain diagnostics only.
+        # exact_probabilities is retained for deterministic research/backtests.
         raw_home_win_prob = home_win_prob
+        probability_source = ("analytic_normal_marginals_research_only"
+                              if exact_probabilities else "monte_carlo_empirical")
         if not exact_probabilities:
-            simulation_info["monte_carlo_empirical"] = {
-                "home_win": home_wins / simulations,
-                "away_win": 1.0 - home_wins / simulations,
-                "home_cover": home_covers / simulations if home_spread is not None else None,
-                "away_cover": 1.0 - home_covers / simulations if home_spread is not None else None,
-                "over": overs / simulations if total_line is not None else None,
-                "under": 1.0 - overs / simulations if total_line is not None else None,
-            }
-            simulation_info["probability_source"] = "analytic_normal_marginals"
+            simulation_info["probability_source"] = probability_source
 
         mc = simulation_info.get("monte_carlo_empirical")
         analytic_reference = {
@@ -232,7 +223,7 @@ class CBAPregameModel:
             "over": over_prob,
         }
         probability_diagnostics = {
-            "final_probability_source": "analytic_normal_marginals_with_total_shrinkage",
+            "final_probability_source": probability_source,
             "monte_carlo_empirical": mc,
             "analytic_reference": analytic_reference,
             "final_probabilities": final_reference,
