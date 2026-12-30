@@ -254,6 +254,14 @@ def extract_model_markets(record: dict, sport: str) -> dict:
             "asian_handicap_home": {"home_line": ah_line},
             "total": {"line": total_line}
         }
+    if not markets and isinstance(all_markets.get("model_input"), dict):
+        # Early CBA archives retained the selected model-input line separately
+        # from the normalized markets.model object.
+        model_input = all_markets["model_input"]
+        return {
+            "home_handicap": {"home_line": model_input.get("handicap_reference")},
+            "total": {"line": model_input.get("total_reference")},
+        }
     if not markets and isinstance(record.get("page_markets"), dict):
         # Early CBA archives kept market references outside markets.model.
         legacy_page = record["page_markets"]
