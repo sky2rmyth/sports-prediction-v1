@@ -150,6 +150,6 @@ jobs:
           git add -u
           if ! git diff --cached --quiet; then
             git commit -m "Review and incrementally update models for $REVIEW_DATE"
-            git pull --rebase origin main
+            git -c rebase.autoStash=true pull --rebase origin main
             git push
           fi
