@@ -588,7 +588,7 @@ def test_diagnostic_cba_review_file_matches_canonical_archive_builder():
 
     root = Path(__file__).resolve().parents[1]
     archive_root = root / "historical_archive" / "predictions"
-    report_path = root / "reports" / "review_samples_diagnostic_2026-12-31.json"
+    report_path = root / "reports" / "diagnostic_cba_review_2026-12-31.json"
     report = json.loads(report_path.read_text(encoding="utf-8"))
     result_path = root / "historical_archive" / "reviews" / "diagnostic_results_2026-12-31.json"
     results = json.loads(result_path.read_text(encoding="utf-8"))
