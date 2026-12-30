@@ -77,9 +77,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
+          git add historical_archive/FOOTBALL/normalized/season_2026_27_completed_matches.csv.gz
+          git add historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH.json
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json
           git add artifacts/FOOTBALL/candidates/shadow_research/
+          git add -u
           if ! git diff --quiet; then
             echo "Unexpected unstaged tracked changes remain after staging research outputs"
             git status --short
