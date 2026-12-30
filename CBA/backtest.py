@@ -555,7 +555,7 @@ def _fit_residual_correlation(records, minimum_games=100):
     }
 
 
-def _joint_gaussian_nll_for_rho(records, rho):
+def _joint_gaussian_nll_losses(records, rho):
     rho = max(-0.999, min(0.999, float(rho)))
     denom = 1.0 - rho * rho
     losses = []
@@ -571,6 +571,11 @@ def _joint_gaussian_nll_for_rho(records, rho):
             + 0.5 * math.log(denom)
             + 0.5 * (zt * zt - 2.0 * rho * zt * zm + zm * zm) / denom
         )
+    return losses
+
+
+def _joint_gaussian_nll_for_rho(records, rho):
+    losses = _joint_gaussian_nll_losses(records, rho)
     return sum(losses) / len(losses) if losses else None
 
 
@@ -618,10 +623,14 @@ def _rolling_joint_correlation_validation(calibration_records, test_records):
     season_results = []
     adjusted_all = []
     baseline_all = []
+    walk_forward_losses = []
+    fixed_losses = []
     for season_start in seasons:
         current = [row for row in test_records
                    if _cba_season_key(row["game"]["date"]) == season_start]
         fit = _fit_residual_correlation(history)
+        fixed_losses.extend(_joint_gaussian_nll_losses(current, 0.10))
+        walk_forward_losses.extend(_joint_gaussian_nll_losses(current, fit["rho"]))
         fixed_nll = _joint_gaussian_nll_for_rho(current, 0.10)
         fitted_nll = _joint_gaussian_nll_for_rho(current, fit["rho"])
         season_results.append({
@@ -649,10 +658,10 @@ def _rolling_joint_correlation_validation(calibration_records, test_records):
         "fixed_production_rho": 0.10,
         "seasons": season_results,
         "holdout_joint_nll_fixed_rho_0_10": _joint_gaussian_nll_for_rho(baseline_all, 0.10),
-        "holdout_joint_nll_walk_forward_rho": sum(
-            row["joint_nll_prior_fitted_rho"] * row["forecast_games"]
-            for row in season_results
-        ) / max(1, len(baseline_all)),
+        "holdout_joint_nll_walk_forward_rho": sum(walk_forward_losses) / max(1, len(walk_forward_losses)),
+        "paired_bootstrap_3000_joint_nll_delta": _paired_bootstrap_loss_delta(
+            walk_forward_losses, fixed_losses, iterations=3000, seed=20261235
+        ),
         "spread_probability_invariance": _monte_carlo_spread_invariance(
             test_records, simulations=10000
         ),
