@@ -1,0 +1,96 @@
+{
+  "holdout_games": 27337,
+  "holdout_date_range": [
+    "2021-05-08",
+    "2026-12-29"
+  ],
+  "monte_carlo_iterations_per_model_per_game": 1000,
+  "monte_carlo_predictions": 54674,
+  "candidate_metrics": {
+    "games": 27337,
+    "accuracy": 0.48538610674177857,
+    "multiclass_brier": 0.6217016160954338,
+    "multiclass_log_loss": 1.034933221858601,
+    "exact_score_log_loss": 3.0172999859775156,
+    "exact_score_log_loss_games": 27337,
+    "score_mae_per_team": 0.9099826059918711
+  },
+  "production_parameter_baseline_metrics": {
+    "games": 27337,
+    "accuracy": 0.48615429637487656,
+    "multiclass_brier": 0.6211922392363601,
+    "multiclass_log_loss": 1.034146543349211,
+    "exact_score_log_loss": 3.0052831834200036,
+    "exact_score_log_loss_games": 27337,
+    "score_mae_per_team": 0.9099826059918711
+  },
+  "candidate_minus_baseline": {
+    "accuracy": -0.0007681896330979932,
+    "multiclass_brier": 0.0005093768590737069,
+    "multiclass_log_loss": 0.0007866785093899598,
+    "exact_score_log_loss": 0.01201680255751203,
+    "score_mae_per_team": 0.0
+  },
+  "paired_bootstrap_3000": {
+    "winner_log_loss": {
+      "games": 27337,
+      "iterations": 3000,
+      "mean_delta_candidate_minus_production": 0.0007866785093996994,
+      "ci_95": [
+        0.000602251735828117,
+        0.0009697476858141586
+      ],
+      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+    },
+    "exact_score_log_loss": {
+      "games": 27337,
+      "iterations": 3000,
+      "mean_delta_candidate_minus_production": 0.012016802557510272,
+      "ci_95": [
+        0.011314973819470407,
+        0.01269241912875341
+      ],
+      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+    },
+    "score_mae_per_team": {
+      "games": 27337,
+      "iterations": 3000,
+      "mean_delta_candidate_minus_production": 0.0,
+      "ci_95": [
+        0.0,
+        0.0
+      ],
+      "interpretation": "negative favors the tuned candidate; interval excluding zero indicates paired evidence"
+    }
+  },
+  "promotion_gates": {
+    "winner_log_loss_ci_upper_below_zero": false,
+    "exact_score_log_loss_ci_upper_below_zero": false,
+    "multiclass_brier_not_worse": false,
+    "score_mae_not_worse": true
+  },
+  "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+  "training_games": 63575,
+  "training_date_range": [
+    "2010-07-12",
+    "2021-05-07"
+  ],
+  "candidate_parameters": {
+    "ewma_alpha": 0.08,
+    "home_advantage_log": 0.08,
+    "dc_rho": -0.03,
+    "goal_dispersion": 10.0,
+    "probability_temperature": 0.95
+  },
+  "production_hyperparameters": {
+    "home_advantage_log": 0.08,
+    "ewma_alpha": 0.08,
+    "dc_rho": -0.03,
+    "probability_temperature": 1.0,
+    "max_goals": 12,
+    "goal_dispersion": 10.0
+  },
+  "research_only": true,
+  "production_promoted": false,
+  "production_artifact_sha256": "32a1b86c6f952a2afc98f1fb4c5806aad6c09d8b058ccc15da4dadfb19bcff78"
+}
