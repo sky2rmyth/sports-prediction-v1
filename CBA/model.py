@@ -208,6 +208,8 @@ class CBAPregameModel:
         raw_home_win_prob = home_win_prob
         probability_source = ("analytic_normal_marginals_research_only"
                               if exact_probabilities else "monte_carlo_empirical")
+        if exact_probabilities and over_prob is not None:
+            over_prob = (0.5 + self.total_probability_shrinkage * (over_prob - 0.5))
         if not exact_probabilities:
             simulation_info["probability_source"] = probability_source
 
