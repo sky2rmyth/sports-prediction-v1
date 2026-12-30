@@ -1,0 +1,808 @@
+{
+  "sport": "NBA",
+  "status": "COMPLETED_ROLLING_SCORE_RESIDUAL_AUDIT",
+  "method": "chronological date-grouped expanding walk-forward; same-day games forecast before updates; calibration-only static residual offsets; untouched final 30% holdout",
+  "games_total": 40482,
+  "fit_games": 22659,
+  "offset_estimation_games": 3967,
+  "calibration_selection_games": 1701,
+  "outer_holdout_games": 12155,
+  "outer_holdout_dates": [
+    "2017-12-20",
+    "2026-12-19"
+  ],
+  "monte_carlo_iterations_per_game": 1000,
+  "monte_carlo_games_verified": 17823,
+  "calibration_residual_offsets": {
+    "home": -0.6296521300731017,
+    "away": -1.298953869422737
+  },
+  "candidate_grid": [
+    {
+      "shrinkage": 0,
+      "offset_home": -0.0,
+      "offset_away": -0.0,
+      "score_mae": 9.105373309817764,
+      "total_mae": 14.866596119929437,
+      "joint_margin_total_nll": 4.201107746158953
+    },
+    {
+      "shrinkage": 0.2,
+      "offset_home": -0.12593042601462034,
+      "offset_away": -0.2597907738845474,
+      "score_mae": 9.093984490210032,
+      "total_mae": 14.839038769436309,
+      "joint_margin_total_nll": 4.2025966431557205
+    },
+    {
+      "shrinkage": 0.4,
+      "offset_home": -0.2518608520292407,
+      "offset_away": -0.5195815477690948,
+      "score_mae": 9.085474909923365,
+      "total_mae": 14.817506722642879,
+      "joint_margin_total_nll": 4.2043733821923075
+    },
+    {
+      "shrinkage": 0.6,
+      "offset_home": -0.37779127804386103,
+      "offset_away": -0.7793723216536421,
+      "score_mae": 9.080126908251147,
+      "total_mae": 14.803829106886663,
+      "joint_margin_total_nll": 4.206437963268695
+    },
+    {
+      "shrinkage": 0.8,
+      "offset_home": -0.5037217040584814,
+      "offset_away": -1.0391630955381896,
+      "score_mae": 9.078827609969204,
+      "total_mae": 14.79641692463706,
+      "joint_margin_total_nll": 4.208790386384919
+    },
+    {
+      "shrinkage": 1.0,
+      "offset_home": -0.6296521300731017,
+      "offset_away": -1.298953869422737,
+      "score_mae": 9.080328198525548,
+      "total_mae": 14.796990432680449,
+      "joint_margin_total_nll": 4.2114306515409705
+    }
+  ],
+  "selected_candidate": {
+    "shrinkage": 0.8,
+    "offset_home": -0.5037217040584814,
+    "offset_away": -1.0391630955381896,
+    "score_mae": 9.078827609969204,
+    "total_mae": 14.79641692463706,
+    "joint_margin_total_nll": 4.208790386384919
+  },
+  "outer_holdout_baseline": {
+    "games": 12155,
+    "home_bias_actual_minus_pred": -1.0245010283833833,
+    "away_bias_actual_minus_pred": -1.0939876593994267,
+    "total_bias_actual_minus_pred": -2.1184886877828095,
+    "margin_bias_actual_minus_pred": 0.06948663101604291,
+    "home_mae": 9.626786507610017,
+    "away_mae": 9.616613739201975,
+    "per_team_score_mae": 9.62170012340593,
+    "total_mae": 15.395242287124715,
+    "margin_mae": 11.26468531468531
+  },
+  "outer_holdout_adjusted": {
+    "games": 12155,
+    "home_bias_actual_minus_pred": -0.5207793243248988,
+    "away_bias_actual_minus_pred": -0.054824563861232405,
+    "total_bias_actual_minus_pred": -0.5756038881861344,
+    "margin_bias_actual_minus_pred": -0.46595476046366546,
+    "home_mae": 9.590074423205772,
+    "away_mae": 9.572454368863983,
+    "per_team_score_mae": 9.581264396034952,
+    "total_mae": 15.290491639406518,
+    "margin_mae": 11.270503828738432
+  },
+  "outer_holdout_joint_margin_total_nll": {
+    "baseline": 4.2633741313063265,
+    "adjusted": 4.270476286665881,
+    "delta_adjusted_minus_baseline": 0.007102155359554274
+  },
+  "paired_date_cluster_bootstrap": {
+    "repetitions": 3000,
+    "mae_delta_candidate_minus_baseline": -0.04037311600892762,
+    "ci95": [
+      -0.051674598982080155,
+      -0.028752753644367246
+    ]
+  },
+  "rolling_90_day_windows": [
+    {
+      "date_range": [
+        "2017-12-20",
+        "2018-03-25"
+      ],
+      "baseline": {
+        "games": 650,
+        "home_bias_actual_minus_pred": -0.6989692307692308,
+        "away_bias_actual_minus_pred": -0.8445384615384612,
+        "total_bias_actual_minus_pred": -1.5435076923076927,
+        "margin_bias_actual_minus_pred": 0.14556923076923092,
+        "home_mae": 9.022138461538468,
+        "away_mae": 9.282815384615382,
+        "per_team_score_mae": 9.152476923076934,
+        "total_mae": 15.440799999999998,
+        "margin_mae": 9.900953846153849
+      },
+      "adjusted": {
+        "games": 650,
+        "home_bias_actual_minus_pred": -0.19524752671075124,
+        "away_bias_actual_minus_pred": 0.1946246339997284,
+        "total_bias_actual_minus_pred": -0.0006228927110211876,
+        "margin_bias_actual_minus_pred": -0.3898721607104773,
+        "home_mae": 9.001408562952047,
+        "away_mae": 9.259515351651126,
+        "per_team_score_mae": 9.13046195730158,
+        "total_mae": 15.327673363712146,
+        "margin_mae": 9.91810001124663
+      }
+    },
+    {
+      "date_range": [
+        "2018-03-26",
+        "2018-10-30"
+      ],
+      "baseline": {
+        "games": 392,
+        "home_bias_actual_minus_pred": -0.026020408163265313,
+        "away_bias_actual_minus_pred": -1.7581122448979583,
+        "total_bias_actual_minus_pred": -1.7841326530612225,
+        "margin_bias_actual_minus_pred": 1.7320918367346914,
+        "home_mae": 10.018214285714286,
+        "away_mae": 10.040867346938764,
+        "per_team_score_mae": 10.02954081632653,
+        "total_mae": 16.067602040816332,
+        "margin_mae": 11.608979591836729
+      },
+      "adjusted": {
+        "games": 392,
+        "home_bias_actual_minus_pred": 0.4777012958952171,
+        "away_bias_actual_minus_pred": -0.7189491493597685,
+        "total_bias_actual_minus_pred": -0.24124785346455296,
+        "margin_bias_actual_minus_pred": 1.196650445254985,
+        "home_mae": 10.009368766816028,
+        "away_mae": 9.934396513583998,
+        "per_team_score_mae": 9.971882640200013,
+        "total_mae": 16.00677786123272,
+        "margin_mae": 11.544876177443497
+      }
+    },
+    {
+      "date_range": [
+        "2018-10-31",
+        "2019-01-30"
+      ],
+      "baseline": {
+        "games": 660,
+        "home_bias_actual_minus_pred": -0.4079393939393941,
+        "away_bias_actual_minus_pred": -1.2981515151515155,
+        "total_bias_actual_minus_pred": -1.7060909090909109,
+        "margin_bias_actual_minus_pred": 0.890212121212121,
+        "home_mae": 9.479787878787867,
+        "away_mae": 9.523939393939397,
+        "per_team_score_mae": 9.501863636363614,
+        "total_mae": 15.467575757575759,
+        "margin_mae": 10.738090909090909
+      },
+      "adjusted": {
+        "games": 660,
+        "home_bias_actual_minus_pred": 0.09578231011908647,
+        "away_bias_actual_minus_pred": -0.25898841961332547,
+        "total_bias_actual_minus_pred": -0.16320610949423772,
+        "margin_bias_actual_minus_pred": 0.3547707297324129,
+        "home_mae": 9.452269882592008,
+        "away_mae": 9.467989985562712,
+        "per_team_score_mae": 9.46012993407735,
+        "total_mae": 15.360379946681329,
+        "margin_mae": 10.709061044526432
+      }
+    },
+    {
+      "date_range": [
+        "2019-01-31",
+        "2019-05-09"
+      ],
+      "baseline": {
+        "games": 530,
+        "home_bias_actual_minus_pred": -0.7046981132075474,
+        "away_bias_actual_minus_pred": -1.2163018867924535,
+        "total_bias_actual_minus_pred": -1.9210000000000007,
+        "margin_bias_actual_minus_pred": 0.5116037735849049,
+        "home_mae": 9.647377358490571,
+        "away_mae": 9.355433962264147,
+        "per_team_score_mae": 9.501405660377356,
+        "total_mae": 15.55130188679245,
+        "margin_mae": 10.401603773584913
+      },
+      "adjusted": {
+        "games": 530,
+        "home_bias_actual_minus_pred": -0.20097640914906734,
+        "away_bias_actual_minus_pred": -0.17713879125426354,
+        "total_bias_actual_minus_pred": -0.3781152004033295,
+        "margin_bias_actual_minus_pred": -0.023837617894802817,
+        "home_mae": 9.609558098653512,
+        "away_mae": 9.29877682389144,
+        "per_team_score_mae": 9.454167461272473,
+        "total_mae": 15.401887504934587,
+        "margin_mae": 10.371343499912019
+      }
+    },
+    {
+      "date_range": [
+        "2019-05-10",
+        "2019-12-17"
+      ],
+      "baseline": {
+        "games": 504,
+        "home_bias_actual_minus_pred": -0.9332341269841266,
+        "away_bias_actual_minus_pred": -1.8261111111111112,
+        "total_bias_actual_minus_pred": -2.75934523809524,
+        "margin_bias_actual_minus_pred": 0.8928769841269835,
+        "home_mae": 9.84811507936508,
+        "away_mae": 10.242619047619039,
+        "per_team_score_mae": 10.045367063492067,
+        "total_mae": 16.503789682539686,
+        "margin_mae": 11.057400793650793
+      },
+      "adjusted": {
+        "games": 504,
+        "home_bias_actual_minus_pred": -0.4295124229256463,
+        "away_bias_actual_minus_pred": -0.7869480155729189,
+        "total_bias_actual_minus_pred": -1.2164604384985682,
+        "margin_bias_actual_minus_pred": 0.35743559264727504,
+        "home_mae": 9.793435234534108,
+        "away_mae": 10.139623270953614,
+        "per_team_score_mae": 9.96652925274387,
+        "total_mae": 16.322041346065344,
+        "margin_mae": 11.039500465146991
+      }
+    },
+    {
+      "date_range": [
+        "2019-12-18",
+        "2020-08-02"
+      ],
+      "baseline": {
+        "games": 618,
+        "home_bias_actual_minus_pred": -0.6205987055016193,
+        "away_bias_actual_minus_pred": -0.4882524271844653,
+        "total_bias_actual_minus_pred": -1.1088511326860842,
+        "margin_bias_actual_minus_pred": -0.13234627831715254,
+        "home_mae": 9.508074433656954,
+        "away_mae": 9.292038834951445,
+        "per_team_score_mae": 9.4000566343042,
+        "total_mae": 15.364158576051778,
+        "margin_mae": 10.754223300970873
+      },
+      "adjusted": {
+        "games": 618,
+        "home_bias_actual_minus_pred": -0.11687700144313867,
+        "away_bias_actual_minus_pred": 0.5509106683537249,
+        "total_bias_actual_minus_pred": 0.43403366691058615,
+        "margin_bias_actual_minus_pred": -0.6677876697968611,
+        "home_mae": 9.470911750909403,
+        "away_mae": 9.267853243955187,
+        "per_team_score_mae": 9.369382497432293,
+        "total_mae": 15.312003981879643,
+        "margin_mae": 10.764902444356888
+      }
+    },
+    {
+      "date_range": [
+        "2020-08-03",
+        "2021-01-17"
+      ],
+      "baseline": {
+        "games": 391,
+        "home_bias_actual_minus_pred": -2.2981074168797977,
+        "away_bias_actual_minus_pred": -0.555319693094629,
+        "total_bias_actual_minus_pred": -2.8534271099744224,
+        "margin_bias_actual_minus_pred": -1.7427877237851672,
+        "home_mae": 9.910690537084395,
+        "away_mae": 9.649539641943736,
+        "per_team_score_mae": 9.78011508951406,
+        "total_mae": 15.072813299232733,
+        "margin_mae": 12.05342710997444
+      },
+      "adjusted": {
+        "games": 391,
+        "home_bias_actual_minus_pred": -1.7943857128213132,
+        "away_bias_actual_minus_pred": 0.4838434024435593,
+        "total_bias_actual_minus_pred": -1.3105423103777551,
+        "margin_bias_actual_minus_pred": -2.278229115264875,
+        "home_mae": 9.827321610447322,
+        "away_mae": 9.696634414224253,
+        "per_team_score_mae": 9.761978012335781,
+        "total_mae": 14.916925524322474,
+        "margin_mae": 12.11702688226462
+      }
+    },
+    {
+      "date_range": [
+        "2021-01-18",
+        "2021-04-21"
+      ],
+      "baseline": {
+        "games": 688,
+        "home_bias_actual_minus_pred": -1.3705668604651138,
+        "away_bias_actual_minus_pred": -0.3494912790697675,
+        "total_bias_actual_minus_pred": -1.7200581395348842,
+        "margin_bias_actual_minus_pred": -1.0210755813953483,
+        "home_mae": 9.520712209302312,
+        "away_mae": 9.260595930232551,
+        "per_team_score_mae": 9.390654069767443,
+        "total_mae": 15.058575581395353,
+        "margin_mae": 11.138604651162785
+      },
+      "adjusted": {
+        "games": 688,
+        "home_bias_actual_minus_pred": -0.8668451564066344,
+        "away_bias_actual_minus_pred": 0.689671816468423,
+        "total_bias_actual_minus_pred": -0.17717333993821302,
+        "margin_bias_actual_minus_pred": -1.5565169728750567,
+        "home_mae": 9.480284910834156,
+        "away_mae": 9.248565787660992,
+        "per_team_score_mae": 9.364425349247583,
+        "total_mae": 15.017317195350016,
+        "margin_mae": 11.16514707382417
+      }
+    },
+    {
+      "date_range": [
+        "2021-04-22",
+        "2021-10-19"
+      ],
+      "baseline": {
+        "games": 363,
+        "home_bias_actual_minus_pred": -1.0506887052341602,
+        "away_bias_actual_minus_pred": -1.7673278236914602,
+        "total_bias_actual_minus_pred": -2.8180165289256194,
+        "margin_bias_actual_minus_pred": 0.7166391184573009,
+        "home_mae": 9.620220385674937,
+        "away_mae": 10.070633608815422,
+        "per_team_score_mae": 9.845426997245184,
+        "total_mae": 15.186997245179061,
+        "margin_mae": 11.831349862258955
+      },
+      "adjusted": {
+        "games": 363,
+        "home_bias_actual_minus_pred": -0.5469670011756795,
+        "away_bias_actual_minus_pred": -0.7281647281532718,
+        "total_bias_actual_minus_pred": -1.2751317293289492,
+        "margin_bias_actual_minus_pred": 0.18119772697759254,
+        "home_mae": 9.571507393294963,
+        "away_mae": 9.971118185082025,
+        "per_team_score_mae": 9.771312789188483,
+        "total_mae": 15.084446382379149,
+        "margin_mae": 11.805066837219739
+      }
+    },
+    {
+      "date_range": [
+        "2021-10-20",
+        "2022-01-19"
+      ],
+      "baseline": {
+        "games": 670,
+        "home_bias_actual_minus_pred": -1.5365074626865678,
+        "away_bias_actual_minus_pred": -1.1304626865671632,
+        "total_bias_actual_minus_pred": -2.6669701492537303,
+        "margin_bias_actual_minus_pred": -0.40604477611940326,
+        "home_mae": 9.634089552238812,
+        "away_mae": 9.510582089552237,
+        "per_team_score_mae": 9.572335820895525,
+        "total_mae": 15.447835820895545,
+        "margin_mae": 11.298940298507466
+      },
+      "adjusted": {
+        "games": 670,
+        "home_bias_actual_minus_pred": -1.032785758628081,
+        "away_bias_actual_minus_pred": -0.09129959102897367,
+        "total_bias_actual_minus_pred": -1.124085349657061,
+        "margin_bias_actual_minus_pred": -0.9414861675991114,
+        "home_mae": 9.58615128090327,
+        "away_mae": 9.482430337598618,
+        "per_team_score_mae": 9.534290809250944,
+        "total_mae": 15.324316293751792,
+        "margin_mae": 11.319647947055744
+      }
+    },
+    {
+      "date_range": [
+        "2022-01-20",
+        "2022-04-27"
+      ],
+      "baseline": {
+        "games": 604,
+        "home_bias_actual_minus_pred": -1.1399668874172182,
+        "away_bias_actual_minus_pred": -0.3893211920529799,
+        "total_bias_actual_minus_pred": -1.5292880794701966,
+        "margin_bias_actual_minus_pred": -0.7506456953642392,
+        "home_mae": 9.140066225165562,
+        "away_mae": 9.427135761589403,
+        "per_team_score_mae": 9.283600993377473,
+        "total_mae": 14.508625827814587,
+        "margin_mae": 11.572400662251646
+      },
+      "adjusted": {
+        "games": 604,
+        "home_bias_actual_minus_pred": -0.6362451833587359,
+        "away_bias_actual_minus_pred": 0.6498419034852109,
+        "total_bias_actual_minus_pred": 0.013596720126472834,
+        "margin_bias_actual_minus_pred": -1.2860870868439496,
+        "home_mae": 9.107997813083776,
+        "away_mae": 9.421078788248076,
+        "per_team_score_mae": 9.264538300665928,
+        "total_mae": 14.44343160795104,
+        "margin_mae": 11.594362594884618
+      }
+    },
+    {
+      "date_range": [
+        "2022-04-28",
+        "2022-11-30"
+      ],
+      "baseline": {
+        "games": 442,
+        "home_bias_actual_minus_pred": -0.16104072398190078,
+        "away_bias_actual_minus_pred": -1.6872171945701353,
+        "total_bias_actual_minus_pred": -1.848257918552036,
+        "margin_bias_actual_minus_pred": 1.5261764705882361,
+        "home_mae": 9.363936651583714,
+        "away_mae": 9.471470588235297,
+        "per_team_score_mae": 9.417703619909497,
+        "total_mae": 14.908212669683259,
+        "margin_mae": 11.460022624434378
+      },
+      "adjusted": {
+        "games": 442,
+        "home_bias_actual_minus_pred": 0.3426809800765794,
+        "away_bias_actual_minus_pred": -0.6480540990319436,
+        "total_bias_actual_minus_pred": -0.30537311895536573,
+        "margin_bias_actual_minus_pred": 0.9907350791085263,
+        "home_mae": 9.329531695309825,
+        "away_mae": 9.390546870277072,
+        "per_team_score_mae": 9.360039282793446,
+        "total_mae": 14.792891569247205,
+        "margin_mae": 11.42178399054645
+      }
+    },
+    {
+      "date_range": [
+        "2022-12-01",
+        "2023-03-06"
+      ],
+      "baseline": {
+        "games": 653,
+        "home_bias_actual_minus_pred": -0.4220367534456353,
+        "away_bias_actual_minus_pred": -1.2466768759571218,
+        "total_bias_actual_minus_pred": -1.6687136294027556,
+        "margin_bias_actual_minus_pred": 0.8246401225114857,
+        "home_mae": 9.520566615620208,
+        "away_mae": 8.830107197549776,
+        "per_team_score_mae": 9.175336906584986,
+        "total_mae": 14.980474732006117,
+        "margin_mae": 10.233950995405829
+      },
+      "adjusted": {
+        "games": 653,
+        "home_bias_actual_minus_pred": 0.08168495061284446,
+        "away_bias_actual_minus_pred": -0.2075137804189324,
+        "total_bias_actual_minus_pred": -0.12582882980608576,
+        "margin_bias_actual_minus_pred": 0.28919873103177773,
+        "home_mae": 9.493597683955421,
+        "away_mae": 8.782477012690068,
+        "per_team_score_mae": 9.138037348322749,
+        "total_mae": 14.883313399095373,
+        "margin_mae": 10.215052468469777
+      }
+    },
+    {
+      "date_range": [
+        "2023-03-07",
+        "2023-10-14"
+      ],
+      "baseline": {
+        "games": 381,
+        "home_bias_actual_minus_pred": -1.9879002624671913,
+        "away_bias_actual_minus_pred": -1.5181364829396322,
+        "total_bias_actual_minus_pred": -3.5060367454068206,
+        "margin_bias_actual_minus_pred": -0.46976377952755893,
+        "home_mae": 9.780761154855643,
+        "away_mae": 10.038241469816274,
+        "per_team_score_mae": 9.909501312335957,
+        "total_mae": 16.048923884514444,
+        "margin_mae": 11.280629921259848
+      },
+      "adjusted": {
+        "games": 381,
+        "home_bias_actual_minus_pred": -1.484178558408708,
+        "away_bias_actual_minus_pred": -0.47897338740144363,
+        "total_bias_actual_minus_pred": -1.9631519458101532,
+        "margin_bias_actual_minus_pred": -1.0052051710072663,
+        "home_mae": 9.718661329988162,
+        "away_mae": 10.01556650106157,
+        "per_team_score_mae": 9.867113915524877,
+        "total_mae": 15.853368142821324,
+        "margin_mae": 11.299066323414893
+      }
+    },
+    {
+      "date_range": [
+        "2023-10-15",
+        "2024-01-20"
+      ],
+      "baseline": {
+        "games": 664,
+        "home_bias_actual_minus_pred": -0.515256024096385,
+        "away_bias_actual_minus_pred": -1.3236295180722886,
+        "total_bias_actual_minus_pred": -1.838885542168674,
+        "margin_bias_actual_minus_pred": 0.8083734939759025,
+        "home_mae": 9.461189759036143,
+        "away_mae": 9.569051204819285,
+        "per_team_score_mae": 9.515120481927712,
+        "total_mae": 15.049216867469877,
+        "margin_mae": 11.174518072289152
+      },
+      "adjusted": {
+        "games": 664,
+        "home_bias_actual_minus_pred": -0.011534320037904975,
+        "away_bias_actual_minus_pred": -0.28446642253409965,
+        "total_bias_actual_minus_pred": -0.29600074257200343,
+        "margin_bias_actual_minus_pred": 0.27293210249619526,
+        "home_mae": 9.440497669781724,
+        "away_mae": 9.538755041593149,
+        "per_team_score_mae": 9.489626355687435,
+        "total_mae": 14.9759030313338,
+        "margin_mae": 11.147029579877364
+      }
+    },
+    {
+      "date_range": [
+        "2024-01-21",
+        "2024-04-28"
+      ],
+      "baseline": {
+        "games": 640,
+        "home_bias_actual_minus_pred": -1.713765625000001,
+        "away_bias_actual_minus_pred": -1.616453125,
+        "total_bias_actual_minus_pred": -3.330218749999999,
+        "margin_bias_actual_minus_pred": -0.09731249999999976,
+        "home_mae": 9.639265624999998,
+        "away_mae": 9.631578125000003,
+        "per_team_score_mae": 9.635421874999997,
+        "total_mae": 15.223125000000021,
+        "margin_mae": 11.77650000000001
+      },
+      "adjusted": {
+        "games": 640,
+        "home_bias_actual_minus_pred": -1.2100439209415172,
+        "away_bias_actual_minus_pred": -0.5772900294618114,
+        "total_bias_actual_minus_pred": -1.7873339504033274,
+        "margin_bias_actual_minus_pred": -0.6327538914797083,
+        "home_mae": 9.561597640691959,
+        "away_mae": 9.543919393590869,
+        "per_team_score_mae": 9.552758517141413,
+        "total_mae": 14.965746370052926,
+        "margin_mae": 11.840745432631703
+      }
+    },
+    {
+      "date_range": [
+        "2024-04-29",
+        "2024-12-02"
+      ],
+      "baseline": {
+        "games": 428,
+        "home_bias_actual_minus_pred": -0.12523364485981323,
+        "away_bias_actual_minus_pred": -0.9864018691588792,
+        "total_bias_actual_minus_pred": -1.1116355140186913,
+        "margin_bias_actual_minus_pred": 0.8611682242990659,
+        "home_mae": 8.70719626168224,
+        "away_mae": 10.26990654205608,
+        "per_team_score_mae": 9.488551401869156,
+        "total_mae": 15.012429906542058,
+        "margin_mae": 11.023551401869172
+      },
+      "adjusted": {
+        "games": 428,
+        "home_bias_actual_minus_pred": 0.3784880591986673,
+        "away_bias_actual_minus_pred": 0.052761226379309654,
+        "total_bias_actual_minus_pred": 0.43124928557797826,
+        "margin_bias_actual_minus_pred": 0.3257268328193585,
+        "home_mae": 8.733467775031862,
+        "away_mae": 10.235381653312729,
+        "per_team_score_mae": 9.484424714172295,
+        "total_mae": 15.016309315874649,
+        "margin_mae": 11.019795907357194
+      }
+    },
+    {
+      "date_range": [
+        "2024-12-03",
+        "2025-03-10"
+      ],
+      "baseline": {
+        "games": 660,
+        "home_bias_actual_minus_pred": -1.1257575757575755,
+        "away_bias_actual_minus_pred": -0.47024242424242446,
+        "total_bias_actual_minus_pred": -1.596,
+        "margin_bias_actual_minus_pred": -0.655515151515152,
+        "home_mae": 10.04242424242424,
+        "away_mae": 9.593333333333334,
+        "per_team_score_mae": 9.817878787878778,
+        "total_mae": 15.789696969696966,
+        "margin_mae": 11.29724242424244
+      },
+      "adjusted": {
+        "games": 660,
+        "home_bias_actual_minus_pred": -0.622035871699093,
+        "away_bias_actual_minus_pred": 0.5689206712957674,
+        "total_bias_actual_minus_pred": -0.053115200403329316,
+        "margin_bias_actual_minus_pred": -1.1909565429948603,
+        "home_mae": 10.017694125016229,
+        "away_mae": 9.585103459602333,
+        "per_team_score_mae": 9.801398792309271,
+        "total_mae": 15.817858399981665,
+        "margin_mae": 11.326938517007731
+      }
+    },
+    {
+      "date_range": [
+        "2025-03-11",
+        "2025-10-09"
+      ],
+      "baseline": {
+        "games": 378,
+        "home_bias_actual_minus_pred": -1.6966402116402135,
+        "away_bias_actual_minus_pred": -2.0347354497354493,
+        "total_bias_actual_minus_pred": -3.7313756613756643,
+        "margin_bias_actual_minus_pred": 0.33809523809523784,
+        "home_mae": 9.782619047619049,
+        "away_mae": 10.26785714285715,
+        "per_team_score_mae": 10.025238095238082,
+        "total_mae": 15.217248677248673,
+        "margin_mae": 12.919576719576714
+      },
+      "adjusted": {
+        "games": 378,
+        "home_bias_actual_minus_pred": -1.1929185075817295,
+        "away_bias_actual_minus_pred": -0.99557235419726,
+        "total_bias_actual_minus_pred": -2.1884908617789915,
+        "margin_bias_actual_minus_pred": -0.19734615338446976,
+        "home_mae": 9.753870395044826,
+        "away_mae": 10.154801870724484,
+        "per_team_score_mae": 9.954336132884642,
+        "total_mae": 14.975204495287185,
+        "margin_mae": 12.915608465608454
+      }
+    },
+    {
+      "date_range": [
+        "2025-10-10",
+        "2026-01-14"
+      ],
+      "baseline": {
+        "games": 640,
+        "home_bias_actual_minus_pred": -1.1978906249999999,
+        "away_bias_actual_minus_pred": -0.7248437500000002,
+        "total_bias_actual_minus_pred": -1.9227343749999992,
+        "margin_bias_actual_minus_pred": -0.4730468750000007,
+        "home_mae": 10.180140625000007,
+        "away_mae": 9.330343749999997,
+        "per_team_score_mae": 9.755242187500011,
+        "total_mae": 15.669140624999994,
+        "margin_mae": 11.326703124999998
+      },
+      "adjusted": {
+        "games": 640,
+        "home_bias_actual_minus_pred": -0.6941689209415186,
+        "away_bias_actual_minus_pred": 0.31431934553819163,
+        "total_bias_actual_minus_pred": -0.37984957540332925,
+        "margin_bias_actual_minus_pred": -1.0084882664797088,
+        "home_mae": 10.129177638171159,
+        "away_mae": 9.293815115326439,
+        "per_team_score_mae": 9.71149637674882,
+        "total_mae": 15.575050475012597,
+        "margin_mae": 11.350835948922363
+      }
+    },
+    {
+      "date_range": [
+        "2026-01-15",
+        "2026-04-22"
+      ],
+      "baseline": {
+        "games": 652,
+        "home_bias_actual_minus_pred": -1.4838650306748462,
+        "away_bias_actual_minus_pred": -1.0524539877300607,
+        "total_bias_actual_minus_pred": -2.5363190184049085,
+        "margin_bias_actual_minus_pred": -0.4314110429447854,
+        "home_mae": 10.334601226993875,
+        "away_mae": 10.390245398773004,
+        "per_team_score_mae": 10.36242331288343,
+        "total_mae": 16.577055214723927,
+        "margin_mae": 12.26
+      },
+      "adjusted": {
+        "games": 652,
+        "home_bias_actual_minus_pred": -0.9801433266163618,
+        "away_bias_actual_minus_pred": -0.013290892191872343,
+        "total_bias_actual_minus_pred": -0.9934342188082375,
+        "margin_bias_actual_minus_pred": -0.9668524344244928,
+        "home_mae": 10.310119819801706,
+        "away_mae": 10.33623982982303,
+        "per_team_score_mae": 10.323179824812373,
+        "total_mae": 16.479876112900747,
+        "margin_mae": 12.271842754874966
+      }
+    },
+    {
+      "date_range": [
+        "2026-04-23",
+        "2026-11-27"
+      ],
+      "baseline": {
+        "games": 414,
+        "home_bias_actual_minus_pred": -1.7195410628019325,
+        "away_bias_actual_minus_pred": -1.422874396135266,
+        "total_bias_actual_minus_pred": -3.1424154589372,
+        "margin_bias_actual_minus_pred": -0.29666666666666663,
+        "home_mae": 9.942922705314011,
+        "away_mae": 10.050700483091784,
+        "per_team_score_mae": 9.996811594202898,
+        "total_mae": 15.187536231884074,
+        "margin_mae": 12.29927536231884
+      },
+      "adjusted": {
+        "games": 414,
+        "home_bias_actual_minus_pred": -1.2158193587434476,
+        "away_bias_actual_minus_pred": -0.38371130059707853,
+        "total_bias_actual_minus_pred": -1.599530659340527,
+        "margin_bias_actual_minus_pred": -0.8321080581463751,
+        "home_mae": 9.887556945038112,
+        "away_mae": 9.969867305024913,
+        "per_team_score_mae": 9.928712125031508,
+        "total_mae": 15.056279257984658,
+        "margin_mae": 12.3250014333225
+      }
+    },
+    {
+      "date_range": [
+        "2026-11-28",
+        "2026-12-19"
+      ],
+      "baseline": {
+        "games": 133,
+        "home_bias_actual_minus_pred": -0.9301503759398491,
+        "away_bias_actual_minus_pred": 0.363984962406015,
+        "total_bias_actual_minus_pred": -0.5661654135338342,
+        "margin_bias_actual_minus_pred": -1.2941353383458638,
+        "home_mae": 8.751804511278197,
+        "away_mae": 8.232105263157898,
+        "per_team_score_mae": 8.491954887218052,
+        "total_mae": 12.826466165413533,
+        "margin_mae": 11.207518796992485
+      },
+      "adjusted": {
+        "games": 133,
+        "home_bias_actual_minus_pred": -0.42642867188136996,
+        "away_bias_actual_minus_pred": 1.403148057944204,
+        "total_bias_actual_minus_pred": 0.9767193860628367,
+        "margin_bias_actual_minus_pred": -1.829576729825573,
+        "home_mae": 8.724652893893419,
+        "away_mae": 8.301046016857114,
+        "per_team_score_mae": 8.51284945537527,
+        "total_mae": 12.812138526300625,
+        "margin_mae": 11.287550896399056
+      }
+    }
+  ],
+  "promotion": "NOT_PROMOTED_PENDING_HOLDOUT_GATE"
+}
