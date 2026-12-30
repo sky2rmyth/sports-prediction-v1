@@ -202,6 +202,16 @@ class CBAPregameModel:
                                        "over": analytic_over_prob}
             }
 
+        if not exact_probabilities:
+            simulation_info["monte_carlo_empirical"] = {
+                "home_win": home_wins / simulations,
+                "away_win": 1.0 - home_wins / simulations,
+                "home_cover": home_covers / simulations if home_spread is not None else None,
+                "away_cover": 1.0 - home_covers / simulations if home_spread is not None else None,
+                "over": overs / simulations if total_line is not None else None,
+                "under": 1.0 - overs / simulations if total_line is not None else None,
+            }
+
         # In simulation mode, empirical Monte Carlo frequencies are the final
         # market probabilities. Analytic marginals remain diagnostics only.
         # exact_probabilities is retained for deterministic research/backtests.
