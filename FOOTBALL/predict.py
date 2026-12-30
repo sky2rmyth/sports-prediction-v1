@@ -73,6 +73,59 @@ def _current_market_odds(page_markets: dict | None) -> dict:
         "under": (current, ("under_odds", "under", "small_odds")),
     }
     out = {}
+    # Parsed Titan007 captures store paired live prices per bookmaker. Aggregate
+    # those directly when no pre-normalized "current" odds object is supplied.
+    books = page.get("bookmakers")
+    if isinstance(books, list):
+        buckets = {
+            "asian_handicap": {"home": [], "away": [], "formats": []},
+            "total": {"over": [], "under": [], "formats": []},
+            "1x2": {"home": [], "draw": [], "away": [], "formats": []},
+        }
+        for book in books:
+            if not isinstance(book, dict):
+                continue
+            market = str(book.get("market", "")).lower()
+            current_book = book.get("current") if isinstance(book.get("current"), dict) else {}
+            prices = current_book.get("odds") if isinstance(current_book.get("odds"), dict) else {}
+            if market == "asian_handicap":
+                pairs = (("home", "home_handicap_odds"), ("away", "away_handicap_odds"))
+                target = buckets[market]
+            elif market == "total":
+                pairs = (("over", "over_odds"), ("under", "under_odds"))
+                target = buckets[market]
+            elif market == "1x2":
+                pairs = (("home", "home"), ("draw", "draw"), ("away", "away"))
+                target = buckets[market]
+            else:
+                continue
+            values = [prices.get(source_key) for _, source_key in pairs]
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values):
+                continue
+            for (dest, _), value in zip(pairs, values):
+                target[dest].append(float(value))
+            target["formats"].append(str(prices.get("odds_format", "auto")).lower())
+        def median(values):
+            ordered = sorted(values)
+            n = len(ordered)
+            if not n:
+                return None
+            return ordered[n // 2] if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
+        ah = buckets["asian_handicap"]
+        if ah["home"] and ah["away"]:
+            out["home_handicap"] = median(ah["home"])
+            out["away_handicap"] = median(ah["away"])
+            out["asian_handicap_odds_format"] = ah["formats"][0] if ah["formats"] else "auto"
+        total = buckets["total"]
+        if total["over"] and total["under"]:
+            out["over"] = median(total["over"])
+            out["under"] = median(total["under"])
+            out["total_odds_format"] = total["formats"][0] if total["formats"] else "auto"
+        one = buckets["1x2"]
+        if one["home"] and one["draw"] and one["away"]:
+            out["1x2_home_decimal"] = median(one["home"])
+            out["1x2_draw_decimal"] = median(one["draw"])
+            out["1x2_away_decimal"] = median(one["away"])
     for market, (source, keys) in aliases.items():
         for key in keys:
             value = source.get(key)
@@ -203,12 +256,13 @@ def add_recommendations(
         recommendations["asian_handicap_home_conditional_win_probability"] = home_p
         recommendations["asian_handicap_away_conditional_win_probability"] = away_p
         recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
+        ah_odds_format = odds.get("asian_handicap_odds_format", odds_format)
         home_price, away_price = odds.get("home_handicap"), odds.get("away_handicap")
         if home_price is not None and away_price is not None:
             home_ev = _expected_roi(home_win, home_half_win, away_win, away_half_win,
-                                    home_price, odds_format)
+                                    home_price, ah_odds_format)
             away_ev = _expected_roi(away_win, away_half_win, home_win, home_half_win,
-                                    away_price, odds_format)
+                                    away_price, ah_odds_format)
             value_checks["asian_handicap"] = {
                 "home_expected_roi": home_ev, "away_expected_roi": away_ev,
                 "home_odds": home_price, "away_odds": away_price,
@@ -238,12 +292,13 @@ def add_recommendations(
         recommendations["total_over_conditional_win_probability"] = over_p
         recommendations["total_under_conditional_win_probability"] = under_p
         recommendations["total_push_probability"] = float(total.get("push", 0.0))
+        total_odds_format = odds.get("total_odds_format", odds_format)
         over_price, under_price = odds.get("over"), odds.get("under")
         if over_price is not None and under_price is not None:
             over_ev = _expected_roi(over_win, over_half_win, under_win, under_half_win,
-                                    over_price, odds_format)
+                                    over_price, total_odds_format)
             under_ev = _expected_roi(under_win, under_half_win, over_win, over_half_win,
-                                     under_price, odds_format)
+                                     under_price, total_odds_format)
             value_checks["total_goals"] = {
                 "over_expected_roi": over_ev, "under_expected_roi": under_ev,
                 "over_odds": over_price, "under_odds": under_price,
