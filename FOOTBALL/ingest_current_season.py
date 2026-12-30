@@ -178,16 +178,15 @@ def event_rows(payload: dict, league: str, known: set[str], norm_map: dict[str, 
 
 
 def date_chunks():
-    return [
-        ("2026-09-21", "2026-09-30"),
-        ("2026-10-01", "2026-10-31"),
-        ("2026-11-01", "2026-11-30"),
-        ("2026-12-01", "2026-12-29"),
-    ]
+    # ESPN's public scoreboard accepts a calendar-year filter. Fetching 2026
+    # once per league avoids hundreds of daily requests; results are filtered
+    # to the 2026-27 season after the frozen archive cutoff below.
+    return [("2026-01-01", "2026-12-29")]
 
 
 def fetch_league_range(league: str, start: str, end: str) -> tuple[list[dict], dict]:
-    params = urlencode({"dates": start.replace("-", "") + "-" + end.replace("-", ""), "limit": 1000})
+    dates_arg = "2026" if start == "2026-01-01" and end == "2026-12-29" else start.replace("-", "") + "-" + end.replace("-", "")
+    params = urlencode({"dates": dates_arg, "limit": 1000})
     url = BASE_URL.format(league=league) + "?" + params
     range_error = None
     try:
