@@ -149,6 +149,14 @@ class MarketValidationTests(unittest.TestCase):
         self.assertEqual(report["status"], "VALID")
         self.assertEqual(set(report["monte_carlo_pairs_checked"]), {"winner", "handicap", "total"})
 
+    def test_actual_archived_cba_0017_is_rejected_by_legacy_frequency_validator(self):
+        import json
+        from pathlib import Path
+        archive = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions" / "CBA" / "records" / "CBA-0017.json"
+        record = json.loads(archive.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "must sum to 1"):
+            validate_archived_basketball_simulation(record)
+
     def test_legacy_cba_archive_rejects_non_complementary_half_point_cover_frequencies(self):
         record = {
             "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": 6.5},
