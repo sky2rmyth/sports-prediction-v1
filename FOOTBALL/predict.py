@@ -27,8 +27,19 @@ def load_model(path: Path) -> FootballPregameModel:
     if RESEARCH_ARTIFACT.is_file():
         research = load_calibration(RESEARCH_ARTIFACT).get("football_1x2", {})
         n = int(research.get("samples", 0) or 0)
+        validation_n = int(research.get("validation_samples", 0) or 0)
         candidate = float(research.get("temperature", 1.0))
-        if n >= 5 and 0.90 <= candidate <= 1.10:
+        forward_validated = (
+            research.get("validation_status") == "PASSED"
+            and validation_n >= 5
+            and research.get("candidate_brier") is not None
+            and research.get("baseline_brier") is not None
+            and research.get("candidate_log_loss") is not None
+            and research.get("baseline_log_loss") is not None
+            and float(research["candidate_brier"]) <= float(research["baseline_brier"]) + 1e-12
+            and float(research["candidate_log_loss"]) <= float(research["baseline_log_loss"]) + 1e-12
+        )
+        if forward_validated and n >= 5 and 0.90 <= candidate <= 1.10:
             temperature = 1.0 + (candidate - 1.0) * n / (n + 20.0)
     model.probability_temperature = max(0.5, min(2.0, temperature))
     return model
