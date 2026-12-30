@@ -327,6 +327,12 @@ def archive_forecast(
         "model": {
             "model_name": result.get("model"),
             "trained_games": result.get("trained_games"),
+            "projected_home_score": result.get("projected_home_score"),
+            "projected_away_score": result.get("projected_away_score"),
+            "projected_total": result.get("projected_total"),
+            "projected_home_margin": result.get("projected_home_margin"),
+            "expected_home_goals": result.get("expected_home_goals"),
+            "expected_away_goals": result.get("expected_away_goals"),
             "probabilities": result.get("probabilities", {}),
             "baseline_probabilities": result.get("baseline_probabilities", {}),
             "baseline_markets": result.get("baseline_markets", {}),
@@ -339,6 +345,7 @@ def archive_forecast(
         },
         "simulation": result.get("simulation", {}),
         "score_residual_shadow": result.get("score_residual_shadow"),
+        "score_projection_shadow": result.get("score_projection_shadow"),
         "decision": result.get("recommendations", {}),
         "forward_validation": result.get("market_calibration", {"status": "NOT_AVAILABLE", "forward_validation": False}),
         "market_movement_diagnostics": result.get("market_movement_diagnostics", {
