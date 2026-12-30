@@ -10,6 +10,7 @@ from SHARED.market_validation import (
     validate_probability_pair,
     validate_football_score_matrix_consistency,
     validate_basketball_probability_consistency,
+    validate_archived_basketball_simulation,
 )
 
 
@@ -81,6 +82,28 @@ class MarketValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must sum to 1"):
             validate_basketball_probability_consistency(result)
 
+    def test_legacy_cba_archive_rejects_non_complementary_half_point_cover_frequencies(self):
+        record = {
+            "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": 6.5},
+            "simulation": {
+                "iterations": 200000,
+                "home_plus_6_5_cover_frequency": 0.62074,
+                "away_minus_6_5_cover_frequency": 0.292475,
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "must sum to 1"):
+            validate_archived_basketball_simulation(record)
+
+    def test_legacy_cba_archive_accepts_complementary_half_point_cover_frequencies(self):
+        record = {
+            "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": 6.5},
+            "simulation": {
+                "iterations": 200000,
+                "home_plus_6_5_cover_frequency": 0.62074,
+                "away_minus_6_5_cover_frequency": 0.37926,
+            },
+        }
+        self.assertEqual(validate_archived_basketball_simulation(record)["status"], "VALID")
     def test_football_joint_score_matrix_rejects_cross_market_probability_conflict(self):
         matrix = [[0.10, 0.30], [0.50, 0.10]]
         result = {
