@@ -290,7 +290,7 @@ def test_cba_rolling_winner_calibration_uses_only_prior_seasons():
     ]
     test = []
     for year in ("2023", "2024"):
-        for i in range(1, 21):
+        for i in range(1, 41):
             test.append({
                 "game": {"date": f"{year}-01-{i:03d}", "home_team": "H", "away_team": "A"},
                 "model": 0.35 + (i % 10) * 0.03,
@@ -301,6 +301,6 @@ def test_cba_rolling_winner_calibration_uses_only_prior_seasons():
     assert len(calibrated) == 40
     assert [row["forecast_year"] for row in fits] == ["2023", "2024"]
     assert fits[0]["history_end_date"] == "2022-01-120"
-    assert fits[1]["history_end_date"] == "2023-01-040"
-    assert len(history) == 200
+    assert fits[1]["history_end_date"] == "2023-01-020"
+    assert len(history) == 160
     assert all(0 < row["model"] < 1 for row in calibrated)
