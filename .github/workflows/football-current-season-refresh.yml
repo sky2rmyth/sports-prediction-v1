@@ -1,0 +1,154 @@
+name: football-current-season-refresh
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "requests/run-football-current-season-refresh.trigger"
+      - "FOOTBALL/ingest_current_season.py"
+      - "FOOTBALL/compare_current_season_candidate.py"
+      - ".github/workflows/football-current-season-refresh.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: football-current-season-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify frozen OpenFootball corpus
+        run: |
+          set -euo pipefail
+          test -s historical_archive/FOOTBALL/normalized/completed_matches.csv.gz
+          python - <<'PY'
+          import csv,gzip
+          p="historical_archive/FOOTBALL/normalized/completed_matches.csv.gz"
+          with gzip.open(p,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          latest=max(r["date"] for r in rows)
+          print(f"Frozen football corpus: {len(rows)} matches; latest={latest}")
+          if len(rows)<20000:
+              raise SystemExit("frozen football corpus unexpectedly small")
+          if latest > "2026-09-20":
+              print("Base already contains later results; incremental ingest will deduplicate them.")
+          PY
+
+      - name: Download verified 2026-27 league results from ESPN
+        run: |
+          python -m FOOTBALL.ingest_current_season \
+            --min-new-games 250 \
+            --max-date 2026-12-29
+
+      - name: Verify source coverage and reviewed Premier League results
+        run: |
+          python - <<'PY'
+          import csv,gzip,json
+          m=json.load(open("reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json",encoding="utf-8"))
+          p="historical_archive/FOOTBALL/normalized/season_2026_27_completed_matches.csv.gz"
+          with gzip.open(p,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          if len(rows)!=m["current_season_games_from_espn"] or len(rows)<250:
+              raise SystemExit("football current-season count gate failed")
+          if len(m["league_counts"])<8 or max(r["date"] for r in rows)<"2026-12-20":
+              raise SystemExit("football league/date coverage gate failed")
+          if len(m["reviewed_fixture_crosschecks"])!=3:
+              raise SystemExit("football reviewed-result cross-checks incomplete")
+          print(json.dumps({"new_games":len(rows),"date_range":m["date_range"],
+                            "league_counts":m["league_counts"],
+                            "reviewed_fixture_crosschecks":m["reviewed_fixture_crosschecks"]},
+                           ensure_ascii=False,indent=2))
+          PY
+
+      - name: Run football nested tuning and 1000-iteration chronological backtest
+        run: |
+          python -m FOOTBALL.backtest \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --report reports/backtest/FOOTBALL_2026_27_REFRESH.json \
+            --model artifacts/FOOTBALL/candidates/season_2026_27/season_refresh_model.pkl \
+            --simulations 1000
+
+      - name: Paired holdout comparison against current production hyperparameters
+        run: |
+          python -m FOOTBALL.compare_current_season_candidate \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --backtest-report reports/backtest/FOOTBALL_2026_27_REFRESH.json \
+            --production-model artifacts/FOOTBALL/model.pkl \
+            --report reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json \
+            --simulations 1000
+
+      - name: Promote only if paired winner and exact-score validation pass
+        run: |
+          python - <<'PY'
+          import json,shutil
+          from pathlib import Path
+          report=json.load(open("reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json",encoding="utf-8"))
+          promoted=report["status"]=="PROMOTED_CANDIDATE_ELIGIBLE"
+          if promoted:
+              source=Path("artifacts/FOOTBALL/candidates/season_2026_27/season_refresh_model.pkl")
+              if not source.exists():
+                  raise SystemExit("validated football candidate artifact missing")
+              shutil.copyfile(source,"artifacts/FOOTBALL/model.pkl")
+          print(json.dumps({
+              "status":"PROMOTED" if promoted else "CANDIDATE_ONLY_NOT_PROMOTED",
+              "gates":report["promotion_gates"],
+              "candidate_minus_baseline":report["candidate_minus_baseline"],
+              "winner_log_loss_ci95":report["paired_bootstrap_3000"]["winner_log_loss"]["ci_95"],
+              "exact_score_log_loss_ci95":report["paired_bootstrap_3000"]["exact_score_log_loss"]["ci_95"],
+              "reason":"All independent holdout gates passed." if promoted else
+                       "At least one independent holdout gate failed; production remains unchanged."
+          },ensure_ascii=False,indent=2))
+          PY
+
+      - name: Verify production artifacts and Monte Carlo simulations
+        run: python -m SHARED.production_smoke_test
+
+      - name: Persist candidate, reports and production model only when promoted
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
+          git add reports/backtest/FOOTBALL_2026_27_REFRESH.json
+          git add reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json
+          git add artifacts/FOOTBALL/candidates/season_2026_27/
+          git add artifacts/FOOTBALL/model.pkl
+          if git diff --cached --quiet; then
+            echo "No football candidate/report changes to persist"
+          else
+            git commit -m "Refresh football candidate with verified 2026-27 league results"
+            pushed=false
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push; then pushed=true; break; fi
+              sleep 3
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Could not persist football validation outputs"
+              exit 1
+            fi
+          fi
+
+      - name: Upload football season dataset and candidate validation bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-2026-27-season-refresh
+          path: |
+            historical_archive/FOOTBALL/normalized/season_2026_27_completed_matches.csv.gz
+            historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
+            reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
+            reports/backtest/FOOTBALL_2026_27_REFRESH.json
+            reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json
+            artifacts/FOOTBALL/candidates/season_2026_27/
+            artifacts/FOOTBALL/model.pkl
+          if-no-files-found: error
+          retention-days: 30
