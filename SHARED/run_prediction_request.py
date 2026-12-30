@@ -278,6 +278,9 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         sport, result.get("recommendations", {}),
         result["market_movement_diagnostics"],
     )
+    if sport == "FOOTBALL":
+        from SHARED.market_validation import validate_football_monte_carlo_integrity
+        result["monte_carlo_integrity"] = validate_football_monte_carlo_integrity(result)
     archive = archive_forecast(
         root / "historical_archive" / "predictions",
         sport=sport,
