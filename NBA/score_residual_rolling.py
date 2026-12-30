@@ -134,6 +134,7 @@ def main():
     select_res=walk(m,offset_select,a.simulations,20262230)
     candidates=[]
     selection_winner_baseline=winner_probability_stats(select_res)
+    selection_residual_baseline=residual_stats(select_res)
     for shrink in (0,.2,.4,.6,.8,1.0):
         asymmetric=(raw_h*shrink,raw_a*shrink)
         common=((raw_h+raw_a)/2.0*shrink,)*2
@@ -145,15 +146,21 @@ def main():
                 "offset_home":off[0],"offset_away":off[1],
                 "score_mae":score["per_team_score_mae"],
                 "total_mae":score["total_mae"],
+                "margin_mae":score["margin_mae"],
                 "joint_margin_total_nll":nll(select_res,off),
                 "winner_log_loss":winner["log_loss"],
                 "winner_brier":winner["brier"],
                 "winner_metrics_not_worse_on_selection":(
                     winner["log_loss"]<=selection_winner_baseline["log_loss"] and
                     winner["brier"]<=selection_winner_baseline["brier"]
+                ),
+                "margin_mae_not_worse_on_selection":(
+                    score["margin_mae"]<=selection_residual_baseline["margin_mae"]
                 )
             })
-    eligible=[x for x in candidates if x["winner_metrics_not_worse_on_selection"]]
+    eligible=[x for x in candidates if
+              x["winner_metrics_not_worse_on_selection"] and
+              x["margin_mae_not_worse_on_selection"]]
     if not eligible:
         raise RuntimeError("no residual candidate preserves winner probability quality on calibration selection")
     selected=min(eligible,key=lambda x:(x["score_mae"],x["joint_margin_total_nll"]))
@@ -171,6 +178,7 @@ def main():
       "monte_carlo_games_verified":sum(r["mc_iterations"]==a.simulations for r in fit_res+select_res+test_res),
       "calibration_residual_offsets":{"home":raw_h,"away":raw_a},
       "candidate_grid":candidates,"selection_winner_baseline":selection_winner_baseline,
+      "selection_residual_baseline":selection_residual_baseline,
       "winner_eligible_candidate_count":len(eligible),"selected_candidate":selected,
       "outer_holdout_baseline":baseline,"outer_holdout_adjusted":adjusted,
       "outer_holdout_joint_margin_total_nll":{"baseline":nll(test_res),"adjusted":nll(test_res,offsets),
