@@ -1,1 +1,1 @@
-Rerun isolated NBA residual shadow smoke after workflow input fix.
+Validate automatic per-forecast NBA residual shadow integration.
