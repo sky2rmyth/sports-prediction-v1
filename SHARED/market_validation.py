@@ -516,9 +516,11 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
                 baseline_handicap = baseline_markets.get("home_handicap", {})
                 baseline_total = baseline_markets.get("total", {})
                 expected_fields = [
-                    ("home_win", baseline_probabilities.get("home_win")),
-                    ("home_cover", baseline_handicap.get("home_cover")),
-                    ("over", baseline_total.get("over")),
+                    (field, value) for field, value in (
+                        ("home_win", baseline_probabilities.get("home_win")),
+                        ("home_cover", baseline_handicap.get("home_cover")),
+                        ("over", baseline_total.get("over")),
+                    ) if value is not None
                 ]
             else:
                 # No post-calibration baseline exists: only compare the current
