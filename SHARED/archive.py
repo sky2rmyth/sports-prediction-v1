@@ -152,6 +152,10 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         recommendations = forecast.get("recommendations")
         if not isinstance(recommendations, dict):
             raise ValueError("an active revision requires forecast.recommendations")
+        revision_at = parse_timestamp(revision["created_at"], "revision.created_at")
+        active_at = record.get("active_decision_at") or record.get("decision_at")
+        if active_at and revision_at < parse_timestamp(active_at, "active decision timestamp"):
+            raise ValueError("an older revision cannot replace the active forecast")
         if "initial_decision" not in record:
             record["initial_decision"] = record.get("decision", {})
             record["initial_decision_at"] = record.get("decision_at")
@@ -161,12 +165,25 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         record["decision"] = recommendations
         if isinstance(record.get("analysis"), dict):
             record["analysis"]["recommendations"] = recommendations
+            if "model_status" in forecast:
+                record["analysis"]["model_status"] = forecast["model_status"]
+
+        # Forecast outputs are stored at the revision.forecast root. Do not copy
+        # forecast["model"] blindly: some legacy records store it as a model-name string.
         if isinstance(record.get("model"), dict):
-            for key in ("probabilities", "baseline_probabilities", "baseline_markets",
-                        "uncertainty", "projected_home_score", "projected_away_score",
-                        "projected_total", "projected_home_margin"):
+            model_fields = (
+                "trained_games", "probabilities", "baseline_probabilities",
+                "baseline_markets", "uncertainty", "projected_home_score",
+                "projected_away_score", "projected_total", "projected_home_margin",
+                "expected_home_goals", "expected_away_goals",
+            )
+            for key in model_fields:
                 if key in forecast:
                     record["model"][key] = forecast[key]
+            if isinstance(forecast.get("model"), str):
+                record["model"]["model_name"] = forecast["model"]
+                record["model_version"] = forecast["model"]
+
         if isinstance(record.get("markets"), dict):
             record["markets"]["model"] = forecast.get("markets", {})
             if "page_markets" in forecast:
@@ -175,6 +192,22 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
             record["simulation"] = forecast["simulation"]
         if "market_movement_diagnostics" in forecast:
             record["market_movement_diagnostics"] = forecast["market_movement_diagnostics"]
+        if "market_calibration" in forecast:
+            record["forward_validation"] = forecast["market_calibration"]
+
+        # Keep the top-level page view aligned with the active revision while
+        # retaining the complete prior page evidence inside the append-only revision.
+        page_extraction = record.get("page_extraction")
+        if isinstance(page_extraction, dict):
+            if revision.get("source_url"):
+                page_extraction["source_url"] = revision["source_url"]
+            if "page_snapshot" in forecast:
+                page_extraction["page_snapshot"] = forecast["page_snapshot"]
+            if "page_capture" in forecast:
+                page_extraction["page_capture"] = forecast["page_capture"]
+            if "page_capture_raw" in forecast:
+                page_extraction["page_capture_raw"] = forecast["page_capture_raw"]
+            page_extraction["active_revision_id"] = revision["revision_id"]
 
     serialized = json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     temporary = path.with_suffix(path.suffix + ".tmp")
