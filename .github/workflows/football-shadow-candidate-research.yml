@@ -82,16 +82,33 @@ jobs:
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH.json
           git add reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json
           git add artifacts/FOOTBALL/candidates/shadow_research/
-          git add -u
-          if ! git diff --quiet; then
-            echo "Unexpected unstaged tracked changes remain after staging research outputs"
-            git status --short
+          # Drop ingestion-only working-tree changes; the source corpus is maintained
+          # by the dedicated refresh workflow and must not be rebased from this job.
+          git restore --worktree -- \
+            historical_archive/FOOTBALL/normalized/season_2026_27_completed_matches.csv.gz \
+            historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
+          # Only research reports and the candidate artifact may be committed.
+          staged="$(git diff --cached --name-only)"
+          if echo "$staged" | grep -Ev '^(reports/backtest/FOOTBALL_SHADOW_RESEARCH(_GATE)?\.json|artifacts/FOOTBALL/candidates/shadow_research/)' ; then
+            echo "Unexpected path staged by football shadow research"
             exit 1
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Record football shadow research candidate without promotion"
-            git -c rebase.autoStash=true pull --rebase origin main
-            git push
+            pushed=false
+            for attempt in 1 2 3 4 5; do
+              if git -c rebase.autoStash=true pull --rebase origin main && git push; then
+                pushed=true
+                break
+              fi
+              echo "Concurrent main update; retrying research report push ($attempt/5)"
+              sleep 2
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Could not persist football research outputs after retries"
+              exit 1
+            fi
           fi
       - name: Upload research bundle
         uses: actions/upload-artifact@v4
