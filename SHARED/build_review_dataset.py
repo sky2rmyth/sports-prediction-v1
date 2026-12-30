@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
+from SHARED.market_validation import validate_archived_basketball_simulation
 
 SPORTS = ("NBA", "CBA", "FOOTBALL")
 
@@ -672,6 +673,28 @@ def build_one(record: dict, result: dict) -> dict:
                 if len(values) == 1:
                     total_prob = values[0]
 
+    # Legacy half-point CBA archives can carry inconsistent raw MC
+    # cover frequencies. Keep directional settlement for review, but suppress
+    # the suspect probability from calibration diagnostics.
+    archived_simulation_integrity = {"status": "NOT_APPLICABLE"}
+    if sport in ("NBA", "CBA") and isinstance(record.get("simulation"), dict):
+        simulation_keys = record["simulation"]
+        has_legacy_cover_schema = any(
+            str(key).startswith(("home_plus_", "away_minus_"))
+            and str(key).endswith("_cover_frequency")
+            for key in simulation_keys
+        )
+        if has_legacy_cover_schema:
+            try:
+                archived_simulation_integrity = validate_archived_basketball_simulation(record)
+            except (TypeError, ValueError) as exc:
+                archived_simulation_integrity = {
+                    "status": "INVALID",
+                    "reason": str(exc),
+                }
+            if archived_simulation_integrity.get("status") == "INVALID":
+                handicap_prob = None
+
     model_probabilities = record.get("model", {}).get("probabilities", {})
     if not model_probabilities and isinstance(record.get("simulation"), dict):
         model_probabilities = record["simulation"].get("probabilities", {})
@@ -757,6 +780,8 @@ def build_one(record: dict, result: dict) -> dict:
         ))
         for key in ("winner", "football_1x2", "handicap", "total")
     }
+    if archived_simulation_integrity.get("status") == "INVALID":
+        calibration_eligibility["handicap"] = False
     production_eligible = any(calibration_eligibility.values())
     movement_recommendations = (
         {"asian_handicap": handicap_pred, "total_goals": t_pred}
@@ -778,6 +803,7 @@ def build_one(record: dict, result: dict) -> dict:
             else evidence_status
         ),
         "revision_validation": record.get("_revision_validation", {"status": "NO_REVISION_VALIDATION_REQUIRED"}),
+        "archived_simulation_integrity": archived_simulation_integrity,
         "market_movement_diagnostics": movement_diagnostics,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
