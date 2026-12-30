@@ -17,13 +17,14 @@ DEFAULT_CANDIDATE_MODEL = (
     ROOT / "artifacts" / "CBA" / "candidates" / "season_2026_27"
     / "score_candidate_model.json"
 )
-CANDIDATE_PARAMETERS = {
-    "home_advantage": 1.0,
-    "score_bias_alpha": 0.03,
-    "ewma_alpha": 0.22,
-    "residual_alpha": 0.02,
-    "elo_margin_factor": 0.023,
-}
+PARAMETER_KEYS = (
+    "home_advantage", "score_bias_alpha", "ewma_alpha",
+    "residual_alpha", "elo_margin_factor",
+)
+
+
+def describe_candidate(model: CBAPregameModel) -> dict:
+    return {key: float(getattr(model, key)) for key in PARAMETER_KEYS}
 
 
 def load_candidate_model(path: str | Path = DEFAULT_CANDIDATE_MODEL) -> CBAPregameModel:
