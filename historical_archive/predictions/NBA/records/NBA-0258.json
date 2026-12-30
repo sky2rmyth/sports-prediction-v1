@@ -1,0 +1,379 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+      "handicap_lean": "HOME",
+      "handicap_lean_probability": 0.5463081489014118,
+      "market_movement_gate": {
+        "blocked_markets": [
+          "handicap",
+          "total"
+        ],
+        "directional_leans_preserved": true,
+        "status": "PARTIAL_PASS"
+      },
+      "total": "PASS_MARKET_MOVEMENT_CONFLICT",
+      "total_lean": "UNDER",
+      "total_lean_probability": 0.5302314992156245,
+      "winner": "AWAY",
+      "winner_probability": 0.7502540286531564
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-30T15:30:45+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/728481.htm"
+  },
+  "canonical_id": "NBA-0258",
+  "competition": "NBA",
+  "context": {},
+  "decision": {
+    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5463081489014118,
+    "market_movement_gate": {
+      "blocked_markets": [
+        "handicap",
+        "total"
+      ],
+      "directional_leans_preserved": true,
+      "status": "PARTIAL_PASS"
+    },
+    "total": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "total_lean": "UNDER",
+    "total_lean_probability": 0.5302314992156245,
+    "winner": "AWAY",
+    "winner_probability": 0.7502540286531564
+  },
+  "decision_at": "2026-12-30T15:30:45+00:00",
+  "event_id": "728481",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 26,
+      "total": 26,
+      "winner": 26
+    },
+    "candidate_sources": {
+      "handicap": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "winner": "PRODUCTION_OR_IDENTITY_FALLBACK"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 82,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.01,
+      "total": 1.005652,
+      "winner": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "Boston Celtics",
+    "canonical_id": "NBA-0258",
+    "competition": "NBA",
+    "home_team": "Chicago Bulls",
+    "kickoff": "2026-12-31T09:00:00+08:00",
+    "sport": "NBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 2,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 12.0,
+        "line_change": 0.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": 11.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 226.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "OVER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 225.5
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 12.0,
+        "line_change": 0.5,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": 11.5
+      },
+      "total": {
+        "conflict": true,
+        "current_line": 226.5,
+        "line_change": 1.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "OVER",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 225.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.45369185109858823,
+        "home_cover": 0.5463081489014118,
+        "home_line": 12,
+        "raw_home_cover": 0.5467685379532335
+      },
+      "total": {
+        "line": 226.5,
+        "over": 0.4697685007843755,
+        "raw_over": 0.4695980526261989,
+        "under": 0.5302314992156245
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": 12,
+        "total": 226.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": 12,
+          "raw": -12,
+          "source_convention": "favorite_signed"
+        }
+      },
+      "odds": {
+        "away_spread": 1.85,
+        "home_spread": 2.01,
+        "over": 1.88,
+        "under": 1.96
+      },
+      "opening": {
+        "home_spread": 11.5,
+        "total": 225.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.45323146204676645,
+        "home_cover": 0.5467685379532335,
+        "home_line": 12
+      },
+      "total": {
+        "line": 226.5,
+        "over": 0.4695980526261989,
+        "under": 0.5304019473738011
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.7502540286531564,
+      "home_win": 0.24974597134684362,
+      "tie": 0.0
+    },
+    "expected_away_goals": null,
+    "expected_home_goals": null,
+    "model_name": "nba-rolling-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.7502540286531564,
+      "home_win": 0.24974597134684362,
+      "tie": 0.0
+    },
+    "projected_away_score": 117.72,
+    "projected_home_margin": -10.22,
+    "projected_home_score": 107.49,
+    "projected_total": 225.21,
+    "trained_games": 40516,
+    "uncertainty": {
+      "margin_sd": 15.136407015546908,
+      "total_sd": 16.91024391637238
+    }
+  },
+  "model_version": "nba-rolling-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 event 728481. Home Chicago Bulls, away Boston Celtics. NBA. Opening handicap rows mostly favorite-signed -11.5; current handicap rows -11.5,-12,-12.5. Favorite is Boston Celtics, therefore canonical home-signed Bulls handicap is positive +12.0 consensus. Opening total rows 225.5-226.5; current total 226.5-227. Current Crow row: home handicap HK odds 1.01, line favorite-signed -11.5, away odds 0.85; total over HK 0.88, line 226.5, under HK 0.96. Season records Bulls 13-19 (home 6-10), Celtics 24-8 (away 10-6). Bulls last 6 2-4, Celtics last 6 6-0. Season points scored/allowed Bulls 115.4/118.5, Celtics 114.8/104.4. Injury page lists Devin Carter questionable (right wrist); Bulls injury submission pending in NBA report; Titan007 lists Jalen Smith out (left calf). Bulls played Atlanta Dec 30 (lost 111-112); Celtics last played Cleveland Dec 29 (won 134-120).",
+    "source_url": "https://nba.titan007.com/analysis/728481.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "score_projection_shadow": null,
+  "score_residual_shadow": {
+    "candidate_offsets": {
+      "away": -1.0391630955381896,
+      "home": -0.5037217040584814
+    },
+    "candidate_published": false,
+    "forecasts": {
+      "baseline": {
+        "markets": {
+          "home_handicap": {
+            "away_cover": 0.45323146204676645,
+            "home_cover": 0.5467685379532335,
+            "home_line": 12
+          },
+          "total": {
+            "line": 226.5,
+            "over": 0.4695980526261989,
+            "under": 0.5304019473738011
+          }
+        },
+        "probabilities": {
+          "away_win": 0.7502540286531564,
+          "home_win": 0.24974597134684362,
+          "tie": 0.0
+        },
+        "projected_away_score": 117.716,
+        "projected_home_margin": -10.221,
+        "projected_home_score": 107.494,
+        "projected_total": 225.21,
+        "simulation": {
+          "empirical": {
+            "home_cover": 0.594,
+            "home_win": 0.268,
+            "over": 0.488
+          },
+          "iterations": 1000,
+          "mean_away_score": 117.34933124101298,
+          "mean_home_score": 108.26957388208226,
+          "method": "paired_monte_carlo_with_analytic_market_probabilities",
+          "seed": 20261231
+        }
+      },
+      "candidate": {
+        "markets": {
+          "home_handicap": {
+            "away_cover": 0.4392482024724772,
+            "home_cover": 0.5607517975275228,
+            "home_line": 12
+          },
+          "total": {
+            "line": 226.5,
+            "over": 0.4334804776172977,
+            "under": 0.5665195223827023
+          }
+        },
+        "probabilities": {
+          "away_win": 0.738886054570169,
+          "home_win": 0.261113945429831,
+          "tie": 0.0
+        },
+        "projected_away_score": 116.677,
+        "projected_home_margin": -9.686,
+        "projected_home_score": 106.991,
+        "projected_total": 223.667,
+        "simulation": {
+          "empirical": {
+            "home_cover": 0.612,
+            "home_win": 0.279,
+            "over": 0.451
+          },
+          "iterations": 1000,
+          "mean_away_score": 116.3101681454749,
+          "mean_home_score": 107.76585217802398,
+          "method": "paired_monte_carlo_with_analytic_market_probabilities",
+          "seed": 20261231
+        }
+      }
+    },
+    "monte_carlo_iterations": 1000,
+    "official_forecast_source": "baseline_only",
+    "production_artifact_modified": false,
+    "status": "SHADOW_ONLY"
+  },
+  "simulation": {
+    "counts": {
+      "away_cover": 9198,
+      "away_win": 15106,
+      "home_cover": 10802,
+      "home_win": 4894,
+      "over": 9476,
+      "under": 10524
+    },
+    "iterations": 20000,
+    "mean_away_score": 117.82650133535707,
+    "mean_home_score": 107.42393744275381,
+    "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+    "monte_carlo_empirical": {
+      "away_cover": 0.4599,
+      "away_win": 0.7553,
+      "home_cover": 0.5401,
+      "home_win": 0.2447,
+      "over": 0.4738,
+      "under": 0.5262
+    },
+    "probability_source": "analytic_normal_marginals",
+    "seed": 20261230
+  },
+  "source_captured_at": "2026-12-30T23:00:05+08:00",
+  "sport": "NBA"
+}
