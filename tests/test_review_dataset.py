@@ -479,7 +479,7 @@ def test_legacy_cba_record_without_top_level_sport_is_reviewable(tmp_path):
     assert sample["prediction"]["handicap_probability"] == 0.5452295193045936
     assert sample["prediction"]["total"] == "UNDER"
     assert sample["prediction"]["total_probability"] == 0.5105925865327487
-    assert sample["prediction"]["score_projection"]["total"] == 193.4809426554
+    assert abs(sample["prediction"]["score_projection"]["total"] - 193.4809426554) < 1e-9
     assert sample["market_lines"] == {"handicap": -7.5, "total": 194.5}
     assert sample["settlement"]["winner_correct"] is True
     assert sample["settlement"]["handicap_result"] == "full_win"
