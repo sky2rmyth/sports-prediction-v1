@@ -405,9 +405,12 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
             return source.get(first), source.get(second), first, second
         # Line-qualified variants used by early CBA archives.
         candidates = [
-            (f"home_cover_minus_", f"away_cover_plus_", "handicap"),
-            (f"home_plus_", f"away_minus_", "handicap"),
-            (f"over_", f"under_", "total"),
+            ("home_cover_minus_", "away_cover_plus_", "handicap"),
+            ("home_cover_minus", "away_cover_plus", "handicap"),
+            ("home_plus_", "away_minus_", "handicap"),
+            ("home_cover_at_", "away_cover_at_", "handicap"),
+            ("over_", "under_", "total"),
+            ("over_at_", "under_at_", "total"),
         ]
         for a_prefix, b_prefix, label in candidates:
             if label != ("handicap" if first == "home_cover" else "total"):
