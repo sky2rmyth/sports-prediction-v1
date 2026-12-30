@@ -1,1 +1,1 @@
-Run independent football candidate-only research and holdout validation; do not promote production.
+Rerun independent football candidate-only research after fixing report persistence rebase handling; do not promote production unless untouched holdout gates pass.
