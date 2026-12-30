@@ -210,8 +210,14 @@ def load_record(root: Path, canonical_id: str) -> dict:
     if not path.is_file():
         raise FileNotFoundError(f"missing canonical forecast: {path}")
     record = json.loads(path.read_text(encoding="utf-8"))
-    if record.get("canonical_id") != canonical_id or record.get("sport") != sport:
+    record_sport = record.get("sport") or record.get("identity", {}).get("sport")
+    if record.get("canonical_id") != canonical_id or record_sport != sport:
         raise ValueError(f"canonical identity mismatch: {canonical_id}")
+    # Early CBA archives store sport under identity and decision time under archive.
+    if not record.get("sport") and record_sport:
+        record["sport"] = record_sport
+    if not record.get("decision_at") and record.get("archive", {}).get("created_at"):
+        record["decision_at"] = record["archive"]["created_at"]
     return latest_forecast_view(record)
 
 def extract_decision(record: dict, sport: str) -> dict:
@@ -244,6 +250,14 @@ def extract_model_markets(record: dict, sport: str) -> dict:
         return {
             "asian_handicap_home": {"home_line": ah_line},
             "total": {"line": total_line}
+        }
+    if not markets and isinstance(record.get("page_markets"), dict):
+        # Early CBA archives kept market references outside markets.model.
+        legacy_page = record["page_markets"]
+        current = legacy_page.get("current", {}) if isinstance(legacy_page.get("current"), dict) else {}
+        return {
+            "home_handicap": {"home_line": current.get("home_spread")},
+            "total": {"line": current.get("total_median", current.get("total"))},
         }
     if markets or all_markets.get("page"):
         # CBA archive versions used both home_handicap.home_line and
@@ -509,7 +523,9 @@ def shadow_score_diagnostics(record: dict, home_score: float, away_score: float)
 
 
 def build_one(record: dict, result: dict) -> dict:
-    sport = record["sport"]
+    sport = record.get("sport") or record.get("identity", {}).get("sport")
+    if sport not in SPORTS:
+        raise ValueError(f"missing or unsupported sport on {record.get('canonical_id')}")
     decision = extract_decision(record, sport)
     if not isinstance(decision, dict):
         decision = {}
@@ -634,10 +650,25 @@ def build_one(record: dict, result: dict) -> dict:
         if total_prob is None:
             side_key = "over_probability" if total_pred == "OVER" else "under_probability"
             total_prob = total_detail.get(side_key)
+        # Early CBA forecasts stored line-qualified probabilities at the root.
+        legacy_probabilities = record.get("probabilities", {})
+        if isinstance(legacy_probabilities, dict):
+            if handicap_prob is None:
+                prefix = "home_cover" if handicap_pred == "HOME" else "away_cover"
+                values = [v for k, v in legacy_probabilities.items() if str(k).startswith(prefix)]
+                if len(values) == 1:
+                    handicap_prob = values[0]
+            if total_prob is None:
+                prefix = "over" if total_pred == "OVER" else "under"
+                values = [v for k, v in legacy_probabilities.items() if str(k).lower().startswith(prefix)]
+                if len(values) == 1:
+                    total_prob = values[0]
 
     model_probabilities = record.get("model", {}).get("probabilities", {})
     if not model_probabilities and isinstance(record.get("simulation"), dict):
         model_probabilities = record["simulation"].get("probabilities", {})
+    if not model_probabilities and isinstance(record.get("probabilities"), dict):
+        model_probabilities = record["probabilities"]
 
     # Preserve the actual pregame score projection in the review sample. Older
     # review builds dropped this even when the canonical archive stored MC means,
@@ -678,7 +709,8 @@ def build_one(record: dict, result: dict) -> dict:
         winner_pred, winner_prob, handicap_pred, handicap_prob, t_pred, total_prob
     ))
     decision_at = (record.get("archive", {}).get("decision_at")
-                   or record.get("decision_at") or record.get("captured_at"))
+                   or record.get("decision_at") or record.get("captured_at")
+                   or record.get("archive", {}).get("created_at"))
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     pregame_verified = _verified_pregame_cutoff(decision_at, kickoff)
     stored_production_eligible = (
