@@ -190,9 +190,14 @@ def collect_rows(samples):
 
 
 def main():
-    paths = sorted(REPORTS.glob("review_samples_*.json"))
+    # Aggregate rebuild reports are diagnostic snapshots, not chronological
+    # daily batches. Exclude them so the holdout is the newest dated daily report.
+    paths = sorted(
+        path for path in REPORTS.glob("review_samples_*.json")
+        if path.stem.removeprefix("review_samples_").count("-") == 2
+    )
     if len(paths) < 2:
-        raise SystemExit("Need at least two dated review reports for a forward holdout")
+        raise SystemExit("Need at least two dated daily review reports for a forward holdout")
     reports = [(path, json.loads(path.read_text(encoding="utf-8"))) for path in paths]
     latest_path, latest_report = reports[-1]
     # One canonical fixture appears only once in either partition. The latest
