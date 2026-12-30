@@ -840,6 +840,24 @@ def _validate_conditional_spread_calibration(calibration_records, test_records):
         "market_ats_validation": "not_evaluated",
         "production_integration": "not_attempted_candidate_only",
     }
+    brier_delta = artifact["paired_cluster_bootstrap_3000"]["brier_delta"]
+    log_loss_delta = artifact["paired_cluster_bootstrap_3000"]["log_loss_delta"]
+    gate_failures = []
+    if brier_delta["ci_95"][1] >= 0:
+        gate_failures.append("Brier improvement is not statistically supported")
+    if log_loss_delta["ci_95"][1] >= 0:
+        gate_failures.append("LogLoss improvement is not statistically supported")
+    if calibrated_metrics["accuracy"] < raw_metrics["accuracy"]:
+        gate_failures.append("holdout accuracy regressed")
+    if calibrated_metrics["ece_10_bins"] > raw_metrics["ece_10_bins"]:
+        gate_failures.append("holdout ECE deteriorated")
+    gate_failures.append("historical bookmaker spread lines are unavailable; ATS market validation is not evaluated")
+    artifact["candidate_status"] = "NOT_PROMOTED"
+    artifact["promotion_reason"] = "; ".join(gate_failures)
+    artifact["candidate_scope"] = (
+        "Research-only calibration on five synthetic line offsets relative to projected margin; "
+        "not an official ATS model."
+    )
     return artifact
 
 def _rolling_joint_correlation_validation(calibration_records, test_records):
