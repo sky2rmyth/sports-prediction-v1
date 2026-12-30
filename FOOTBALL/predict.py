@@ -266,7 +266,7 @@ def add_recommendations(
             value_checks["asian_handicap"] = {
                 "home_expected_roi": home_ev, "away_expected_roi": away_ev,
                 "home_odds": home_price, "away_odds": away_price,
-                "odds_format": odds_format,
+                "odds_format": ah_odds_format,
             }
             best_side, best_ev = ("HOME", home_ev) if home_ev >= away_ev else ("AWAY", away_ev)
             recommendations["asian_handicap"] = (
@@ -302,7 +302,7 @@ def add_recommendations(
             value_checks["total_goals"] = {
                 "over_expected_roi": over_ev, "under_expected_roi": under_ev,
                 "over_odds": over_price, "under_odds": under_price,
-                "odds_format": odds_format,
+                "odds_format": total_odds_format,
             }
             best_side, best_ev = ("OVER", over_ev) if over_ev >= under_ev else ("UNDER", under_ev)
             recommendations["total_goals"] = (
