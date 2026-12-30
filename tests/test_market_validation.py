@@ -161,6 +161,18 @@ class MarketValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must sum to 1"):
             validate_archived_basketball_simulation(record)
 
+    def test_legacy_cba_archive_uses_explicit_home_plus_schema_with_negative_signed_line(self):
+        record = {
+            "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": -6.5},
+            "simulation": {
+                "iterations": 200000,
+                "home_plus_6_5_cover_frequency": 0.62074,
+                "away_minus_6_5_cover_frequency": 0.292475,
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "must sum to 1"):
+            validate_archived_basketball_simulation(record)
+
     def test_legacy_cba_archive_accepts_complementary_half_point_cover_frequencies(self):
         record = {
             "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": 6.5},
