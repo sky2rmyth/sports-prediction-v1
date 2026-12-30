@@ -278,3 +278,29 @@ def test_cba_winner_platt_calibration_rejects_invalid_training_data():
         assert "at least 100" in str(exc)
     else:
         raise AssertionError("expected minimum sample validation")
+
+
+def test_cba_rolling_winner_calibration_uses_only_prior_seasons():
+    from CBA.backtest import _rolling_winner_calibration
+
+    calibration = [
+        {"game": {"date": f"2022-01-{i:02d}", "home_team": "H", "away_team": "A"},
+         "model": 0.35 + (i % 10) * 0.03, "actual": int(i % 10 >= 5)}
+        for i in range(1, 21)
+    ]
+    test = []
+    for year in ("2023", "2024"):
+        for i in range(1, 21):
+            test.append({
+                "game": {"date": f"{year}-01-{i:02d}", "home_team": "H", "away_team": "A"},
+                "model": 0.35 + (i % 10) * 0.03,
+                "actual": int(i % 10 >= 5),
+            })
+    calibrated, fits, history = _rolling_winner_calibration(calibration, test)
+
+    assert len(calibrated) == 40
+    assert [row["forecast_year"] for row in fits] == ["2023", "2024"]
+    assert fits[0]["history_end_date"] == "2022-01-20"
+    assert fits[1]["history_end_date"] == "2023-01-20"
+    assert len(history) == 60
+    assert all(0 < row["model"] < 1 for row in calibrated)
