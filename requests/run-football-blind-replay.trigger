@@ -1,0 +1,1 @@
+Blind replay FOOTBALL-0409 through FOOTBALL-0419. Generate and freeze production and candidate forecasts before reading any verified result data.
