@@ -63,7 +63,21 @@ def fetch_month(month: int) -> tuple[str, str]:
     with urlopen(req, timeout=35) as response:
         if response.status != 200:
             raise RuntimeError(f"Sina CBA month {month}: HTTP {response.status}")
-        body = response.read().decode("utf-8", errors="replace")
+        raw = response.read()
+        charset = response.headers.get_content_charset()
+    if not charset:
+        meta = re.search(br"charset\\s*=\\s*['\\\"]?([a-zA-Z0-9_-]+)", raw[:4096], re.I)
+        charset = meta.group(1).decode("ascii") if meta else None
+    encodings = [charset, "utf-8-sig", "gb18030"]
+    body = None
+    for encoding in dict.fromkeys(x for x in encodings if x):
+        try:
+            body = raw.decode(encoding)
+            break
+        except (UnicodeDecodeError, LookupError):
+            continue
+    if body is None:
+        raise RuntimeError(f"Sina CBA month {month}: unable to decode HTML, bytes={len(raw)}")
     if "2026-" not in body:
         sample = re.sub(r"<[^>]+>", " ", body[:1200])
         sample = re.sub(r"\\s+", " ", sample).strip()
