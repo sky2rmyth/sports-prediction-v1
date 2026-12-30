@@ -256,8 +256,9 @@ class MarketValidationTests(unittest.TestCase):
         # This assertion deliberately pins the complete archive population so
         # newly added files cannot silently escape the audit.
         self.assertEqual(scanned + excluded, 117, msg=str(summary))
-        self.assertEqual(dict(sorted(statuses.items())), {"INVALID": 2, "PARTIALLY_VERIFIABLE": 21, "UNVERIFIABLE": 46, "VALID": 42}, msg=str(summary))
+        self.assertEqual(dict(sorted(statuses.items())), {"INVALID": 2, "UNVERIFIABLE": 46, "VALID": 63}, msg=str(summary))
         self.assertEqual(partially_verifiable_ids, [], msg=str(summary))
+        self.assertEqual(sorted(invalid_ids), ["CBA-0017", "NBA-0242"], msg=str(summary))
         self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
         self.assertIn("NBA-0242", invalid_ids, msg=str(summary))
         self.assertEqual(statuses["INVALID"], 2, msg=str(summary))
