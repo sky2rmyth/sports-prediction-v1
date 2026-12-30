@@ -29,6 +29,14 @@ def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
     current odds.
     """
     result = apply_market_calibration(result)
+    # Preserve the true raw Monte Carlo total probability after shared
+    # calibration snapshots the pre-calibration model markets.
+    baseline_total = result.get("baseline_markets", {}).get("total")
+    current_total = result.get("markets", {}).get("total")
+    if baseline_total is not None and current_total is not None:
+        current_total["raw_over"] = baseline_total.get(
+            "raw_over", current_total.get("raw_over")
+        )
     result["market_integrity"] = validate_basketball_probability_consistency(result)
     probs = result["probabilities"]
     recommendations = {
