@@ -754,10 +754,10 @@ def _spread_game_mean_losses(rows, probability_key):
 
 def _conditional_residual_diagnostics(records, bins=5):
     def summarize(feature, value_key):
-        cut_points = _quantile_cut_points([row[feature] for row in records], bins=bins)
+        cut_points = _quantile_cut_points([row[feature] for row in margin_rows], bins=bins)
         output = []
         for bucket in range(bins):
-            selected = [row for row in records
+            selected = [row for row in margin_rows
                         if _quantile_bucket(row[feature], cut_points) == bucket]
             if not selected:
                 continue
