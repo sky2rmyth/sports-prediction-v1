@@ -281,3 +281,42 @@ def test_rolling_margin_mean_sigma_validation_keeps_current_season_out_of_fit():
     assert result["seasons"][0]["forecast_games"] == 120
     assert result["market_ats_validation"] == "not_evaluated"
     assert result["production_integration"] == "not_attempted_candidate_only"
+
+
+
+def test_margin_mean_recency_validation_uses_prior_season_windows_only():
+    from CBA.backtest import _rolling_margin_mean_recency_validation
+
+    def make_records(start, count, date, bias):
+        rows = []
+        for i in range(count):
+            predicted = -20.0 + (i % 300) * 0.12
+            actual = bias + 0.88 * predicted + ((i * 11) % 7 - 3) * 0.5
+            rows.append({
+                "game": {"date": date, "home_team": f"H{start+i}",
+                         "away_team": f"A{start+i}", "home_score": 100 + actual / 2,
+                         "away_score": 100 - actual / 2},
+                "margin_pred": predicted,
+                "margin_sd": 12.0,
+                "total_score_pred": 200.0,
+                "total_sd": 20.0,
+                "home_score_pred": 100 + predicted / 2,
+                "away_score_pred": 100 - predicted / 2,
+            })
+        return rows
+
+    calibration = (
+        make_records(0, 300, "2021-08-01", -2.0)
+        + make_records(300, 300, "2022-08-01", 1.0)
+    )
+    holdout = make_records(600, 120, "2023-08-01", 2.0)
+    result = _rolling_margin_mean_recency_validation(
+        calibration, holdout, shrinkage=0.50, simulations=300
+    )
+    windows = result["seasons"][0]["fit_windows"]
+    assert windows["all_history"]["fit_games"] == 600
+    assert windows["last_two_seasons"]["fit_games"] == 600
+    assert windows["last_one_season"]["fit_games"] == 300
+    assert result["aggregate"]["last_one_season"]["games"] == 120
+    assert result["paired_bootstrap_3000"]["last_two_seasons"]["margin_mae_delta"]["games"] == 120
+    assert result["market_ats_validation"] == "not_evaluated"
