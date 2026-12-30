@@ -156,8 +156,8 @@ def _distribution_metrics(records):
     return out
 
 
-def _select_residual_alpha(fit_rows, calibration_rows, mean_params):
-    """Select uncertainty update speed on chronological calibration residuals."""
+def _select_residual_alpha(fit_rows, calibration_rows, mean_params, baseline_alpha=0.10):
+    """Select uncertainty update speed against the explicitly supplied baseline."""
     candidates = []
     for alpha in (0.02, 0.04, 0.06, 0.08, 0.10, 0.14, 0.18, 0.24, 0.32):
         params = {**mean_params, "residual_alpha": alpha}
@@ -166,7 +166,7 @@ def _select_residual_alpha(fit_rows, calibration_rows, mean_params):
         metrics = _distribution_metrics(predictions)
         candidates.append({"parameters": params, **metrics})
     baseline = next(row for row in candidates
-                    if abs(row["parameters"]["residual_alpha"] - 0.10) < 1e-12)
+                    if abs(row["parameters"]["residual_alpha"] - baseline_alpha) < 1e-12)
     best = min(candidates, key=lambda row: (
         row["joint_margin_total_gaussian_nll"],
         row["total"]["gaussian_nll"],
@@ -309,19 +309,23 @@ def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
     return best, results, baseline
 
 
-def _production_baseline_parameters(elo_factor):
-    """Reconstruct the previous CBA production settings on the same clean corpus."""
-    return {
-        "league_points": 101.0,
-        "home_advantage": 2.8,
-        "ewma_alpha": 0.22,
-        "residual_alpha": 0.10,
-        "elo_margin_factor": float(elo_factor),
-    }
+def _production_baseline_parameters(elo_factor, production_model_path):
+    """Read current production hyperparameters without importing fitted team state."""
+    payload = json.loads(Path(production_model_path).read_text(encoding="utf-8"))
+    if payload.get("model_class") != "CBAPregameModel":
+        raise ValueError("production baseline artifact is not a CBA model")
+    keys = (
+        "league_points", "home_advantage", "ewma_alpha", "elo_k",
+        "residual_alpha", "score_bias_alpha", "total_probability_shrinkage",
+    )
+    params = {key: float(payload[key]) for key in keys if key in payload}
+    params["elo_margin_factor"] = float(payload.get("elo_margin_factor", elo_factor))
+    return params
 
 
 def run(input_path, report_path, model_path, warmup_fraction=.70,
-        calibration_fraction=.20, seed=20261220, simulations=1000):
+        calibration_fraction=.20, seed=20261220, simulations=1000,
+        production_model_path="artifacts/CBA/model.json"):
     rows, excluded_ties=load_games(input_path)
     if len(rows) < 500:
         raise ValueError("too few valid non-tied CBA results for chronological backtest")
@@ -350,14 +354,17 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     baseline_test_predictions = _predict_period(
         baseline_test_model, test, seed+100000, simulations, run_simulation=False
     )
-    production_params = _production_baseline_parameters(best_factor["factor"])
+    production_params = _production_baseline_parameters(best_factor["factor"], production_model_path)
     production_test_model = CBAPregameModel(**production_params).fit(train)
     production_test_predictions = _predict_period(
         production_test_model, test, seed+100000, simulations, run_simulation=False
     )
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
-        _select_residual_alpha(fit_rows, cal_rows, production_params)
+        _select_residual_alpha(
+            fit_rows, cal_rows, production_params,
+            baseline_alpha=production_params["residual_alpha"],
+        )
     )
     production_residual_params = dict(production_residual_selected["parameters"])
     production_residual_test_model = CBAPregameModel(**production_residual_params).fit(train)
@@ -593,9 +600,13 @@ def main():
     p.add_argument("--report",default="reports/backtest/CBA.json")
     p.add_argument("--model",default="artifacts/CBA/model.json")
     p.add_argument("--simulations",type=int,default=1000)
+    p.add_argument("--production-model",default="artifacts/CBA/model.json")
     p.add_argument("--warmup-fraction",type=float,default=.70)
     p.add_argument("--calibration-fraction",type=float,default=.20)
     a=p.parse_args()
-    report=run(a.input,a.report,a.model,a.warmup_fraction,a.calibration_fraction,simulations=a.simulations)
+    report=run(
+        a.input,a.report,a.model,a.warmup_fraction,a.calibration_fraction,
+        simulations=a.simulations,production_model_path=a.production_model,
+    )
     print(json.dumps(report,ensure_ascii=False,indent=2))
 if __name__=="__main__": main()
