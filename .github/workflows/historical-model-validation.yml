@@ -206,6 +206,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add artifacts/NBA/model.pkl artifacts/CBA/model.json artifacts/FOOTBALL/model.pkl reports/backtest/NBA.json reports/backtest/CBA.json reports/backtest/FOOTBALL.json reports/review_samples_rebuild_all.json reports/review_batches/*.json reports/review_training_update_rebuild_all.json reports/legacy_market_review_rebuild_all.json historical_archive/reviews/verified_results_rebuild_all.json
+          git add reports/backtest/CBA_2026_27_INGEST_MANIFEST.json reports/backtest/FOOTBALL_2026_27_INGEST_MANIFEST.json
+          git add historical_archive/CBA/normalized/season_2026_27_completed_games.csv.gz historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz
+          git add historical_archive/FOOTBALL/normalized/season_2026_27_completed_matches.csv.gz historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
           python - <<'PY'
           import json, subprocess
           ledger=json.load(open("historical_archive/reviews/verified_results_rebuild_all.json", encoding="utf-8"))
@@ -214,6 +217,7 @@ jobs:
               path=f"historical_archive/predictions/{sport}/records/{row['canonical_id']}.json"
               subprocess.run(["git","add",path],check=True)
           PY
+          git add -u
           if ! git diff --cached --quiet; then
             git commit -m "Persist trained NBA CBA and football candidate models"
             pushed=false
