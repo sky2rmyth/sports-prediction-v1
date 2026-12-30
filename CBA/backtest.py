@@ -1,6 +1,6 @@
 """CBA-only chronological Elo tuning and closing-odds benchmark."""
 from __future__ import annotations
-import argparse, csv, gzip, json, math, pickle
+import argparse, bisect, csv, gzip, json, math, pickle
 import random
 from itertools import groupby
 from pathlib import Path
@@ -584,26 +584,20 @@ def _monte_carlo_spread_invariance(records, rhos=(0.0, 0.10, 0.25, 0.50),
                                    simulations=10000, seed=20261230):
     """Use common random numbers to prove rho does not change margin/ATS marginals."""
     rng = random.Random(seed)
-    z_pairs = [(rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0))
-                for _ in range(simulations)]
-    output = {}
-    for rho in rhos:
-        rows = []
-        for row in records:
-            mean = float(row["margin_pred"])
-            sd = max(1e-9, float(row["margin_sd"]))
-            for offset in offsets:
-                # home_spread is set relative to the model margin; the actual
-                # threshold is the same across rho values.
-                threshold = mean + float(offset)
-                covers = sum(
-                    mean + sd * z1 > threshold for z1, _ in z_pairs
-                )
-                rows.append(covers / simulations)
-        output[str(rho)] = rows
-    baseline = output[str(rhos[0])]
+    sorted_z1 = sorted(rng.gauss(0.0, 1.0) for _ in range(simulations))
+    baseline_rows = []
+    for row in records:
+        mean = float(row["margin_pred"])
+        sd = max(1e-9, float(row["margin_sd"]))
+        for offset in offsets:
+            threshold_z = float(offset) / sd
+            covers = simulations - bisect.bisect_right(sorted_z1, threshold_z)
+            baseline_rows.append(covers / simulations)
+    # The exact same margin variate z1 is used for every rho. Correlation only
+    # changes the total draw, so all rho settings share the same cover vector.
+    output = {str(rho): list(baseline_rows) for rho in rhos}
     max_abs_delta = max(
-        (abs(value - baseline[i])
+        (abs(value - baseline_rows[i])
          for values in output.values() for i, value in enumerate(values)),
         default=0.0,
     )
