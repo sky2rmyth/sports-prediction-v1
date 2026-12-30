@@ -1762,7 +1762,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "note": "Research-only walk-forward mean/variance calibration; synthetic spread offsets only; no production integration.",
     }
     Path(margin_mean_sigma_candidate_path).write_text(
-        json.dumps(margin_mean_sigma_artifact, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(margin_mean_sigma_artifact, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
