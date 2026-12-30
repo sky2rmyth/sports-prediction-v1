@@ -69,6 +69,24 @@ def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
     current odds.
     """
     result = apply_market_calibration(result)
+    diagnostics = result.get("probability_diagnostics")
+    if isinstance(diagnostics, dict):
+        markets_now = result.get("markets", {})
+        reference = {
+            "home_win": result["probabilities"]["home_win"],
+            "home_cover": markets_now.get("home_handicap", {}).get("home_cover"),
+            "over": markets_now.get("total", {}).get("over"),
+        }
+        empirical = diagnostics.get("monte_carlo_empirical") or {}
+        diagnostics["analytic_reference"] = reference
+        diagnostics["absolute_delta"] = {
+            key: abs(float(empirical[key]) - float(value))
+            for key, value in reference.items()
+            if value is not None and empirical.get(key) is not None
+        }
+        diagnostics["final_probability_source"] = str(
+            diagnostics.get("final_probability_source", "analytic_normal_marginals")
+        ) + "_after_market_calibration"
     result["market_integrity"] = validate_basketball_probability_consistency(result)
     probs = result["probabilities"]
     recommendations = {
