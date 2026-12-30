@@ -1,0 +1,45 @@
+name: football-blind-replay-latest-reviewed
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "requests/run-football-blind-replay.trigger"
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: football-blind-replay-latest-reviewed
+  cancel-in-progress: false
+jobs:
+  blind-predict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install runtime dependencies
+        run: python -m pip install --upgrade pip numpy scipy
+      - name: Generate blind predictions from pre-match fields only
+        run: python -m FOOTBALL.blind_replay_latest_reviewed --simulations 20000
+      - name: Freeze predictions before result access
+        run: |
+          set -euo pipefail
+          test -s reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json
+          python - <<'PY'
+          import json
+          p=json.load(open("reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json",encoding="utf-8"))
+          assert p["status"]=="BLIND_PREDICTIONS_FROZEN"
+          assert p["result_data_accessed"] is False
+          assert len(p["matches"])==11
+          print("BLIND_PREDICTIONS_FROZEN", len(p["matches"]))
+          PY
+      - name: Upload frozen blind predictions
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-blind-predictions-2026-12-31
+          path: reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json
+          if-no-files-found: error
+          retention-days: 30
