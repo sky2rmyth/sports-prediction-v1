@@ -331,20 +331,24 @@ def validate_archived_basketball_simulation(record: dict) -> dict:
         line = record.get("markets", {}).get("model_input", {}).get("handicap_reference")
     if line is None:
         return {"status": "UNVERIFIABLE", "reason": "HANDICAP_LINE_MISSING"}
-    line = _finite(line, "archived.handicap_line")
+    source_line = _finite(line, "archived.handicap_line")
+    line = abs(source_line)
     if abs(line * 2 - round(line * 2)) > 1e-9 or abs(line - round(line)) < 1e-9:
         return {"status": "UNVERIFIABLE", "reason": "PUSH_POSSIBLE_OR_NON_HALF_LINE"}
-    if line <= 0:
-        return {"status": "UNVERIFIABLE", "reason": "LEGACY_HOME_PLUS_SCHEMA_ONLY"}
     empirical = simulation.get("monte_carlo_empirical", {})
     home = empirical.get("home_cover")
     away = empirical.get("away_cover")
     if home is None or away is None:
-        token = str(abs(line)).replace(".", "_")
+        token = str(line).replace(".", "_")
         home = simulation.get(f"home_plus_{token}_cover_frequency")
         away = simulation.get(f"away_minus_{token}_cover_frequency")
+    # Older CBA rows can store a negative home-signed line while their
+    # explicit HOME_PLUS_n / AWAY_MINUS_n frequency keys describe the
+    # selected home-plus handicap. Trust the explicit schema, not the sign.
+    if source_line <= 0 and (home is None or away is None):
+        return {"status": "UNVERIFIABLE", "reason": "LEGACY_HOME_PLUS_SCHEMA_ONLY"}
     if home is None or away is None:
         return {"status": "UNVERIFIABLE", "reason": "COMPLEMENTARY_COVER_FREQUENCIES_MISSING"}
     validate_probability_pair(home, away, name="archived.handicap_simulation")
-    return {"status": "VALID", "line": line, "home_cover": float(home), "away_cover": float(away)}
+    return {"status": "VALID", "line": line, "source_line": source_line, "home_cover": float(home), "away_cover": float(away)}
 
