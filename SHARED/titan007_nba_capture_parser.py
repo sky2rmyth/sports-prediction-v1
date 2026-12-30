@@ -103,8 +103,14 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         under_odds = _decimal_from_hk(source_row[7])
 
         if raw_handicap is not None and home_odds is not None and away_odds is not None:
+            # The direction audit identifies the LIVE favorite. Opening rows
+            # can legitimately show the opposite favorite after a market move;
+            # applying the live favorite to opening rows incorrectly discards
+            # those paired bookmakers. Keep each row's own raw sign and validate
+            # its normalized home line against that same row.
             orientation_matches_raw = (
-                (raw_handicap > 0 and audit_home_favorite)
+                timing == "opening"
+                or (raw_handicap > 0 and audit_home_favorite)
                 or (raw_handicap < 0 and audit_home_underdog)
                 or (raw_handicap == 0 and audit_valid)
             )
