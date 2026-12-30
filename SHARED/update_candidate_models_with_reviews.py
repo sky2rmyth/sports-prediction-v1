@@ -212,8 +212,8 @@ def main():
         for row in historical:
             key = (
                 str(row["date"])[:10],
-                str(row["home_team"]),
-                str(row["away_team"]),
+                str(row.get("home_team") or row.get("home_team_id")),
+                str(row.get("away_team") or row.get("away_team_id")),
             )
             score = (float(row["home_score"]), float(row["away_score"]))
             if key in historical_fixtures and historical_fixtures[key] != score:
