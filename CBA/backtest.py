@@ -325,6 +325,97 @@ def _residual_shape_metrics(records, bucket_count=10):
     }
 
 
+def _fit_piecewise_score_residual_adjustment(calibration_records, bins=5, shrinkage=0.50):
+    """Fit total and piecewise margin residual corrections on calibration games only."""
+    if len(calibration_records) < bins * 30:
+        raise ValueError("piecewise score adjustment requires at least 30 games per bin")
+    rows = []
+    for row in calibration_records:
+        game = row["game"]
+        actual_total = float(game["home_score"]) + float(game["away_score"])
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        rows.append({
+            "pred_margin": float(row["margin_pred"]),
+            "total_residual": actual_total - float(row["total_score_pred"]),
+            "margin_residual": actual_margin - float(row["margin_pred"]),
+        })
+    ordered = sorted(rows, key=lambda row: row["pred_margin"])
+    global_margin_residual = sum(row["margin_residual"] for row in ordered) / len(ordered)
+    total_correction = sum(row["total_residual"] for row in ordered) / len(ordered)
+    knots = []
+    for index in range(bins):
+        bucket = ordered[index * len(ordered) // bins:(index + 1) * len(ordered) // bins]
+        if len(bucket) < 30:
+            raise ValueError("piecewise score adjustment produced a bin below 30 games")
+        center = sum(row["pred_margin"] for row in bucket) / len(bucket)
+        residual = sum(row["margin_residual"] for row in bucket) / len(bucket)
+        correction = shrinkage * residual + (1.0 - shrinkage) * global_margin_residual
+        knots.append({"games": len(bucket), "center_predicted_margin": center,
+                      "mean_margin_residual": residual, "margin_correction": correction,
+                      "prediction_min": bucket[0]["pred_margin"],
+                      "prediction_max": bucket[-1]["pred_margin"]})
+    return {"method": "equal_count_piecewise_margin_residual_with_global_shrinkage",
+            "bins": bins, "shrinkage": shrinkage, "fit_games": len(rows),
+            "total_correction": total_correction,
+            "global_margin_residual": global_margin_residual, "knots": knots,
+            "fit_date_range": [min(str(row["game"]["date"]) for row in calibration_records),
+                               max(str(row["game"]["date"]) for row in calibration_records)]}
+
+
+def _apply_piecewise_score_residual_adjustment(records, adjustment):
+    """Apply frozen calibration corrections without reading applied-record outcomes."""
+    knots = adjustment["knots"]
+    centers = [float(knot["center_predicted_margin"]) for knot in knots]
+    corrections = [float(knot["margin_correction"]) for knot in knots]
+    def correction(x):
+        x = float(x)
+        if x <= centers[0]: return corrections[0]
+        if x >= centers[-1]: return corrections[-1]
+        for i in range(len(centers) - 1):
+            if centers[i] <= x <= centers[i + 1]:
+                width = centers[i + 1] - centers[i]
+                w = (x - centers[i]) / width if width else 0.0
+                return corrections[i] * (1.0 - w) + corrections[i + 1] * w
+        return corrections[-1]
+    output = []
+    for original in records:
+        row = dict(original)
+        total_delta = float(adjustment["total_correction"])
+        margin_delta = correction(row["margin_pred"])
+        row["total_score_pred"] = float(row["total_score_pred"]) + total_delta
+        row["margin_pred"] = float(row["margin_pred"]) + margin_delta
+        row["home_score_pred"] = (row["total_score_pred"] + row["margin_pred"]) / 2.0
+        row["away_score_pred"] = (row["total_score_pred"] - row["margin_pred"]) / 2.0
+        row["score_residual_adjustment"] = {"total": total_delta, "margin": margin_delta}
+        output.append(row)
+    return output
+
+
+def _margin_mae(records):
+    return sum(abs(float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+                   - float(row["margin_pred"])) for row in records) / len(records) if records else None
+
+
+def _paired_bootstrap_margin_mae_delta(candidate_records, baseline_records,
+                                        seed=20261230, iterations=3000):
+    baseline = {(r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
+                for r in baseline_records}
+    deltas = []
+    for row in candidate_records:
+        key = (row["game"]["date"], row["game"]["home_team"], row["game"]["away_team"])
+        actual = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        deltas.append(abs(actual - float(row["margin_pred"]))
+                      - abs(actual - float(baseline[key]["margin_pred"])))
+    rng = random.Random(seed)
+    n = len(deltas)
+    samples = sorted(sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+                     for _ in range(iterations))
+    return {"games": n, "iterations": iterations, "mean_delta": sum(deltas) / n,
+            "ci_95": [samples[int(0.025 * iterations)],
+                      samples[min(iterations - 1, int(0.975 * iterations))]],
+            "interpretation": "negative favors candidate; interval crossing zero is inconclusive"}
+
+
 def _select_residual_alpha(fit_rows, calibration_rows, mean_params, baseline_alpha=0.10):
     """Select uncertainty update speed against the explicitly supplied baseline."""
     candidates = []
@@ -546,6 +637,30 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     production_test_predictions = _predict_period(
         production_test_model, test, seed+100000, simulations, run_simulation=True
     )
+    # Fit only on the prior calibration block; apply unchanged to untouched holdout.
+    score_adjustment = _fit_piecewise_score_residual_adjustment(
+        calibration_predictions, bins=5, shrinkage=0.50
+    )
+    piecewise_score_test_predictions = _apply_piecewise_score_residual_adjustment(
+        production_test_predictions, score_adjustment
+    )
+    piecewise_score_comparison = {
+        "calibration_fit": score_adjustment,
+        "holdout_candidate": _score_metrics(piecewise_score_test_predictions),
+        "holdout_production_baseline": _score_metrics(production_test_predictions),
+        "holdout_delta_candidate_minus_baseline": {
+            "total_mae": _score_metrics(piecewise_score_test_predictions)["total_mae"] - _score_metrics(production_test_predictions)["total_mae"],
+            "per_team_mae": _score_metrics(piecewise_score_test_predictions)["per_team_mae"] - _score_metrics(production_test_predictions)["per_team_mae"],
+            "margin_mae": _margin_mae(piecewise_score_test_predictions) - _margin_mae(production_test_predictions),
+            "joint_distribution_nll": _distribution_metrics(piecewise_score_test_predictions)["joint_margin_total_gaussian_nll"] - _distribution_metrics(production_test_predictions)["joint_margin_total_gaussian_nll"],
+        },
+        "paired_bootstrap_3000": {
+            "total_mae": _paired_bootstrap_total_mae_delta(piecewise_score_test_predictions, production_test_predictions, seed=seed+73001),
+            "margin_mae": _paired_bootstrap_margin_mae_delta(piecewise_score_test_predictions, production_test_predictions, seed=seed+73002),
+        },
+        "probabilities_changed": False,
+        "production_integration": "not_attempted_candidate_only",
+    }
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
         _select_residual_alpha(
@@ -788,6 +903,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "selected_parameters": production_residual_params,
       },
       "out_of_sample_residual_shape_diagnostics": _residual_shape_metrics(production_test_predictions),
+      "piecewise_score_residual_adjustment_candidate": piecewise_score_comparison,
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
