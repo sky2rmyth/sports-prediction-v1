@@ -90,7 +90,7 @@ jobs:
           fi
           if ! git diff --cached --quiet; then
             git commit -m "Record football shadow research candidate without promotion"
-            git pull --rebase origin main
+            git -c rebase.autoStash=true pull --rebase origin main
             git push
           fi
       - name: Upload research bundle
