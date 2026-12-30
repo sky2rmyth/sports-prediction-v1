@@ -216,9 +216,7 @@ def main():
                 str(row.get("away_team") or row.get("away_team_id")),
             )
             score = (float(row["home_score"]), float(row["away_score"]))
-            if key in historical_fixtures and historical_fixtures[key] != score:
-                raise ValueError(f"{sport}: conflicting scores in historical corpus for {key}")
-            historical_fixtures[key] = score
+            historical_fixtures.setdefault(key, set()).add(score)
         updates, ids, skipped_ids = [], [], []
         for item in by_sport[sport]:
             cid = item["canonical_id"]
@@ -237,23 +235,26 @@ def main():
                 raise ValueError(f"{cid}: invalid verified final scores")
             fixture_key = (date, home, away)
             if date <= last_date:
-                archived_score = historical_fixtures.get(fixture_key)
-                if archived_score is None:
+                archived_scores = historical_fixtures.get(fixture_key)
+                if archived_scores is None:
                     raise ValueError(
                         f"{cid}: review date {date} is not later than training cutoff {last_date} "
                         "and the fixture is absent from the verified training corpus"
                     )
-                if archived_score != (home_score, away_score):
+                if (home_score, away_score) not in archived_scores:
                     raise ValueError(
                         f"{cid}: verified score conflicts with current training corpus: "
-                        f"corpus={archived_score}, ledger={(home_score, away_score)}"
+                        f"corpus_scores={sorted(archived_scores)}, ledger={(home_score, away_score)}"
                     )
                 skipped_ids.append(cid)
                 continue
             if fixture_key in historical_fixtures:
-                archived_score = historical_fixtures[fixture_key]
-                if archived_score != (home_score, away_score):
-                    raise ValueError(f"{cid}: duplicate fixture has conflicting score")
+                archived_scores = historical_fixtures[fixture_key]
+                if (home_score, away_score) not in archived_scores:
+                    raise ValueError(
+                        f"{cid}: duplicate fixture has conflicting score; "
+                        f"corpus_scores={sorted(archived_scores)}, ledger={(home_score, away_score)}"
+                    )
                 skipped_ids.append(cid)
                 continue
             updates.append({"date": date, "home_team": home, "away_team": away,
