@@ -1200,7 +1200,7 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
     names = ("all_history", "last_two_seasons", "last_one_season")
     history = list(calibration_records)
     all_variants = {name: [] for name in names}
-    all_rows = {name: [] for name in names}
+    all_rows = {"baseline": [], **{name: [] for name in names}}
     baseline_all = []
     season_reports = []
     seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
@@ -1251,6 +1251,7 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
             variants, seed=20261241 + season_start, simulations=simulations
         )
         baseline_all.extend(current)
+        all_rows["baseline"].extend(probability_rows["baseline"])
         for name in names:
             all_variants[name].extend(variants[name])
             all_rows[name].extend(probability_rows[name])
@@ -1276,21 +1277,13 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
         history.extend(current)
 
     baseline_losses = _margin_gaussian_nll_losses(baseline_all)
-    baseline_brier, baseline_logloss = _margin_probability_game_losses(
-        _margin_mean_recency_probability_rows(
-            {"baseline": baseline_all}, seed=20261241, simulations=simulations
-        )["baseline"]
-    )
+    baseline_brier, baseline_logloss = _margin_probability_game_losses(all_rows["baseline"])
     aggregate = {
         "baseline": {
             "games": len(baseline_all),
             "margin_mae": _margin_mae(baseline_all),
             "margin_gaussian_nll": _distribution_metrics(baseline_all)["margin"]["gaussian_nll"],
-            "synthetic_spread_probability_metrics": _margin_probability_metrics(
-                _margin_mean_recency_probability_rows(
-                    {"baseline": baseline_all}, seed=20261241, simulations=simulations
-                )["baseline"]
-            ),
+            "synthetic_spread_probability_metrics": _margin_probability_metrics(all_rows["baseline"]),
         }
     }
     paired = {}
@@ -1957,7 +1950,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "note": "Research-only comparison of all-history, trailing two-season and trailing one-season calibration windows; no production integration.",
     }
     Path(margin_mean_recency_candidate_path).write_text(
-        json.dumps(margin_mean_recency_artifact, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(margin_mean_recency_artifact, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
