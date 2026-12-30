@@ -236,6 +236,44 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             result, page_markets=page_markets,
             min_expected_roi=float(request.get("min_expected_roi", 0.02)),
         )
+
+        # Real-fixture live shadow: run the independently tuned temperature
+        # candidate beside production on the exact same fixture and market lines.
+        # It is intentionally diagnostic-only until live out-of-sample evidence
+        # is collected; it cannot replace production recommendations or alerts.
+        import copy
+        football_live_candidate = copy.deepcopy(model)
+        football_live_candidate.probability_temperature = 0.95
+        candidate_prediction = football_live_candidate.predict(
+            home, away,
+            asian_handicap_home=model_handicap_line,
+            total_line=model_total_line,
+            simulations=1000, seed=seed + 1,
+        )
+        result["football_live_shadow"] = {
+            "status": "LIVE_EXPERIMENT",
+            "candidate_published": False,
+            "official_forecast_source": "production_baseline",
+            "candidate_parameters": {
+                "home_advantage_log": float(football_live_candidate.home_advantage_log),
+                "ewma_alpha": float(football_live_candidate.ewma_alpha),
+                "dc_rho": float(football_live_candidate.dc_rho),
+                "probability_temperature": 0.95,
+                "goal_dispersion": football_live_candidate.goal_dispersion,
+            },
+            "candidate_trained_games": int(football_live_candidate.trained_games),
+            "monte_carlo_iterations": 1000,
+            "candidate_forecast": {
+                "projected_home_goals": candidate_prediction.get("projected_home_goals"),
+                "projected_away_goals": candidate_prediction.get("projected_away_goals"),
+                "probabilities": candidate_prediction.get("probabilities"),
+                "markets": candidate_prediction.get("markets"),
+                "probability_diagnostics": candidate_prediction.get("probability_diagnostics"),
+                "simulation": candidate_prediction.get("simulation"),
+            },
+            "historical_gate": "NOT_PASSED",
+            "live_evaluation_policy": "record_every_fixture_including_PASS; settle_1X2_asian_handicap_and_totals; compare_production_vs_candidate_on_identical_inputs",
+        }
     else:
         raise ValueError("sport must be NBA, CBA, or FOOTBALL")
 
