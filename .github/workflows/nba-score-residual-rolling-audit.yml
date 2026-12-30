@@ -57,4 +57,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add reports/backtest/NBA_SCORE_RESIDUAL_ROLLING.json
           git commit -m "Add NBA rolling score residual audit report" || echo "No report changes to commit"
+          git -c rebase.autoStash=true pull --rebase origin main
           git push
