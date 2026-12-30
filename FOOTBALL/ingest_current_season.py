@@ -335,10 +335,21 @@ def main():
         } | {
             (item["league"], item["away"]) for item in unresolved
         })
-        raise ValueError("unresolved ESPN team labels; add exact aliases before training: " +
-                         json.dumps([{"league": league, "team": team}
-                                     for league, team in unique_unresolved],
-                                    ensure_ascii=False))
+        diagnostics = []
+        for league, team in unique_unresolved:
+            key = norm_team(team)
+            suggestions = sorted(
+                ((SequenceMatcher(None, key, norm_team(name)).ratio(), name)
+                 for name in known),
+                reverse=True,
+            )[:4]
+            diagnostics.append({
+                "league": league, "espn_team": team,
+                "suggestions": [{"similarity": round(score, 3), "training_name": name}
+                                for score, name in suggestions],
+            })
+        raise ValueError("unresolved ESPN team labels; explicit mapping required: " +
+                         json.dumps(diagnostics, ensure_ascii=False))
 
     unique = {}
     for row in season:
