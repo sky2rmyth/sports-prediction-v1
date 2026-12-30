@@ -6,6 +6,7 @@ import json
 import math
 import pickle
 import random
+from collections import defaultdict
 from itertools import groupby
 from pathlib import Path
 
@@ -79,6 +80,78 @@ def paired_bootstrap(candidate, baseline, iterations=3000, seed=20261230):
     }
 
 
+
+def paired_date_cluster_bootstrap(candidate, baseline, dates, iterations=3000, seed=20261230):
+    """Resample whole match dates, preserving same-day dependence."""
+    if not (len(candidate) == len(baseline) == len(dates)) or not candidate:
+        raise ValueError("date-cluster bootstrap requires matched non-empty arrays")
+    by_date = defaultdict(list)
+    for c_value, b_value, date in zip(candidate, baseline, dates):
+        by_date[str(date)].append(float(c_value) - float(b_value))
+    date_keys = sorted(by_date)
+    rng = random.Random(seed)
+    means = []
+    for _ in range(iterations):
+        sampled = [rng.choice(date_keys) for _ in date_keys]
+        values = [delta for date in sampled for delta in by_date[date]]
+        means.append(sum(values) / len(values))
+    means.sort()
+    return {
+        "dates": len(date_keys),
+        "games": len(candidate),
+        "iterations": iterations,
+        "mean_delta_candidate_minus_production": sum(
+            float(a) - float(b) for a, b in zip(candidate, baseline)
+        ) / len(candidate),
+        "ci_95": [means[int(iterations * 0.025)],
+                  means[min(iterations - 1, int(iterations * 0.975))]],
+        "interpretation": "negative favors candidate; whole dates are resampled to preserve same-day dependence",
+    }
+
+
+def diagnostic_slices(candidate_rows, baseline_rows):
+    """Report where candidate gains/losses occur by competition and actual outcome."""
+    def build(groups):
+        output = {}
+        for label, c_rows, b_rows in groups:
+            if len(c_rows) < 30:
+                continue
+            cm, bm = summarize(c_rows), summarize(b_rows)
+            output[label] = {
+                "games": len(c_rows),
+                "candidate": cm,
+                "production": bm,
+                "candidate_minus_production": {
+                    key: cm[key] - bm[key]
+                    for key in ("accuracy", "multiclass_brier", "multiclass_log_loss",
+                                "exact_score_log_loss", "score_mae_per_team")
+                    if cm.get(key) is not None and bm.get(key) is not None
+                },
+            }
+        return output
+
+    competitions = sorted({str(row.get("competition") or row.get("source_path") or "UNKNOWN")
+                           for row in candidate_rows})
+    comp_groups = []
+    for competition in competitions:
+        comp_groups.append((
+            competition,
+            [r for r in candidate_rows if str(r.get("competition") or r.get("source_path") or "UNKNOWN") == competition],
+            [r for r in baseline_rows if str(r.get("competition") or r.get("source_path") or "UNKNOWN") == competition],
+        ))
+    outcomes = sorted({str(row["actual"]) for row in candidate_rows})
+    outcome_groups = []
+    for outcome in outcomes:
+        outcome_groups.append((
+            outcome,
+            [r for r in candidate_rows if r["actual"] == outcome],
+            [r for r in baseline_rows if r["actual"] == outcome],
+        ))
+    return {
+        "by_competition_min_30_games": build(comp_groups),
+        "by_actual_outcome_min_30_games": build(outcome_groups),
+    }
+
 def evaluate_pair(train, test, candidate_params, production_params, simulations):
     candidate = FootballPregameModel(**candidate_params).fit(train)
     baseline = FootballPregameModel(**production_params).fit(train)
@@ -113,6 +186,8 @@ def evaluate_pair(train, test, candidate_params, production_params, simulations)
                         abs(float(pred["expected_home_goals"]) - hg)
                         + abs(float(pred["expected_away_goals"]) - ag)
                     ) / 2.0,
+                    "date": str(game["date"]),
+                    "competition": str(game.get("competition") or game.get("source_path") or "UNKNOWN"),
                 })
             candidate_rows.append(outputs[0])
             baseline_rows.append(outputs[1])
@@ -135,9 +210,13 @@ def evaluate_pair(train, test, candidate_params, production_params, simulations)
     baseline_score_losses = [row["exact_score_logloss"] for row in baseline_rows]
     candidate_score_mae = [row["score_mae"] for row in candidate_rows]
     baseline_score_mae = [row["score_mae"] for row in baseline_rows]
-    winner_bootstrap = paired_bootstrap(candidate_winner_losses, baseline_winner_losses, seed=20261230)
-    exact_bootstrap = paired_bootstrap(candidate_score_losses, baseline_score_losses, seed=20261231)
-    score_mae_bootstrap = paired_bootstrap(candidate_score_mae, baseline_score_mae, seed=20261232)
+    dates = [str(row["date"]) for row in candidate_rows]
+    winner_bootstrap = paired_date_cluster_bootstrap(
+        candidate_winner_losses, baseline_winner_losses, dates, seed=20261230)
+    exact_bootstrap = paired_date_cluster_bootstrap(
+        candidate_score_losses, baseline_score_losses, dates, seed=20261231)
+    score_mae_bootstrap = paired_date_cluster_bootstrap(
+        candidate_score_mae, baseline_score_mae, dates, seed=20261232)
     gates = {
         "winner_log_loss_ci_upper_below_zero": winner_bootstrap["ci_95"][1] < 0,
         "exact_score_log_loss_ci_upper_below_zero": exact_bootstrap["ci_95"][1] < 0,
@@ -156,10 +235,15 @@ def evaluate_pair(train, test, candidate_params, production_params, simulations)
             for key in ("accuracy", "multiclass_brier", "multiclass_log_loss",
                         "exact_score_log_loss", "score_mae_per_team")
         },
-        "paired_bootstrap_3000": {
+        "paired_date_cluster_bootstrap_3000": {
             "winner_log_loss": winner_bootstrap,
             "exact_score_log_loss": exact_bootstrap,
             "score_mae_per_team": score_mae_bootstrap,
+        },
+        "diagnostic_slices": diagnostic_slices(candidate_rows, baseline_rows),
+        "market_validation": {
+            "status": "NOT_EVALUATED",
+            "reason": "verified historical pregame 1X2, Asian handicap, and total odds are not joined to every holdout fixture",
         },
         "promotion_gates": gates,
         "status": "PROMOTED_CANDIDATE_ELIGIBLE" if all(gates.values()) else "CANDIDATE_ONLY_NOT_PROMOTED",
