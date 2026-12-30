@@ -1,2 +1,1 @@
-start NBA score residual rolling audit 2026-12-30
-rerun after NLL residual-sign correction commit ea887938e9df382b5ad676364f5ebb85bd1d0c50
+Rerun NBA score residual rolling audit after correcting the MC game-count integrity assertion; keep production artifact unchanged until holdout gates pass.
