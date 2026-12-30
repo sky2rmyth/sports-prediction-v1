@@ -31,6 +31,31 @@ class Titan007CBADirectionTests(unittest.TestCase):
         self.assertIsNone(spread["line"])
         self.assertFalse(spread["direction_verified"])
 
+    def test_structured_capture_rejects_reversed_sign_and_missing_raw_line(self):
+        from SHARED.titan007_cba_page_parser import validate_normalized_cba_capture
+
+        with self.assertRaisesRegex(ValueError, "SIGN_CONVENTION_MISMATCH"):
+            validate_normalized_cba_capture({"markets": [{
+                "market": "asian_handicap", "raw_line": 4, "line": 4,
+                "direction_verified": True,
+            }]})
+        with self.assertRaisesRegex(ValueError, "SIGN_CONVENTION_MISMATCH"):
+            validate_normalized_cba_capture({"markets": [{
+                "market": "asian_handicap", "line": -4,
+                "direction_verified": True,
+            }]})
+
+    def test_structured_capture_accepts_home_favorite_and_away_favorite(self):
+        from SHARED.titan007_cba_page_parser import validate_normalized_cba_capture
+
+        capture = {"markets": [
+            {"market": "asian_handicap", "raw_line": 4, "line": -4,
+             "direction_verified": True},
+            {"market": "asian_handicap", "raw_line": -9, "line": 9,
+             "direction_verified": True},
+        ]}
+        self.assertIs(validate_normalized_cba_capture(capture), capture)
+
     def test_parser_uses_same_company_and_timing_corroboration(self):
         fixture = Path(__file__).parent / "fixtures" / "titan007_cba_743765_movement.html"
         parsed = parse_titan007_cba_page_capture({
