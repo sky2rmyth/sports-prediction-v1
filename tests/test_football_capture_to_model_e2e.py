@@ -64,7 +64,7 @@ class FootballCaptureToModelEndToEndTests(unittest.TestCase):
             self.assertEqual(archived["simulation"]["asian_handicap_home_counts"], simulation["asian_handicap_home_counts"])
             self.assertEqual(archived["simulation"]["total_over_counts"], simulation["total_over_counts"])
             self.assertEqual(archived["simulation"]["total_under_counts"], simulation["total_under_counts"])
-            self.assertEqual(archived["monte_carlo_integrity"]["status"], "VALID")
+            self.assertEqual(archived["simulation"]["integrity_validation"]["status"], "VALID")
             self.assertEqual(result["automatic_market_selection"]["total"]["status"], "SELECTED_MEDIAN")
             self.assertEqual(result["automatic_market_selection"]["total"]["line"], 3.5)
             self.assertEqual(result["automatic_market_selection"]["total"]["company_count"], 15)
