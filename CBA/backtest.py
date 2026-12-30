@@ -636,19 +636,23 @@ def _quantile_bucket(value, cut_points):
     return sum(float(value) > float(cut) for cut in cut_points)
 
 
-def _spread_probability_rows(records, cut_points, offsets=(-10.0, -5.0, 0.0, 5.0, 10.0)):
+def _spread_probability_rows(records, cut_points, offsets=(-10.0, -5.0, 0.0, 5.0, 10.0),
+                            simulations=10000, seed=20261230):
     rows = []
-    for record in records:
+    for index, record in enumerate(records):
         margin_pred = float(record["margin_pred"])
         margin_sd = max(1e-9, float(record["margin_sd"]))
         actual_margin = float(record["game"]["home_score"]) - float(record["game"]["away_score"])
         bucket = _quantile_bucket(margin_pred, cut_points)
+        rng = random.Random(seed + index)
+        standardized_draws = sorted(rng.gauss(0.0, 1.0) for _ in range(simulations))
         for offset in offsets:
             # Synthetic handicap: home must exceed the model's projected margin
-            # by this offset. This tests conditional probability calibration,
+            # by this offset. Empirical Monte Carlo tests probability calibration,
             # not bookmaker ATS performance.
-            z = float(offset) / margin_sd
-            raw_probability = 0.5 * math.erfc(z / math.sqrt(2.0))
+            threshold_z = float(offset) / margin_sd
+            covers = simulations - bisect.bisect_right(standardized_draws, threshold_z)
+            raw_probability = covers / simulations
             threshold = margin_pred + float(offset)
             rows.append({
                 "game_key": (str(record["game"]["date"]), str(record["game"]["home_team"]),
@@ -699,6 +703,8 @@ def _fit_conditional_spread_calibration(calibration_records, bins=5,
         "margin_bin_fits": fits,
         "fit_games": len(calibration_records),
         "expanded_threshold_observations": len(rows),
+        "monte_carlo": {"method": "empirical_normal_margin_draws", "simulations_per_game": 10000,
+                        "seed": 20261230},
         "fit_date_range": [
             min(str(row["game"]["date"]) for row in calibration_records),
             max(str(row["game"]["date"]) for row in calibration_records),
@@ -829,6 +835,8 @@ def _validate_conditional_spread_calibration(calibration_records, test_records):
         },
         "conditional_residual_diagnostics": _conditional_residual_diagnostics(test_records),
         "line_source": "synthetic offsets from model-projected margin; historical bookmaker spread lines are absent from the normalized CBA backtest corpus",
+        "monte_carlo": {"method": "empirical_normal_margin_draws", "simulations_per_game": 10000,
+                        "seed": 20261230},
         "market_ats_validation": "not_evaluated",
         "production_integration": "not_attempted_candidate_only",
     }
