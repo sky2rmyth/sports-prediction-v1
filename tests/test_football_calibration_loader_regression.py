@@ -19,8 +19,11 @@ def test_loader_uses_eligible_calibration_temperature_for_joint_score_matrix(tmp
         "football_1x2": {"temperature": 1.12, "samples": 40},
     }), encoding="utf-8")
     research.write_text(json.dumps({
-        "schema_version": 1,
-        "football_1x2": {"temperature": 1.08, "samples": 10},
+        "schema_version": 2,
+        "football_1x2": {"temperature": 1.08, "samples": 10,
+                         "validation_samples": 6, "validation_status": "PASSED",
+                         "baseline_brier": 0.60, "candidate_brier": 0.59,
+                         "baseline_log_loss": 1.00, "candidate_log_loss": 0.99},
     }), encoding="utf-8")
     monkeypatch.setattr(runner, "DEFAULT_ARTIFACT", production)
     monkeypatch.setattr(runner, "RESEARCH_ARTIFACT", research)
