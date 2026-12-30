@@ -33,7 +33,7 @@ def test_predict_entrypoint_can_select_candidate_only_for_isolated_validation():
             "home_handicap": {"home_line": -2.5, "home_cover": 0.48, "away_cover": 0.52},
             "total": {"line": 220.5, "over": 0.43, "under": 0.57},
         },
-        "simulation": {"iterations": 1000},
+        "simulation": {"iterations": 1000, "seed": 42},
     }
     pair = {
         "candidate": {
