@@ -52,6 +52,36 @@ jobs:
           if [ -n "$HOME_SPREAD" ]; then args+=(--home-spread "$HOME_SPREAD"); fi
           if [ -n "$TOTAL_LINE" ]; then args+=(--total-line "$TOTAL_LINE"); fi
           python -m NBA.score_residual_shadow "${args[@]}" --output reports/shadow/NBA_SCORE_RESIDUAL_SMOKE.json
+      - name: Exercise the actual NBA production prediction entrypoint
+        env:
+          INPUT_HOME_TEAM: ${{ inputs.home_team }}
+          INPUT_AWAY_TEAM: ${{ inputs.away_team }}
+          HOME_SPREAD: ${{ inputs.home_spread }}
+          TOTAL_LINE: ${{ inputs.total_line }}
+        run: |
+          HOME_TEAM="$INPUT_HOME_TEAM"
+          AWAY_TEAM="$INPUT_AWAY_TEAM"
+          if [ -z "$HOME_TEAM" ]; then HOME_TEAM="Boston Celtics"; fi
+          if [ -z "$AWAY_TEAM" ]; then AWAY_TEAM="Los Angeles Lakers"; fi
+          args=(--home-team "$HOME_TEAM" --away-team "$AWAY_TEAM" --simulations 1000 --no-archive)
+          if [ -n "$HOME_SPREAD" ]; then args+=(--home-spread "$HOME_SPREAD"); fi
+          if [ -n "$TOTAL_LINE" ]; then args+=(--total-line "$TOTAL_LINE"); fi
+          python -m NBA.predict "${args[@]}" > reports/shadow/NBA_PRODUCTION_ENTRYPOINT_SMOKE.json
+          python - <<'PY'
+          import json
+          r=json.load(open("reports/shadow/NBA_PRODUCTION_ENTRYPOINT_SMOKE.json", encoding="utf-8"))
+          shadow=r["score_residual_shadow"]
+          assert r["sport"] == "NBA"
+          assert r["simulation"]["iterations"] == 1000
+          assert shadow["status"] == "SHADOW_ONLY"
+          assert shadow["official_forecast_source"] == "baseline_only"
+          assert shadow["candidate_published"] is False
+          assert shadow["production_artifact_modified"] is False
+          assert shadow["monte_carlo_iterations"] == 1000
+          assert set(shadow["forecasts"]) == {"baseline", "candidate"}
+          assert r["recommendations"]["winner"] in ("HOME", "AWAY")
+          print("Actual NBA.predict entrypoint passed with isolated shadow output.")
+          PY
       - name: Verify shadow isolation and checks
         run: |
           python - <<'PY'
