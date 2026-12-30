@@ -472,6 +472,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     production_market_records=[r for r in production_test_predictions if r["market"] is not None]
     if len(production_market_records) != len(market_records):
         raise RuntimeError("CBA production-baseline market matching changed across identical test rows")
+    production_market_model_probs=[r["model"] for r in production_market_records]
     production_model_probs=[r["model"] for r in production_test_predictions]
     calibrated_production_model_probs = _apply_winner_platt_scaler(
         production_model_probs, calibration_params
@@ -499,7 +500,6 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     raw_brier_losses = [(p-y)**2 for p, y in zip(production_model_probs, outcomes)]
     calibrated_brier_losses = [(p-y)**2 for p, y in zip(calibrated_production_model_probs, outcomes)]
 
-    production_market_model_probs=[r["model"] for r in production_market_records]
     def _joint_record_loss(row):
         actual_total = float(row["game"]["home_score"]) + float(row["game"]["away_score"])
         actual_margin = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
@@ -580,7 +580,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     }
     Path(calibration_candidate_path).parent.mkdir(parents=True, exist_ok=True)
     Path(calibration_candidate_path).write_text(
-        json.dumps(calibration_artifact, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(calibration_artifact, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     report={
