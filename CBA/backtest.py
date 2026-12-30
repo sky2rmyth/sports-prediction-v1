@@ -523,6 +523,105 @@ def _paired_bootstrap_per_team_mae_delta(candidate_records, baseline_records,
     }
 
 
+
+def _cba_season_key(date_value):
+    value = str(date_value)
+    year, month = int(value[:4]), int(value[5:7])
+    return year if month >= 7 else year - 1
+
+
+def _rolling_team_score_residual_validation(calibration_records, test_records,
+                                            bins=5, shrinkage=0.50, blend=0.50):
+    """Walk-forward score residual correction; each CBA season sees only prior seasons."""
+    history = list(calibration_records)
+    seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
+    adjusted_all = []
+    season_reports = []
+    for season_start in seasons:
+        current = [
+            row for row in test_records
+            if _cba_season_key(row["game"]["date"]) == season_start
+        ]
+        if len(history) < bins * 30:
+            raise ValueError("rolling team-score residual history below minimum")
+        fit = _fit_team_score_joint_residual_adjustment(
+            history, bins=bins, shrinkage=shrinkage
+        )
+        adjusted = _apply_team_score_joint_residual_adjustment(
+            current, fit, blend=blend
+        )
+        base_metrics = {
+            "score": _score_metrics(current),
+            "distribution": _distribution_metrics(current),
+            "margin_mae": _margin_mae(current),
+        }
+        candidate_metrics = {
+            "score": _score_metrics(adjusted),
+            "distribution": _distribution_metrics(adjusted),
+            "margin_mae": _margin_mae(adjusted),
+        }
+        season_reports.append({
+            "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
+            "fit_games": len(history),
+            "fit_date_range": [
+                min(str(row["game"]["date"]) for row in history),
+                max(str(row["game"]["date"]) for row in history),
+            ],
+            "forecast_games": len(current),
+            "forecast_date_range": [
+                min(str(row["game"]["date"]) for row in current),
+                max(str(row["game"]["date"]) for row in current),
+            ],
+            "candidate_minus_baseline": {
+                "total_mae": candidate_metrics["score"]["total_mae"] - base_metrics["score"]["total_mae"],
+                "per_team_mae": candidate_metrics["score"]["per_team_mae"] - base_metrics["score"]["per_team_mae"],
+                "margin_mae": candidate_metrics["margin_mae"] - base_metrics["margin_mae"],
+                "joint_distribution_nll": candidate_metrics["distribution"]["joint_margin_total_gaussian_nll"] - base_metrics["distribution"]["joint_margin_total_gaussian_nll"],
+            },
+            "candidate": candidate_metrics,
+            "baseline": base_metrics,
+            "fitted_role_bias": {
+                role: fit["roles"][role]["global_residual"] for role in ("home", "away")
+            },
+        })
+        adjusted_all.extend(adjusted)
+        # Only after this forecast season is complete may its outcomes train
+        # the correction used for the next season.
+        history.extend(current)
+    adjusted_all.sort(key=lambda row: (
+        str(row["game"]["date"]), str(row["game"]["home_team"]),
+        str(row["game"]["away_team"]),
+    ))
+    baseline_all = sorted(test_records, key=lambda row: (
+        str(row["game"]["date"]), str(row["game"]["home_team"]),
+        str(row["game"]["away_team"]),
+    ))
+    return {
+        "method": "CBA_season_walk_forward_separate_home_away_score_residual",
+        "season_boundary": "July-June; CBA season start year",
+        "bins": bins, "shrinkage": shrinkage, "blend": blend,
+        "seasons": season_reports,
+        "holdout_candidate": {
+            "score": _score_metrics(adjusted_all),
+            "distribution": _distribution_metrics(adjusted_all),
+            "margin_mae": _margin_mae(adjusted_all),
+        },
+        "holdout_production_baseline": {
+            "score": _score_metrics(baseline_all),
+            "distribution": _distribution_metrics(baseline_all),
+            "margin_mae": _margin_mae(baseline_all),
+        },
+        "holdout_delta_candidate_minus_baseline": {
+            "total_mae": _score_metrics(adjusted_all)["total_mae"] - _score_metrics(baseline_all)["total_mae"],
+            "per_team_mae": _score_metrics(adjusted_all)["per_team_mae"] - _score_metrics(baseline_all)["per_team_mae"],
+            "margin_mae": _margin_mae(adjusted_all) - _margin_mae(baseline_all),
+            "joint_distribution_nll": _distribution_metrics(adjusted_all)["joint_margin_total_gaussian_nll"] - _distribution_metrics(baseline_all)["joint_margin_total_gaussian_nll"],
+        },
+        "probabilities_changed": False,
+        "production_integration": "not_attempted_candidate_only",
+    }
+
+
 def _margin_mae(records):
     return sum(abs(float(row["game"]["home_score"]) - float(row["game"]["away_score"])
                    - float(row["margin_pred"])) for row in records) / len(records) if records else None
@@ -838,6 +937,26 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "production_integration": "not_attempted_candidate_only",
     }
 
+    # Walk-forward score residual validation: only completed prior seasons train each fit.
+    rolling_team_score_comparison = _rolling_team_score_residual_validation(
+        calibration_predictions, production_test_predictions,
+        bins=5, shrinkage=0.50, blend=0.50,
+    )
+    rolling_team_score_candidate_path = str(
+        Path(model_path).with_name("team_score_rolling_walk_forward_candidate.json")
+    )
+    rolling_team_score_artifact = {
+        "sport": "CBA",
+        "candidate_type": "season_walk_forward_home_away_team_score_residual",
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "validation": rolling_team_score_comparison,
+        "note": "Each forecast season is adjusted only with calibration data and completed earlier CBA seasons; probabilities remain unchanged.",
+    }
+    Path(rolling_team_score_candidate_path).write_text(
+        json.dumps(rolling_team_score_artifact, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
         _select_residual_alpha(
@@ -1100,6 +1219,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "piecewise_score_residual_adjustment_candidate": piecewise_score_comparison,
       "joint_home_away_team_score_residual_candidate": team_score_joint_comparison,
       "joint_home_away_team_score_residual_candidate_artifact": team_score_joint_candidate_path,
+      "rolling_season_home_away_team_score_residual_candidate": rolling_team_score_comparison,
+      "rolling_season_home_away_team_score_residual_candidate_artifact": rolling_team_score_candidate_path,
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
