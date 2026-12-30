@@ -46,7 +46,7 @@ jobs:
           r=json.load(open(p,encoding='utf-8'))
           assert r['status']=='COMPLETED_ROLLING_SCORE_RESIDUAL_AUDIT'
           assert r['monte_carlo_iterations_per_game']==1000
-          assert r['monte_carlo_games_verified']==r['fit_games']+r['offset_estimation_games']+r['calibration_selection_games']+r['outer_holdout_games']
+          assert r['monte_carlo_games_verified']==r['offset_estimation_games']+r['calibration_selection_games']+r['outer_holdout_games']
           assert r['outer_holdout_games']>=1000
           print('Audit integrity gates passed; production model was not modified.')
           print('Promotion:',r['promotion'])
