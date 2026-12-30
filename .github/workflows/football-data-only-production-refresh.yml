@@ -1,0 +1,85 @@
+name: football-data-only-production-refresh
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "FOOTBALL/build_production_refresh.py"
+      - ".github/workflows/football-data-only-production-refresh.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: football-data-only-production-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebuild-production-state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore verified refreshed 2026-27 football corpus and old production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: football-2026-27-season-refresh
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52698189359
+          path: /tmp/football-refresh
+
+      - name: Verify and stage refreshed training corpus
+        run: |
+          set -euo pipefail
+          src=/tmp/football-refresh
+          test -s "$src/historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz"
+          test -s "$src/artifacts/FOOTBALL/model.pkl"
+          mkdir -p historical_archive/FOOTBALL/normalized artifacts/FOOTBALL
+          cp "$src/historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz" historical_archive/FOOTBALL/normalized/
+          cp "$src/artifacts/FOOTBALL/model.pkl" artifacts/FOOTBALL/model.pkl
+
+      - name: Rebuild production model using unchanged production hyperparameters
+        run: |
+          python -m FOOTBALL.build_production_refresh \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --production-model artifacts/FOOTBALL/model.pkl \
+            --output-model artifacts/FOOTBALL/model.pkl \
+            --report reports/backtest/FOOTBALL_2026_27_PRODUCTION_REFRESH.json
+
+      - name: Verify all production models and simulation outputs
+        run: python -m SHARED.production_smoke_test
+
+      - name: Persist data-refreshed production model and audit report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/FOOTBALL/model.pkl
+          git add reports/backtest/FOOTBALL_2026_27_PRODUCTION_REFRESH.json
+          git commit -m "Refresh football production model with verified 2026-27 results"
+          pushed=false
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push; then pushed=true; break; fi
+            sleep 3
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "Could not persist refreshed football production model"
+            exit 1
+          fi
+
+      - name: Upload refreshed football production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-production-2026-27-refreshed
+          path: |
+            artifacts/FOOTBALL/model.pkl
+            reports/backtest/FOOTBALL_2026_27_PRODUCTION_REFRESH.json
+          if-no-files-found: error
+          retention-days: 30
