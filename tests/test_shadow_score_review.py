@@ -42,7 +42,11 @@ def test_verified_post_match_record_retains_shadow_score_review(tmp_path):
     (records / f"{canonical_id}.json").write_text(json.dumps({
         "canonical_id": canonical_id,
         "sport": "CBA",
-        "post_match": None,
+        "post_match": {
+            "status": "VERIFIED",
+            "actual": {"home_score": 103, "away_score": 91},
+            "settlement": {"winner_correct": True},
+        },
     }), encoding="utf-8")
     sample = {
         "canonical_id": canonical_id,
