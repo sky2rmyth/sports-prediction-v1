@@ -309,7 +309,10 @@ def test_margin_mean_recency_validation_uses_prior_season_windows_only():
         make_records(0, 300, "2021-08-01", -2.0)
         + make_records(300, 300, "2022-08-01", 1.0)
     )
-    holdout = make_records(600, 120, "2023-08-01", 2.0)
+    holdout = (
+        make_records(600, 120, "2023-08-01", 2.0)
+        + make_records(720, 120, "2024-08-01", -1.0)
+    )
     result = _rolling_margin_mean_recency_validation(
         calibration, holdout, shrinkage=0.50, simulations=300
     )
@@ -317,6 +320,17 @@ def test_margin_mean_recency_validation_uses_prior_season_windows_only():
     assert windows["all_history"]["fit_games"] == 600
     assert windows["last_two_seasons"]["fit_games"] == 600
     assert windows["last_one_season"]["fit_games"] == 300
-    assert result["aggregate"]["last_one_season"]["games"] == 120
-    assert result["paired_bootstrap_3000"]["last_two_seasons"]["margin_mae_delta"]["games"] == 120
+    assert result["aggregate"]["last_one_season"]["games"] == 240
+    assert result["paired_bootstrap_3000"]["last_two_seasons"]["margin_mae_delta"]["games"] == 240
+    policy = result["adaptive_prior_season_selection_policy"]["seasons"]
+    assert policy[0]["selected_window"] == "baseline"
+    prior_metrics = result["seasons"][0]["metrics"]
+    expected = min(
+        ("baseline", "all_history", "last_two_seasons", "last_one_season"),
+        key=lambda name: prior_metrics[name]["margin_gaussian_nll"],
+    )
+    if expected == "last_one_season" and result["seasons"][1]["fit_windows"]["last_one_season"]["fallback_to_all_history"]:
+        expected = "last_two_seasons"
+    assert policy[1]["selected_window"] == expected
+    assert policy[1]["selection_based_on_previous_season"] == "2023-24"
     assert result["market_ats_validation"] == "not_evaluated"
