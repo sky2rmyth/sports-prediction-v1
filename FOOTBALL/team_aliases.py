@@ -20,6 +20,8 @@ ALIASES = {
     # Titan007 Chinese labels -> exact names present in the trained model artifact.
     "阿德莱德联": ("Adelaide United",),
     "纽卡斯尔喷气机": ("Newcastle United Jets",),
+    "布里斯班狮吼": ("Brisbane Roar",),
+    "珀斯光荣": ("Perth Glory",),
 }
 
 
