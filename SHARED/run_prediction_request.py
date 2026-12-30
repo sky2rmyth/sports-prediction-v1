@@ -181,6 +181,44 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             total_line=model_total_line,
             simulations=simulations, seed=seed,
         )
+        # Research-only score projection candidate. It is archived beside the
+        # production forecast but cannot alter probabilities, recommendations,
+        # notifications, or the official production model.
+        try:
+            from CBA.score_projection_shadow import (
+                CANDIDATE_PARAMETERS,
+                DEFAULT_CANDIDATE_MODEL,
+                forecast_pair as cba_score_forecast_pair,
+                load_candidate_model,
+                validate_pair as validate_cba_score_pair,
+            )
+            candidate_model = load_candidate_model(DEFAULT_CANDIDATE_MODEL)
+            shadow_pair = cba_score_forecast_pair(
+                model, candidate_model, home, away,
+                home_spread=model_handicap_line,
+                total_line=model_total_line,
+                simulations=1000, seed=seed + 1,
+            )
+            validate_cba_score_pair(shadow_pair, 1000)
+            result["score_projection_shadow"] = {
+                "status": "SHADOW_ONLY",
+                "scope": "score_projection_research",
+                "candidate_published": False,
+                "market_probabilities_are_diagnostic_only": True,
+                "official_forecast_source": "production_baseline_only",
+                "production_artifact_modified": False,
+                "candidate_parameters": CANDIDATE_PARAMETERS,
+                "candidate_artifact": str(DEFAULT_CANDIDATE_MODEL.relative_to(ROOT)),
+                "monte_carlo_iterations": 1000,
+                "forecasts": shadow_pair,
+            }
+        except Exception as exc:
+            result["score_projection_shadow"] = {
+                "status": "SHADOW_FAILED",
+                "official_forecast_source": "production_baseline_only",
+                "production_artifact_modified": False,
+                "error": f"{type(exc).__name__}: {exc}",
+            }
         result = add_recommendations(result, page_markets=page_markets)
     elif sport == "FOOTBALL":
         from FOOTBALL.predict import DEFAULT_MODEL, add_recommendations, load_model
