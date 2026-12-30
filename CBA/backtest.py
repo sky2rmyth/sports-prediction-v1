@@ -256,15 +256,17 @@ def _paired_bootstrap_total_mae_delta(selected_records, baseline_records,
 
 
 def _score_parameter_grid():
-    # league_points is algebraically redundant after team-state warmup:
-    # a baseline shift is offset by the EWMA attack/defense deviations.
-    # Keep it fixed at the production baseline; search identifiable inputs.
+    # Search team-form responsiveness, home edge and global score-bias adaptation.
+    # The global score-bias update shifts both teams equally, so it can correct
+    # total-score drift without directly changing the projected margin.
     for ewma_alpha in (0.10, 0.16, 0.22, 0.28, 0.34, 0.40, 0.46):
-        for home_advantage in (-1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0):
-            yield {
-                "ewma_alpha": ewma_alpha,
-                "home_advantage": home_advantage,
-            }
+        for home_advantage in (1.0, 2.0, 2.8, 3.5, 4.5):
+            for score_bias_alpha in (0.03, 0.05, 0.10, 0.15, 0.20):
+                yield {
+                    "ewma_alpha": ewma_alpha,
+                    "home_advantage": home_advantage,
+                    "score_bias_alpha": score_bias_alpha,
+                }
 
 
 def _evaluate_score_candidate(fit_rows, calibration_rows, params):
@@ -279,18 +281,20 @@ def _evaluate_score_candidate(fit_rows, calibration_rows, params):
     return metrics
 
 
-def _select_score_parameters(fit_rows, calibration_rows, elo_factor):
+def _select_score_parameters(fit_rows, calibration_rows, elo_factor, production_params=None):
     results = []
-    baseline_params = {
+    baseline_params = dict(production_params or {
         "league_points": 101.0,
-        "ewma_alpha": 0.22,
         "home_advantage": 2.8,
+        "ewma_alpha": 0.22,
         "residual_alpha": 0.10,
+        "score_bias_alpha": 0.10,
+        "total_probability_shrinkage": 0.50,
         "elo_margin_factor": elo_factor,
-    }
+    })
     candidates = [baseline_params]
     for grid in _score_parameter_grid():
-        params = {**grid, "residual_alpha": 0.10, "elo_margin_factor": elo_factor}
+        params = {**baseline_params, **grid, "elo_margin_factor": float(elo_factor)}
         if params not in candidates:
             candidates.append(params)
     for params in candidates:
@@ -340,21 +344,24 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     cal_rows=[g for g in train if g["date"]>=cal_date]
     if len(fit_rows)<100 or len(cal_rows)<100: raise ValueError("insufficient tuning split")
 
+    production_params = _production_baseline_parameters(0.023, production_model_path)
     best_factor, factor_grid=_best_elo_factor(fit_rows,cal_rows)
-    score_selected,score_grid,score_baseline=_select_score_parameters(fit_rows,cal_rows,best_factor["factor"])
+    score_selected,score_grid,score_baseline=_select_score_parameters(
+        fit_rows,cal_rows,best_factor["factor"],production_params=production_params
+    )
     mean_params = dict(score_selected["parameters"])
     residual_selected, residual_grid, residual_baseline = _select_residual_alpha(
-        fit_rows, cal_rows, mean_params
+        fit_rows, cal_rows, mean_params,
+        baseline_alpha=mean_params["residual_alpha"],
     )
     selected_params = dict(residual_selected["parameters"])
     test_model=CBAPregameModel(**selected_params).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
-    baseline_params = {**mean_params, "residual_alpha": 0.10}
+    baseline_params = {**mean_params, "residual_alpha": production_params["residual_alpha"]}
     baseline_test_model = CBAPregameModel(**baseline_params).fit(train)
     baseline_test_predictions = _predict_period(
         baseline_test_model, test, seed+100000, simulations, run_simulation=False
     )
-    production_params = _production_baseline_parameters(best_factor["factor"], production_model_path)
     production_test_model = CBAPregameModel(**production_params).fit(train)
     production_test_predictions = _predict_period(
         production_test_model, test, seed+100000, simulations, run_simulation=False
@@ -439,18 +446,23 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     # Deploy only the production-mean-preserving residual candidate. The separately
     # tuned score-mean candidate is retained in the report, but its holdout winner
     # calibration regressed versus the prior production model.
-    final_model=CBAPregameModel(**production_residual_params).fit(rows)
-    production_residual_final_model=final_model
+    score_candidate_final_model = CBAPregameModel(**selected_params).fit(rows)
+    production_residual_final_model = CBAPregameModel(**production_residual_params).fit(rows)
+    final_model = score_candidate_final_model
     Path(model_path).parent.mkdir(parents=True,exist_ok=True)
     if str(model_path).lower().endswith(".json"):
-        Path(model_path).write_text(json.dumps(final_model.to_dict(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        Path(model_path).write_text(
+            json.dumps(score_candidate_final_model.to_dict(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
         production_residual_candidate_path = str(Path(model_path).with_name("production_mean_residual_candidate.json"))
         Path(production_residual_candidate_path).write_text(
             json.dumps(production_residual_final_model.to_dict(), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     else:
-        with open(model_path,"wb") as f: pickle.dump(final_model,f,pickle.HIGHEST_PROTOCOL)
+        with open(model_path,"wb") as f:
+            pickle.dump(score_candidate_final_model,f,pickle.HIGHEST_PROTOCOL)
         production_residual_candidate_path = None
     report={
       "sport":"CBA",
@@ -471,6 +483,10 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "elo_parameter_grid_size":len(factor_grid),
       "selected_score_parameters":score_selected,
       "score_parameter_grid_size":len(score_grid),
+      "score_parameter_grid_dimensions": {
+        "ewma_alpha": 7, "home_advantage": 5, "score_bias_alpha": 5,
+        "objective": "minimize chronological calibration total-score MAE subject to winner log-loss no worse than current production +0.005"
+      },
       "score_parameter_selection_objective":"calibration-period chronological total-score MAE; per-team MAE tie-break; same-date results applied only after all same-date forecasts. Residual uncertainty is tuned separately using chronological Gaussian NLL.",
       "score_parameter_calibration_comparison":{
         "selected_candidate":{k:v for k,v in score_selected.items() if k != "parameters"},
@@ -587,7 +603,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "market_note":"Decimal closing 1X2 odds with both sides >1.01 and <100; implied probabilities normalized to remove overround. Spread and total markets remain unvalidated.",
       "final_model_games":final_model.trained_games,
       "final_model_elo_margin_factor":final_model.elo_margin_factor,
-      "final_model_score_parameters":production_residual_params,
+      "final_model_score_parameters":selected_params,
+      "production_mean_residual_candidate_parameters":production_residual_params,
       "final_model_path":model_path
     }
     Path(report_path).parent.mkdir(parents=True,exist_ok=True)
