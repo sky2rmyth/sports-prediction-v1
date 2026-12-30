@@ -2,6 +2,12 @@ name: nba-score-residual-shadow-smoke
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requests/run-nba-score-residual-shadow.trigger'
+      - 'NBA/score_residual_shadow.py'
+      - 'tests/test_nba_score_residual_shadow.py'
     inputs:
       home_team:
         description: "Exact NBA model team name or supported alias"
