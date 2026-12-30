@@ -84,9 +84,10 @@ def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
             for key, value in reference.items()
             if value is not None and empirical.get(key) is not None
         }
-        diagnostics["final_probability_source"] = str(
-            diagnostics.get("final_probability_source", "analytic_normal_marginals")
-        ) + "_after_market_calibration"
+        source = str(diagnostics.get("final_probability_source", "analytic_normal_marginals"))
+        if result.get("model_status") == "CANDIDATE_VALIDATION_ONLY":
+            source += "_after_market_calibration"
+        diagnostics["final_probability_source"] = source
     result["market_integrity"] = validate_basketball_probability_consistency(result)
     probs = result["probabilities"]
     recommendations = {
