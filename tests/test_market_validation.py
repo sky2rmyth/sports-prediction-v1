@@ -11,6 +11,7 @@ from SHARED.market_validation import (
     validate_football_score_matrix_consistency,
     validate_basketball_probability_consistency,
     validate_archived_basketball_simulation,
+    inspect_archived_basketball_simulation,
 )
 
 
@@ -217,3 +218,44 @@ class MarketValidationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_full_historical_nba_cba_archive_integrity_scan(self):
+        import json
+        from collections import Counter
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions"
+        statuses = Counter()
+        invalid_ids = []
+        unverifiable_ids = []
+        scanned = 0
+        excluded = 0
+        for sport in ("NBA", "CBA"):
+            for archive in sorted((root / sport / "records").glob("*.json")):
+                record = json.loads(archive.read_text(encoding="utf-8"))
+                if record.get("record_type") == "post_match_training_only" or not record.get("decision"):
+                    excluded += 1
+                    continue
+                scanned += 1
+                report = inspect_archived_basketball_simulation(record)
+                statuses[report["status"]] += 1
+                canonical_id = record.get("canonical_id", archive.stem)
+                if report["status"] == "INVALID":
+                    invalid_ids.append(canonical_id)
+                elif report["status"] == "UNVERIFIABLE":
+                    unverifiable_ids.append(canonical_id)
+
+        summary = {
+            "scanned": scanned,
+            "excluded": excluded,
+            "statuses": dict(sorted(statuses.items())),
+            "invalid_ids": sorted(invalid_ids),
+            "unverifiable_ids": sorted(unverifiable_ids),
+        }
+        # This assertion deliberately pins the complete archive population so
+        # newly added files cannot silently escape the audit.
+        self.assertEqual(scanned + excluded, 117, msg=str(summary))
+        self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
+        self.assertIn("NBA-0242", invalid_ids, msg=str(summary))
+        self.assertEqual(statuses["INVALID"], 2, msg=str(summary))
