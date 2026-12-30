@@ -22,6 +22,28 @@ def load_model(path: Path) -> NBAPregameModel:
     return model
 
 
+def apply_score_residual_candidate(result: dict, candidate: dict) -> dict:
+    """Apply an explicitly selected shadow residual forecast to a validation output."""
+    forecasts = candidate.get("forecasts", {})
+    selected = forecasts.get("candidate")
+    if not selected:
+        raise ValueError("score residual candidate forecast is missing")
+    if int(selected.get("simulation", {}).get("iterations", 0)) < 1000:
+        raise ValueError("candidate forecast must include at least 1000 Monte Carlo iterations")
+    out = dict(result)
+    for key in ("projected_home_score", "projected_away_score", "projected_total",
+                "projected_home_margin", "probabilities", "markets", "simulation"):
+        if key in selected:
+            out[key] = selected[key]
+    out["score_residual_candidate"] = {
+        "status": "CANDIDATE_VALIDATION_ONLY",
+        "offsets": candidate.get("candidate_offsets"),
+        "simulation_iterations": selected["simulation"]["iterations"],
+    }
+    out["model_status"] = "CANDIDATE_VALIDATION_ONLY"
+    return out
+
+
 def add_recommendations(result: dict, page_markets: dict | None = None) -> dict:
     """Separate model lean from a price-qualified market decision.
 
@@ -76,6 +98,8 @@ def main() -> None:
     p.add_argument("--kickoff", default=None)
     p.add_argument("--source-captured-at", default=None)
     p.add_argument("--no-archive", action="store_true", help="Print forecast without writing a match record")
+    p.add_argument("--use-score-residual-candidate", action="store_true",
+                   help="Use the shadow residual candidate for an isolated validation forecast; never enable by default")
     a = p.parse_args()
     if a.source_raw_home_line is not None or a.source_line_convention is not None:
         forecast_quality_gate(
@@ -105,8 +129,20 @@ def main() -> None:
         "monte_carlo_iterations": 1000,
         "forecasts": shadow_pair,
     }
+    if a.use_score_residual_candidate:
+        if not a.no_archive:
+            raise ValueError("--use-score-residual-candidate requires --no-archive; validation forecasts must not enter production archives")
+        validation_pair = score_residual_forecast_pair(
+            model, home_team, away_team, home_spread=a.home_spread,
+            total_line=a.total_line, simulations=a.simulations, seed=a.seed + 2,
+            offsets=SCORE_RESIDUAL_CANDIDATE)
+        result = apply_score_residual_candidate(result, {
+            "forecasts": validation_pair,
+            "candidate_offsets": SCORE_RESIDUAL_CANDIDATE,
+        })
     result = add_recommendations(result)
-    result["model_status"] = "CANDIDATE"
+    if not a.use_score_residual_candidate:
+        result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:
         archive_root = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions"
