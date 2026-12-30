@@ -89,7 +89,7 @@ def expected_training_state(sport: str, reports_dir: Path) -> tuple[int | None, 
         count = detail.get("trained_games_after")
         review_date = str(payload.get("review_date", ""))
         if count is not None and len(review_date) == 10:
-            candidates.append((review_date, 0, int(count), str(path)))
+            candidates.append((review_date, int(count), 0, str(path)))
 
     deployments = reports_dir / "deployments"
     if deployments.is_dir():
@@ -106,11 +106,11 @@ def expected_training_state(sport: str, reports_dir: Path) -> tuple[int | None, 
             deployment_date = deployment_id[-10:]
             count = payload.get("training_games")
             if count is not None and len(deployment_date) == 10:
-                candidates.append((deployment_date, 1, int(count), str(path)))
+                candidates.append((deployment_date, int(count), 1, str(path)))
 
     if not candidates:
         return None, None
-    _, _, count, source = max(candidates, key=lambda item: (item[0], item[1]))
+    _, count, _, source = max(candidates, key=lambda item: (item[0], item[1], item[2]))
     return count, source
 
 
@@ -188,7 +188,11 @@ def main():
             artifact_path = artifact_root / "NBA/model.pkl"
             model = pickle.loads(artifact_path.read_bytes())
         elif sport == "CBA":
-            data_path = data_root / "CBA/normalized/completed_games.csv.gz"
+            current_season_path = data_root / "CBA/normalized/completed_games_with_2026_27.csv.gz"
+            data_path = (
+                current_season_path if current_season_path.is_file()
+                else data_root / "CBA/normalized/completed_games.csv.gz"
+            )
             artifact_path = artifact_root / "CBA/model.json"
             model = CBAPregameModel.from_dict(json.loads(artifact_path.read_text(encoding="utf-8")))
         else:
@@ -203,8 +207,19 @@ def main():
                           ))
         historical = read_rows(data_path)
         last_date = max(str(row["date"])[:10] for row in historical)
-        # New review games must be strictly later than the latest historical date.
-        # That chronological gate prevents overlap with every row in the frozen corpus.
+        # Canonical fixture index prevents current-season source rows and verified
+        # review-ledger rows from fitting the same completed game twice.
+        historical_fixtures = {}
+        for row in historical:
+            key = (
+                str(row["date"])[:10],
+                str(row["home_team"]),
+                str(row["away_team"]),
+            )
+            score = (float(row["home_score"]), float(row["away_score"]))
+            if key in historical_fixtures and historical_fixtures[key] != score:
+                raise ValueError(f"{sport}: conflicting scores in historical corpus for {key}")
+            historical_fixtures[key] = score
         updates, ids, skipped_ids = [], [], []
         for item in by_sport[sport]:
             cid = item["canonical_id"]
@@ -215,14 +230,33 @@ def main():
             if record.get("sport") != sport:
                 raise ValueError(f"{cid}: sport does not match result ledger")
             date = kickoff_date(record)
-            if date <= last_date:
-                raise ValueError(f"{cid}: review date {date} is not later than training cutoff {last_date}")
             home, away = resolve_pair(model, record, sport)
             if home == away:
                 raise ValueError(f"{cid}: resolved home and away teams are identical")
             home_score, away_score = float(item["home_score"]), float(item["away_score"])
             if not (math.isfinite(home_score) and math.isfinite(away_score)) or min(home_score, away_score) < 0:
                 raise ValueError(f"{cid}: invalid verified final scores")
+            fixture_key = (date, home, away)
+            if date <= last_date:
+                archived_score = historical_fixtures.get(fixture_key)
+                if archived_score is None:
+                    raise ValueError(
+                        f"{cid}: review date {date} is not later than training cutoff {last_date} "
+                        "and the fixture is absent from the verified training corpus"
+                    )
+                if archived_score != (home_score, away_score):
+                    raise ValueError(
+                        f"{cid}: verified score conflicts with current training corpus: "
+                        f"corpus={archived_score}, ledger={(home_score, away_score)}"
+                    )
+                skipped_ids.append(cid)
+                continue
+            if fixture_key in historical_fixtures:
+                archived_score = historical_fixtures[fixture_key]
+                if archived_score != (home_score, away_score):
+                    raise ValueError(f"{cid}: duplicate fixture has conflicting score")
+                skipped_ids.append(cid)
+                continue
             updates.append({"date": date, "home_team": home, "away_team": away,
                             "home_score": home_score, "away_score": away_score})
             ids.append(cid)
