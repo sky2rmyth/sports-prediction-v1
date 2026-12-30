@@ -218,11 +218,22 @@ def evaluate_pair(train, test, candidate_params, production_params, simulations)
         candidate_score_losses, baseline_score_losses, dates, seed=20261231)
     score_mae_bootstrap = paired_date_cluster_bootstrap(
         candidate_score_mae, baseline_score_mae, dates, seed=20261232)
+    outcome_diagnostics = diagnostic_slices(candidate_rows, baseline_rows)["by_actual_outcome_min_30_games"]
+    outcome_log_loss_deltas = {
+        outcome: metrics["candidate_minus_production"]["multiclass_log_loss"]
+        for outcome, metrics in outcome_diagnostics.items()
+    }
+    # A global 1X2 gain must not conceal a material regression for any actual
+    # result class (home win, draw, away win). This is a promotion safety gate,
+    # not a tuning objective, and is evaluated only on the untouched outer holdout.
     gates = {
         "winner_log_loss_ci_upper_below_zero": winner_bootstrap["ci_95"][1] < 0,
         "exact_score_log_loss_ci_upper_below_zero": exact_bootstrap["ci_95"][1] < 0,
         "multiclass_brier_not_worse": candidate_metrics["multiclass_brier"] <= baseline_metrics["multiclass_brier"],
         "score_mae_not_worse": candidate_metrics["score_mae_per_team"] <= baseline_metrics["score_mae_per_team"],
+        "each_outcome_log_loss_not_worse": bool(outcome_log_loss_deltas) and all(
+            delta <= 0.0 for delta in outcome_log_loss_deltas.values()
+        ),
     }
     return {
         "holdout_games": len(test),
@@ -241,7 +252,11 @@ def evaluate_pair(train, test, candidate_params, production_params, simulations)
             "exact_score_log_loss": exact_bootstrap,
             "score_mae_per_team": score_mae_bootstrap,
         },
-        "diagnostic_slices": diagnostic_slices(candidate_rows, baseline_rows),
+        "diagnostic_slices": {
+            "by_competition_min_30_games": diagnostic_slices(candidate_rows, baseline_rows)["by_competition_min_30_games"],
+            "by_actual_outcome_min_30_games": outcome_diagnostics,
+        },
+        "outcome_log_loss_delta_by_actual_class": outcome_log_loss_deltas,
         "market_validation": {
             "status": "NOT_EVALUATED",
             "reason": "verified historical pregame 1X2, Asian handicap, and total odds are not joined to every holdout fixture",
