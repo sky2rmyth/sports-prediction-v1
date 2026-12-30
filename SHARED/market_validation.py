@@ -279,7 +279,7 @@ def validate_basketball_probability_consistency(result: dict) -> dict:
     if audit["status"] == "PARTIALLY_VERIFIABLE":
         raise ValueError(f"{sport}_MONTE_CARLO_EVIDENCE_PARTIAL: {audit.get('unverifiable_pairs')}")
 
-    checked = sorted(set(audit.get("count_pairs_checked", []) + audit.get("frequency_pairs_checked", [])))
+    checked = sorted({item.split(".", 1)[0] for item in audit.get("count_pairs_checked", []) + audit.get("frequency_pairs_checked", [])})
     return {
         "status": "VALID",
         "sport": sport,
