@@ -72,11 +72,15 @@ def append_verified_post_match(
                 for key, value in new_settlement.items()
             )
             if compatible_settlement:
-                enriched = any(
+                settlement_enriched = any(
                     old_settlement.get(key) is None and value is not None
                     for key, value in new_settlement.items()
                 )
-                if not enriched:
+                shadow_review_enriched = (
+                    existing.get("shadow_score_review") is None
+                    and sample.get("shadow_score_review") is not None
+                )
+                if not (settlement_enriched or shadow_review_enriched):
                     unchanged.append(cid)
                     continue
                 record["post_match"] = {**existing, **post_match}
