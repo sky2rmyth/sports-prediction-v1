@@ -309,8 +309,13 @@ def main():
             home_name = resolve_team(raw["_raw_home"], known, norm_map)
             away_name = resolve_team(raw["_raw_away"], known, norm_map)
         except ValueError as exc:
-            unresolved.append({"date": raw["_raw_date"], "league": raw["_league"],
-                               "home": raw["_raw_home"], "away": raw["_raw_away"], "error": str(exc)})
+            match = re.search(r"Unresolved ESPN team '(.+?)'", str(exc))
+            unresolved.append({
+                "date": raw["_raw_date"], "league": raw["_league"],
+                "team": match.group(1) if match else "UNKNOWN",
+                "home": raw["_raw_home"], "away": raw["_raw_away"],
+                "error": str(exc),
+            })
             continue
         if home_name == away_name:
             raise ValueError(f"football team alias collision: {raw}")
@@ -331,9 +336,7 @@ def main():
         })
     if unresolved:
         unique_unresolved = sorted({
-            (item["league"], item["home"]) for item in unresolved
-        } | {
-            (item["league"], item["away"]) for item in unresolved
+            (item["league"], item["team"]) for item in unresolved
         })
         diagnostics = []
         for league, team in unique_unresolved:
