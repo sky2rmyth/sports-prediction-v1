@@ -123,7 +123,8 @@
               "mean_home_probability": 0.4667297916666664
             }
           }
-        }
+        },
+        "adaptive_policy_selected_window": "baseline"
       },
       {
         "forecast_season": "2023-24",
@@ -224,7 +225,8 @@
               "mean_home_probability": 0.48281954198473265
             }
           }
-        }
+        },
+        "adaptive_policy_selected_window": "baseline"
       },
       {
         "forecast_season": "2024-25",
@@ -326,7 +328,8 @@
               "mean_home_probability": 0.5295449999999993
             }
           }
-        }
+        },
+        "adaptive_policy_selected_window": "last_one_season"
       },
       {
         "forecast_season": "2025-26",
@@ -429,7 +432,8 @@
               "mean_home_probability": 0.5244488571428575
             }
           }
-        }
+        },
+        "adaptive_policy_selected_window": "last_one_season"
       },
       {
         "forecast_season": "2026-27",
@@ -537,7 +541,8 @@
               "mean_home_probability": 0.5051713541666676
             }
           }
-        }
+        },
+        "adaptive_policy_selected_window": "last_two_seasons"
       }
     ],
     "aggregate": {
@@ -717,6 +722,151 @@
           "ci_95": [
             -0.010987129961018466,
             -0.003952681628563679
+          ],
+          "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+        }
+      }
+    },
+    "adaptive_prior_season_selection_policy": {
+      "selection_rule": "for each season after the first, select the prior season's lowest margin Gaussian NLL among baseline/all-history/last-two/last-one; if selected window is too small, fall back to the longest valid trailing window",
+      "seasons": [
+        {
+          "forecast_season": "2022-23",
+          "forecast_games": 96,
+          "selected_window": "baseline",
+          "selection_basis": "no earlier holdout season; use unadjusted production baseline",
+          "selection_based_on_previous_season": null,
+          "selected_margin_mae": 11.054999999999998,
+          "selected_margin_gaussian_nll": 4.046001232351213,
+          "selected_synthetic_spread_metrics": {
+            "games": 480,
+            "accuracy": 0.6583333333333333,
+            "brier": 0.21431266825,
+            "log_loss": 0.6185399889292504,
+            "ece_10_bins": 0.07485249999999993,
+            "mean_home_probability": 0.5001474999999999
+          }
+        },
+        {
+          "forecast_season": "2023-24",
+          "forecast_games": 524,
+          "selected_window": "baseline",
+          "selection_basis": "lowest prior-season margin Gaussian NLL among baseline and the three frozen window candidates",
+          "selection_based_on_previous_season": "2022-23",
+          "selected_margin_mae": 10.403683206106871,
+          "selected_margin_gaussian_nll": 4.002661099383899,
+          "selected_synthetic_spread_metrics": {
+            "games": 2620,
+            "accuracy": 0.6816793893129771,
+            "brier": 0.2059414571946556,
+            "log_loss": 0.6001641660493594,
+            "ece_10_bins": 0.06798125954198467,
+            "mean_home_probability": 0.4999650000000006
+          }
+        },
+        {
+          "forecast_season": "2024-25",
+          "forecast_games": 480,
+          "selected_window": "last_one_season",
+          "selection_basis": "lowest prior-season margin Gaussian NLL among baseline and the three frozen window candidates",
+          "selection_based_on_previous_season": "2023-24",
+          "selected_margin_mae": 10.35080980979255,
+          "selected_margin_gaussian_nll": 4.007282480823947,
+          "selected_synthetic_spread_metrics": {
+            "games": 2400,
+            "accuracy": 0.6875,
+            "brier": 0.20390890730833308,
+            "log_loss": 0.5949727310097485,
+            "ece_10_bins": 0.028519833333333286,
+            "mean_home_probability": 0.5295449999999993
+          }
+        },
+        {
+          "forecast_season": "2025-26",
+          "forecast_games": 70,
+          "selected_window": "last_one_season",
+          "selection_basis": "lowest prior-season margin Gaussian NLL among baseline and the three frozen window candidates",
+          "selection_based_on_previous_season": "2024-25",
+          "selected_margin_mae": 10.837968489673964,
+          "selected_margin_gaussian_nll": 4.00495191340538,
+          "selected_synthetic_spread_metrics": {
+            "games": 350,
+            "accuracy": 0.6685714285714286,
+            "brier": 0.21517599934285747,
+            "log_loss": 0.6201582575274163,
+            "ece_10_bins": 0.04243285714285709,
+            "mean_home_probability": 0.5244488571428575
+          }
+        },
+        {
+          "forecast_season": "2026-27",
+          "forecast_games": 192,
+          "selected_window": "last_two_seasons",
+          "selection_basis": "lowest prior-season margin Gaussian NLL among baseline and the three frozen window candidates",
+          "selection_based_on_previous_season": "2025-26",
+          "selected_margin_mae": 10.518026372002746,
+          "selected_margin_gaussian_nll": 3.984532098315539,
+          "selected_synthetic_spread_metrics": {
+            "games": 960,
+            "accuracy": 0.6854166666666667,
+            "brier": 0.20853015698958324,
+            "log_loss": 0.6050036007753203,
+            "ece_10_bins": 0.02720364583333333,
+            "mean_home_probability": 0.5211273958333339
+          }
+        }
+      ],
+      "aggregate": {
+        "games": 1362,
+        "margin_mae": 10.469396157417139,
+        "margin_gaussian_nll": 4.00490669749878,
+        "synthetic_spread_probability_metrics": {
+          "games": 6810,
+          "accuracy": 0.6819383259911894,
+          "brier": 0.20665471756681303,
+          "log_loss": 0.6013396051450294,
+          "ece_10_bins": 0.043715139500734176,
+          "mean_home_probability": 0.5146441262848752
+        }
+      },
+      "paired_bootstrap_3000": {
+        "margin_mae_delta": {
+          "games": 1362,
+          "iterations": 3000,
+          "mean_delta": -0.13892983377229665,
+          "ci_95": [
+            -0.20348558544102777,
+            -0.07225460466823942
+          ],
+          "interpretation": "negative favors candidate; interval crossing zero is inconclusive"
+        },
+        "margin_gaussian_nll_delta": {
+          "games": 1362,
+          "iterations": 3000,
+          "mean_delta": -0.011588275956911523,
+          "ci_95": [
+            -0.016648729396700906,
+            -0.006299337915350948
+          ],
+          "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+        },
+        "synthetic_spread_brier_delta": {
+          "games": 1362,
+          "iterations": 3000,
+          "mean_delta": -0.0035196577312775292,
+          "ci_95": [
+            -0.0047756005418502214,
+            -0.0022131608898678396
+          ],
+          "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+        },
+        "synthetic_spread_log_loss_delta": {
+          "games": 1362,
+          "iterations": 3000,
+          "mean_delta": -0.008178959748057244,
+          "ci_95": [
+            -0.011245714767428586,
+            -0.005163124759134037
           ],
           "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
         }
