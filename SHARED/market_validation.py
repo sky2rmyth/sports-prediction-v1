@@ -268,7 +268,54 @@ def validate_basketball_probability_consistency(result: dict) -> dict:
         raise ValueError(f"{sport}_MONTE_CARLO_REQUIRED: at least 1000 iterations are required")
     if simulation.get("seed") is None:
         raise ValueError(f"{sport}_SIMULATION_SEED_REQUIRED")
-    return {"status": "VALID", "sport": sport, "simulation_iterations": int(simulation["iterations"])}
+
+    iterations = int(simulation["iterations"])
+    counts = simulation.get("counts")
+    empirical = simulation.get("monte_carlo_empirical")
+    pairs = (
+        ("home_win", "away_win", "winner"),
+        ("home_cover", "away_cover", "handicap"),
+        ("over", "under", "total"),
+    )
+    checked = []
+    for first, second, label in pairs:
+        if isinstance(empirical, dict):
+            a, b = empirical.get(first), empirical.get(second)
+            if (a is None) != (b is None):
+                raise ValueError(f"{sport}_MC_EMPIRICAL_PAIR_INCOMPLETE: {label}")
+            if a is not None:
+                validate_probability_pair(a, b, name=f"{sport}.mc.{label}")
+                checked.append(label)
+        if isinstance(counts, dict):
+            a, b = counts.get(first), counts.get(second)
+            if (a is None) != (b is None):
+                raise ValueError(f"{sport}_MC_COUNT_PAIR_INCOMPLETE: {label}")
+            if a is not None:
+                ca, cb = _finite(a, f"{sport}.counts.{first}"), _finite(b, f"{sport}.counts.{second}")
+                if ca < 0 or cb < 0 or ca != int(ca) or cb != int(cb) or int(ca + cb) != iterations:
+                    raise ValueError(f"{sport}_MC_COUNTS_INVALID: {label} counts must be non-negative integers summing to iterations")
+                if isinstance(empirical, dict) and empirical.get(first) is not None:
+                    if abs(float(empirical[first]) - ca / iterations) > 1e-9:
+                        raise ValueError(f"{sport}_MC_COUNT_FREQUENCY_MISMATCH: {label}.{first}")
+                    if abs(float(empirical[second]) - cb / iterations) > 1e-9:
+                        raise ValueError(f"{sport}_MC_COUNT_FREQUENCY_MISMATCH: {label}.{second}")
+
+    if simulation.get("probability_source") == "monte_carlo_empirical":
+        if not isinstance(empirical, dict):
+            raise ValueError(f"{sport}_MC_EMPIRICAL_REQUIRED")
+        expected_fields = (
+            (probabilities, "home_win", "home_win", "winner"),
+            (markets.get("home_handicap", {}), "home_cover", "home_cover", "handicap"),
+            (markets.get("total", {}), "over", "over", "total"),
+        )
+        for container, output_key, empirical_key, label in expected_fields:
+            if output_key in container and container.get(output_key) is not None:
+                value = empirical.get(empirical_key)
+                if value is None or abs(_finite(container[output_key], f"{sport}.{output_key}") -
+                                        _finite(value, f"{sport}.mc.{empirical_key}")) > 1e-9:
+                    raise ValueError(f"{sport}_FINAL_PROBABILITY_NOT_MONTE_CARLO: {label}")
+    return {"status": "VALID", "sport": sport, "simulation_iterations": iterations,
+            "monte_carlo_pairs_checked": checked}
 
 def validate_archived_basketball_simulation(record: dict) -> dict:
     """Validate legacy archived cover frequencies when a half-point line makes push impossible.
