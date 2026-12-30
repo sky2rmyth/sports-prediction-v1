@@ -1,0 +1,264 @@
+{
+  "report_id": "FOOTBALL-BLIND-REPLAY-2026-12-31",
+  "status": "BLIND_PREDICTIONS_FROZEN_THEN_COMPARED",
+  "batch": [
+    "FOOTBALL-0409",
+    "FOOTBALL-0410",
+    "FOOTBALL-0411",
+    "FOOTBALL-0412",
+    "FOOTBALL-0413",
+    "FOOTBALL-0414",
+    "FOOTBALL-0415",
+    "FOOTBALL-0416",
+    "FOOTBALL-0417",
+    "FOOTBALL-0418",
+    "FOOTBALL-0419"
+  ],
+  "prediction_run_id": 52864234403,
+  "prediction_generated_at_utc": "2026-12-30T23:43:15.975038+00:00",
+  "prediction_artifact": "football-blind-predictions-2026-12-31",
+  "prediction_method": {
+    "production_artifact": "artifacts/FOOTBALL/model.pkl",
+    "simulations_per_model_per_match": 20000,
+    "candidate_probability_temperature": 0.95,
+    "result_data_accessed_during_prediction": false,
+    "note": "Prediction workflow used an explicit pre-match-field whitelist. Verified results were consulted only after the frozen prediction artifact was uploaded."
+  },
+  "actual_results": [
+    {
+      "match_id": "FOOTBALL-0409",
+      "home_team": "Hull City",
+      "away_team": "Leeds United",
+      "home_score": 0,
+      "away_score": 5,
+      "result_source": "repository_verified_results"
+    },
+    {
+      "match_id": "FOOTBALL-0410",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "Brighton",
+      "home_score": 1,
+      "away_score": 1,
+      "result_source": "repository_verified_results"
+    },
+    {
+      "match_id": "FOOTBALL-0411",
+      "home_team": "Everton",
+      "away_team": "Manchester City",
+      "home_score": 0,
+      "away_score": 0,
+      "result_source": "repository_verified_results"
+    },
+    {
+      "match_id": "FOOTBALL-0412",
+      "home_team": "布里斯班狮吼",
+      "away_team": "珀斯光荣",
+      "home_score": 1,
+      "away_score": 3,
+      "result_source": "A-League official match report"
+    },
+    {
+      "match_id": "FOOTBALL-0413",
+      "home_team": "Coventry City",
+      "away_team": "Brentford",
+      "home_score": 1,
+      "away_score": 3,
+      "result_source": "BBC report"
+    },
+    {
+      "match_id": "FOOTBALL-0414",
+      "home_team": "Crystal Palace",
+      "away_team": "Bournemouth",
+      "home_score": 0,
+      "away_score": 2,
+      "result_source": "Reuters/BBC match reports"
+    },
+    {
+      "match_id": "FOOTBALL-0415",
+      "home_team": "Fulham",
+      "away_team": "Arsenal",
+      "home_score": 1,
+      "away_score": 2,
+      "result_source": "Reuters match report"
+    },
+    {
+      "match_id": "FOOTBALL-0416",
+      "home_team": "Manchester United",
+      "away_team": "Sunderland",
+      "home_score": 2,
+      "away_score": 0,
+      "result_source": "Reuters match report"
+    },
+    {
+      "match_id": "FOOTBALL-0417",
+      "home_team": "Newcastle United",
+      "away_team": "Nottingham Forest",
+      "home_score": 2,
+      "away_score": 2,
+      "result_source": "Reuters match report"
+    },
+    {
+      "match_id": "FOOTBALL-0418",
+      "home_team": "Aston Villa",
+      "away_team": "Liverpool",
+      "home_score": 2,
+      "away_score": 5,
+      "result_source": "Reuters match report"
+    },
+    {
+      "match_id": "FOOTBALL-0419",
+      "home_team": "Ipswich Town",
+      "away_team": "Chelsea",
+      "home_score": 0,
+      "away_score": 4,
+      "result_source": "Reuters match report"
+    }
+  ],
+  "aggregate": {
+    "production": {
+      "matches": 11,
+      "one_x_two_correct": 4,
+      "one_x_two_accuracy": 0.36363636363636365,
+      "one_x_two_log_loss": 1.1352777881763243,
+      "one_x_two_multiclass_brier": 0.6935659565441754,
+      "per_team_score_mae": 1.2085,
+      "asian_handicap_actionable": 6,
+      "asian_handicap_settlement": {
+        "full_win": 2,
+        "half_win": 1,
+        "loss": 3,
+        "pass_or_no_value": 5
+      },
+      "total_goals_actionable": 11,
+      "total_goals_settlement": {
+        "full_win": 4,
+        "loss": 7,
+        "pass": 0
+      }
+    },
+    "candidate_temperature_095": {
+      "matches": 11,
+      "one_x_two_correct": 4,
+      "one_x_two_accuracy": 0.36363636363636365,
+      "one_x_two_log_loss": 1.1379313737196908,
+      "one_x_two_multiclass_brier": 0.6948013312934075,
+      "per_team_score_mae": 1.2085,
+      "asian_handicap_actionable": 6,
+      "asian_handicap_settlement": {
+        "full_win": 2,
+        "half_win": 1,
+        "loss": 3,
+        "pass_or_no_value": 5
+      },
+      "total_goals_actionable": 11,
+      "total_goals_settlement": {
+        "full_win": 4,
+        "loss": 7,
+        "pass": 0
+      }
+    },
+    "candidate_minus_production": {
+      "one_x_two_accuracy": 0,
+      "one_x_two_log_loss": 0.0026535855433835,
+      "one_x_two_multiclass_brier": 0.0012353747492320766,
+      "per_team_score_mae": 0,
+      "asian_handicap_picks_changed": 0,
+      "total_goals_picks_changed": 0
+    }
+  },
+  "per_match": [
+    {
+      "match_id": "FOOTBALL-0409",
+      "actual_score": "0-5",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "AWAY",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0410",
+      "actual_score": "1-1",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "AWAY",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0411",
+      "actual_score": "0-0",
+      "one_x_two_pick": "AWAY_WIN",
+      "asian_handicap_pick": "HOME",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0412",
+      "actual_score": "1-3",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "NO_VALUE",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0413",
+      "actual_score": "1-3",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "PASS",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0414",
+      "actual_score": "0-2",
+      "one_x_two_pick": "AWAY_WIN",
+      "asian_handicap_pick": "HOME",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0415",
+      "actual_score": "1-2",
+      "one_x_two_pick": "AWAY_WIN",
+      "asian_handicap_pick": "PASS_MODEL_MARKET_DIVERGENCE",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0416",
+      "actual_score": "2-0",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "PASS",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0417",
+      "actual_score": "2-2",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "NO_VALUE",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0418",
+      "actual_score": "2-5",
+      "one_x_two_pick": "HOME_WIN",
+      "asian_handicap_pick": "HOME",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    },
+    {
+      "match_id": "FOOTBALL-0419",
+      "actual_score": "0-4",
+      "one_x_two_pick": "AWAY_WIN",
+      "asian_handicap_pick": "HOME",
+      "total_pick": "UNDER",
+      "production_and_candidate_picks_identical": true
+    }
+  ],
+  "conclusion": {
+    "candidate_promoted": false,
+    "reason": "The 0.95 temperature candidate did not improve this blind replay: identical 1X2/Asian handicap/total picks and settlement outcomes, while Log Loss and Brier were both worse than production.",
+    "caution": "This is a single 11-match batch and is too small to establish general model superiority. It is a real-match diagnostic, not a promotion-grade holdout."
+  }
+}
