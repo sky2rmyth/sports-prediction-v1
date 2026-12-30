@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import copy
 import hashlib
 import json
 import os
@@ -157,8 +158,19 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         if active_at and revision_at < parse_timestamp(active_at, "active decision timestamp"):
             raise ValueError("an older revision cannot replace the active forecast")
         if "initial_decision" not in record:
-            record["initial_decision"] = record.get("decision", {})
+            record["initial_decision"] = copy.deepcopy(record.get("decision", {}))
             record["initial_decision_at"] = record.get("decision_at")
+        if "initial_forecast_snapshot" not in record:
+            snapshot_fields = (
+                "decision", "decision_at", "model", "model_version", "markets",
+                "simulation", "forward_validation", "market_calibration",
+                "market_movement_diagnostics", "page_extraction", "page_snapshot",
+                "analysis", "score_projection_shadow", "score_residual_shadow",
+            )
+            record["initial_forecast_snapshot"] = {
+                key: copy.deepcopy(record[key])
+                for key in snapshot_fields if key in record
+            }
         record["current_revision_id"] = revision["revision_id"]
         record["active_decision_at"] = revision["created_at"]
         record["decision_at"] = revision["created_at"]
@@ -168,45 +180,69 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
             if "model_status" in forecast:
                 record["analysis"]["model_status"] = forecast["model_status"]
 
-        # Forecast outputs are stored at the revision.forecast root. Do not copy
-        # forecast["model"] blindly: some legacy records store it as a model-name string.
-        if isinstance(record.get("model"), dict):
-            model_fields = (
-                "trained_games", "probabilities", "baseline_probabilities",
-                "baseline_markets", "uncertainty", "projected_home_score",
-                "projected_away_score", "projected_total", "projected_home_margin",
-                "expected_home_goals", "expected_away_goals",
-            )
-            for key in model_fields:
-                if key in forecast:
-                    record["model"][key] = forecast[key]
-            if isinstance(forecast.get("model"), str):
-                record["model"]["model_name"] = forecast["model"]
-                record["model_version"] = forecast["model"]
+        # Forecast outputs are stored at the revision.forecast root. Legacy
+        # archives may store model as a string; normalize it without losing the
+        # exact original value, which is retained in initial_forecast_snapshot.
+        if isinstance(record.get("model"), str):
+            record["model"] = {"model_name": record["model"]}
+        elif not isinstance(record.get("model"), dict):
+            record["model"] = {}
+        model_fields = (
+            "trained_games", "probabilities", "raw_probabilities",
+            "baseline_probabilities", "baseline_markets", "uncertainty",
+            "projected_home_score", "projected_away_score", "projected_total",
+            "projected_home_margin", "expected_home_goals", "expected_away_goals",
+            "elo_margin_factor", "home_elo", "away_elo", "probability_diagnostics",
+            "probabilities_raw_market_calibration", "market_integrity", "score_bias",
+        )
+        for key in model_fields:
+            if key in forecast:
+                record["model"][key] = copy.deepcopy(forecast[key])
+        if isinstance(forecast.get("model"), str):
+            record["model"]["model_name"] = forecast["model"]
+            record["model_version"] = forecast["model"]
+        if isinstance(forecast.get("model"), dict):
+            record["model"].update(copy.deepcopy(forecast["model"]))
 
         if isinstance(record.get("markets"), dict):
-            record["markets"]["model"] = forecast.get("markets", {})
+            record["markets"]["model"] = copy.deepcopy(forecast.get("markets", {}))
             if "page_markets" in forecast:
-                record["markets"]["page"] = forecast["page_markets"]
+                record["markets"]["page"] = copy.deepcopy(forecast["page_markets"])
         if "simulation" in forecast:
-            record["simulation"] = forecast["simulation"]
+            record["simulation"] = copy.deepcopy(forecast["simulation"])
         if "market_movement_diagnostics" in forecast:
-            record["market_movement_diagnostics"] = forecast["market_movement_diagnostics"]
+            record["market_movement_diagnostics"] = copy.deepcopy(forecast["market_movement_diagnostics"])
         if "market_calibration" in forecast:
-            record["forward_validation"] = forecast["market_calibration"]
+            record["market_calibration"] = copy.deepcopy(forecast["market_calibration"])
+        for key in (
+            "model_status", "recommendation_policy", "automatic_market_selection",
+            "model_input_lines", "handicap_line_provenance",
+            "market_calibration_eligibility", "production_calibration_eligible",
+            "score_projection_shadow", "score_residual_shadow",
+            "prediction_generated_at", "request_file",
+        ):
+            if key in forecast:
+                record[key] = copy.deepcopy(forecast[key])
+        if "page_snapshot" in forecast:
+            record["page_snapshot"] = copy.deepcopy(forecast["page_snapshot"])
 
         # Keep the top-level page view aligned with the active revision while
         # retaining the complete prior page evidence inside the append-only revision.
         page_extraction = record.get("page_extraction")
+        if not isinstance(page_extraction, dict) and any(
+            key in forecast for key in ("page_snapshot", "page_capture", "page_capture_raw")
+        ):
+            page_extraction = {}
+            record["page_extraction"] = page_extraction
         if isinstance(page_extraction, dict):
             if revision.get("source_url"):
                 page_extraction["source_url"] = revision["source_url"]
             if "page_snapshot" in forecast:
-                page_extraction["page_snapshot"] = forecast["page_snapshot"]
+                page_extraction["page_snapshot"] = copy.deepcopy(forecast["page_snapshot"])
             if "page_capture" in forecast:
-                page_extraction["page_capture"] = forecast["page_capture"]
+                page_extraction["page_capture"] = copy.deepcopy(forecast["page_capture"])
             if "page_capture_raw" in forecast:
-                page_extraction["page_capture_raw"] = forecast["page_capture_raw"]
+                page_extraction["page_capture_raw"] = copy.deepcopy(forecast["page_capture_raw"])
             page_extraction["active_revision_id"] = revision["revision_id"]
 
     serialized = json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
