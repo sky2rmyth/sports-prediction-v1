@@ -1,57 +1,70 @@
 # CBA Postgame Review — 2026-12-30
 
-## Scope and result source
+## Scope and scoring rule
 
-This review covers the six canonical CBA forecasts generated for the 2026-12-30 slate:
-CBA-0056 through CBA-0061. Final scores were cross-checked against the Sina CBA completed-scoreboard page:
-https://cba.sports.sina.com.cn/cba/
+This review includes **all six** CBA fixtures forecast on 2026-12-30, CBA-0056 through CBA-0061. A PASS is a staking/market-action status, not evidence that the model analysis was correct. Therefore every match is evaluated on its score projection and model-implied total direction, including matches whose bookmaker-dispersion gate blocked a published total recommendation.
 
-The original pregame forecasts and their simulations are preserved. This review does not rewrite those forecasts.
+Final scores were cross-checked against the completed CBA scoreboard. Original pregame records and simulations are preserved.
 
 ## Match-by-match audit
 
-| ID | Match | Pregame winner call | Probability | Final score | Winner | Handicap lean / line | Handicap settlement | Total lean / line | Total settlement |
-|---|---|---:|---:|---:|---|---|---|---|---|
-| CBA-0056 | Guangzhou vs Beijing | Beijing | 91.30% | 82-92 | Correct | Guangzhou +18.5, 52.91% | Win | Over 188.5, 53.21% | Loss |
-| CBA-0057 | Zhejiang Guangsha vs Jilin | Guangsha | 89.75% | 90-82 | Correct | Guangsha -12, 63.23% | Loss | Over 177.5, 56.41% | Loss |
-| CBA-0058 | Shanxi vs Beikong | Shanxi | 67.90% | 97-98 | Wrong | Shanxi -5.5, 51.55% | Loss | PASS | Not scored |
-| CBA-0059 | Qingdao vs Shanghai | Qingdao | 59.01% | 82-91 | Wrong | Final corrected lean: Shanghai +3.5, 51.72% | Win | PASS | Not scored |
-| CBA-0060 | Sichuan vs Shandong | Shandong | 90.26% | 104-103 | Wrong | Shandong -9, 72.56% | Loss | PASS | Not scored |
-| CBA-0061 | Tianjin vs Nanjing | Tianjin | 67.98% | 102-97 | Correct | Nanjing +7.5, 54.52% | Win | Under 194.5, 51.06% | Loss |
+| ID | Match | Pregame winner call | Probability | Final score | Winner | Handicap lean | Handicap result |
+|---|---|---:|---:|---:|---|---|---|
+| CBA-0056 | Guangzhou vs Beijing | Beijing | 91.30% | 82-92 | Correct | Guangzhou +18.5 | Win |
+| CBA-0057 | Zhejiang Guangsha vs Jilin | Guangsha | 89.75% | 90-82 | Correct | Guangsha -12 | Loss |
+| CBA-0058 | Shanxi vs Beikong | Shanxi | 67.90% | 97-98 | Wrong | Shanxi -5.5 | Loss |
+| CBA-0059 | Qingdao vs Shanghai | Qingdao | 59.01% | 82-91 | Wrong | Corrected revision: Shanghai +3.5 | Win |
+| CBA-0060 | Sichuan vs Shandong | Shandong | 90.26% | 104-103 | Wrong | Shandong -9 | Loss |
+| CBA-0061 | Tianjin vs Nanjing | Tianjin | 67.98% | 102-97 | Correct | Nanjing +7.5 | Win |
 
-Note: "Lean" is a model direction, not necessarily a price-qualified bet. CBA-0056 handicap had a staking PASS due to market-movement conflict; CBA-0057/0058/0059/0060 handicap outputs were marked NO_PRICE_EVALUATION; CBA-0056/0057 totals were directional diagnostics rather than price-qualified wagers. The CBA-0059 final revision corrected the handicap direction to AWAY at 51.72%; the original top-level archive fields still show the stale pre-correction HOME lean, so the revision must be used for evaluation.
+Winner calls: **3/6**. Selected-side average confidence was approximately 77.70%, while observed accuracy was 50.0%. This six-game sample is diagnostic, not a stable calibration estimate.
 
-## Batch-level diagnostics
+## Full six-game totals review — PASS matches included
 
-- Winner calls: 3/6 correct (50.0%).
-- Winner probabilities assigned to the selected side averaged 77.70%, materially above the observed 50.0% hit rate in this six-game batch.
-- Selected-side binary Brier score: 0.291; log loss: 0.824. Small-sample diagnostics only, not a stable season estimate.
-- High-confidence miss: CBA-0060, Shandong away win at 90.26%.
-- Handicap directional leans: 3/6 settled correctly when the corrected CBA-0059 revision is used.
-- Total directional leans: 0/3 settled correctly (CBA-0056, CBA-0057, CBA-0061).
-- Mean absolute per-team score error: 6.77 points.
-- Mean absolute game-total error: 13.53 points.
+For all six games, compare the archived model's expected total with the actual total and the available market reference. The three PASS games remain in this evaluation.
 
-## Failure analysis
+| ID | Market reference | Model projected total | Actual total | Model minus actual | Model-implied direction vs reference | Assessment |
+|---|---:|---:|---:|---:|---|---|
+| CBA-0056 | 188.5 | 191.76 | 174 | +17.76 | Over | Wrong |
+| CBA-0057 | 177.5 | 184.10 | 172 | +12.10 | Over | Wrong |
+| CBA-0058 | 179.5 median; market dispersion gate PASS | 188.05 | 195 | -6.95 | Over | Direction correct; market action blocked |
+| CBA-0059 | 189.5 median; market dispersion gate PASS | 190.26 | 173 | +17.26 | Over | Wrong; market action blocked |
+| CBA-0060 | 177.5 median; market dispersion gate PASS | 185.57 | 207 | -21.43 | Over | Direction correct; market action blocked |
+| CBA-0061 | 194.5 | 193.48 | 199 | -5.52 | Under | Wrong |
 
-1. **Overconfident winner probabilities.** The 90.26% Shandong call failed despite the final score being 104-103 to Sichuan. Shanxi at 67.90% and Qingdao at 59.01% also lost. Six games are not enough to refit calibration, but they are enough to flag the current confidence as unsafe.
-2. **Score/total estimation weakness.** CBA-0060 projected 84.41-101.15 (185.56 total), while the actual was 104-103 (207 total): the home score was underestimated by 19.59 and total by 21.44. CBA-0056 and CBA-0059 totals were also overestimated by about 17 points.
-3. **Totals direction failed in every scored lean.** The three evaluated directional leans (Over 188.5, Over 177.5, Under 194.5) all lost. The total probability shrinkage did not prevent these misses.
-4. **Monte Carlo is not the source of final probabilities in the current implementation.** CBA/model.py runs simulations for score-distribution diagnostics, then overwrites the simulated winner/handicap probabilities with analytic normal marginals; totals are also derived analytically and shrunk toward 0.5. This does not meet the intended requirement that final market probabilities be calculated from the Monte Carlo results.
-5. **Feature coverage is incomplete.** The score model's prediction means are based on team EWMA attack/defense, home advantage and Elo. It does not directly consume lineup/injury/rest/pace features in the prediction equation. The CBA-0060 archived page extraction also declares PARTIAL_MODEL_INPUT with missing opening lines, current lines and market odds, despite a high-confidence forecast being produced.
-6. **Archive consistency defect.** CBA-0059's top-level decision/market fields retain the old HOME +3.5 / 69.11% direction while forecast-001 records the corrected AWAY +3.5 / 51.72% lean. The review must select the latest valid revision and preserve that distinction.
-7. **Model-status metadata inconsistency.** The CBA deployment record calls the artifact deployed, but CBA/predict.py tags each generated output as CANDIDATE and the six archived records likewise carry candidate status. The production/deployment identity needs to be made unambiguous before claiming these are formal production-model forecasts.
+**All six model score projections imply a direction when compared with the archived market reference. That diagnostic direction was correct in only 2/6 games (CBA-0058 and CBA-0060), and wrong in 4/6.** This is the correct six-game model-evaluation denominator. Separately, only three games had an explicit published total lean; those were 0/3. Neither metric should replace the other.
 
-## Actions required before any production promotion
+- Mean absolute total projection error across all six: **13.50 points**.
+- Largest total miss: CBA-0060, model 185.57 vs actual 207, under-projection by **21.43 points**.
+- CBA-0056 and CBA-0059 over-projected totals by 17.76 and 17.26 points.
+- The PASS gate did not make CBA-0058/0059/0060 correct or exempt them from evaluation. It only blocked a price-qualified market action because of bookmaker-line dispersion.
 
-- Rebuild the CBA probability path so Monte Carlo empirical probabilities are the published probabilities, with analytic marginals retained only as cross-checks.
-- Run chronological, date-grouped out-of-sample calibration for winner, spread and totals separately; do not fit on this six-game batch and then score on the same games.
-- Investigate CBA-0060's severe home-score and total underestimation, including feature/identity validation and source snapshot completeness.
-- Add a hard forecast gate: incomplete page/market extraction must block price-qualified recommendations and clearly label any model-only diagnostic.
-- Make revision-aware archive serialization consistent: final corrected decision, market line, signed direction, simulation and result must agree at the top level or be explicitly linked.
-- Reconcile CBA deployment metadata with the actual prediction entrypoint's model status.
-- Do not promote or claim improvement from this six-game sample alone.
+## Handicap review
+
+Using the corrected CBA-0059 revision, handicap directional outcomes were 3/6. These are model leans and settlement diagnostics, not a claim that all six were price-qualified wagers. The CBA-0059 original top-level archive fields retain a stale HOME lean; the later valid revision changes it to AWAY Shanghai +3.5 and must be used for scoring.
+
+## Root-cause findings
+
+1. **Overconfident winner probabilities.** CBA-0060 assigned Shandong 90.26% and lost; CBA-0058 assigned Shanxi 67.90% and lost; CBA-0059 assigned Qingdao 59.01% and lost.
+2. **Total score projection is materially inaccurate.** Four of six model-implied total directions were wrong, and mean absolute total error was 13.50 points. The misses are not limited to the three published leans.
+3. **Severe CBA-0060 projection miss.** The model projected Sichuan 84.41 and Shandong 101.15, total 185.57; actual was Sichuan 104 and Shandong 103, total 207. The home score was underestimated by 19.59 and game total by 21.43.
+4. **Monte Carlo does not determine the final published probabilities.** CBA/model.py executes simulations but subsequently overwrites winner and handicap probabilities with analytic normal marginals; totals use analytic probability with shrinkage. Simulation frequencies are retained as diagnostics. This does not satisfy the required Monte Carlo probability calculation.
+5. **Incomplete feature coverage.** The score projection primarily uses team EWMA attack/defense, home advantage and Elo. Lineup, injury, rest and pace information do not directly enter the prediction equation. CBA-0060 also has incomplete source-market extraction, despite receiving a very high-confidence winner call.
+6. **PASS gate and model evaluation are being conflated.** The bookmaker-dispersion gate blocked a market action in CBA-0058, CBA-0059 and CBA-0060. It did not erase their score projections or their implied direction. All six must remain in model diagnostics.
+7. **Archive revision inconsistency.** CBA-0059's top-level fields preserve the old HOME direction, while its valid revision records AWAY Shanghai +3.5. The review pipeline must consistently use the latest valid revision and preserve both the original and corrected decisions.
+8. **Model status metadata inconsistency.** Deployment metadata describes a deployed CBA artifact, while the prediction entrypoint tags generated forecasts as CANDIDATE. The production/deployment identity must be reconciled.
+
+## Required corrective work
+
+- Use Monte Carlo empirical frequencies as the published market probabilities; keep analytic probabilities as cross-checks, not replacements.
+- Validate winner, handicap and total probabilities separately with chronological, date-grouped out-of-sample testing.
+- Investigate CBA-0060's 21.43-point total miss, including team identity, recent scoring, opponent defense, source completeness and missing lineup/rest/pace inputs.
+- Evaluate totals on all fixtures regardless of PASS; record separately (a) model projection error, (b) model-implied direction, (c) bookmaker dispersion gate, and (d) price-qualified action.
+- Keep a PASS as a market-action restriction only. Never omit a PASS fixture from model accuracy, probability calibration, score residual or direction diagnostics.
+- Enforce hard data-quality gates before publishing high-confidence forecasts.
+- Fix revision-aware archive serialization and reconcile model status metadata.
+- Do not tune or promote using this six-game batch; use it as an untouched diagnostic set and validate changes on later chronological holdouts.
 
 ## Review status
 
-POSTGAME_DIAGNOSTIC_COMPLETED — no model parameters or production artifacts were changed by this report. The six fixtures have not yet been inserted into the verified-results ledger or the daily model-update workflow. That workflow currently writes directly to the sport model artifacts, so it must be gated by a separate chronological validation before it is used to change production.
+POSTGAME_DIAGNOSTIC_COMPLETED — this report corrects the previous incomplete 0/3-only totals assessment and evaluates all six fixtures. No model parameters or production artifacts were changed. The six results have not yet been inserted into the verified-results ledger or used for model fitting.
