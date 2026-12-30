@@ -2,14 +2,14 @@
   "schema_version": 3,
   "method": "regularized_temperature_scaling_with_multiclass_1x2",
   "source": "explicitly_eligible_timezone_verified_pregame_predictions_and_verified_settlements",
-  "sample_count": 69,
-  "eligible_fixture_count": 44,
-  "excluded_or_ineligible_fixture_count": 25,
+  "sample_count": 82,
+  "eligible_fixture_count": 51,
+  "excluded_or_ineligible_fixture_count": 31,
   "eligible_samples_by_market": {
     "NBA": {
-      "handicap": 25,
-      "total": 25,
-      "winner": 25
+      "handicap": 30,
+      "total": 31,
+      "winner": 31
     },
     "CBA": {
       "handicap": 11,
@@ -17,28 +17,31 @@
       "winner": 11
     },
     "FOOTBALL": {
-      "handicap": 7,
-      "total": 8,
+      "handicap": 8,
+      "total": 9,
       "winner": 0,
-      "1x2": 8
+      "1x2": 9
     }
   },
   "sports": {
     "NBA": {
       "handicap": {
-        "temperature": 1.0,
-        "samples": 25,
-        "status": "INSUFFICIENT_SAMPLES"
+        "temperature": 1.01,
+        "samples": 30,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.676275
       },
       "total": {
-        "temperature": 1.0,
-        "samples": 25,
-        "status": "INSUFFICIENT_SAMPLES"
+        "temperature": 1.02,
+        "samples": 31,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.728531
       },
       "winner": {
         "temperature": 1.0,
-        "samples": 25,
-        "status": "INSUFFICIENT_SAMPLES"
+        "samples": 31,
+        "status": "REGULARIZED_FIT",
+        "objective": 0.620347
       }
     },
     "CBA": {
@@ -61,12 +64,12 @@
     "FOOTBALL": {
       "handicap": {
         "temperature": 1.0,
-        "samples": 7,
+        "samples": 8,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "total": {
         "temperature": 1.0,
-        "samples": 8,
+        "samples": 9,
         "status": "INSUFFICIENT_SAMPLES"
       },
       "winner": {
@@ -78,7 +81,7 @@
   },
   "football_1x2": {
     "temperature": 1.0,
-    "samples": 8,
+    "samples": 9,
     "status": "INSUFFICIENT_SAMPLES"
   },
   "guardrails": {
