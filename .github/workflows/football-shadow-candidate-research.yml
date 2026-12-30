@@ -1,0 +1,96 @@
+name: football-shadow-candidate-research
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "requests/run-football-shadow-research.trigger"
+      - "FOOTBALL/ingest_current_season.py"
+      - "FOOTBALL/compare_current_season_candidate.py"
+      - ".github/workflows/football-shadow-candidate-research.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: football-shadow-candidate-research-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  research-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify frozen corpus
+        run: |
+          set -euo pipefail
+          test -s historical_archive/FOOTBALL/normalized/completed_matches.csv.gz
+      - name: Ingest verified current-season league results
+        run: |
+          python -m FOOTBALL.ingest_current_season --min-new-games 250 --max-date 2026-12-29
+      - name: Run nested temporal tuning and walk-forward candidate build
+        run: |
+          python -m FOOTBALL.backtest \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --report reports/backtest/FOOTBALL_SHADOW_RESEARCH.json \
+            --model artifacts/FOOTBALL/candidates/shadow_research/season_refresh_model.pkl \
+            --simulations 1000
+      - name: Compare candidate against production on untouched chronological holdout
+        run: |
+          python -m FOOTBALL.compare_current_season_candidate \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --backtest-report reports/backtest/FOOTBALL_SHADOW_RESEARCH.json \
+            --production-model artifacts/FOOTBALL/model.pkl \
+            --report reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json \
+            --simulations 1000
+      - name: Enforce research-only status and preserve production artifact
+        run: |
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          report=json.load(open("reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json",encoding="utf-8"))
+          p=Path("artifacts/FOOTBALL/model.pkl")
+          digest=hashlib.sha256(p.read_bytes()).hexdigest()
+          report["research_only"]=True
+          report["production_promoted"]=False
+          report["production_artifact_sha256"]=digest
+          Path("reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json").write_text(
+              json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+              "status":report["status"],
+              "research_only":True,
+              "production_promoted":False,
+              "candidate_minus_baseline":report["candidate_minus_baseline"],
+              "promotion_gates":report["promotion_gates"],
+              "production_artifact_sha256":digest
+          },ensure_ascii=False,indent=2))
+          PY
+          git diff --exit-code -- artifacts/FOOTBALL/model.pkl
+      - name: Persist research candidate and reports only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/FOOTBALL_SHADOW_RESEARCH.json
+          git add reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json
+          git add artifacts/FOOTBALL/candidates/shadow_research/
+          if ! git diff --cached --quiet; then
+            git commit -m "Record football shadow research candidate without promotion"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Upload research bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-shadow-candidate-research
+          path: |
+            reports/backtest/FOOTBALL_SHADOW_RESEARCH.json
+            reports/backtest/FOOTBALL_SHADOW_RESEARCH_GATE.json
+            artifacts/FOOTBALL/candidates/shadow_research/
+          if-no-files-found: error
+          retention-days: 30
