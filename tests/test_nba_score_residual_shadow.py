@@ -46,7 +46,7 @@ def test_predict_entrypoint_can_select_candidate_only_for_isolated_validation():
                 "home_handicap": {"home_line": -2.5, "home_cover": 0.50, "away_cover": 0.50},
                 "total": {"line": 220.5, "over": 0.40, "under": 0.60},
             },
-            "simulation": {"iterations": 1000, "seed": 43},
+            "simulation": {"iterations": 1000, "seed": 43, "empirical": {"home_win": 0.58, "away_win": 0.42, "home_cover": 0.50, "away_cover": 0.50, "over": 0.40, "under": 0.60}},
         }
     }
     out = apply_score_residual_candidate(baseline, {

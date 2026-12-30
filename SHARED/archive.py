@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import copy
 import hashlib
 import json
 import os
@@ -126,8 +127,11 @@ def write_match_record(root: str | Path, record: dict[str, Any]) -> tuple[Path, 
 
 
 def append_match_revision(root: str | Path, sport: str, canonical_id: str,
-                          revision: dict[str, Any]) -> tuple[Path, str]:
-    """Append a revision while preserving the original prediction payload."""
+                          revision: dict[str, Any], *, activate: bool = False,
+                          _activate_existing_id: str | None = None,
+                          _activation_reason: str | None = None,
+                          _activated_at: str | None = None) -> tuple[Path, str]:
+    """Append a revision; optionally make its forecast the explicit active decision."""
     if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
         raise ValueError("sport and canonical_id do not match")
     path = Path(root) / sport / "records" / f"{canonical_id}.json"
@@ -141,9 +145,123 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         raise ValueError(f"revision requires {required_revision}")
     parse_timestamp(revision["created_at"], "revision.created_at")
     revisions = record.setdefault("revisions", [])
-    if any(item.get("revision_id") == revision["revision_id"] for item in revisions):
-        raise ValueError("revision_id already exists")
-    revisions.append(revision)
+    existing = next((item for item in revisions
+                     if item.get("revision_id") == revision["revision_id"]), None)
+    if existing is not None:
+        if not activate or _activate_existing_id != revision["revision_id"]:
+            raise ValueError("revision_id already exists")
+        revision = existing
+    else:
+        if _activate_existing_id is not None:
+            raise ValueError("cannot activate a revision that is not already archived")
+        revisions.append(revision)
+
+    if activate:
+        forecast = revision.get("forecast")
+        if not isinstance(forecast, dict):
+            raise ValueError("an active revision requires a forecast object")
+        recommendations = forecast.get("recommendations")
+        if not isinstance(recommendations, dict):
+            raise ValueError("an active revision requires forecast.recommendations")
+        revision_at = parse_timestamp(revision["created_at"], "revision.created_at")
+        active_at = record.get("active_decision_at") or record.get("decision_at")
+        if active_at and revision_at < parse_timestamp(active_at, "active decision timestamp"):
+            raise ValueError("an older revision cannot replace the active forecast")
+        if "initial_decision" not in record:
+            record["initial_decision"] = copy.deepcopy(record.get("decision", {}))
+            record["initial_decision_at"] = record.get("decision_at")
+        if "initial_forecast_snapshot" not in record:
+            snapshot_fields = (
+                "decision", "decision_at", "model", "model_version", "markets",
+                "simulation", "forward_validation", "market_calibration",
+                "market_movement_diagnostics", "page_extraction", "page_snapshot",
+                "analysis", "score_projection_shadow", "score_residual_shadow",
+            )
+            record["initial_forecast_snapshot"] = {
+                key: copy.deepcopy(record[key])
+                for key in snapshot_fields if key in record
+            }
+        record["current_revision_id"] = revision["revision_id"]
+        record["active_decision_at"] = revision["created_at"]
+        activation_time = _activated_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
+        parse_timestamp(activation_time, "activation.activated_at")
+        record.setdefault("revision_activation_audit", []).append({
+            "revision_id": revision["revision_id"],
+            "activated_at": activation_time,
+            "reason": _activation_reason or ("activate_existing_revision" if _activate_existing_id else "new_revision"),
+        })
+        record["decision_at"] = revision["created_at"]
+        record["decision"] = recommendations
+        if isinstance(record.get("analysis"), dict):
+            record["analysis"]["recommendations"] = recommendations
+            if "model_status" in forecast:
+                record["analysis"]["model_status"] = forecast["model_status"]
+
+        # Forecast outputs are stored at the revision.forecast root. Legacy
+        # archives may store model as a string; normalize it without losing the
+        # exact original value, which is retained in initial_forecast_snapshot.
+        if isinstance(record.get("model"), str):
+            record["model"] = {"model_name": record["model"]}
+        elif not isinstance(record.get("model"), dict):
+            record["model"] = {}
+        model_fields = (
+            "trained_games", "probabilities", "raw_probabilities",
+            "baseline_probabilities", "baseline_markets", "uncertainty",
+            "projected_home_score", "projected_away_score", "projected_total",
+            "projected_home_margin", "expected_home_goals", "expected_away_goals",
+            "elo_margin_factor", "home_elo", "away_elo", "probability_diagnostics",
+            "probabilities_raw_market_calibration", "market_integrity", "score_bias",
+        )
+        for key in model_fields:
+            if key in forecast:
+                record["model"][key] = copy.deepcopy(forecast[key])
+        if isinstance(forecast.get("model"), str):
+            record["model"]["model_name"] = forecast["model"]
+            record["model_version"] = forecast["model"]
+        if isinstance(forecast.get("model"), dict):
+            record["model"].update(copy.deepcopy(forecast["model"]))
+
+        if isinstance(record.get("markets"), dict):
+            record["markets"]["model"] = copy.deepcopy(forecast.get("markets", {}))
+            if "page_markets" in forecast:
+                record["markets"]["page"] = copy.deepcopy(forecast["page_markets"])
+        if "simulation" in forecast:
+            record["simulation"] = copy.deepcopy(forecast["simulation"])
+        if "market_movement_diagnostics" in forecast:
+            record["market_movement_diagnostics"] = copy.deepcopy(forecast["market_movement_diagnostics"])
+        if "market_calibration" in forecast:
+            record["market_calibration"] = copy.deepcopy(forecast["market_calibration"])
+        for key in (
+            "model_status", "recommendation_policy", "automatic_market_selection",
+            "model_input_lines", "handicap_line_provenance",
+            "market_calibration_eligibility", "production_calibration_eligible",
+            "score_projection_shadow", "score_residual_shadow",
+            "prediction_generated_at", "request_file",
+        ):
+            if key in forecast:
+                record[key] = copy.deepcopy(forecast[key])
+        if "page_snapshot" in forecast:
+            record["page_snapshot"] = copy.deepcopy(forecast["page_snapshot"])
+
+        # Keep the top-level page view aligned with the active revision while
+        # retaining the complete prior page evidence inside the append-only revision.
+        page_extraction = record.get("page_extraction")
+        if not isinstance(page_extraction, dict) and any(
+            key in forecast for key in ("page_snapshot", "page_capture", "page_capture_raw")
+        ):
+            page_extraction = {}
+            record["page_extraction"] = page_extraction
+        if isinstance(page_extraction, dict):
+            if revision.get("source_url"):
+                page_extraction["source_url"] = revision["source_url"]
+            if "page_snapshot" in forecast:
+                page_extraction["page_snapshot"] = copy.deepcopy(forecast["page_snapshot"])
+            if "page_capture" in forecast:
+                page_extraction["page_capture"] = copy.deepcopy(forecast["page_capture"])
+            if "page_capture_raw" in forecast:
+                page_extraction["page_capture_raw"] = copy.deepcopy(forecast["page_capture_raw"])
+            page_extraction["active_revision_id"] = revision["revision_id"]
+
     serialized = json.dumps(record, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     temporary = path.with_suffix(path.suffix + ".tmp")
     with temporary.open("x", encoding="utf-8") as stream:
@@ -152,6 +270,36 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         os.fsync(stream.fileno())
     os.replace(temporary, path)
     return path, hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def activate_existing_match_revision(
+    root: str | Path, sport: str, canonical_id: str, revision_id: str, *,
+    reason: str, activated_at: str | None = None,
+) -> tuple[Path, str]:
+    """Activate a previously archived forecast revision without duplicating it."""
+    if not reason or not reason.strip():
+        raise ValueError("activation reason must be a non-empty string")
+    if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
+        raise ValueError("sport and canonical_id do not match")
+    path = Path(root) / sport / "records" / f"{canonical_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("sport") != sport or record.get("canonical_id") != canonical_id:
+        raise ValueError("canonical match record identity mismatch")
+    revision = next((item for item in record.get("revisions", [])
+                     if item.get("revision_id") == revision_id), None)
+    if revision is None:
+        raise ValueError(f"archived revision not found: {revision_id}")
+    if not isinstance(revision.get("forecast"), dict):
+        raise ValueError("an active revision requires a forecast object")
+    if not isinstance(revision["forecast"].get("recommendations"), dict):
+        raise ValueError("an active revision requires forecast.recommendations")
+    return append_match_revision(
+        root, sport, canonical_id, revision, activate=True,
+        _activate_existing_id=revision_id, _activation_reason=reason,
+        _activated_at=activated_at,
+    )
 
 
 def read_records(path: str | Path) -> list[dict[str, Any]]:

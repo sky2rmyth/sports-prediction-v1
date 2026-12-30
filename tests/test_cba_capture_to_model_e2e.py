@@ -22,7 +22,7 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
             "source_url": capture["source_url"],
             "kickoff": capture["event_time"],
             "source_captured_at": capture["captured_at"],
-            "simulations": 1000,
+            "simulations": 20000,
             "seed": 20261229,
             "page_capture": capture,
         }
@@ -64,8 +64,16 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
                 result["automatic_market_selection"]["total"]["company_count"],
                 3,
             )
-            self.assertEqual(result["simulation"]["iterations"], 1000)
+            self.assertEqual(result["simulation"]["iterations"], 20000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
+            counts = result["simulation"]["counts"]
+            self.assertEqual(counts["home_win"] + counts["away_win"], 20000)
+            self.assertEqual(counts["over"] + counts["under"], 20000)
+            self.assertIsNone(counts["home_cover"])
+            self.assertEqual(result["market_integrity"]["status"], "VALID")
+            archived = json.loads((temp_root / "historical_archive" / "predictions" / "CBA" / "records" / f'{result["archive"]["canonical_id"]}.json').read_text(encoding="utf-8"))
+            self.assertEqual(archived["simulation"]["counts"], counts)
+            self.assertEqual(archived["simulation"]["monte_carlo_empirical"], result["simulation"]["monte_carlo_empirical"])
             self.assertTrue(result["archive"]["canonical_id"].startswith("CBA-"))
             self.assertTrue((temp_root / "reports" / "predictions").exists())
             self.assertTrue((temp_root / "historical_archive" / "predictions").exists())

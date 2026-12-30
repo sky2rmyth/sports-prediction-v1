@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
+from SHARED.market_validation import validate_archived_basketball_simulation
 
 SPORTS = ("NBA", "CBA", "FOOTBALL")
 
@@ -189,6 +190,8 @@ def latest_forecast_view(record: dict) -> dict:
                 if forecast.get("projected_away_score") is not None
                 else forecast.get("expected_away_goals")
             ),
+            "projected_total": forecast.get("projected_total"),
+            "projected_home_margin": forecast.get("projected_home_margin"),
             "expected_total_goals": forecast.get("expected_total_goals"),
             "model_name": forecast.get("model"),
         }
@@ -210,8 +213,14 @@ def load_record(root: Path, canonical_id: str) -> dict:
     if not path.is_file():
         raise FileNotFoundError(f"missing canonical forecast: {path}")
     record = json.loads(path.read_text(encoding="utf-8"))
-    if record.get("canonical_id") != canonical_id or record.get("sport") != sport:
+    record_sport = record.get("sport") or record.get("identity", {}).get("sport")
+    if record.get("canonical_id") != canonical_id or record_sport != sport:
         raise ValueError(f"canonical identity mismatch: {canonical_id}")
+    # Early CBA archives store sport under identity and decision time under archive.
+    if not record.get("sport") and record_sport:
+        record["sport"] = record_sport
+    if not record.get("decision_at") and record.get("archive", {}).get("created_at"):
+        record["decision_at"] = record["archive"]["created_at"]
     return latest_forecast_view(record)
 
 def extract_decision(record: dict, sport: str) -> dict:
@@ -245,6 +254,22 @@ def extract_model_markets(record: dict, sport: str) -> dict:
             "asian_handicap_home": {"home_line": ah_line},
             "total": {"line": total_line}
         }
+    if not markets and isinstance(all_markets.get("model_input"), dict):
+        # Early CBA archives retained the selected model-input line separately
+        # from the normalized markets.model object.
+        model_input = all_markets["model_input"]
+        return {
+            "home_handicap": {"home_line": model_input.get("handicap_reference")},
+            "total": {"line": model_input.get("total_reference")},
+        }
+    if not markets and isinstance(record.get("page_markets"), dict):
+        # Early CBA archives kept market references outside markets.model.
+        legacy_page = record["page_markets"]
+        current = legacy_page.get("current", {}) if isinstance(legacy_page.get("current"), dict) else {}
+        return {
+            "home_handicap": {"home_line": current.get("home_spread")},
+            "total": {"line": current.get("total_median", current.get("total"))},
+        }
     if markets or all_markets.get("page"):
         # CBA archive versions used both home_handicap.home_line and
         # spread.line_home. If a model-line snapshot is absent, use the
@@ -267,6 +292,10 @@ def extract_model_markets(record: dict, sport: str) -> dict:
         if total_line is None:
             total_line = page.get("current_total_consensus",
                                   page.get("current_total_median"))
+        if total_line is None:
+            selection = page.get("automatic_line_selection", {})
+            selected_total = selection.get("total", {}) if isinstance(selection, dict) else {}
+            total_line = selected_total.get("median_line")
         if total_line is None:
             total_line = page.get("current_total")
         if total_line is None:
@@ -509,7 +538,9 @@ def shadow_score_diagnostics(record: dict, home_score: float, away_score: float)
 
 
 def build_one(record: dict, result: dict) -> dict:
-    sport = record["sport"]
+    sport = record.get("sport") or record.get("identity", {}).get("sport")
+    if sport not in SPORTS:
+        raise ValueError(f"missing or unsupported sport on {record.get('canonical_id')}")
     decision = extract_decision(record, sport)
     if not isinstance(decision, dict):
         decision = {}
@@ -618,6 +649,8 @@ def build_one(record: dict, result: dict) -> dict:
         winner_prob = decision.get("winner_probability")
         if winner_prob is None:
             winner_prob = decision.get("winner_probabilities", {}).get("home" if winner_pred == "HOME" else "away")
+        if winner_prob is None and isinstance(record.get("probabilities"), dict):
+            winner_prob = record["probabilities"].get("home_win" if winner_pred == "HOME" else "away_win")
         spread_detail = decision.get("spread") if isinstance(decision.get("spread"), dict) else {}
         total_detail = decision.get("total") if isinstance(decision.get("total"), dict) else {}
         handicap_prob = decision.get("handicap_probability")
@@ -634,43 +667,99 @@ def build_one(record: dict, result: dict) -> dict:
         if total_prob is None:
             side_key = "over_probability" if total_pred == "OVER" else "under_probability"
             total_prob = total_detail.get(side_key)
+        # Early CBA forecasts stored line-qualified probabilities at the root.
+        legacy_probabilities = record.get("probabilities", {})
+        if isinstance(legacy_probabilities, dict):
+            if handicap_prob is None:
+                prefix = "home_cover" if handicap_pred == "HOME" else "away_cover"
+                values = [v for k, v in legacy_probabilities.items() if str(k).startswith(prefix)]
+                if len(values) == 1:
+                    handicap_prob = values[0]
+            if total_prob is None:
+                prefix = "over" if total_pred == "OVER" else "under"
+                values = [v for k, v in legacy_probabilities.items() if str(k).lower().startswith(prefix)]
+                if len(values) == 1:
+                    total_prob = values[0]
+
+    # Legacy half-point CBA archives can carry inconsistent raw MC
+    # cover frequencies. Keep directional settlement for review, but suppress
+    # the suspect probability from calibration diagnostics.
+    archived_simulation_integrity = {"status": "NOT_APPLICABLE"}
+    if sport in ("NBA", "CBA") and isinstance(record.get("simulation"), dict):
+        simulation_keys = record["simulation"]
+        has_legacy_cover_schema = any(
+            str(key).startswith(("home_plus_", "away_minus_"))
+            and str(key).endswith("_cover_frequency")
+            for key in simulation_keys
+        )
+        if has_legacy_cover_schema:
+            try:
+                archived_simulation_integrity = validate_archived_basketball_simulation(record)
+            except (TypeError, ValueError) as exc:
+                archived_simulation_integrity = {
+                    "status": "INVALID",
+                    "reason": str(exc),
+                }
+            if archived_simulation_integrity.get("status") == "INVALID":
+                handicap_prob = None
 
     model_probabilities = record.get("model", {}).get("probabilities", {})
     if not model_probabilities and isinstance(record.get("simulation"), dict):
         model_probabilities = record["simulation"].get("probabilities", {})
+    if not model_probabilities and isinstance(record.get("probabilities"), dict):
+        model_probabilities = record["probabilities"]
 
     # Preserve the actual pregame score projection in the review sample. Older
     # review builds dropped this even when the canonical archive stored MC means,
     # preventing systematic home/away/total residual analysis.
     simulation = record.get("simulation", {}) if isinstance(record.get("simulation"), dict) else {}
     model_payload = record.get("model", {}) if isinstance(record.get("model"), dict) else {}
-    projected_home = (record.get("projected_home_score")
-                      if record.get("projected_home_score") is not None
-                      else simulation.get("mean_home_score", model_payload.get("projected_home_score")))
-    projected_away = (record.get("projected_away_score")
-                      if record.get("projected_away_score") is not None
-                      else simulation.get("mean_away_score", model_payload.get("projected_away_score")))
+    projected_home = record.get("projected_home_score")
+    if projected_home is None:
+        projected_home = model_payload.get("projected_home_score")
+    if projected_home is None:
+        projected_home = simulation.get("mean_home_score")
+    projected_away = record.get("projected_away_score")
+    if projected_away is None:
+        projected_away = model_payload.get("projected_away_score")
+    if projected_away is None:
+        projected_away = simulation.get("mean_away_score")
+    projected_total = record.get("projected_total")
+    if projected_total is None:
+        projected_total = model_payload.get("projected_total")
+    if projected_total is None and projected_home is not None and projected_away is not None:
+        projected_total = float(projected_home) + float(projected_away)
+    # PASS is a staking/market-action state. If a legacy archive omitted the
+    # explicit total lean, preserve a diagnostic direction from the archived
+    # score projection and observed market median.
+    if t_pred not in ("OVER", "UNDER") and t_line is not None and projected_total is not None:
+        t_pred = "OVER" if float(projected_total) > float(t_line) else "UNDER"
+        t_result = total_bucket(total, float(t_line), t_pred)
     score_projection = None
     score_error = None
     shadow_score_review = shadow_score_diagnostics(record, hs, aws)
     if projected_home is not None and projected_away is not None:
         projected_home, projected_away = float(projected_home), float(projected_away)
         score_source = (
-            "simulation.mean_scores" if simulation.get("mean_home_score") is not None
-            else "archived_expected_goals" if sport == "FOOTBALL"
+            "archived_expected_goals" if sport == "FOOTBALL"
+            else "archived_projected_scores"
+            if model_payload.get("projected_home_score") is not None
+            and model_payload.get("projected_away_score") is not None
+            else "simulation.mean_scores" if simulation.get("mean_home_score") is not None
             else "archived_projected_scores"
         )
+        projected_total = float(projected_total) if projected_total is not None else projected_home + projected_away
         score_projection = {
             "home_score": projected_home,
             "away_score": projected_away,
-            "total": projected_home + projected_away,
+            "total": projected_total,
             "margin": projected_home - projected_away,
             "source": score_source
         }
         score_error = {
             "home": hs - projected_home,
             "away": aws - projected_away,
-            "total": total - projected_home - projected_away,
+            "total": total - projected_total,
             "margin": margin - projected_home + projected_away
         }
 
@@ -678,7 +767,8 @@ def build_one(record: dict, result: dict) -> dict:
         winner_pred, winner_prob, handicap_pred, handicap_prob, t_pred, total_prob
     ))
     decision_at = (record.get("archive", {}).get("decision_at")
-                   or record.get("decision_at") or record.get("captured_at"))
+                   or record.get("decision_at") or record.get("captured_at")
+                   or record.get("archive", {}).get("created_at"))
     kickoff = record.get("identity", {}).get("kickoff") or record.get("scheduled_start")
     pregame_verified = _verified_pregame_cutoff(decision_at, kickoff)
     stored_production_eligible = (
@@ -698,6 +788,8 @@ def build_one(record: dict, result: dict) -> dict:
         ))
         for key in ("winner", "football_1x2", "handicap", "total")
     }
+    if archived_simulation_integrity.get("status") == "INVALID":
+        calibration_eligibility["handicap"] = False
     production_eligible = any(calibration_eligibility.values())
     movement_recommendations = (
         {"asian_handicap": handicap_pred, "total_goals": t_pred}
@@ -719,6 +811,7 @@ def build_one(record: dict, result: dict) -> dict:
             else evidence_status
         ),
         "revision_validation": record.get("_revision_validation", {"status": "NO_REVISION_VALIDATION_REQUIRED"}),
+        "archived_simulation_integrity": archived_simulation_integrity,
         "market_movement_diagnostics": movement_diagnostics,
         "home_team": record.get("identity", {}).get("home_team") or record.get("teams", {}).get("home"),
         "away_team": record.get("identity", {}).get("away_team") or record.get("teams", {}).get("away"),
@@ -742,6 +835,10 @@ def build_one(record: dict, result: dict) -> dict:
         "market_lines": {
             "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else (markets.get("home_handicap") or markets.get("spread") or {}).get("home_line", (markets.get("home_handicap") or markets.get("spread") or {}).get("line_home")),
             "total": markets.get("total", {}).get("line")
+        },
+        "market_action_status": {
+            "handicap": decision.get("handicap"),
+            "total": decision.get("total"),
         },
         "sample_role": ("post_match_supervised_evaluation_and_error_analysis" if has_forecast
                         else "score_training_only_no_pregame_forecast"),

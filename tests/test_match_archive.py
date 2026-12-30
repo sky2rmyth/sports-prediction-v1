@@ -121,5 +121,9 @@ def test_second_forecast_for_same_event_is_appended_as_revision(tmp_path):
     assert first["canonical_id"] == second["canonical_id"]
     assert second["revision_id"] == "forecast-001"
     record = json.loads((tmp_path / "FOOTBALL" / "records" / f'{first["canonical_id"]}.json').read_text())
-    assert record["decision"]["1X2"] == "HOME_WIN"
+    # The newest forecast is active, while the original decision remains auditable.
+    assert record["decision"]["1X2"] == "DRAW"
+    assert record["initial_decision"]["1X2"] == "HOME_WIN"
+    assert record["current_revision_id"] == "forecast-001"
+    assert record["analysis"]["recommendations"]["1X2"] == "DRAW"
     assert record["revisions"][0]["forecast"]["recommendations"]["1X2"] == "DRAW"

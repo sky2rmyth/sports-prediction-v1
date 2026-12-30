@@ -27,7 +27,7 @@ class FootballCaptureToModelEndToEndTests(unittest.TestCase):
             "source_url": capture["source_url"],
             "kickoff": capture["event_time"],
             "source_captured_at": capture["captured_at"],
-            "simulations": 1000,
+            "simulations": 20000,
             "seed": 20261229,
             "page_capture": capture,
         }
@@ -43,8 +43,28 @@ class FootballCaptureToModelEndToEndTests(unittest.TestCase):
 
             self.assertEqual(result["sport"], "FOOTBALL")
             self.assertEqual(result["model_status"], "CANDIDATE")
-            self.assertEqual(result["simulation"]["iterations"], 1000)
+            self.assertEqual(result["simulation"]["iterations"], 20000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
+            self.assertEqual(result["monte_carlo_integrity"]["status"], "VALID")
+            self.assertEqual(result["monte_carlo_integrity"]["iterations"], 20000)
+            simulation = result["simulation"]
+            self.assertEqual(sum(simulation["one_x_two_counts"].values()), 20000)
+            for market_key in ("asian_handicap_home_counts", "total_over_counts", "total_under_counts"):
+                self.assertEqual(sum(simulation[market_key].values()), 20000)
+            for count_key, frequency_key in (
+                ("one_x_two_counts", "one_x_two"),
+                ("asian_handicap_home_counts", "asian_handicap_home"),
+                ("total_over_counts", "total_over"),
+                ("total_under_counts", "total_under"),
+            ):
+                for outcome, count in simulation[count_key].items():
+                    self.assertAlmostEqual(simulation["monte_carlo_empirical"][frequency_key][outcome], count / 20000, places=12)
+            archived = json.loads((temp_root / "historical_archive" / "predictions" / "FOOTBALL" / "records" / f'{result["archive"]["canonical_id"]}.json').read_text(encoding="utf-8"))
+            self.assertEqual(archived["simulation"]["one_x_two_counts"], simulation["one_x_two_counts"])
+            self.assertEqual(archived["simulation"]["asian_handicap_home_counts"], simulation["asian_handicap_home_counts"])
+            self.assertEqual(archived["simulation"]["total_over_counts"], simulation["total_over_counts"])
+            self.assertEqual(archived["simulation"]["total_under_counts"], simulation["total_under_counts"])
+            self.assertEqual(archived["simulation"]["integrity_validation"]["status"], "VALID")
             self.assertEqual(result["automatic_market_selection"]["total"]["status"], "SELECTED_MEDIAN")
             self.assertEqual(result["automatic_market_selection"]["total"]["line"], 3.5)
             self.assertEqual(result["automatic_market_selection"]["total"]["company_count"], 15)

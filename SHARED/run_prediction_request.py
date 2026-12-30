@@ -68,13 +68,20 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
 def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
     """Route raw page captures only to the parser for their actual sport."""
     raw_excerpt = capture.get("raw_excerpt")
-    if not isinstance(raw_excerpt, str):
-        return capture
     source_name = str(capture.get("source_url", "")).lower()
     if sport == "CBA":
         if "titan007" not in source_name:
-            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+            if isinstance(raw_excerpt, str):
+                raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+            return capture
+        if not isinstance(raw_excerpt, str):
+            # Structured captures bypass the HTML parser, so enforce the same
+            # raw-to-home-signed invariant before the adapter trusts flags.
+            from SHARED.titan007_cba_page_parser import validate_normalized_cba_capture
+            return validate_normalized_cba_capture(capture)
         return parse_titan007_cba_page_capture(capture)
+    if not isinstance(raw_excerpt, str):
+        return capture
     if sport == "NBA":
         if "nba.titan007.com" not in source_name:
             raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA structured parser currently supports Titan007 only")
@@ -271,6 +278,10 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         sport, result.get("recommendations", {}),
         result["market_movement_diagnostics"],
     )
+    if sport == "FOOTBALL":
+        from SHARED.market_validation import validate_football_monte_carlo_integrity
+        result["monte_carlo_integrity"] = validate_football_monte_carlo_integrity(result)
+        result["simulation"]["integrity_validation"] = result["monte_carlo_integrity"]
     archive = archive_forecast(
         root / "historical_archive" / "predictions",
         sport=sport,

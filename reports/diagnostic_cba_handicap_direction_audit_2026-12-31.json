@@ -1,0 +1,122 @@
+{
+  "audit_id": "CBA-HANDICAP-DIRECTION-AUDIT-2026-12-31",
+  "audit_type": "diagnostic_only",
+  "source_branch": "audit/cba-titan007-sign-guard-20261231",
+  "scope": {
+    "archive_directory": "historical_archive/predictions/CBA/records",
+    "records_expected": 55,
+    "record_ids": [
+      "CBA-0007",
+      "CBA-0061"
+    ],
+    "method": "Read-only schema-aware review of canonical JSON archives; compared raw/displayed page lines, normalized home-signed model lines, decision labels, probabilities, simulation counts, and inline orientation notes where present."
+  },
+  "classification": {
+    "metadata_only_or_placeholder_records": [
+      "CBA-0019",
+      "CBA-0020",
+      "CBA-0021",
+      "CBA-0022",
+      "CBA-0023",
+      "CBA-0024",
+      "CBA-0029",
+      "CBA-0030",
+      "CBA-0031"
+    ],
+    "no_verified_handicap_line_records": [
+      "CBA-0054",
+      "CBA-0055"
+    ],
+    "valid_forecast_revisions_activated_in_prior_backfill": [
+      "CBA-0056",
+      "CBA-0057",
+      "CBA-0059"
+    ],
+    "diagnostic_only_revision_not_activated": [
+      "CBA-0058"
+    ]
+  },
+  "confirmed_findings": [
+    {
+      "id": "CBA-0017",
+      "severity": "high",
+      "type": "simulation_probability_complement_mismatch",
+      "details": {
+        "market": "6.5 handicap",
+        "home_plus_6_5_probability": 0.62074,
+        "expected_away_minus_6_5_probability": 0.37926,
+        "stored_away_minus_6_5_probability": 0.292475,
+        "difference": 0.086785,
+        "iterations": 200000
+      },
+      "impact": "The archived simulation fields are internally inconsistent for mutually exclusive no-push sides. Do not use this away-cover frequency for calibration or backtesting until the source calculation is reconstructed. The recommendation label itself is HOME_PLUS_6_5 and must not be silently rewritten.",
+      "root_cause": "The archived one-off page_derived_independent_gaussian_score_simulation has no retained source-code path or per-outcome counts. For a half-point line of 6.5 there is no push state, so the two cover frequencies must sum to 1. The stored values do not. Root cause cannot be attributed to a specific predicate without the original generating code; do not guess which side is correct."
+    },
+    {
+      "id": "CBA-0014",
+      "severity": "high",
+      "type": "stale_analytic_reference_after_direction_correction",
+      "details": {
+        "active_home_signed_line": 18.5,
+        "corrected_mc_home_cover": 0.18935,
+        "corrected_mc_away_cover": 0.81065,
+        "simulation_analytic_reference_home_cover": 0.00009256539786628437,
+        "simulation_analytic_reference_home_win": 0.010269618160703153
+      },
+      "impact": "The archive explicitly marks the empirical handicap probabilities as corrected and prior calibrated values invalidated, but retains an analytic_reference with a radically different home-cover probability. Keep it as historical diagnostic evidence, never treat it as the active probability or training label.",
+      "root_cause": "The corrected active line is home +18.5 (home receives points), but the retained analytic_reference.home_cover≈0.0000926 is numerically consistent with the old reversed home line -18.5 (home gives points). This is stale pre-correction analytic evidence, not a current probability."
+    }
+  ],
+  "review_required": [
+    {
+      "id": "CBA-0017",
+      "type": "ambiguous_or_inconsistent_source_semantics",
+      "details": "The page mapping note says a positive page handicap means the home team lays points; stored company current_home_line values are negative, while the model_input handicap_reference is also -6.5 and the decision is HOME_PLUS_6_5. Preserve the original page convention and explicit HOME_PLUS label; do not infer normalized sign from the bare numeric field."
+    },
+    {
+      "id": "CBA-0034",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "The page's home_displayed_handicap is -2.5 while the model's normalized home_spread is +2.5; the archive has an orientation note explaining the away-favorite interpretation. This is internally documented but illustrates why displayed line and normalized home line must be separate fields."
+    },
+    {
+      "id": "CBA-0038",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "Displayed home handicap +10.5 is normalized to model home_spread -10.5; the archive includes an explicit orientation note. Retain both fields and transformation evidence."
+    },
+    {
+      "id": "CBA-0039",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "Displayed home handicap +8.5 is normalized to model home_spread -8.5; the archive includes an explicit orientation note. Retain both fields and transformation evidence."
+    }
+  ],
+  "schema_findings": {
+    "standardized_top_level_handicap_line_provenance": "Not present in the legacy CBA records inspected; several records rely on inline mapping/orientation notes or implicit field naming.",
+    "mixed_schemas": [
+      "legacy Chinese string recommendations",
+      "home_signed_handicap",
+      "home_handicap_signed_line",
+      "markets.model.home_handicap.home_line",
+      "markets.model.spread.line_home",
+      "page.model_input.home_spread",
+      "page.model_input.handicap_reference"
+    ],
+    "risk": "A generic reader that assumes every numeric spread field is already a normalized home-signed line can invert a historical recommendation. Raw Titan007 page display, normalized home line, model input line, and selected recommendation must remain distinct."
+  },
+  "safe_actions_taken": [
+    "Added validate_archived_basketball_simulation() to SHARED/market_validation.py. It checks legacy home-plus half-point line-specific Monte Carlo cover frequencies for complementary probability mass and marks missing/ambiguous evidence UNVERIFIABLE.",
+    "Added regression tests that reject CBA-0017's stored 0.62074/0.292475 pair and accept the corrected complement 0.62074/0.37926.",
+    "Restricted the legacy checker to positive home-plus half-point lines so it will not infer sign semantics for other archive schemas."
+  ],
+  "prohibited_actions_not_taken": [
+    "No canonical historical recommendation was rewritten by this audit.",
+    "No PASS fixture was removed from directional review.",
+    "No diagnostic artifact was added to production training/calibration input.",
+    "No model retraining or production deployment was performed."
+  ],
+  "next_actions": [
+    "For CBA-0017, original generator source is absent from the current repository tree. Preserve both archived frequencies and mark the pair invalid; do not fabricate a corrected AWAY probability or rewrite the recommendation.",
+    "For CBA-0014, treat the 0.0000926 analytic reference as a stale calculation on the old reversed -18.5 line; current corrected home +18.5 empirical result is the active diagnostic value. Keep old analytic reference only as historical evidence.",
+    "Add a pre-archive validation call for all CBA/NBA simulation results, including nested empirical frequencies and legacy half-point schema checks.",
+    "Continue full provenance standardization only where raw source evidence proves the transform."
+  ]
+}

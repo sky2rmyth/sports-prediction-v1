@@ -63,18 +63,49 @@ def _decimal_from_hk(value):
 
 
 def _verified_spread(capture, company, timing, raw_line):
+    """Accept only corroboration that follows Titan007 CBA's signed-line rule.
+
+    In this table the handicap column is favorite-signed: positive means the
+    home side gives points; negative means the home side receives points.
+    Therefore the home-team signed line is always the negative of raw_line.
+    """
     target = _number(raw_line)
+    if target is None:
+        return None
+    expected_home_signed = -target
     for row in capture.get("markets", []):
         if not isinstance(row, dict):
             continue
+        candidate = _number(row.get("line"))
         if (row.get("market") in {"spread", "asian_handicap"}
                 and row.get("source_company") == company
                 and row.get("timing") == timing
                 and row.get("direction_verified") is True
                 and _number(row.get("raw_line")) == target
-                and _number(row.get("line")) is not None):
-            return _number(row["line"])
+                and candidate is not None
+                and abs(candidate - expected_home_signed) <= 1e-9):
+            return candidate
     return None
+
+
+def validate_normalized_cba_capture(capture: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed if a structured Titan007 CBA row contradicts its sign rule."""
+    rows = capture.get("markets")
+    if not isinstance(rows, list):
+        raise ValueError("TITAN007_CBA_MARKETS_REQUIRED")
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or row.get("market") not in {"spread", "asian_handicap"}:
+            continue
+        if row.get("direction_verified") is not True:
+            continue
+        raw = _number(row.get("raw_line"))
+        line = _number(row.get("line"))
+        if raw is None or line is None or abs(line + raw) > 1e-9:
+            raise ValueError(
+                f"TITAN007_CBA_SIGN_CONVENTION_MISMATCH: markets[{index}] "
+                "requires home_signed_line == -raw_line"
+            )
+    return capture
 
 
 def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:

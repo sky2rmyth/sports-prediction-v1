@@ -414,3 +414,258 @@ def test_basketball_review_uses_archived_market_leans_when_price_status_is_no_pr
         assert sample["prediction"]["total_probability"] == 0.70
         assert sample["settlement"]["handicap_result"] == "full_win"
         assert sample["settlement"]["total_result"] == "full_win"
+
+
+
+def test_legacy_cba_record_without_top_level_sport_is_reviewable(tmp_path):
+    import json
+    from SHARED.build_review_dataset import load_record
+
+    record = {
+        "canonical_id": "CBA-0061",
+        "identity": {
+            "sport": "CBA",
+            "canonical_id": "CBA-0061",
+            "home_team": "天津先行者",
+            "away_team": "南京同曦宙光",
+            "kickoff": "2026-12-30T19:35:00+08:00",
+        },
+        "archive": {
+            "created_at": "2026-12-30T19:23:00+08:00",
+            "source_url": "https://nba.titan007.com/analysis/743947.htm",
+        },
+        "page_markets": {
+            "opening": {"home_spread": -11.5, "total_median": 194.5},
+            "current": {"home_spread": -7.5, "total_median": 194.5},
+            "companies": 11,
+        },
+        "simulation": {
+            "iterations": 20000,
+            "mean_home_score": 99.67962993451533,
+            "mean_away_score": 93.80131272038443,
+        },
+        "probabilities": {
+            "home_win": 0.6798146508253151,
+            "away_win": 0.3201853491746849,
+            "home_cover_minus7_5": 0.4547704806954064,
+            "away_cover_plus7_5": 0.5452295193045936,
+            "over194_5": 0.4894074134672512,
+            "under194_5": 0.5105925865327487,
+        },
+        "decision": {
+            "winner": "HOME",
+            "handicap": "AWAY",
+            "handicap_line": "+7.5",
+            "total": "UNDER",
+            "total_line": 194.5,
+        },
+        "model": {"trained_games": 4539, "status": "CANDIDATE"},
+    }
+    records_dir = tmp_path / "CBA" / "records"
+    records_dir.mkdir(parents=True)
+    (records_dir / "CBA-0061.json").write_text(
+        json.dumps(record, ensure_ascii=False), encoding="utf-8"
+    )
+
+    loaded = load_record(tmp_path, "CBA-0061")
+    sample = build_one(loaded, {"home_score": 102, "away_score": 97})
+
+    assert sample["decision_at"] == "2026-12-30T19:23:00+08:00"
+    assert sample["pregame_verified"] is True
+    assert sample["production_calibration_eligible"] is False
+    assert sample["prediction"]["winner"] == "HOME"
+    assert sample["prediction"]["winner_probability"] == 0.6798146508253151
+    assert sample["prediction"]["handicap"] == "AWAY"
+    assert sample["prediction"]["handicap_probability"] == 0.5452295193045936
+    assert sample["prediction"]["total"] == "UNDER"
+    assert sample["prediction"]["total_probability"] == 0.5105925865327487
+    assert abs(sample["prediction"]["score_projection"]["total"] - 193.4809426554) < 1e-9
+    assert sample["market_lines"] == {"handicap": -7.5, "total": 194.5}
+    assert sample["settlement"]["winner_correct"] is True
+    assert sample["settlement"]["handicap_result"] == "full_win"
+    assert sample["settlement"]["total_result"] == "full_loss"
+
+
+
+def test_legacy_cba_invalid_mc_cover_frequency_is_flagged_and_probability_suppressed():
+    record = {
+        "canonical_id": "CBA-0017",
+        "sport": "CBA",
+        "decision_at": "2026-12-22T16:28:00+08:00",
+        "identity": {
+            "home_team": "吉林长白山恩都里",
+            "away_team": "山东高速",
+            "kickoff": "2026-12-22T19:35:00+08:00",
+        },
+        "archive": {
+            "production_model_status": "NOT_VERIFIED",
+            "production_calibration_eligible": False,
+        },
+        "markets": {
+            "model_input": {"handicap_reference": -6.5, "total_reference": 185.5},
+        },
+        "decision": {
+            "winner": "AWAY",
+            "winner_probability": 0.549,
+            "handicap": "HOME_PLUS_6_5",
+            "handicap_line": -6.5,
+            "handicap_probability": 0.62074,
+            "total": "UNDER",
+            "total_line": 185.5,
+            "total_probability": 0.525835,
+        },
+        "simulation": {
+            "iterations": 200000,
+            "home_plus_6_5_cover_frequency": 0.62074,
+            "away_minus_6_5_cover_frequency": 0.292475,
+        },
+    }
+    sample = build_one(record, {"home_score": 90, "away_score": 95})
+    assert sample["archived_simulation_integrity"]["status"] == "INVALID"
+    assert "must sum to 1" in sample["archived_simulation_integrity"]["reason"]
+    assert sample["prediction"]["handicap_probability"] is None
+    assert sample["market_calibration_eligibility"]["handicap"] is False
+    # Keep the historical directional lean and settlement sample for review.
+    assert sample["prediction"]["handicap"] == "HOME"
+    assert sample["settlement"]["handicap_result"] is not None
+
+
+def test_cba_pass_total_is_scored_from_projection_against_blocked_market_median():
+    record = {
+        "canonical_id": "CBA-0058",
+        "sport": "CBA",
+        "decision_at": "2026-12-30T11:10:16+00:00",
+        "identity": {
+            "home_team": "山西",
+            "away_team": "北控",
+            "kickoff": "2026-12-30T19:35:00+08:00",
+        },
+        "decision": {
+            "winner": "HOME",
+            "winner_probability": 0.6789572099034448,
+            "handicap": "NO_PRICE_EVALUATION",
+            "handicap_lean": "HOME",
+            "handicap_lean_probability": 0.5155014526840349,
+            "total": "PASS_BOOKMAKER_DIVERGENCE",
+        },
+        "model": {
+            "projected_home_score": 97.02,
+            "projected_away_score": 91.02,
+            "projected_total": 188.05,
+            "probabilities": {"home_win": 0.6789572099034448, "away_win": 0.3210427900965552},
+        },
+        "simulation": {
+            "iterations": 20000,
+            "mean_home_score": 96.97354478547821,
+            "mean_away_score": 91.12616481349369,
+        },
+        "markets": {
+            "model": {
+                "home_handicap": {"home_line": -5.5, "home_cover": 0.5155014526840349},
+            },
+            "page": {
+                "automatic_line_selection": {
+                    "total": {
+                        "status": "PASS_BOOKMAKER_DIVERGENCE",
+                        "median_line": 179.5,
+                        "publish_blocked": True,
+                    }
+                }
+            },
+        },
+    }
+
+    sample = build_one(record, {"home_score": 97, "away_score": 98})
+
+    assert sample["prediction"]["total"] == "OVER"
+    assert sample["prediction"]["total_probability"] is None
+    assert sample["market_lines"]["total"] == 179.5
+    assert sample["market_action_status"]["total"] == "PASS_BOOKMAKER_DIVERGENCE"
+    # Official archived score projection wins over the Monte Carlo sample mean.
+    assert sample["prediction"]["score_projection"]["total"] == 188.05
+    assert sample["prediction"]["score_projection"]["source"] == "archived_projected_scores"
+    assert sample["settlement"]["total_result"] == "full_win"
+
+
+
+def test_cba_dec30_all_six_canonical_archives_review_including_pass_totals():
+    from pathlib import Path
+    from SHARED.build_review_dataset import load_record
+
+    root = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions"
+    results = {
+        "CBA-0056": (82, 92),
+        "CBA-0057": (90, 82),
+        "CBA-0058": (97, 98),
+        "CBA-0059": (82, 91),
+        "CBA-0060": (104, 103),
+        "CBA-0061": (102, 97),
+    }
+    samples = [
+        build_one(load_record(root, canonical_id),
+                  {"home_score": scores[0], "away_score": scores[1]})
+        for canonical_id, scores in results.items()
+    ]
+
+    assert len(samples) == 6
+    assert sum(s["settlement"]["winner_correct"] is True for s in samples) == 3
+    assert sum(s["settlement"]["handicap_result"] in ("full_win", "half_win")
+               for s in samples) == 3
+    assert sum(s["settlement"]["total_result"] in ("full_win", "half_win")
+               for s in samples) == 2
+    assert all(s["prediction"]["total"] in ("OVER", "UNDER") for s in samples)
+    assert samples[2]["market_action_status"]["total"] == "PASS_BOOKMAKER_DIVERGENCE"
+    assert samples[3]["prediction"]["handicap"] == "AWAY"
+    assert samples[3]["market_lines"]["handicap"] == -3.5
+    assert samples[5]["market_lines"] == {"handicap": -7.5, "total": 194.5}
+    total_mae = sum(abs(s["score_error"]["total"]) for s in samples) / len(samples)
+    assert round(total_mae, 2) == 13.50
+
+
+
+def test_diagnostic_cba_review_file_matches_canonical_archive_builder():
+    import json
+    import math
+    from pathlib import Path
+    from SHARED.build_review_dataset import load_record
+
+    root = Path(__file__).resolve().parents[1]
+    archive_root = root / "historical_archive" / "predictions"
+    report_path = root / "reports" / "diagnostic_cba_review_2026-12-31.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    result_path = root / "historical_archive" / "reviews" / "diagnostic_results_2026-12-31.json"
+    results = json.loads(result_path.read_text(encoding="utf-8"))
+    result_by_id = {row["canonical_id"]: row for row in results["records"]}
+
+    assert report["diagnostic_only"] is True
+    assert report["model_fit_allowed"] is False
+    assert report["production_calibration_allowed"] is False
+    assert report["sample_count"] == 6
+    assert len(report["samples"]) == 6
+
+    for stored in report["samples"]:
+        canonical_id = stored["canonical_id"]
+        result = result_by_id[canonical_id]
+        rebuilt = build_one(
+            load_record(archive_root, canonical_id),
+            {"home_score": result["home_score"], "away_score": result["away_score"]},
+        )
+        assert stored["production_calibration_eligible"] is False
+        assert stored["market_calibration_eligibility"] == {
+            "winner": False, "football_1x2": False, "handicap": False, "total": False
+        }
+        for key in ("winner", "handicap", "total"):
+            assert stored["prediction"][key] == rebuilt["prediction"][key]
+        assert stored["settlement"] == rebuilt["settlement"]
+        assert stored["market_lines"] == rebuilt["market_lines"]
+        assert stored["actual"] == rebuilt["actual"]
+        assert stored["market_action_status"] == rebuilt["market_action_status"]
+        for key in ("winner_probability", "handicap_probability", "total_probability"):
+            a, b = stored["prediction"][key], rebuilt["prediction"][key]
+            assert (a is None and b is None) or math.isclose(float(a), float(b), abs_tol=1e-12)
+        stored_projection = stored["prediction"]["score_projection"]
+        rebuilt_projection = rebuilt["prediction"]["score_projection"]
+        for key in ("home_score", "away_score", "total", "margin"):
+            assert math.isclose(stored_projection[key], rebuilt_projection[key], abs_tol=1e-9)
+        for key, value in stored["score_error"].items():
+            assert math.isclose(value, rebuilt["score_error"][key], abs_tol=1e-9)

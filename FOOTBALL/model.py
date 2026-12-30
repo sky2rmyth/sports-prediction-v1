@@ -263,6 +263,21 @@ class FootballPregameModel:
             "simulation": {"iterations": simulation_iterations, "seed": seed,
                            "method": simulation_method,
                            "one_x_two_counts": one_x_two_counts,
+                           "asian_handicap_home_counts": (
+                               dict(ah_counts) if asian_handicap_home is not None and not exact_only else None
+                           ),
+                           "total_over_counts": (
+                               dict(ou_counts) if total_line is not None and not exact_only else None
+                           ),
+                           "total_under_counts": (
+                               {key: value for key, value in {
+                                   "full_win": ou_counts["full_loss"],
+                                   "half_win": ou_counts["half_loss"],
+                                   "push": ou_counts["push"],
+                                   "half_loss": ou_counts["half_win"],
+                                   "full_loss": ou_counts["full_win"],
+                               }.items()} if total_line is not None and not exact_only else None
+                           ),
                            "monte_carlo_empirical": monte_carlo_empirical},
             "score_matrix": matrix,
             "probability_diagnostics": probability_diagnostics,

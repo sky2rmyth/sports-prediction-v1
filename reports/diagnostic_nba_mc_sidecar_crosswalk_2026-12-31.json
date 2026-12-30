@@ -1,0 +1,121 @@
+{
+  "report_type": "diagnostic_only_nba_mc_sidecar_crosswalk",
+  "generated_at": "2026-12-31",
+  "audited_branch": "audit/cba-titan007-sign-guard-20261231",
+  "based_on_commit": "218f0b267ca6b7184b1c4b751b5fe92bdb1c3bd1",
+  "scope": [
+    "NBA-0212",
+    "NBA-0213",
+    "NBA-0214",
+    "NBA-0217"
+  ],
+  "method": "Compare sidecar identity, event, source, teams when available, model version, seed, iteration count, market lines and residual sigmas against the immutable canonical archive. For explicit count sidecars, verify integer counts, complementary totals, probability sums, and exact count/frequency agreement. Do not infer raw counts from rounded probabilities.",
+  "records": [
+    {
+      "canonical_id": "NBA-0212",
+      "sidecar": "reports/predictions/NBA-0212-mc-audit.json",
+      "checks": {
+        "canonical_id": true,
+        "event_id": true,
+        "teams": true,
+        "source_url": true,
+        "model_version": true,
+        "seed": true,
+        "iterations": true,
+        "home_spread": true,
+        "total_line": true,
+        "residual_sigmas": true
+      },
+      "evidence": "Seeded replay sidecar has complementary empirical market frequencies but no raw event count pairs. Its recorded model means/parameters are rounded and do not exactly equal the canonical archive's saved simulation means; therefore treat it as corroborating frequency evidence only, not recovered raw counts.",
+      "classification": "EXTERNAL_FREQUENCY_SIDECAR_IDENTITY_MATCHED_NO_COUNTS",
+      "canonical_archive_status": "UNVERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0213",
+      "sidecar": "reports/predictions/NBA-0213-mc-audit.json",
+      "checks": {
+        "canonical_id": true,
+        "event_id": true,
+        "source_url": true,
+        "model_version": true,
+        "seed": true,
+        "iterations": true,
+        "home_spread": true,
+        "total_line": true,
+        "residual_sigmas": true,
+        "teams": false
+      },
+      "evidence": "Seeded replay sidecar has complementary empirical market frequencies but no raw event count pairs. Sidecar does not duplicate team labels; event/source/line/model metadata match the canonical record. Saved replay means differ slightly from canonical simulation means, so this is corroborating frequency evidence only.",
+      "classification": "EXTERNAL_FREQUENCY_SIDECAR_IDENTITY_MATCHED_NO_COUNTS",
+      "canonical_archive_status": "UNVERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0214",
+      "sidecar": "reports/predictions/NBA-0214-mc-audit.json",
+      "checks": {
+        "canonical_id": true,
+        "event_id": true,
+        "source_report": true,
+        "model_version": true,
+        "seed": true,
+        "iterations": true,
+        "home_spread": true,
+        "total_line": true,
+        "residual_sigmas": true,
+        "teams": false
+      },
+      "evidence": "Sidecar is tied to the original report and matches event, model, seed, iterations, handicap/total lines and residual sigmas. It stores complementary empirical frequencies but no raw event count pairs. Its simulated means differ slightly from canonical saved means; no count reconstruction or archive promotion.",
+      "classification": "EXTERNAL_FREQUENCY_SIDECAR_IDENTITY_MATCHED_NO_COUNTS",
+      "canonical_archive_status": "UNVERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0217",
+      "sidecar": "reports/predictions/NBA-0217-728462-mc-frequencies.json",
+      "checks": {
+        "canonical_id": true,
+        "event_id": true,
+        "model_version": true,
+        "seed": true,
+        "iterations": true,
+        "home_spread": true,
+        "total_line": true,
+        "residual_sigmas": true,
+        "reconstructed_margin_from_archive_means": true,
+        "reconstructed_total_from_archive_means": true
+      },
+      "count_checks": {
+        "winner": {
+          "count_sum": 20000,
+          "probability_sum": 1,
+          "count_frequency_exact": true
+        },
+        "handicap": {
+          "count_sum": 20000,
+          "probability_sum": 1,
+          "count_frequency_exact": true
+        },
+        "total": {
+          "count_sum": 20000,
+          "probability_sum": 1,
+          "count_frequency_exact": true
+        }
+      },
+      "evidence": "The external sidecar explicitly stores raw count/probability pairs. Canonical ID, event ID, model version, seed, iterations, home line +5 and total line 213.5 all match. Residual sigmas match exactly. Sidecar reconstructed margin/total means match the canonical archive's stored mean scores to <1e-10. Each market count set sums to 20,000, each probability set sums to 1, and every probability equals count/20,000.",
+      "classification": "EXTERNAL_COUNT_SIDECAR_STRONGLY_CORROBORATED",
+      "canonical_archive_status": "UNVERIFIABLE"
+    }
+  ],
+  "integrity_decision": {
+    "canonical_records_modified": false,
+    "external_evidence_merged_into_canonical_records": false,
+    "classifications_promoted": false,
+    "inferred_counts_from_frequency_times_iterations": false,
+    "training_or_calibration_performed": false,
+    "rationale": "External sidecars are separate artifacts. NBA-0217 has strong cross-identity and arithmetic corroboration, but the immutable canonical archive still lacks the count vectors. The canonical archive validator therefore retains its self-contained-evidence classification."
+  },
+  "next_steps": [
+    "Keep external evidence crosswalk separate from canonical immutable match records.",
+    "If a future explicit evidence-link schema is introduced, retain sidecar path, blob identity, exact matched fields and independent arithmetic checks.",
+    "Require all future NBA/CBA/FOOTBALL canonical archives to persist raw count vectors and empirical frequencies together at initial write."
+  ]
+}

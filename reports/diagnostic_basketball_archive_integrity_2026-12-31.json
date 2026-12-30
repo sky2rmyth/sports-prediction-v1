@@ -1,0 +1,272 @@
+{
+  "report_type": "diagnostic_only_archived_basketball_monte_carlo_integrity",
+  "generated_at": "2026-12-31",
+  "branch": "audit/cba-titan007-sign-guard-20261231",
+  "verification_commit": "0ff1f362383ccb032d0427567e3ee5ce7500d469",
+  "ci": {
+    "run_id": 52842630435,
+    "result": "success",
+    "tests_passed": 301,
+    "tests_failed": 0
+  },
+  "scope": {
+    "NBA_records": 62,
+    "CBA_records": 55,
+    "total_records": 117,
+    "scanned_forecast_or_simulation_records": 111,
+    "excluded_post_match_training_only_records": 6,
+    "excluded_ids": [
+      "CBA-0019",
+      "CBA-0020",
+      "CBA-0021",
+      "CBA-0022",
+      "CBA-0023",
+      "CBA-0024"
+    ]
+  },
+  "summary": {
+    "VALID": 63,
+    "INVALID": 1,
+    "UNVERIFIABLE": 30,
+    "PARTIALLY_VERIFIABLE": 17
+  },
+  "invalid_records": [
+    {
+      "canonical_id": "CBA-0017",
+      "reason": "Legacy half-point cover frequencies are not complementary.",
+      "details": {
+        "home_plus_6_5_cover_frequency": 0.62074,
+        "away_minus_6_5_cover_frequency": 0.292475,
+        "sum": 0.913215,
+        "expected_sum": 1
+      },
+      "root_cause_assessment": "The record was explicitly archived as a temporary, unvalidated independent Gaussian simulation, not a production CBA model forecast. The original archive commit contains the only available generation evidence; no versioned source generator is present. The archived model probability for AWAY_MINUS_6_5 is 0.37926 (the complement of HOME_PLUS_6_5 0.62074), while the raw simulation field says 0.292475. This is an archive-generation/data-integrity inconsistency; exact faulty predicate cannot be proven from the retained repository source."
+    }
+  ],
+  "unverifiable_records": {
+    "count": 30,
+    "ids": [
+      "NBA-0200",
+      "NBA-0201",
+      "NBA-0202",
+      "NBA-0203",
+      "NBA-0204",
+      "NBA-0205",
+      "NBA-0206",
+      "NBA-0207",
+      "NBA-0208",
+      "NBA-0209",
+      "NBA-0210",
+      "NBA-0211",
+      "NBA-0212",
+      "NBA-0213",
+      "NBA-0214",
+      "NBA-0215",
+      "NBA-0216",
+      "NBA-0217",
+      "NBA-0218",
+      "NBA-0219",
+      "NBA-0220",
+      "NBA-0221",
+      "NBA-0222",
+      "NBA-0223",
+      "NBA-0224",
+      "NBA-0225",
+      "NBA-0226",
+      "NBA-0227",
+      "NBA-0228",
+      "NBA-0229"
+    ],
+    "reason": "NBA-0200 through NBA-0229 preserve iteration/seed metadata but no auditable empirical count/frequency pairs."
+  },
+  "valid_records": {
+    "count": 63,
+    "ids": [
+      "CBA-0007",
+      "CBA-0008",
+      "CBA-0009",
+      "CBA-0010",
+      "CBA-0011",
+      "CBA-0012",
+      "CBA-0013",
+      "CBA-0014",
+      "CBA-0015",
+      "CBA-0016",
+      "CBA-0018",
+      "CBA-0025",
+      "CBA-0026",
+      "CBA-0027",
+      "CBA-0028",
+      "CBA-0029",
+      "CBA-0030",
+      "CBA-0031",
+      "CBA-0032",
+      "CBA-0033",
+      "CBA-0034",
+      "CBA-0035",
+      "CBA-0036",
+      "CBA-0037",
+      "CBA-0038",
+      "CBA-0039",
+      "CBA-0040",
+      "CBA-0041",
+      "CBA-0042",
+      "CBA-0043",
+      "CBA-0044",
+      "CBA-0045",
+      "CBA-0046",
+      "CBA-0047",
+      "CBA-0048",
+      "CBA-0049",
+      "CBA-0050",
+      "CBA-0051",
+      "CBA-0052",
+      "CBA-0053",
+      "CBA-0054",
+      "CBA-0055",
+      "CBA-0056",
+      "CBA-0057",
+      "CBA-0058",
+      "CBA-0059",
+      "CBA-0060",
+      "CBA-0061",
+      "NBA-0247",
+      "NBA-0248",
+      "NBA-0249",
+      "NBA-0250",
+      "NBA-0251",
+      "NBA-0252",
+      "NBA-0253",
+      "NBA-0254",
+      "NBA-0255",
+      "NBA-0256",
+      "NBA-0257",
+      "NBA-0258",
+      "NBA-0259",
+      "NBA-0260",
+      "NBA-0261"
+    ]
+  },
+  "methodology": [
+    "Count pairs must be non-negative integers summing exactly to iterations/simulations.",
+    "Stored empirical frequencies are checked against count-derived frequencies, including legacy line-qualified and one-sided schemas.",
+    "Complementary empirical market pairs must sum to one where the archive schema supplies both sides.",
+    "Final probabilities are compared to empirical frequencies only when the archive explicitly declares empirical Monte Carlo frequencies as its published probability source; analytic_normal_marginals outputs are not incorrectly forced to equal raw simulation frequencies.",
+    "Missing market lines or incomplete empirical evidence are UNVERIFIABLE, not silently treated as valid.",
+    "When immutable pre-market-calibration baseline probabilities are archived, compare raw empirical MC frequencies against those baseline values, not downstream calibrated decision probabilities.",
+    "A one-sided empirical marginal with iterations and seed but no count pair is PARTIALLY_VERIFIABLE, not INVALID or fully VALID."
+  ],
+  "safety": [
+    "Diagnostic only; no historical forecast or result was rewritten.",
+    "No production model, calibration, or training artifact was updated.",
+    "The two INVALID records remain preserved as original evidence pending source-level investigation."
+  ],
+  "partially_verifiable_records": [
+    {
+      "canonical_id": "NBA-0230",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0231",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0232",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0233",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0234",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0235",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0236",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0237",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0238",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0239",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0240",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0241",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0242",
+      "reason": "Stored one-sided empirical marginals match the immutable pre-market-calibration baseline. Final decisions differ after downstream market calibration. Iterations and seed exist, but count pairs are absent.",
+      "details": {
+        "empirical": {
+          "home_win": 0.70825,
+          "home_cover": 0.63395,
+          "over": 0.55655
+        },
+        "baseline": {
+          "home_win": 0.70825,
+          "home_cover": 0.63395,
+          "over": 0.55655
+        },
+        "calibrated_final": {
+          "home_win": 0.7067509102933021,
+          "home_cover": 0.6323934791902776,
+          "over": 0.5560920154272878
+        },
+        "status": "PARTIALLY_VERIFIABLE"
+      }
+    },
+    {
+      "canonical_id": "NBA-0243",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0244",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0245",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    },
+    {
+      "canonical_id": "NBA-0246",
+      "reason": "One-sided empirical marginals are present but count pairs/complementary frequencies are missing; values can be range-checked but full MC count integrity cannot be proven.",
+      "status": "PARTIALLY_VERIFIABLE"
+    }
+  ],
+  "root_cause_summary": {
+    "CBA_0017": "Confirmed as an unvalidated temporary simulation archive with contradictory stored away-cover frequency; original generator not retained, so exact faulty code path cannot be proven.",
+    "NBA_0242": "False positive corrected: raw Monte Carlo marginals match pre-calibration baseline; post-calibration final probabilities are expected to differ. Missing count pairs prevent full validation."
+  }
+}

@@ -265,7 +265,7 @@ def archive_forecast(
                     "forecast": result,
                     "source_url": source_url,
                 }
-                path, digest = append_match_revision(root_path, sport, existing["canonical_id"], revision)
+                path, digest = append_match_revision(root_path, sport, existing["canonical_id"], revision, activate=True)
                 sync_id_sequence(root_path, sport, existing["canonical_id"])
                 return {"canonical_id": existing["canonical_id"], "revision_id": revision_id,
                         "path": str(path), "sha256": digest}
