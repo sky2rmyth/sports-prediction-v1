@@ -9,6 +9,7 @@ from SHARED.market_validation import (
     validate_home_handicap,
     validate_probability_pair,
     validate_football_score_matrix_consistency,
+    validate_football_monte_carlo_integrity,
     validate_basketball_probability_consistency,
     validate_archived_basketball_simulation,
     inspect_archived_basketball_simulation,
@@ -271,6 +272,54 @@ class MarketValidationTests(unittest.TestCase):
         nba_0242 = json.loads((root / "NBA" / "records" / "NBA-0242.json").read_text(encoding="utf-8"))
         self.assertEqual(inspect_archived_basketball_simulation(nba_0242)["status"], "PARTIALLY_VERIFIABLE")
         self.assertEqual(statuses["INVALID"], 1, msg=str(summary))
+
+    def _football_mc_fixture(self):
+        one = {"home_win": 500, "draw": 250, "away_win": 250}
+        ah = {"full_win": 200, "half_win": 50, "push": 100, "half_loss": 50, "full_loss": 600}
+        over = {"full_win": 200, "half_win": 100, "push": 50, "half_loss": 100, "full_loss": 550}
+        under = {"full_win": 550, "half_win": 100, "push": 50, "half_loss": 100, "full_loss": 200}
+        def freq(values):
+            return {key: value / 1000 for key, value in values.items()}
+        return {
+            "sport": "FOOTBALL",
+            "markets": {
+                "asian_handicap_home": {"home_line": -0.25},
+                "total": {"line": 2.75},
+            },
+            "simulation": {
+                "iterations": 1000,
+                "seed": 17,
+                "one_x_two_counts": one,
+                "asian_handicap_home_counts": ah,
+                "total_over_counts": over,
+                "total_under_counts": under,
+                "monte_carlo_empirical": {
+                    "one_x_two": freq(one),
+                    "asian_handicap_home": freq(ah),
+                    "total_over": freq(over),
+                    "total_under": freq(under),
+                },
+            },
+        }
+
+    def test_football_monte_carlo_all_market_counts_and_frequencies_pass(self):
+        result = self._football_mc_fixture()
+        audit = validate_football_monte_carlo_integrity(result)
+        self.assertEqual(audit["status"], "VALID")
+        self.assertEqual(audit["count_pairs_checked"], ["1X2", "asian_handicap", "totals"])
+
+    def test_football_monte_carlo_rejects_count_frequency_mismatch(self):
+        result = self._football_mc_fixture()
+        result["simulation"]["monte_carlo_empirical"]["total_over"]["full_win"] = 0.201
+        with self.assertRaisesRegex(ValueError, "COUNT_FREQUENCY_MISMATCH"):
+            validate_football_monte_carlo_integrity(result)
+
+    def test_football_monte_carlo_rejects_over_under_settlement_mismatch(self):
+        result = self._football_mc_fixture()
+        result["simulation"]["total_under_counts"]["full_win"] = 549
+        with self.assertRaisesRegex(ValueError, "COUNTS_DO_NOT_SUM_TO_ITERATIONS"):
+            validate_football_monte_carlo_integrity(result)
+
 
 if __name__ == "__main__":
     unittest.main()
