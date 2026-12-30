@@ -1,1 +1,1 @@
-Run isolated NBA residual candidate shadow smoke test; baseline remains official.
+Rerun isolated NBA residual shadow smoke after workflow input fix.
