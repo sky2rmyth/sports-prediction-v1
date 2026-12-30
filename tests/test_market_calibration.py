@@ -211,12 +211,21 @@ def test_small_sample_research_fit_is_shrunk_and_applied_to_football_markets(tmp
         "football_1x2": {"temperature": 1.0, "samples": 0},
     }), encoding="utf-8")
     research.write_text(json.dumps({
-        "schema_version": 1,
+        "schema_version": 2,
         "markets": {"FOOTBALL": {
-            "handicap": {"samples": 10, "temperature": 1.10},
-            "total": {"samples": 10, "temperature": 1.05},
+            "handicap": {"samples": 10, "validation_samples": 6, "temperature": 1.10,
+                         "validation_status": "PASSED", "baseline_brier": 0.25,
+                         "candidate_brier": 0.24, "baseline_log_loss": 0.70,
+                         "candidate_log_loss": 0.68},
+            "total": {"samples": 10, "validation_samples": 6, "temperature": 1.05,
+                      "validation_status": "PASSED", "baseline_brier": 0.25,
+                      "candidate_brier": 0.24, "baseline_log_loss": 0.70,
+                      "candidate_log_loss": 0.68},
         }},
-        "football_1x2": {"samples": 11, "temperature": 0.98},
+        "football_1x2": {"samples": 11, "validation_samples": 6, "temperature": 0.98,
+                         "validation_status": "PASSED", "baseline_brier": 0.60,
+                         "candidate_brier": 0.59, "baseline_log_loss": 1.00,
+                         "candidate_log_loss": 0.99},
     }), encoding="utf-8")
     monkeypatch.setattr(mc, "DEFAULT_ARTIFACT", production)
     monkeypatch.setattr(mc, "RESEARCH_ARTIFACT", research)
@@ -260,7 +269,10 @@ def test_forward_candidate_temperature_shrinks_small_samples_toward_identity():
     from SHARED.market_calibration import _forward_candidate_temperature
 
     research = {"markets": {"NBA": {
-        "handicap": {"samples": 10, "temperature": 1.02}
+        "handicap": {"samples": 10, "validation_samples": 6, "temperature": 1.02,
+                     "validation_status": "PASSED", "baseline_brier": 0.25,
+                     "candidate_brier": 0.24, "baseline_log_loss": 0.70,
+                     "candidate_log_loss": 0.68}
     }}}
     temperature, status, samples = _forward_candidate_temperature(
         research, "NBA", "handicap", 1.0
@@ -268,3 +280,34 @@ def test_forward_candidate_temperature_shrinks_small_samples_toward_identity():
     assert temperature == 1.006667
     assert status == "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     assert samples == 10
+
+
+def test_in_sample_only_research_calibration_is_rejected():
+    from SHARED.market_calibration import _forward_candidate_temperature
+
+    research = {"markets": {"CBA": {
+        "total": {"samples": 20, "temperature": 1.10,
+                  "status": "RESEARCH_ONLY_IN_SAMPLE_FIT"}
+    }}}
+    temperature, status, samples = _forward_candidate_temperature(
+        research, "CBA", "total", 1.0
+    )
+    assert temperature == 1.0
+    assert status == "PRODUCTION_OR_IDENTITY_FALLBACK"
+    assert samples == 20
+
+
+def test_forward_candidate_rejected_if_either_holdout_metric_regresses():
+    from SHARED.market_calibration import _forward_candidate_temperature
+
+    research = {"markets": {"NBA": {
+        "total": {"samples": 20, "validation_samples": 8, "temperature": 1.08,
+                  "validation_status": "PASSED", "baseline_brier": 0.20,
+                  "candidate_brier": 0.19, "baseline_log_loss": 0.60,
+                  "candidate_log_loss": 0.61}
+    }}}
+    temperature, status, _ = _forward_candidate_temperature(
+        research, "NBA", "total", 1.0
+    )
+    assert temperature == 1.0
+    assert status == "PRODUCTION_OR_IDENTITY_FALLBACK"
