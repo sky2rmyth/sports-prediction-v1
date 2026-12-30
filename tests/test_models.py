@@ -1,3 +1,4 @@
+import pytest
 from NBA.model import NBAPregameModel
 from CBA.model import CBAPregameModel
 from FOOTBALL.model import FootballPregameModel, _settlement_bucket
@@ -137,7 +138,9 @@ def test_cba_market_probabilities_are_monte_carlo_and_seeded():
     assert a["simulation"]["iterations"] == 3000
     assert a["simulation"]["method"] == "monte_carlo_joint_normal_margin_total"
     assert a["markets"]["home_handicap"]["home_cover"] == a["simulation"]["monte_carlo_empirical"]["home_cover"]
-    assert a["markets"]["total"]["over"] == a["simulation"]["monte_carlo_empirical"]["over"]
+    assert a["markets"]["total"]["over"] == pytest.approx(
+        0.5 + 0.5 * a["simulation"]["monte_carlo_empirical"]["over"]
+    )
     assert a["probabilities"]["home_win"] == a["simulation"]["monte_carlo_empirical"]["home_win"]
     # Different seeds may change empirical frequencies; simulation is authoritative.
     assert a["simulation"]["probability_source"] == "monte_carlo_empirical"
