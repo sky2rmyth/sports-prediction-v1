@@ -287,6 +287,8 @@ def validate_archived_basketball_simulation(record: dict) -> dict:
     line = _finite(line, "archived.handicap_line")
     if abs(line * 2 - round(line * 2)) > 1e-9 or abs(line - round(line)) < 1e-9:
         return {"status": "UNVERIFIABLE", "reason": "PUSH_POSSIBLE_OR_NON_HALF_LINE"}
+    if line <= 0:
+        return {"status": "UNVERIFIABLE", "reason": "LEGACY_HOME_PLUS_SCHEMA_ONLY"}
     empirical = simulation.get("monte_carlo_empirical", {})
     home = empirical.get("home_cover")
     away = empirical.get("away_cover")
