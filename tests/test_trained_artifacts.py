@@ -52,7 +52,7 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
     model = load_football(FOOTBALL_MODEL)
     assert_training_count_is_current_floor("FOOTBALL", model.trained_games)
     assert model.goal_dispersion == 10.0
-    assert abs(model.probability_temperature - 0.9964516129032258) < 1e-12
+    assert model.probability_temperature == 1.0
     assert 0.8 <= model.probability_temperature <= 1.2
     assert model.ewma_alpha == 0.08
     home, away = list(model.teams)[:2]
