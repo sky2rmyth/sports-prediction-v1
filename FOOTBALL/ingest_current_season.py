@@ -38,6 +38,8 @@ FIELDS = ["source", "source_path", "competition", "round", "date",
           "home_team", "away_team", "home_score", "away_score", "status"]
 ALIASES = {
     "wolves": "Wolverhampton Wanderers FC",
+    "hamburg": "Hamburger SV", "deportivo": "RC Deportivo La Coruña",
+    "levante": "Levante UD", "sevilla": "Sevilla FC",
     "bayern": "FC Bayern München", "bayern munich": "FC Bayern München",
     "inter": "FC Internazionale Milano", "inter milan": "FC Internazionale Milano",
     "atletico madrid": "Club Atlético de Madrid",
@@ -85,7 +87,7 @@ def norm_team(value: str) -> str:
     value = re.sub(r"[^a-z0-9]+", " ", value)
     tokens = [t for t in value.split() if t not in {
         "fc", "afc", "cf", "sc", "ac", "as", "ss", "ssc", "cfc",
-        "club", "football", "futbol", "futebol", "sco", "gd", "sv", "tsg", "rc", "rcd", "fsv", "aj", "es", "ado", "sbv", "de", "da", "do", "e",
+        "club", "football", "futbol", "futebol", "sco", "gd", "sv", "tsg", "rc", "rcd", "fsv", "aj", "es", "ado", "sbv", "ud", "de", "da", "do", "e",
     } and not t.isdigit()]
     return " ".join(tokens)
 
