@@ -461,6 +461,103 @@
     ],
     "interpretation": "descriptive holdout diagnostics only; no parameter is fitted from these holdout residuals"
   },
+  "piecewise_score_residual_adjustment_candidate": {
+    "calibration_fit": {
+      "method": "equal_count_piecewise_margin_residual_with_global_shrinkage",
+      "bins": 5,
+      "shrinkage": 0.5,
+      "fit_games": 641,
+      "total_correction": -3.2247425897035895,
+      "global_margin_residual": -2.540436817472699,
+      "knots": [
+        {
+          "games": 128,
+          "center_predicted_margin": -15.284843749999997,
+          "mean_margin_residual": -1.4885937499999993,
+          "margin_correction": -2.0145152837363494,
+          "prediction_min": -29.97,
+          "prediction_max": -8.71
+        },
+        {
+          "games": 128,
+          "center_predicted_margin": -4.649374999999998,
+          "mean_margin_residual": -2.2803125000000017,
+          "margin_correction": -2.4103746587363504,
+          "prediction_min": -8.67,
+          "prediction_max": -1.02
+        },
+        {
+          "games": 128,
+          "center_predicted_margin": 2.656796874999999,
+          "mean_margin_residual": -2.047421874999999,
+          "margin_correction": -2.2939293462363493,
+          "prediction_min": -0.97,
+          "prediction_max": 5.9
+        },
+        {
+          "games": 128,
+          "center_predicted_margin": 9.764218749999998,
+          "mean_margin_residual": -1.9126562500000004,
+          "margin_correction": -2.2265465337363497,
+          "prediction_min": 5.91,
+          "prediction_max": 13.72
+        },
+        {
+          "games": 129,
+          "center_predicted_margin": 19.667519379844965,
+          "mean_margin_residual": -4.954341085271317,
+          "margin_correction": -3.747388951372008,
+          "prediction_min": 13.73,
+          "prediction_max": 33.5
+        }
+      ],
+      "fit_date_range": [
+        "2021-10-28",
+        "2023-03-15"
+      ]
+    },
+    "holdout_candidate": {
+      "games": 1362,
+      "total_mae": 15.04566797473661,
+      "total_bias_predicted_minus_actual": -0.04389090101049651,
+      "per_team_mae": 9.406303566863375
+    },
+    "holdout_production_baseline": {
+      "games": 1362,
+      "total_mae": 15.369118942731305,
+      "total_bias_predicted_minus_actual": 3.1809838472834056,
+      "per_team_mae": 9.397129221732735
+    },
+    "holdout_delta_candidate_minus_baseline": {
+      "total_mae": -0.3234509679946953,
+      "per_team_mae": 0.009174345130640305,
+      "margin_mae": 0.4456366270462091,
+      "joint_distribution_nll": 0.025716476098649466
+    },
+    "paired_bootstrap_3000": {
+      "total_mae": {
+        "iterations": 3000,
+        "mean_delta": -0.32345096799466794,
+        "ci_95": [
+          -0.4924902238380315,
+          -0.15635041613118303
+        ],
+        "interpretation": "negative favors selected candidate; interval crossing zero means no clear paired evidence of improvement"
+      },
+      "margin_mae": {
+        "games": 1362,
+        "iterations": 3000,
+        "mean_delta": 0.4456366270462146,
+        "ci_95": [
+          0.3137936168919688,
+          0.5723271127776313
+        ],
+        "interpretation": "negative favors candidate; interval crossing zero is inconclusive"
+      }
+    },
+    "probabilities_changed": false,
+    "production_integration": "not_attempted_candidate_only"
+  },
   "winner_probability_calibration_rolling": {
     "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
     "yearly_fits": [
