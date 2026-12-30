@@ -135,3 +135,34 @@ def test_prediction_archive_rejects_handicap_direction_probability_mismatch(tmp_
             tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
             result=result,
         )
+
+
+
+def test_prediction_archive_revision_becomes_active_without_losing_initial_decision(tmp_path):
+    import copy
+    import json
+    from SHARED.prediction_archive import archive_forecast
+
+    initial = _basketball_archive_result()
+    first = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=initial, event_id="same-event",
+    )
+    revised = copy.deepcopy(initial)
+    revised["recommendations"]["handicap"] = "HOME"
+    revised["recommendations"]["handicap_probability"] = 0.6
+    revised["markets"]["home_handicap"]["home_cover"] = 0.6
+    revised["markets"]["home_handicap"]["away_cover"] = 0.4
+    second = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=revised, event_id="same-event",
+    )
+
+    record_path = tmp_path / "NBA" / "records" / f'{first["canonical_id"]}.json'
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+    assert second["revision_id"] == "forecast-001"
+    assert record["initial_decision"]["handicap"] == "AWAY"
+    assert record["decision"]["handicap"] == "HOME"
+    assert record["analysis"]["recommendations"]["handicap"] == "HOME"
+    assert record["current_revision_id"] == "forecast-001"
+    assert record["revisions"][0]["forecast"]["recommendations"]["handicap"] == "HOME"
