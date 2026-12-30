@@ -58,6 +58,10 @@ class FootballPregameModel:
     ewma_alpha: float = 0.08
     dc_rho: float = -0.03
     probability_temperature: float = 0.9
+    # Small log-weight corrections applied to outcome regions of the joint score
+    # matrix; zero defaults preserve the original model exactly.
+    result_home_bias: float = 0.0
+    result_draw_bias: float = 0.0
     max_goals: int = 12
     goal_dispersion: float | None = None  # preserve the public Poisson constructor default; train.py applies tuned NB2 parameters
     teams: dict[str, TeamState] = field(default_factory=dict)
@@ -126,7 +130,18 @@ class FootballPregameModel:
         if simulations < 1000:
             raise ValueError("simulations must be at least 1000")
         lh, la = self._lambdas(home_team, away_team)
-        raw_matrix = self._score_matrix(lh, la)
+        base_matrix = self._score_matrix(lh, la)
+        home_bias = max(-0.30, min(0.30, float(getattr(self, "result_home_bias", 0.0))))
+        draw_bias = max(-0.30, min(0.30, float(getattr(self, "result_draw_bias", 0.0))))
+        weighted = []
+        for i, row in enumerate(base_matrix):
+            weighted_row = []
+            for j, probability in enumerate(row):
+                bias = home_bias if i > j else draw_bias if i == j else 0.0
+                weighted_row.append(probability * exp(bias))
+            weighted.append(weighted_row)
+        weighted_total = sum(map(sum, weighted))
+        raw_matrix = [[value / weighted_total for value in row] for row in weighted]
         # Calibrate the JOINT score distribution, not only the 1X2 marginal.
         # Every downstream market and Monte Carlo draw must use this same matrix.
         temperature = max(0.5, min(2.0, float(self.probability_temperature)))
@@ -252,8 +267,11 @@ class FootballPregameModel:
             "score_matrix": matrix,
             "probability_diagnostics": probability_diagnostics,
             "score_matrix_calibration": {
-                "method": "joint_score_matrix_power_temperature",
+                "method": "outcome_region_log_weights_then_joint_score_matrix_power_temperature",
                 "temperature": temperature,
+                "outcome_region_log_weights": {
+                    "home_win": home_bias, "draw": draw_bias, "away_win": 0.0
+                },
                 "applied_before_all_market_marginals": True,
             },
         }
