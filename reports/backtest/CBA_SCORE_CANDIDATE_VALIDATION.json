@@ -71,6 +71,7 @@
     }
   },
   "out_of_sample_score_comparison": {
+    "baseline_definition": "current production model hyperparameters from artifacts/CBA/model.json; same chronological training and holdout dates",
     "selected_candidate": {
       "games": 1362,
       "total_mae": 15.016527165932443,
@@ -79,12 +80,12 @@
     },
     "baseline": {
       "games": 1362,
-      "total_mae": 15.016527165932443,
-      "total_bias_predicted_minus_actual": 1.3755139500734221,
-      "per_team_mae": 9.355671806167397
+      "total_mae": 15.369118942731305,
+      "total_bias_predicted_minus_actual": 3.1809838472834056,
+      "per_team_mae": 9.397129221732735
     },
-    "selected_minus_baseline_total_mae": 0.0,
-    "selected_minus_baseline_per_team_mae": 0.0
+    "selected_minus_baseline_total_mae": -0.352591776798862,
+    "selected_minus_baseline_per_team_mae": -0.041457415565337996
   },
   "residual_uncertainty_selection": {
     "objective": "chronological calibration joint Gaussian NLL of total and margin residuals; does not claim ATS/O-U market validation",
@@ -161,25 +162,25 @@
       },
       "joint_margin_total_gaussian_nll": 8.404963980066817
     },
-    "baseline_same_mean_params_production_residual_alpha": {
+    "production_baseline": {
       "games": 1362,
       "total": {
-        "gaussian_nll": 4.361108573801936,
-        "mean_residual_actual_minus_predicted": -1.3757562408223194,
-        "mean_standardized_residual": -0.06906587889616363,
-        "within_1_sd": 0.6798825256975036,
-        "within_1_96_sd": 0.9456681350954479,
-        "mean_sd": 18.868424105825902
+        "gaussian_nll": 4.379023145576247,
+        "mean_residual_actual_minus_predicted": -3.1808516886931,
+        "mean_standardized_residual": -0.16220236224880147,
+        "within_1_sd": 0.6637298091042585,
+        "within_1_96_sd": 0.94640234948605,
+        "mean_sd": 19.291513213389305
       },
       "margin": {
-        "gaussian_nll": 4.043855406264882,
-        "mean_residual_actual_minus_predicted": 3.715829662261379,
-        "mean_standardized_residual": 0.2712936774561637,
-        "within_1_sd": 0.6886930983847284,
-        "within_1_96_sd": 0.94640234948605,
-        "mean_sd": 13.775531514007346
+        "gaussian_nll": 4.016494973455689,
+        "mean_residual_actual_minus_predicted": 1.9158296622613822,
+        "mean_standardized_residual": 0.1434021424662968,
+        "within_1_sd": 0.6960352422907489,
+        "within_1_96_sd": 0.9493392070484582,
+        "mean_sd": 13.404758150302241
       },
-      "joint_margin_total_gaussian_nll": 8.404963980066817
+      "joint_margin_total_gaussian_nll": 8.395518119031937
     }
   },
   "production_mean_residual_alpha_selection": {
