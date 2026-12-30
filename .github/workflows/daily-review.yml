@@ -15,6 +15,9 @@ on:
       - ".github/workflows/daily-review.yml"
       - "SHARED/build_cross_date_market_audit.py"
       - "SHARED/build_review_dataset.py"
+      - "SHARED/update_candidate_models_with_reviews.py"
+      - "SHARED/append_verified_post_match.py"
+      - "CBA/ingest_current_season.py"
       - "SHARED/fit_research_market_calibration.py"
       - "SHARED/market_calibration.py"
       - "FOOTBALL/predict.py"
@@ -87,6 +90,11 @@ jobs:
               raise SystemExit(f"CBA row-count gate failed: {count}")
           print(f"Verified CBA corpus: {count} games")
           PY
+      - name: Rebuild verified current-season CBA training corpus
+        run: |
+          python -m CBA.ingest_current_season \
+            --min-season-games 150 \
+            --max-date 2026-12-29
       - name: Build review samples for new verified results
         env:
           REVIEW_DATE: ${{ steps.date.outputs.date }}
