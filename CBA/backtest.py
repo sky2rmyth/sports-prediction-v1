@@ -170,6 +170,8 @@ def _predict_period(model, rows, seed=20261220, simulations=1000, run_simulation
             p=float(pred["probabilities"]["home_win"])
             ho,ao=_odds(g.get("home_odds_close")), _odds(g.get("away_odds_close"))
             market=(1.0/ho)/(1.0/ho+1.0/ao) if ho is not None and ao is not None else None
+            home_state = model.teams.get(str(g["home_team"]))
+            away_state = model.teams.get(str(g["away_team"]))
             records.append({"game":g,"model":p,"market":market,"actual":_actual(g),
                             "home_score_pred":pred["projected_home_score"],
                             "away_score_pred":pred["projected_away_score"],
@@ -177,6 +179,14 @@ def _predict_period(model, rows, seed=20261220, simulations=1000, run_simulation
                             "margin_pred":pred["projected_home_margin"],
                             "total_sd":pred["uncertainty"]["total_sd"],
                             "margin_sd":pred["uncertainty"]["margin_sd"],
+                            "home_elo":float(home_state.elo) if home_state else 1500.0,
+                            "away_elo":float(away_state.elo) if away_state else 1500.0,
+                            "elo_diff":(float(home_state.elo) if home_state else 1500.0) -
+                                       (float(away_state.elo) if away_state else 1500.0),
+                            "home_attack":float(home_state.attack) if home_state else 0.0,
+                            "away_attack":float(away_state.attack) if away_state else 0.0,
+                            "home_games":int(home_state.games) if home_state else 0,
+                            "away_games":int(away_state.games) if away_state else 0,
                             "simulation_iterations":pred.get("simulation",{}).get("iterations",0)})
             updates.append(g)
         # All same-date games are forecast from the same pre-date state.
@@ -610,6 +620,219 @@ def _monte_carlo_spread_invariance(records, rhos=(0.0, 0.10, 0.25, 0.50),
         "reason": "margin is generated solely from z1; rho changes only the total conditional draw, not the margin marginal",
     }
 
+
+
+def _quantile_cut_points(values, bins=5):
+    ordered = sorted(float(value) for value in values)
+    if len(ordered) < bins * 20:
+        raise ValueError("conditional spread calibration has insufficient records")
+    return [
+        ordered[min(len(ordered) - 1, int(index * len(ordered) / bins))]
+        for index in range(1, bins)
+    ]
+
+
+def _quantile_bucket(value, cut_points):
+    return sum(float(value) > float(cut) for cut in cut_points)
+
+
+def _spread_probability_rows(records, cut_points, offsets=(-10.0, -5.0, 0.0, 5.0, 10.0)):
+    rows = []
+    for record in records:
+        margin_pred = float(record["margin_pred"])
+        margin_sd = max(1e-9, float(record["margin_sd"]))
+        actual_margin = float(record["game"]["home_score"]) - float(record["game"]["away_score"])
+        bucket = _quantile_bucket(margin_pred, cut_points)
+        for offset in offsets:
+            # Synthetic handicap: home must exceed the model's projected margin
+            # by this offset. This tests conditional probability calibration,
+            # not bookmaker ATS performance.
+            z = float(offset) / margin_sd
+            raw_probability = 0.5 * math.erfc(z / math.sqrt(2.0))
+            threshold = margin_pred + float(offset)
+            rows.append({
+                "game_key": (str(record["game"]["date"]), str(record["game"]["home_team"]),
+                             str(record["game"]["away_team"])),
+                "margin_bin": bucket,
+                "offset": float(offset),
+                "raw_probability": min(1.0 - 1e-12, max(1e-12, raw_probability)),
+                "outcome": int(actual_margin > threshold),
+                "actual_margin": actual_margin,
+                "predicted_margin": margin_pred,
+                "margin_residual": actual_margin - margin_pred,
+                "elo_diff": float(record.get("elo_diff", 0.0)),
+                "home_score_residual": float(record["game"]["home_score"]) - float(record["home_score_pred"]),
+                "away_score_residual": float(record["game"]["away_score"]) - float(record["away_score_pred"]),
+            })
+    return rows
+
+
+def _fit_conditional_spread_calibration(calibration_records, bins=5,
+                                        offsets=(-10.0, -5.0, 0.0, 5.0, 10.0)):
+    cut_points = _quantile_cut_points(
+        [row["margin_pred"] for row in calibration_records], bins=bins
+    )
+    rows = _spread_probability_rows(calibration_records, cut_points, offsets)
+    global_fit = _fit_winner_platt_scaler(
+        [row["raw_probability"] for row in rows],
+        [row["outcome"] for row in rows],
+        ridge=0.10,
+    )
+    fits = {}
+    for bucket in range(bins):
+        selected = [row for row in rows if row["margin_bin"] == bucket]
+        games = len({row["game_key"] for row in selected})
+        if games < 100:
+            raise ValueError(f"spread calibration margin bin {bucket} has only {games} games")
+        fits[str(bucket)] = _fit_winner_platt_scaler(
+            [row["raw_probability"] for row in selected],
+            [row["outcome"] for row in selected],
+            ridge=0.10,
+        )
+        fits[str(bucket)]["unique_games"] = games
+    return {
+        "method": "walk_forward_margin_quintile_platt_on_synthetic_spread_offsets",
+        "bins": bins,
+        "offsets_from_projected_margin": list(offsets),
+        "margin_cut_points_calibration_only": cut_points,
+        "global_fit": global_fit,
+        "margin_bin_fits": fits,
+        "fit_games": len(calibration_records),
+        "expanded_threshold_observations": len(rows),
+        "fit_date_range": [
+            min(str(row["game"]["date"]) for row in calibration_records),
+            max(str(row["game"]["date"]) for row in calibration_records),
+        ],
+    }
+
+
+def _apply_conditional_spread_calibration(records, calibration):
+    rows = _spread_probability_rows(
+        records,
+        calibration["margin_cut_points_calibration_only"],
+        calibration["offsets_from_projected_margin"],
+    )
+    output = []
+    for row in rows:
+        fit = calibration["margin_bin_fits"].get(
+            str(row["margin_bin"]), calibration["global_fit"]
+        )
+        row["calibrated_probability"] = _apply_winner_platt_scaler(
+            [row["raw_probability"]], fit
+        )[0]
+        output.append(row)
+    return output
+
+
+def _spread_rows_metrics(rows, probability_key):
+    probabilities = [float(row[probability_key]) for row in rows]
+    outcomes = [int(row["outcome"]) for row in rows]
+    return _metrics(probabilities, outcomes)
+
+
+def _spread_game_mean_losses(rows, probability_key):
+    grouped = {}
+    for row in rows:
+        p = min(1.0 - 1e-15, max(1e-15, float(row[probability_key])))
+        y = int(row["outcome"])
+        brier = (p - y) ** 2
+        logloss = -(y * math.log(p) + (1 - y) * math.log(1 - p))
+        key = row["game_key"]
+        grouped.setdefault(key, []).append((brier, logloss))
+    keys = sorted(grouped)
+    return (
+        [sum(value[0] for value in grouped[key]) / len(grouped[key]) for key in keys],
+        [sum(value[1] for value in grouped[key]) / len(grouped[key]) for key in keys],
+    )
+
+
+def _conditional_residual_diagnostics(records, bins=5):
+    def summarize(feature, value_key):
+        cut_points = _quantile_cut_points([row[feature] for row in records], bins=bins)
+        output = []
+        for bucket in range(bins):
+            selected = [row for row in records
+                        if _quantile_bucket(row[feature], cut_points) == bucket]
+            if not selected:
+                continue
+            values = [float(row[value_key]) for row in selected]
+            output.append({
+                "bin": bucket + 1,
+                "games": len(selected),
+                "feature_min": min(float(row[feature]) for row in selected),
+                "feature_max": max(float(row[feature]) for row in selected),
+                "mean_residual_actual_minus_predicted": sum(values) / len(values),
+                "mae": sum(abs(value) for value in values) / len(values),
+            })
+        return {"cut_points": cut_points, "bins": output}
+    margin_rows = []
+    for row in records:
+        actual_margin = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        margin_rows.append({
+            **row,
+            "margin_residual": actual_margin - float(row["margin_pred"]),
+            "home_score_residual": float(row["game"]["home_score"]) - float(row["home_score_pred"]),
+            "away_score_residual": float(row["game"]["away_score"]) - float(row["away_score_pred"]),
+        })
+    return {
+        "by_predicted_margin_quintile": summarize("margin_pred", "margin_residual"),
+        "by_pregame_elo_difference_quintile": summarize("elo_diff", "margin_residual"),
+        "home_score_residual_mean_actual_minus_predicted":
+            sum(row["home_score_residual"] for row in margin_rows) / len(margin_rows),
+        "away_score_residual_mean_actual_minus_predicted":
+            sum(row["away_score_residual"] for row in margin_rows) / len(margin_rows),
+        "home_score_residual_mae":
+            sum(abs(row["home_score_residual"]) for row in margin_rows) / len(margin_rows),
+        "away_score_residual_mae":
+            sum(abs(row["away_score_residual"]) for row in margin_rows) / len(margin_rows),
+    }
+
+
+def _validate_conditional_spread_calibration(calibration_records, test_records):
+    calibration = _fit_conditional_spread_calibration(calibration_records)
+    raw_rows = _spread_probability_rows(
+        test_records, calibration["margin_cut_points_calibration_only"],
+        calibration["offsets_from_projected_margin"],
+    )
+    calibrated_rows = _apply_conditional_spread_calibration(test_records, calibration)
+    raw_metrics = _spread_rows_metrics(raw_rows, "raw_probability")
+    calibrated_metrics = _spread_rows_metrics(calibrated_rows, "calibrated_probability")
+    raw_brier_by_game, raw_ll_by_game = _spread_game_mean_losses(raw_rows, "raw_probability")
+    calibrated_brier_by_game, calibrated_ll_by_game = _spread_game_mean_losses(
+        calibrated_rows, "calibrated_probability"
+    )
+    bins = {}
+    for bucket in range(calibration["bins"]):
+        raw_bin = [row for row in raw_rows if row["margin_bin"] == bucket]
+        calibrated_bin = [row for row in calibrated_rows if row["margin_bin"] == bucket]
+        bins[str(bucket + 1)] = {
+            "games": len({row["game_key"] for row in raw_bin}),
+            "raw": _spread_rows_metrics(raw_bin, "raw_probability"),
+            "calibrated": _spread_rows_metrics(calibrated_bin, "calibrated_probability"),
+        }
+    artifact = {
+        **calibration,
+        "holdout_games": len(test_records),
+        "holdout_raw": raw_metrics,
+        "holdout_calibrated": calibrated_metrics,
+        "holdout_by_predicted_margin_quintile": bins,
+        "paired_cluster_bootstrap_3000": {
+            "unit": "game; each game's five synthetic line offsets are averaged before resampling",
+            "brier_delta": _paired_bootstrap_loss_delta(
+                calibrated_brier_by_game, raw_brier_by_game,
+                iterations=3000, seed=20261236
+            ),
+            "log_loss_delta": _paired_bootstrap_loss_delta(
+                calibrated_ll_by_game, raw_ll_by_game,
+                iterations=3000, seed=20261237
+            ),
+        },
+        "conditional_residual_diagnostics": _conditional_residual_diagnostics(test_records),
+        "line_source": "synthetic offsets from model-projected margin; historical bookmaker spread lines are absent from the normalized CBA backtest corpus",
+        "market_ats_validation": "not_evaluated",
+        "production_integration": "not_attempted_candidate_only",
+    }
+    return artifact
 
 def _rolling_joint_correlation_validation(calibration_records, test_records):
     history = list(calibration_records)
@@ -1123,6 +1346,20 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "production_integration": "not_attempted_candidate_only",
     }
 
+    # Spread probability calibration uses only prior calibration outcomes.
+    # Synthetic offsets test margin-distribution calibration, not bookmaker ATS.
+    conditional_spread_calibration = _validate_conditional_spread_calibration(
+        calibration_predictions, production_test_predictions
+    )
+    conditional_spread_candidate_path = (
+        "artifacts/CBA/candidates/season_2026_27/conditional_spread_probability_calibration.json"
+    )
+    Path(conditional_spread_candidate_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(conditional_spread_candidate_path).write_text(
+        json.dumps(conditional_spread_calibration, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     # Estimate total-margin residual dependence using strictly prior seasons.
     rolling_correlation_comparison = _rolling_joint_correlation_validation(
         calibration_predictions, production_test_predictions
@@ -1413,6 +1650,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "rolling_season_home_away_team_score_residual_candidate": rolling_team_score_comparison,
       "rolling_season_home_away_team_score_residual_candidate_artifact": rolling_team_score_candidate_path,
       "rolling_joint_residual_correlation_candidate": rolling_correlation_comparison,
+      "conditional_spread_probability_calibration_candidate": conditional_spread_calibration,
+      "conditional_spread_probability_calibration_candidate_artifact": conditional_spread_candidate_path,
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
