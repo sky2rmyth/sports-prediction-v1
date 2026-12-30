@@ -216,10 +216,6 @@ class MarketValidationTests(unittest.TestCase):
             validate_football_score_matrix_consistency(result)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_full_historical_nba_cba_archive_integrity_scan(self):
         import json
         from collections import Counter
@@ -260,3 +256,6 @@ if __name__ == "__main__":
         self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
         self.assertIn("NBA-0242", invalid_ids, msg=str(summary))
         self.assertEqual(statuses["INVALID"], 2, msg=str(summary))
+
+if __name__ == "__main__":
+    unittest.main()
