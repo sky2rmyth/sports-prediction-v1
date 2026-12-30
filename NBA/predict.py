@@ -35,6 +35,22 @@ def apply_score_residual_candidate(result: dict, candidate: dict) -> dict:
                 "projected_home_margin", "probabilities", "markets", "simulation"):
         if key in selected:
             out[key] = selected[key]
+    empirical = selected["simulation"].get("empirical", {})
+    analytic = {
+        "home_win": selected["probabilities"]["home_win"],
+        "home_cover": selected.get("markets", {}).get("home_handicap", {}).get("home_cover"),
+        "over": selected.get("markets", {}).get("total", {}).get("over"),
+    }
+    out["probability_diagnostics"] = {
+        "final_probability_source": "candidate_adjusted_analytic_normal_marginals",
+        "monte_carlo_empirical": empirical,
+        "analytic_reference": analytic,
+        "absolute_delta": {
+            key: abs(float(empirical[key]) - float(value))
+            for key, value in analytic.items()
+            if value is not None and empirical.get(key) is not None
+        },
+    }
     out["score_residual_candidate"] = {
         "status": "CANDIDATE_VALIDATION_ONLY",
         "offsets": candidate.get("candidate_offsets"),
