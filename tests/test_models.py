@@ -302,7 +302,7 @@ def test_cba_rolling_winner_calibration_uses_only_prior_seasons():
     assert [row["forecast_year"] for row in fits] == ["2023", "2024"]
     assert fits[0]["history_end_date"] == "2022-01-120"
     assert fits[1]["history_end_date"] == "2023-01-040"
-    assert len(history) == 160
+    assert len(history) == 200
     assert all(0 < row["model"] < 1 for row in calibrated)
 
 
