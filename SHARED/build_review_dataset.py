@@ -189,6 +189,8 @@ def latest_forecast_view(record: dict) -> dict:
                 if forecast.get("projected_away_score") is not None
                 else forecast.get("expected_away_goals")
             ),
+            "projected_total": forecast.get("projected_total"),
+            "projected_home_margin": forecast.get("projected_home_margin"),
             "expected_total_goals": forecast.get("expected_total_goals"),
             "model_name": forecast.get("model"),
         }
@@ -281,6 +283,10 @@ def extract_model_markets(record: dict, sport: str) -> dict:
         if total_line is None:
             total_line = page.get("current_total_consensus",
                                   page.get("current_total_median"))
+        if total_line is None:
+            selection = page.get("automatic_line_selection", {})
+            selected_total = selection.get("total", {}) if isinstance(selection, dict) else {}
+            total_line = selected_total.get("median_line")
         if total_line is None:
             total_line = page.get("current_total")
         if total_line is None:
@@ -677,19 +683,36 @@ def build_one(record: dict, result: dict) -> dict:
     # preventing systematic home/away/total residual analysis.
     simulation = record.get("simulation", {}) if isinstance(record.get("simulation"), dict) else {}
     model_payload = record.get("model", {}) if isinstance(record.get("model"), dict) else {}
-    projected_home = (record.get("projected_home_score")
-                      if record.get("projected_home_score") is not None
-                      else simulation.get("mean_home_score", model_payload.get("projected_home_score")))
-    projected_away = (record.get("projected_away_score")
-                      if record.get("projected_away_score") is not None
-                      else simulation.get("mean_away_score", model_payload.get("projected_away_score")))
+    projected_home = record.get("projected_home_score")
+    if projected_home is None:
+        projected_home = model_payload.get("projected_home_score")
+    if projected_home is None:
+        projected_home = simulation.get("mean_home_score")
+    projected_away = record.get("projected_away_score")
+    if projected_away is None:
+        projected_away = model_payload.get("projected_away_score")
+    if projected_away is None:
+        projected_away = simulation.get("mean_away_score")
+    projected_total = record.get("projected_total")
+    if projected_total is None:
+        projected_total = model_payload.get("projected_total")
+    if projected_total is None and projected_home is not None and projected_away is not None:
+        projected_total = float(projected_home) + float(projected_away)
+    # PASS is a staking/market-action state. If a legacy archive omitted the
+    # explicit total lean, preserve a diagnostic direction from the archived
+    # score projection and observed market median.
+    if t_pred not in ("OVER", "UNDER") and t_line is not None and projected_total is not None:
+        t_pred = "OVER" if float(projected_total) > float(t_line) else "UNDER"
     score_projection = None
     score_error = None
     shadow_score_review = shadow_score_diagnostics(record, hs, aws)
     if projected_home is not None and projected_away is not None:
         projected_home, projected_away = float(projected_home), float(projected_away)
         score_source = (
-            "simulation.mean_scores" if simulation.get("mean_home_score") is not None
+            "archived_projected_scores"
+            if model_payload.get("projected_home_score") is not None
+            and model_payload.get("projected_away_score") is not None
+            else "simulation.mean_scores" if simulation.get("mean_home_score") is not None
             else "archived_expected_goals" if sport == "FOOTBALL"
             else "archived_projected_scores"
         )
@@ -776,6 +799,10 @@ def build_one(record: dict, result: dict) -> dict:
         "market_lines": {
             "handicap": markets.get("asian_handicap_home", {}).get("home_line") if sport == "FOOTBALL" else (markets.get("home_handicap") or markets.get("spread") or {}).get("home_line", (markets.get("home_handicap") or markets.get("spread") or {}).get("line_home")),
             "total": markets.get("total", {}).get("line")
+        },
+        "market_action_status": {
+            "handicap": decision.get("handicap"),
+            "total": decision.get("total"),
         },
         "sample_role": ("post_match_supervised_evaluation_and_error_analysis" if has_forecast
                         else "score_training_only_no_pregame_forecast"),
