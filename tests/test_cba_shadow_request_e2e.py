@@ -25,6 +25,8 @@ def test_automated_cba_request_runs_and_archives_score_projection_shadow(tmp_pat
     assert shadow["candidate_published"] is False
     assert shadow["market_probabilities_are_diagnostic_only"] is True
     assert shadow["monte_carlo_iterations"] == 1000
+    assert shadow["candidate_parameters"]["score_bias_alpha"] == 0.03
+    assert shadow["candidate_trained_games"] == 4539
     assert set(shadow["forecasts"]) == {"baseline", "candidate"}
     assert result["simulation"]["iterations"] == 1000
 
