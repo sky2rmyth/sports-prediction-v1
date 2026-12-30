@@ -101,8 +101,13 @@ jobs:
               raise SystemExit("clean corpus manifest/count mismatch")
           if manifest["verified_post_cutoff_games_added"] != len(set(manifest["included_canonical_ids"])):
               raise SystemExit("duplicate canonical IDs in clean replay")
-          if manifest["base_games"] != 4347 or len(rows) != 4366:
-              raise SystemExit(f"unexpected clean CBA corpus size: base={manifest['base_games']}, final={len(rows)}")
+          expected_final = manifest["base_games"] + manifest["verified_post_cutoff_games_added"]
+          if manifest["base_games"] != 4347 or len(rows) != expected_final:
+              raise SystemExit(
+                  f"clean CBA corpus count mismatch: base={manifest['base_games']}, "
+                  f"verified_additions={manifest['verified_post_cutoff_games_added']}, "
+                  f"expected={expected_final}, actual={len(rows)}"
+              )
           PY
       - name: Run CBA chronological candidate parameter search on clean corpus
         run: |
