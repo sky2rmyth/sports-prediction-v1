@@ -1,0 +1,3811 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "HOME_WIN",
+      "1X2_probability": 0.5171361361275997,
+      "asian_handicap": "HOME",
+      "asian_handicap_away_conditional_win_probability": 0.3004493378469379,
+      "asian_handicap_expected_roi": 0.25366094588892585,
+      "asian_handicap_home_conditional_win_probability": 0.6995506621530622,
+      "asian_handicap_push_probability": 0.2607595645239345,
+      "market_movement_gate": {
+        "blocked_markets": [],
+        "directional_leans_preserved": true,
+        "status": "CLEAR"
+      },
+      "minimum_expected_roi": 0.02,
+      "total_goals": "UNDER",
+      "total_goals_expected_roi": 0.3940535014304092,
+      "total_over_conditional_win_probability": 0.24236222748347327,
+      "total_push_probability": 0.0,
+      "total_under_conditional_win_probability": 0.7576377725165266,
+      "value_checks": {
+        "asian_handicap": {
+          "away_expected_roi": -0.30169496575958776,
+          "away_odds": 0.97,
+          "home_expected_roi": 0.25366094588892585,
+          "home_odds": 0.92,
+          "odds_format": "hong_kong"
+        },
+        "total_goals": {
+          "odds_format": "hong_kong",
+          "over_expected_roi": -0.5176991673078882,
+          "over_odds": 0.99,
+          "under_expected_roi": 0.3940535014304092,
+          "under_odds": 0.84
+        }
+      }
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-30T15:09:11+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004019sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0418",
+  "competition": "Premier League 2026-2027 Round 18",
+  "context": {},
+  "decision": {
+    "1X2": "HOME_WIN",
+    "1X2_probability": 0.5171361361275997,
+    "asian_handicap": "HOME",
+    "asian_handicap_away_conditional_win_probability": 0.3004493378469379,
+    "asian_handicap_expected_roi": 0.25366094588892585,
+    "asian_handicap_home_conditional_win_probability": 0.6995506621530622,
+    "asian_handicap_push_probability": 0.2607595645239345,
+    "market_movement_gate": {
+      "blocked_markets": [],
+      "directional_leans_preserved": true,
+      "status": "CLEAR"
+    },
+    "minimum_expected_roi": 0.02,
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.3940535014304092,
+    "total_over_conditional_win_probability": 0.24236222748347327,
+    "total_push_probability": 0.0,
+    "total_under_conditional_win_probability": 0.7576377725165266,
+    "value_checks": {
+      "asian_handicap": {
+        "away_expected_roi": -0.30169496575958776,
+        "away_odds": 0.97,
+        "home_expected_roi": 0.25366094588892585,
+        "home_odds": 0.92,
+        "odds_format": "hong_kong"
+      },
+      "total_goals": {
+        "odds_format": "hong_kong",
+        "over_expected_roi": -0.5176991673078882,
+        "over_odds": 0.99,
+        "under_expected_roi": 0.3940535014304092,
+        "under_odds": 0.84
+      }
+    }
+  },
+  "decision_at": "2026-12-30T15:09:11+00:00",
+  "event_id": "3004019",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "joint_distribution": 0
+    },
+    "candidate_sources": {
+      "joint_distribution": "CALIBRATED_BEFORE_MARKET_MARGINALS"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 82,
+    "status": "APPLIED",
+    "temperatures": {
+      "joint_score_matrix": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "Liverpool",
+    "canonical_id": "FOOTBALL-0418",
+    "competition": "Premier League 2026-2027 Round 18",
+    "home_team": "Aston Villa",
+    "kickoff": "2026-12-31T04:15:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": false,
+    "total": false,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 0,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 7,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "current_prices": [
+                0.98,
+                0.96
+              ],
+              "no_vig_first_side_probability_shift": 0.0052,
+              "opening_prices": [
+                0.97,
+                0.91
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "18*",
+              "current_prices": [
+                0.89,
+                0.94
+              ],
+              "no_vig_first_side_probability_shift": 0.0065,
+              "opening_prices": [
+                0.88,
+                0.88
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "1x*",
+              "current_prices": [
+                0.94,
+                1.0
+              ],
+              "no_vig_first_side_probability_shift": 0.0076,
+              "opening_prices": [
+                0.97,
+                0.97
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "current_prices": [
+                0.93,
+                0.93
+              ],
+              "no_vig_first_side_probability_shift": -0.013,
+              "opening_prices": [
+                0.88,
+                0.98
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.91,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": -0.0219,
+              "opening_prices": [
+                0.82,
+                1.06
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "current_prices": [
+                0.85,
+                0.85
+              ],
+              "no_vig_first_side_probability_shift": 0.0296,
+              "opening_prices": [
+                0.97,
+                0.75
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "伟*",
+              "current_prices": [
+                0.88,
+                0.91
+              ],
+              "no_vig_first_side_probability_shift": 0.004,
+              "opening_prices": [
+                0.9,
+                0.9
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "current_prices": [
+                0.96,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0256,
+              "opening_prices": [
+                1.04,
+                0.86
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "威*",
+              "current_prices": [
+                0.8,
+                0.91
+              ],
+              "no_vig_first_side_probability_shift": 0.0148,
+              "opening_prices": [
+                0.85,
+                0.85
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "平*",
+              "current_prices": [
+                0.94,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0208,
+              "opening_prices": [
+                0.97,
+                0.85
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "明*",
+              "current_prices": [
+                0.97,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": 0.0077,
+              "opening_prices": [
+                0.97,
+                0.91
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "current_prices": [
+                0.92,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": 0.0389,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.88,
+                0.96
+              ],
+              "no_vig_first_side_probability_shift": 0.0391,
+              "opening_prices": [
+                1.03,
+                0.81
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "盈*",
+              "current_prices": [
+                0.95,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": -0.0052,
+              "opening_prices": [
+                0.91,
+                0.97
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "香港马*",
+              "current_prices": [
+                0.82,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0409,
+              "opening_prices": [
+                0.96,
+                0.81
+              ],
+              "price_direction": "HOME"
+            }
+          ],
+          "book_paired_price_sample_size": 15,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 10,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "current_prices": [
+                1.04,
+                0.88
+              ],
+              "no_vig_first_side_probability_shift": -0.036,
+              "opening_prices": [
+                0.87,
+                0.99
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "18*",
+              "current_prices": [
+                0.99,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": -0.0064,
+              "opening_prices": [
+                0.94,
+                0.83
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "1x*",
+              "current_prices": [
+                1.05,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": 0.0507,
+              "opening_prices": [
+                1.29,
+                0.73
+              ],
+              "price_direction": "OVER"
+            },
+            {
+              "company": "36*",
+              "current_prices": [
+                1.0,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": -0.0588,
+              "opening_prices": [
+                0.8,
+                1.05
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.85,
+                1.04
+              ],
+              "no_vig_first_side_probability_shift": 0.0063,
+              "opening_prices": [
+                0.86,
+                1.0
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "current_prices": [
+                0.95,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": 0.0025,
+              "opening_prices": [
+                0.97,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "current_prices": [
+                0.97,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": -0.0039,
+              "opening_prices": [
+                0.95,
+                0.84
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "current_prices": [
+                1.02,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": -0.0308,
+              "opening_prices": [
+                0.88,
+                1.0
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "威*",
+              "current_prices": [
+                0.95,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": 0.0559,
+              "opening_prices": [
+                1.2,
+                0.62
+              ],
+              "price_direction": "OVER"
+            },
+            {
+              "company": "平*",
+              "current_prices": [
+                1.04,
+                0.84
+              ],
+              "no_vig_first_side_probability_shift": -0.0481,
+              "opening_prices": [
+                0.82,
+                0.99
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "明*",
+              "current_prices": [
+                0.82,
+                1.11
+              ],
+              "no_vig_first_side_probability_shift": 0.0214,
+              "opening_prices": [
+                0.87,
+                0.99
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "current_prices": [
+                1.01,
+                0.85
+              ],
+              "no_vig_first_side_probability_shift": -0.0364,
+              "opening_prices": [
+                0.85,
+                0.97
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.99,
+                0.81
+              ],
+              "no_vig_first_side_probability_shift": -0.0421,
+              "opening_prices": [
+                0.83,
+                0.97
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "盈*",
+              "current_prices": [
+                1.04,
+                0.86
+              ],
+              "no_vig_first_side_probability_shift": 0.0028,
+              "opening_prices": [
+                1.03,
+                0.83
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "香港马*",
+              "current_prices": [
+                0.94,
+                0.76
+              ],
+              "no_vig_first_side_probability_shift": -0.0108,
+              "opening_prices": [
+                0.9,
+                0.8
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 15,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 7,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "current_prices": [
+                0.98,
+                0.96
+              ],
+              "no_vig_first_side_probability_shift": 0.0052,
+              "opening_prices": [
+                0.97,
+                0.91
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "18*",
+              "current_prices": [
+                0.89,
+                0.94
+              ],
+              "no_vig_first_side_probability_shift": 0.0065,
+              "opening_prices": [
+                0.88,
+                0.88
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "1x*",
+              "current_prices": [
+                0.94,
+                1.0
+              ],
+              "no_vig_first_side_probability_shift": 0.0076,
+              "opening_prices": [
+                0.97,
+                0.97
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "current_prices": [
+                0.93,
+                0.93
+              ],
+              "no_vig_first_side_probability_shift": -0.013,
+              "opening_prices": [
+                0.88,
+                0.98
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.91,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": -0.0219,
+              "opening_prices": [
+                0.82,
+                1.06
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "current_prices": [
+                0.85,
+                0.85
+              ],
+              "no_vig_first_side_probability_shift": 0.0296,
+              "opening_prices": [
+                0.97,
+                0.75
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "伟*",
+              "current_prices": [
+                0.88,
+                0.91
+              ],
+              "no_vig_first_side_probability_shift": 0.004,
+              "opening_prices": [
+                0.9,
+                0.9
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "current_prices": [
+                0.96,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0256,
+              "opening_prices": [
+                1.04,
+                0.86
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "威*",
+              "current_prices": [
+                0.8,
+                0.91
+              ],
+              "no_vig_first_side_probability_shift": 0.0148,
+              "opening_prices": [
+                0.85,
+                0.85
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "平*",
+              "current_prices": [
+                0.94,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0208,
+              "opening_prices": [
+                0.97,
+                0.85
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "明*",
+              "current_prices": [
+                0.97,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": 0.0077,
+              "opening_prices": [
+                0.97,
+                0.91
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "current_prices": [
+                0.92,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": 0.0389,
+              "opening_prices": [
+                1.05,
+                0.8
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.88,
+                0.96
+              ],
+              "no_vig_first_side_probability_shift": 0.0391,
+              "opening_prices": [
+                1.03,
+                0.81
+              ],
+              "price_direction": "HOME"
+            },
+            {
+              "company": "盈*",
+              "current_prices": [
+                0.95,
+                0.97
+              ],
+              "no_vig_first_side_probability_shift": -0.0052,
+              "opening_prices": [
+                0.91,
+                0.97
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "香港马*",
+              "current_prices": [
+                0.82,
+                0.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0409,
+              "opening_prices": [
+                0.96,
+                0.81
+              ],
+              "price_direction": "HOME"
+            }
+          ],
+          "book_paired_price_sample_size": 15,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      },
+      "total": {
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 10,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "current_prices": [
+                1.04,
+                0.88
+              ],
+              "no_vig_first_side_probability_shift": -0.036,
+              "opening_prices": [
+                0.87,
+                0.99
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "18*",
+              "current_prices": [
+                0.99,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": -0.0064,
+              "opening_prices": [
+                0.94,
+                0.83
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "1x*",
+              "current_prices": [
+                1.05,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": 0.0507,
+              "opening_prices": [
+                1.29,
+                0.73
+              ],
+              "price_direction": "OVER"
+            },
+            {
+              "company": "36*",
+              "current_prices": [
+                1.0,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": -0.0588,
+              "opening_prices": [
+                0.8,
+                1.05
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "Crow*",
+              "current_prices": [
+                0.85,
+                1.04
+              ],
+              "no_vig_first_side_probability_shift": 0.0063,
+              "opening_prices": [
+                0.86,
+                1.0
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "current_prices": [
+                0.95,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": 0.0025,
+              "opening_prices": [
+                0.97,
+                0.8
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "current_prices": [
+                0.97,
+                0.83
+              ],
+              "no_vig_first_side_probability_shift": -0.0039,
+              "opening_prices": [
+                0.95,
+                0.84
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "current_prices": [
+                1.02,
+                0.9
+              ],
+              "no_vig_first_side_probability_shift": -0.0308,
+              "opening_prices": [
+                0.88,
+                1.0
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "威*",
+              "current_prices": [
+                0.95,
+                0.8
+              ],
+              "no_vig_first_side_probability_shift": 0.0559,
+              "opening_prices": [
+                1.2,
+                0.62
+              ],
+              "price_direction": "OVER"
+            },
+            {
+              "company": "平*",
+              "current_prices": [
+                1.04,
+                0.84
+              ],
+              "no_vig_first_side_probability_shift": -0.0481,
+              "opening_prices": [
+                0.82,
+                0.99
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "明*",
+              "current_prices": [
+                0.82,
+                1.11
+              ],
+              "no_vig_first_side_probability_shift": 0.0214,
+              "opening_prices": [
+                0.87,
+                0.99
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "current_prices": [
+                1.01,
+                0.85
+              ],
+              "no_vig_first_side_probability_shift": -0.0364,
+              "opening_prices": [
+                0.85,
+                0.97
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "澳*",
+              "current_prices": [
+                0.99,
+                0.81
+              ],
+              "no_vig_first_side_probability_shift": -0.0421,
+              "opening_prices": [
+                0.83,
+                0.97
+              ],
+              "price_direction": "UNDER"
+            },
+            {
+              "company": "盈*",
+              "current_prices": [
+                1.04,
+                0.86
+              ],
+              "no_vig_first_side_probability_shift": 0.0028,
+              "opening_prices": [
+                1.03,
+                0.83
+              ],
+              "price_direction": null
+            },
+            {
+              "company": "香港马*",
+              "current_prices": [
+                0.94,
+                0.76
+              ],
+              "no_vig_first_side_probability_shift": -0.0108,
+              "opening_prices": [
+                0.9,
+                0.8
+              ],
+              "price_direction": null
+            }
+          ],
+          "book_paired_price_sample_size": 15,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "status": "NOT_COMPARABLE"
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_COMPARABLE_OPENING_LINES",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.2221042993484659,
+        "full_win": 0.5171361361275997,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "home_line": -0.0,
+        "push": 0.2607595645239345
+      },
+      "total": {
+        "full_loss": 0.7576377725165269,
+        "full_win": 0.24236222748347333,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3.5,
+        "over": {
+          "full_loss": 0.7576377725165269,
+          "full_win": 0.24236222748347333,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        },
+        "push": 0.0,
+        "under": {
+          "full_loss": 0.24236222748347333,
+          "full_win": 0.7576377725165269,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        }
+      }
+    },
+    "page": {
+      "automatic_line_selection": {
+        "asian_handicap": {
+          "company_count": 15,
+          "evidence": [
+            {
+              "company": "12*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "18*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "1x*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "36*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "Crow*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "Interwet*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "伟*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "利*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "威*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "平*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "明*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "易*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "澳*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            },
+            {
+              "company": "盈*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": 0.25,
+              "opening_raw_line": "*平/半"
+            },
+            {
+              "company": "香港马*",
+              "current_line": -0.0,
+              "current_raw_line": "平手",
+              "opening_line": -0.0,
+              "opening_raw_line": "平手"
+            }
+          ],
+          "line": -0.0,
+          "max_gap_from_median": 0.0,
+          "median_line": -0.0,
+          "publish_blocked": false,
+          "selection_method": "median_of_distinct_paired_bookmakers",
+          "status": "SELECTED_MEDIAN"
+        },
+        "total": {
+          "company_count": 15,
+          "evidence": [
+            {
+              "company": "12*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "18*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "1x*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.5,
+              "opening_raw_line": null
+            },
+            {
+              "company": "36*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.0,
+              "opening_raw_line": null
+            },
+            {
+              "company": "Crow*",
+              "current_line": 3.25,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "Interwet*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.5,
+              "opening_raw_line": null
+            },
+            {
+              "company": "伟*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "利*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "威*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.5,
+              "opening_raw_line": null
+            },
+            {
+              "company": "平*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "明*",
+              "current_line": 3.25,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "易*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "澳*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "盈*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            },
+            {
+              "company": "香港马*",
+              "current_line": 3.5,
+              "current_raw_line": null,
+              "opening_line": 3.25,
+              "opening_raw_line": null
+            }
+          ],
+          "line": 3.5,
+          "max_gap_from_median": 0.25,
+          "median_line": 3.5,
+          "publish_blocked": false,
+          "selection_method": "median_of_distinct_paired_bookmakers",
+          "status": "SELECTED_MEDIAN"
+        }
+      },
+      "bookmakers": [
+        {
+          "closing": null,
+          "company": "12*",
+          "current": {
+            "odds": {
+              "away": 2.44,
+              "draw": 3.95,
+              "home": 2.58,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.98",
+              "平手",
+              "0.96",
+              "1.04",
+              "3.5",
+              "0.88"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.41,
+              "draw": 3.8,
+              "home": 2.49,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "12*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "12*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.96,
+              "home_handicap_odds": 0.98,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.98",
+              "平手",
+              "0.96",
+              "1.04",
+              "3.5",
+              "0.88"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.91,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "12*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "12*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.04,
+              "under_odds": 0.88
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.98",
+              "平手",
+              "0.96",
+              "1.04",
+              "3.5",
+              "0.88"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.87,
+              "under_odds": 0.99
+            },
+            "source_row": [
+              "12*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "18*",
+          "current": {
+            "odds": {
+              "away": 2.6,
+              "draw": 3.8,
+              "home": 2.55,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.55",
+              "3.80",
+              "2.60",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.89",
+              "平手",
+              "0.94",
+              "0.99",
+              "3.5",
+              "0.83"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.15,
+              "draw": 3.8,
+              "home": 2.95,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "18*",
+              "初",
+              "2.95",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.88",
+              "*平/半",
+              "0.88",
+              "0.94",
+              "3/3.5",
+              "0.83"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "18*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.94,
+              "home_handicap_odds": 0.89,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.55",
+              "3.80",
+              "2.60",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.89",
+              "平手",
+              "0.94",
+              "0.99",
+              "3.5",
+              "0.83"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.88,
+              "home_handicap_odds": 0.88,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "18*",
+              "初",
+              "2.95",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.88",
+              "*平/半",
+              "0.88",
+              "0.94",
+              "3/3.5",
+              "0.83"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "18*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.99,
+              "under_odds": 0.83
+            },
+            "source_row": [
+              "即时",
+              "2.55",
+              "3.80",
+              "2.60",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.89",
+              "平手",
+              "0.94",
+              "0.99",
+              "3.5",
+              "0.83"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.94,
+              "under_odds": 0.83
+            },
+            "source_row": [
+              "18*",
+              "初",
+              "2.95",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.88",
+              "*平/半",
+              "0.88",
+              "0.94",
+              "3/3.5",
+              "0.83"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "1x*",
+          "current": {
+            "odds": {
+              "away": 2.64,
+              "draw": 4.06,
+              "home": 2.56,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.56",
+              "4.06",
+              "2.64",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "1.00",
+              "1.05",
+              "3.5",
+              "0.90"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.29,
+              "draw": 3.92,
+              "home": 3.09,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "1x*",
+              "初",
+              "3.09",
+              "3.92",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.97",
+              "*平/半",
+              "0.97",
+              "1.29",
+              "3.5",
+              "0.73"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "1x*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 1.0,
+              "home_handicap_odds": 0.94,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.56",
+              "4.06",
+              "2.64",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "1.00",
+              "1.05",
+              "3.5",
+              "0.90"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.97,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "1x*",
+              "初",
+              "3.09",
+              "3.92",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.97",
+              "*平/半",
+              "0.97",
+              "1.29",
+              "3.5",
+              "0.73"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "1x*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.05,
+              "under_odds": 0.9
+            },
+            "source_row": [
+              "即时",
+              "2.56",
+              "4.06",
+              "2.64",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "1.00",
+              "1.05",
+              "3.5",
+              "0.90"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.29,
+              "under_odds": 0.73
+            },
+            "source_row": [
+              "1x*",
+              "初",
+              "3.09",
+              "3.92",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.97",
+              "*平/半",
+              "0.97",
+              "1.29",
+              "3.5",
+              "0.73"
+            ],
+            "total_line": 3.5
+          }
+        },
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "odds": {
+              "away": 2.55,
+              "draw": 3.9,
+              "home": 2.5,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.90",
+              "2.55",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.93",
+              "平手",
+              "0.93",
+              "1.00",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.2,
+              "draw": 3.7,
+              "home": 2.88,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "36*",
+              "初",
+              "2.88",
+              "3.70",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.88",
+              "*平/半",
+              "0.98",
+              "0.80",
+              "3",
+              "1.05"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.93,
+              "home_handicap_odds": 0.93,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.90",
+              "2.55",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.93",
+              "平手",
+              "0.93",
+              "1.00",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.98,
+              "home_handicap_odds": 0.88,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "36*",
+              "初",
+              "2.88",
+              "3.70",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.88",
+              "*平/半",
+              "0.98",
+              "0.80",
+              "3",
+              "1.05"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "36*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.0,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.90",
+              "2.55",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.93",
+              "平手",
+              "0.93",
+              "1.00",
+              "3.5",
+              "0.80"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.8,
+              "under_odds": 1.05
+            },
+            "source_row": [
+              "36*",
+              "初",
+              "2.88",
+              "3.70",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.88",
+              "*平/半",
+              "0.98",
+              "0.80",
+              "3",
+              "1.05"
+            ],
+            "total_line": 3.0
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "odds": {
+              "away": 2.6,
+              "draw": 3.9,
+              "home": 2.49,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.49",
+              "3.90",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.91",
+              "平手",
+              "0.98",
+              "0.85",
+              "3/3.5",
+              "1.04"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.34,
+              "draw": 4.05,
+              "home": 2.72,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "Crow*",
+              "初",
+              "2.72",
+              "4.05",
+              "2.34",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.82",
+              "*平/半",
+              "1.06",
+              "0.86",
+              "3/3.5",
+              "1.00"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.98,
+              "home_handicap_odds": 0.91,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.49",
+              "3.90",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.91",
+              "平手",
+              "0.98",
+              "0.85",
+              "3/3.5",
+              "1.04"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 1.06,
+              "home_handicap_odds": 0.82,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "Crow*",
+              "初",
+              "2.72",
+              "4.05",
+              "2.34",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.82",
+              "*平/半",
+              "1.06",
+              "0.86",
+              "3/3.5",
+              "1.00"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Crow*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.85,
+              "under_odds": 1.04
+            },
+            "source_row": [
+              "即时",
+              "2.49",
+              "3.90",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.91",
+              "平手",
+              "0.98",
+              "0.85",
+              "3/3.5",
+              "1.04"
+            ],
+            "total_line": 3.25
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.86,
+              "under_odds": 1.0
+            },
+            "source_row": [
+              "Crow*",
+              "初",
+              "2.72",
+              "4.05",
+              "2.34",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.82",
+              "*平/半",
+              "1.06",
+              "0.86",
+              "3/3.5",
+              "1.00"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "Interwet*",
+          "current": {
+            "odds": {
+              "away": 2.55,
+              "draw": 3.65,
+              "home": 2.6,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.60",
+              "3.65",
+              "2.55",
+              "1.075",
+              "平手",
+              "0.775",
+              "0.85",
+              "平手",
+              "0.85",
+              "0.95",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.4,
+              "draw": 3.9,
+              "home": 2.7,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "Interwet*",
+              "初",
+              "2.70",
+              "3.90",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.75",
+              "0.97",
+              "3.5",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Interwet*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.85,
+              "home_handicap_odds": 0.85,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.60",
+              "3.65",
+              "2.55",
+              "1.075",
+              "平手",
+              "0.775",
+              "0.85",
+              "平手",
+              "0.85",
+              "0.95",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.75,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "Interwet*",
+              "初",
+              "2.70",
+              "3.90",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.75",
+              "0.97",
+              "3.5",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "Interwet*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.95,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "即时",
+              "2.60",
+              "3.65",
+              "2.55",
+              "1.075",
+              "平手",
+              "0.775",
+              "0.85",
+              "平手",
+              "0.85",
+              "0.95",
+              "3.5",
+              "0.80"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.97,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "Interwet*",
+              "初",
+              "2.70",
+              "3.90",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.75",
+              "0.97",
+              "3.5",
+              "0.80"
+            ],
+            "total_line": 3.5
+          }
+        },
+        {
+          "closing": null,
+          "company": "伟*",
+          "current": {
+            "odds": {
+              "away": 2.5,
+              "draw": 3.7,
+              "home": 2.45,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.70",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.88",
+              "平手",
+              "0.91",
+              "0.97",
+              "3.5",
+              "0.83"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.15,
+              "draw": 3.8,
+              "home": 2.88,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "伟*",
+              "初",
+              "2.88",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.90",
+              "*平/半",
+              "0.90",
+              "0.95",
+              "3/3.5",
+              "0.84"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "伟*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.91,
+              "home_handicap_odds": 0.88,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.70",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.88",
+              "平手",
+              "0.91",
+              "0.97",
+              "3.5",
+              "0.83"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.9,
+              "home_handicap_odds": 0.9,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "伟*",
+              "初",
+              "2.88",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.90",
+              "*平/半",
+              "0.90",
+              "0.95",
+              "3/3.5",
+              "0.84"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "伟*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.97,
+              "under_odds": 0.83
+            },
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.70",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.88",
+              "平手",
+              "0.91",
+              "0.97",
+              "3.5",
+              "0.83"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.95,
+              "under_odds": 0.84
+            },
+            "source_row": [
+              "伟*",
+              "初",
+              "2.88",
+              "3.80",
+              "2.15",
+              "0.975",
+              "*平/半",
+              "0.875",
+              "0.90",
+              "*平/半",
+              "0.90",
+              "0.95",
+              "3/3.5",
+              "0.84"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "利*",
+          "current": {
+            "odds": {
+              "away": 2.49,
+              "draw": 3.81,
+              "home": 2.58,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.81",
+              "2.49",
+              "1.10",
+              "平手",
+              "0.75",
+              "0.96",
+              "平手",
+              "0.98",
+              "1.02",
+              "3.5",
+              "0.90"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.31,
+              "draw": 3.64,
+              "home": 2.54,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "利*",
+              "初",
+              "2.54",
+              "3.64",
+              "2.31",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.04",
+              "平手",
+              "0.86",
+              "0.88",
+              "3/3.5",
+              "1.00"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "利*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.98,
+              "home_handicap_odds": 0.96,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.81",
+              "2.49",
+              "1.10",
+              "平手",
+              "0.75",
+              "0.96",
+              "平手",
+              "0.98",
+              "1.02",
+              "3.5",
+              "0.90"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.86,
+              "home_handicap_odds": 1.04,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "利*",
+              "初",
+              "2.54",
+              "3.64",
+              "2.31",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.04",
+              "平手",
+              "0.86",
+              "0.88",
+              "3/3.5",
+              "1.00"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "利*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.02,
+              "under_odds": 0.9
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.81",
+              "2.49",
+              "1.10",
+              "平手",
+              "0.75",
+              "0.96",
+              "平手",
+              "0.98",
+              "1.02",
+              "3.5",
+              "0.90"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.88,
+              "under_odds": 1.0
+            },
+            "source_row": [
+              "利*",
+              "初",
+              "2.54",
+              "3.64",
+              "2.31",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.04",
+              "平手",
+              "0.86",
+              "0.88",
+              "3/3.5",
+              "1.00"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "威*",
+          "current": {
+            "odds": {
+              "away": 2.5,
+              "draw": 3.75,
+              "home": 2.45,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.75",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.80",
+              "平手",
+              "0.91",
+              "0.95",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.2,
+              "draw": 3.6,
+              "home": 2.9,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "威*",
+              "初",
+              "2.90",
+              "3.60",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.85",
+              "*平/半",
+              "0.85",
+              "1.20",
+              "3.5",
+              "0.62"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "威*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.91,
+              "home_handicap_odds": 0.8,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.75",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.80",
+              "平手",
+              "0.91",
+              "0.95",
+              "3.5",
+              "0.80"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.85,
+              "home_handicap_odds": 0.85,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "威*",
+              "初",
+              "2.90",
+              "3.60",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.85",
+              "*平/半",
+              "0.85",
+              "1.20",
+              "3.5",
+              "0.62"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "威*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.95,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "即时",
+              "2.45",
+              "3.75",
+              "2.50",
+              "1.10",
+              "平/半",
+              "0.75",
+              "0.80",
+              "平手",
+              "0.91",
+              "0.95",
+              "3.5",
+              "0.80"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.2,
+              "under_odds": 0.62
+            },
+            "source_row": [
+              "威*",
+              "初",
+              "2.90",
+              "3.60",
+              "2.20",
+              "0.95",
+              "*平/半",
+              "0.90",
+              "0.85",
+              "*平/半",
+              "0.85",
+              "1.20",
+              "3.5",
+              "0.62"
+            ],
+            "total_line": 3.5
+          }
+        },
+        {
+          "closing": null,
+          "company": "平*",
+          "current": {
+            "odds": {
+              "away": 2.65,
+              "draw": 3.82,
+              "home": 2.59,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.59",
+              "3.82",
+              "2.65",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "0.98",
+              "1.04",
+              "3.5",
+              "0.84"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.4,
+              "draw": 3.96,
+              "home": 2.57,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "平*",
+              "初",
+              "2.57",
+              "3.96",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.85",
+              "0.82",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "平*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.98,
+              "home_handicap_odds": 0.94,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.59",
+              "3.82",
+              "2.65",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "0.98",
+              "1.04",
+              "3.5",
+              "0.84"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.85,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "平*",
+              "初",
+              "2.57",
+              "3.96",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.85",
+              "0.82",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "平*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.04,
+              "under_odds": 0.84
+            },
+            "source_row": [
+              "即时",
+              "2.59",
+              "3.82",
+              "2.65",
+              "0.825",
+              "平手",
+              "1.025",
+              "0.94",
+              "平手",
+              "0.98",
+              "1.04",
+              "3.5",
+              "0.84"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.82,
+              "under_odds": 0.99
+            },
+            "source_row": [
+              "平*",
+              "初",
+              "2.57",
+              "3.96",
+              "2.40",
+              "0.80",
+              "*平/半",
+              "1.05",
+              "0.97",
+              "平手",
+              "0.85",
+              "0.82",
+              "3/3.5",
+              "0.99"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "明*",
+          "current": {
+            "odds": {
+              "away": 2.44,
+              "draw": 3.95,
+              "home": 2.58,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.97",
+              "平手",
+              "0.97",
+              "0.82",
+              "3/3.5",
+              "1.11"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.41,
+              "draw": 3.8,
+              "home": 2.49,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "明*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "明*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.97,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.97",
+              "平手",
+              "0.97",
+              "0.82",
+              "3/3.5",
+              "1.11"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.91,
+              "home_handicap_odds": 0.97,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "明*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "明*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.82,
+              "under_odds": 1.11
+            },
+            "source_row": [
+              "即时",
+              "2.58",
+              "3.95",
+              "2.44",
+              "0.75",
+              "*平/半",
+              "1.10",
+              "0.97",
+              "平手",
+              "0.97",
+              "0.82",
+              "3/3.5",
+              "1.11"
+            ],
+            "total_line": 3.25
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.87,
+              "under_odds": 0.99
+            },
+            "source_row": [
+              "明*",
+              "初",
+              "2.49",
+              "3.80",
+              "2.41",
+              "0.775",
+              "*平/半",
+              "1.075",
+              "0.97",
+              "平手",
+              "0.91",
+              "0.87",
+              "3/3.5",
+              "0.99"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "易*",
+          "current": {
+            "odds": {
+              "away": 2.6,
+              "draw": 3.8,
+              "home": 2.5,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.80",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.92",
+              "平手",
+              "0.97",
+              "1.01",
+              "3.5",
+              "0.85"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.32,
+              "draw": 3.7,
+              "home": 2.6,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "易*",
+              "初",
+              "2.60",
+              "3.70",
+              "2.32",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.05",
+              "平手",
+              "0.80",
+              "0.85",
+              "3/3.5",
+              "0.97"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "易*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.97,
+              "home_handicap_odds": 0.92,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.80",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.92",
+              "平手",
+              "0.97",
+              "1.01",
+              "3.5",
+              "0.85"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.8,
+              "home_handicap_odds": 1.05,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "易*",
+              "初",
+              "2.60",
+              "3.70",
+              "2.32",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.05",
+              "平手",
+              "0.80",
+              "0.85",
+              "3/3.5",
+              "0.97"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "易*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.01,
+              "under_odds": 0.85
+            },
+            "source_row": [
+              "即时",
+              "2.50",
+              "3.80",
+              "2.60",
+              "0.75",
+              "平手",
+              "1.10",
+              "0.92",
+              "平手",
+              "0.97",
+              "1.01",
+              "3.5",
+              "0.85"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.85,
+              "under_odds": 0.97
+            },
+            "source_row": [
+              "易*",
+              "初",
+              "2.60",
+              "3.70",
+              "2.32",
+              "0.85",
+              "*平/半",
+              "1.00",
+              "1.05",
+              "平手",
+              "0.80",
+              "0.85",
+              "3/3.5",
+              "0.97"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "odds": {
+              "away": 2.38,
+              "draw": 3.73,
+              "home": 2.35,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.35",
+              "3.73",
+              "2.38",
+              "1.025",
+              "平/半",
+              "0.825",
+              "0.88",
+              "平手",
+              "0.96",
+              "0.99",
+              "3.5",
+              "0.81"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.25,
+              "draw": 3.67,
+              "home": 2.53,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "澳*",
+              "初",
+              "2.53",
+              "3.67",
+              "2.25",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "1.03",
+              "平手",
+              "0.81",
+              "0.83",
+              "3/3.5",
+              "0.97"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.96,
+              "home_handicap_odds": 0.88,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.35",
+              "3.73",
+              "2.38",
+              "1.025",
+              "平/半",
+              "0.825",
+              "0.88",
+              "平手",
+              "0.96",
+              "0.99",
+              "3.5",
+              "0.81"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.81,
+              "home_handicap_odds": 1.03,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "澳*",
+              "初",
+              "2.53",
+              "3.67",
+              "2.25",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "1.03",
+              "平手",
+              "0.81",
+              "0.83",
+              "3/3.5",
+              "0.97"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "澳*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.99,
+              "under_odds": 0.81
+            },
+            "source_row": [
+              "即时",
+              "2.35",
+              "3.73",
+              "2.38",
+              "1.025",
+              "平/半",
+              "0.825",
+              "0.88",
+              "平手",
+              "0.96",
+              "0.99",
+              "3.5",
+              "0.81"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.83,
+              "under_odds": 0.97
+            },
+            "source_row": [
+              "澳*",
+              "初",
+              "2.53",
+              "3.67",
+              "2.25",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "1.03",
+              "平手",
+              "0.81",
+              "0.83",
+              "3/3.5",
+              "0.97"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "盈*",
+          "current": {
+            "odds": {
+              "away": 2.48,
+              "draw": 4.07,
+              "home": 2.47,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.47",
+              "4.07",
+              "2.48",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.95",
+              "平手",
+              "0.97",
+              "1.04",
+              "3.5",
+              "0.86"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.19,
+              "draw": 4.01,
+              "home": 2.87,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "盈*",
+              "初",
+              "2.87",
+              "4.01",
+              "2.19",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "0.91",
+              "*平/半",
+              "0.97",
+              "1.03",
+              "3/3.5",
+              "0.83"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "盈*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.97,
+              "home_handicap_odds": 0.95,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.47",
+              "4.07",
+              "2.48",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.95",
+              "平手",
+              "0.97",
+              "1.04",
+              "3.5",
+              "0.86"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": 0.25,
+            "odds": {
+              "away_handicap_odds": 0.97,
+              "home_handicap_odds": 0.91,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "*平/半",
+            "source_row": [
+              "盈*",
+              "初",
+              "2.87",
+              "4.01",
+              "2.19",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "0.91",
+              "*平/半",
+              "0.97",
+              "1.03",
+              "3/3.5",
+              "0.83"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "盈*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.04,
+              "under_odds": 0.86
+            },
+            "source_row": [
+              "即时",
+              "2.47",
+              "4.07",
+              "2.48",
+              "0.775",
+              "平手",
+              "1.075",
+              "0.95",
+              "平手",
+              "0.97",
+              "1.04",
+              "3.5",
+              "0.86"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 1.03,
+              "under_odds": 0.83
+            },
+            "source_row": [
+              "盈*",
+              "初",
+              "2.87",
+              "4.01",
+              "2.19",
+              "0.90",
+              "*平/半",
+              "0.95",
+              "0.91",
+              "*平/半",
+              "0.97",
+              "1.03",
+              "3/3.5",
+              "0.83"
+            ],
+            "total_line": 3.25
+          }
+        },
+        {
+          "closing": null,
+          "company": "香港马*",
+          "current": {
+            "odds": {
+              "away": 2.49,
+              "draw": 3.4,
+              "home": 2.31,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "即时",
+              "2.31",
+              "3.40",
+              "2.49",
+              "1.00",
+              "平/半",
+              "0.85",
+              "0.82",
+              "平手",
+              "0.98",
+              "0.94",
+              "3.5",
+              "0.76"
+            ]
+          },
+          "market": "1x2",
+          "opening": {
+            "odds": {
+              "away": 2.29,
+              "draw": 3.5,
+              "home": 2.47,
+              "odds_format": "decimal"
+            },
+            "source_row": [
+              "香港马*",
+              "初",
+              "2.47",
+              "3.50",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.96",
+              "平手",
+              "0.81",
+              "0.90",
+              "3/3.5",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "香港马*",
+          "current": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.98,
+              "home_handicap_odds": 0.82,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "即时",
+              "2.31",
+              "3.40",
+              "2.49",
+              "1.00",
+              "平/半",
+              "0.85",
+              "0.82",
+              "平手",
+              "0.98",
+              "0.94",
+              "3.5",
+              "0.76"
+            ]
+          },
+          "market": "asian_handicap",
+          "opening": {
+            "direction_verified": true,
+            "home_signed_line": -0.0,
+            "odds": {
+              "away_handicap_odds": 0.81,
+              "home_handicap_odds": 0.96,
+              "odds_format": "hong_kong"
+            },
+            "raw_line": "平手",
+            "source_row": [
+              "香港马*",
+              "初",
+              "2.47",
+              "3.50",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.96",
+              "平手",
+              "0.81",
+              "0.90",
+              "3/3.5",
+              "0.80"
+            ]
+          }
+        },
+        {
+          "closing": null,
+          "company": "香港马*",
+          "current": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.94,
+              "under_odds": 0.76
+            },
+            "source_row": [
+              "即时",
+              "2.31",
+              "3.40",
+              "2.49",
+              "1.00",
+              "平/半",
+              "0.85",
+              "0.82",
+              "平手",
+              "0.98",
+              "0.94",
+              "3.5",
+              "0.76"
+            ],
+            "total_line": 3.5
+          },
+          "market": "total",
+          "opening": {
+            "odds": {
+              "odds_format": "hong_kong",
+              "over_odds": 0.9,
+              "under_odds": 0.8
+            },
+            "source_row": [
+              "香港马*",
+              "初",
+              "2.47",
+              "3.50",
+              "2.29",
+              "0.825",
+              "*平/半",
+              "1.025",
+              "0.96",
+              "平手",
+              "0.81",
+              "0.90",
+              "3/3.5",
+              "0.80"
+            ],
+            "total_line": 3.25
+          }
+        }
+      ],
+      "company_lines": [
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0
+      ],
+      "page_capture_metadata": {
+        "capture_id": "titan007-3004019-retry-20261230T230600+0800",
+        "captured_at": "2026-12-30T23:06:00+08:00",
+        "company_count": 15,
+        "paired_company_counts": {
+          "1x2": 15,
+          "asian_handicap": 15,
+          "total": 15
+        },
+        "parser_provenance": {
+          "asian_handicap_direction_verified": true,
+          "company_labels": [
+            "12*",
+            "18*",
+            "1x*",
+            "36*",
+            "Crow*",
+            "Interwet*",
+            "伟*",
+            "利*",
+            "威*",
+            "平*",
+            "明*",
+            "易*",
+            "澳*",
+            "盈*",
+            "香港马*"
+          ],
+          "home_perspective_ah_columns_verified": true,
+          "market_rows": 90,
+          "parser": "titan007_visible_movement_table_v1",
+          "source_section": "即时走势比较"
+        },
+        "source_url": "https://zq.titan007.com/analysis/3004019sb.htm"
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.2221042993484659,
+        "full_win": 0.5171361361275997,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "home_line": -0.0,
+        "push": 0.2607595645239345
+      },
+      "total": {
+        "full_loss": 0.7576377725165269,
+        "full_win": 0.24236222748347333,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 3.5,
+        "over": {
+          "full_loss": 0.7576377725165269,
+          "full_win": 0.24236222748347333,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        },
+        "push": 0.0,
+        "under": {
+          "full_loss": 0.24236222748347333,
+          "full_win": 0.7576377725165269,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        }
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.2221042993484659,
+      "draw": 0.2607595645239345,
+      "home_win": 0.5171361361275997
+    },
+    "expected_away_goals": 0.9,
+    "expected_home_goals": 1.569,
+    "model_name": "football-dixon-coles-ewma-nb2-v2",
+    "probabilities": {
+      "away_win": 0.2221042993484659,
+      "draw": 0.2607595645239345,
+      "home_win": 0.5171361361275997
+    },
+    "projected_away_score": null,
+    "projected_home_margin": null,
+    "projected_home_score": null,
+    "projected_total": null,
+    "trained_games": 90912,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-nb2-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "PARTIAL_MODEL_INPUT",
+    "missing_fields": [
+      "opening_lines",
+      "current_lines",
+      "market_odds"
+    ],
+    "page_snapshot": "<a href=\"https://www.titan007.com/\"><img src=\"newLogo.png\" alt=\"新球体育\"/></a>\n\n<a href=\"https://www.titan007.com/\">首页</a>\n\n<a href=\"https://live.titan007.com/\">比分直播</a>\n\n<a href=\"https://live.titan007.com/\">足球</a>\n\n<a href=\"https://lq3.titan007.com/nba.htm\">篮球</a>\n\n<a href=\"https://bf.titan007.com/tennis.htm\">网球</a>\n\n<a href=\"https://sports.titan007.com/vollyball.aspx\">排球</a>\n\n<a href=\"https://sports.titan007.com/baseball.aspx\">棒球</a>\n\n<a href=\"https://sports.titan007.com/cn/scorePage/IsHockey.aspx\">冰球</a>\n\n<a href=\"https://f1.titan007.com/f1_bf.aspx\">赛车</a>\n\n<a href=\"https://sports.titan007.com/pingpong.aspx\">乒乓球</a>\n\n<a href=\"https://sports.titan007.com/shuttlecock.aspx\">羽毛球</a>\n\n<a href=\"https://sports.titan007.com/snooker.htm\">斯诺克</a>\n\n<a href=\"https://sports.titan007.com/football.shtml\">橄榄球</a>\n\n<a href=\"https://www.titan007.com/articles?newstype=4\">视频直播</a>\n\n<a href=\"https://v.titan007.com/?t=jx\">分析师</a>\n\n<a href=\"https://aiplus.titan007.com/?from=0\">AI预测</a>\n\n<a href=\"https://qiuba.titan007.com/\">社区</a>\n\n<a href=\"https://www.titan007.com/articles\">资讯</a>\n\n<a href=\"https://guess2.titan007.com/\">V猜球</a>\n\n<a href=\"https://guess2.titan007.com/\">足球</a>\n\n<a href=\"https://guess2.titan007.com/basket/\">篮球</a>\n\n<a href=\"https://zq.titan007.com/info/index.htm\">资料库</a>\n\n<a href=\"https://zq.titan007.com/info/index.htm\">足球</a>\n\n<a href=\"https://nba.titan007.com/\">篮球</a>\n\n<a href=\"https://tennis1.titan007.com/\">网球</a>\n\n<a href=\"https://sports.titan007.com/cn/infoData/baseball/Playoffs.aspx?SclassID=1\">棒球</a>\n\n<a href=\"https://sports.titan007.com/cn/infoData/hockey/sche.aspx?SclassID=1119&amp;kind=87\">冰球</a>\n\n<a href=\"https://f1.titan007.com/f1/infodata/schedule.aspx\">赛车</a>\n\n<a href=\"https://sports.titan007.com/cn/infoData/snooker/SnookerDB.aspx\">斯诺克</a>\n\n<a href=\"https://sports.titan007.com/cn/infoData/football/Normal.aspx?SclassID=1\">橄榄球</a>\n\n<a href=\"https://users.titan007.com/member/uservip.aspx?viptype=4\">会员</a>\n\n<a href=\"https://www.feijing88.com/\">数据服务</a>\n\n<img src=\"headpic.gif\" alt=\"\"/>Ge80ea1440\n\n<img src=\"DL.svg\" alt=\"\"/>下载APP\n\n新球体育\n\n扫码即可下载手机APP\n\n<img src=\"erweimaxinqiu.png\" alt=\"\"/>\n\n立即下载\n\n专业体育数据\n\n<a href=\"https://live.titan007.com/\">即时比分</a><a href=\"https://cp.titan007.com/buy/JingCai.aspx\">竞足</a><a href=\"https://zq.titan007.com/info/index.htm\">资料库</a>\n\n<a href=\"https://zq.titan007.com/cn/League/36.html\">英超</a><a href=\"https://zq.titan007.com/cn/League/34.html\">意甲</a><a href=\"https://zq.titan007.com/cn/League/8.html\">德甲</a><a href=\"https://zq.titan007.com/cn/League/31.html\">西甲</a><a href=\"https://zq.titan007.com/cn/League/11.html\">法甲</a><a href=\"https://zq.titan007.com/cn/League/60.html\">中超</a>\n\n<a href=\"https://zq.titan007.com/cn/zh/yingchao.html\">转会记录</a><a href=\"https://zq.titan007.com/cn/paiming.html\">世界排名</a><a href=\"https://zq.titan007.com/zhibo.html\">电视直播表</a>\n\n<a href=\"https://lq3.titan007.com/nba.htm\">即时比分</a><a href=\"https://cp.titan007.com/buy/JingCaibasket.aspx\">竞篮</a><a href=\"https://nba.titan007.com/\">资料库</a>\n\n<a href=\"https://nba.titan007.com/League/index_cn.aspx?SclassID=1\">NBA</a><a href=\"https://nba.titan007.com/League/index_cn.aspx?SclassID=2\">WNBA</a><a href=\"https://nba.titan007.com/League/index_cn.aspx?SclassID=5\">CBA</a><a href=\"https://nba.titan007.com/cn/cupmatch.aspx?SclassID=7\">EURO</a>\n\n<a href=\"https://bf.titan007.com/tennis.htm\">即时比分</a><a href=\"https://tennis1.titan007.com/\">资料库</a>\n\n<a href=\"https://tennis.titan007.com/League/Default.aspx?p=/League/Ranking/2026/1.htm\">世界排名</a><a href=\"https://tennis.titan007.com/League/Default.aspx?p=/League/Technic/2026/1.htm\">技术统计</a><a href=\"https://tennis.titan007.com/League/Default.aspx?p=/League/Player/2026/1.htm\">球员资料</a><a href=\"https://tennis.titan007.com/League/Default.aspx?ki=1\">赛程赛果</a><a href=\"https://tennis.titan007.com/League/Default.aspx?p=/League/Tour/History.aspx\">赛事回顾</a>\n\n<a href=\"https://sports.titan007.com/vollyball.aspx\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/baseball.shtml\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/BB_Default.aspx?SclassID=1\">资料库</a>\n\n<a href=\"https://sports.titan007.com/pingpong.aspx\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/badminton.shtml\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/Snooker.shtml\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/SnookerDB.aspx\">资料库</a>\n\n<a href=\"https://sports.titan007.com/football.shtml\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/FB_Default.aspx?SclassID=1\">资料库</a>\n\n<a href=\"https://sports.titan007.com/hockey.shtml\">即时比分</a>\n\n<a href=\"https://sports.titan007.com/Default.aspx?SclassID=187\">资料库</a>\n\n<a href=\"https://f1.titan007.com/f1_schedule.aspx\">F1赛事</a>\n\n<a href=\"https://f1.titan007.com/f1/infodata/schedule.aspx\">赛程</a>\n\n<a href=\"https://f1.titan007.com/f1/infodata/track.aspx\">赛道</a>\n\n简体繁体\n\n时区设置\n\n<a href=\"javascript:CloseTimeZoneList()\">[x] 关闭</a>\n\n<a href=\"https://zq.titan007.com/analysis/3004019cn.htm\">简</a>\n\n<a href=\"https://zq.titan007.com/analysis/3004019.htm\">繁</a>\n\n冠\n\n<img src=\"1m8fx61rj52k.png\" alt=\"阿斯顿维拉\"/>\n\n<a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉(主)</a>\n\n<a href=\"https://info.titan007.com/league_match/league_vs/2026-2027/36.htm\">英超 第18轮</a> 2026-12-31 4:15 星期四\n\nVS\n\n<img src=\"1m8jem8a1417.png\" alt=\"利物浦\"/>\n\n<a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a>\n\n<a href=\"https://zq.titan007.com/cn/Venue/29.html\">场地：维拉公园球场</a>天气：微雨 温度：6℃～7℃\n\n<a href=\"https://ba2.titan007.com/linkmatch/1/3004019.html\">方案</a>\n\n<a href=\"https://guess2.titan007.com/tuijian/3004019.html\">推荐</a>\n\n<a href=\"https://zq.titan007.com/analysis/3004019cn.htm\">分析</a>\n\n<a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3004019&amp;l=0\">亚让</a>\n\n<a href=\"https://vip.titan007.com/OverDown_n.aspx?id=3004019&amp;l=0\">进球数</a>\n\n<a href=\"https://vip.titan007.com/Corner.aspx?id=3004019&amp;l=0\">角球</a>\n\n<a href=\"https://1x2.titan007.com/oddslist/3004019.htm\">胜平负</a>\n\n<a href=\"javascript:void(0);\">现场分析</a>\n\n<a href=\"https://users.titan007.com/member/qingbao.aspx?ballkind=1&amp;sid=3004019\">情报</a>\n\n<a href=\"https://aiplus.titan007.com/ai/AIAnalysis2?scheid=3004019&amp;from=0\">AI+</a>\n\n<a href=\"https://users.titan007.com/member/MatchVIP.aspx?id=3004019&amp;kind=1\">会员</a>\n\n新球会员\n\n专享 6 项会员权益，每天最低节省 144 球币\n\n即时走势<input type=\"checkbox\"/>让<input type=\"checkbox\"/>大<input type=\"checkbox\"/>欧\n\n<table><tr><td>时间</td><td>比分</td><td>半全场</td><td>亚让</td><td>进球数</td></tr><tr><td>开盘</td><td>即时</td><td>开盘</td><td>即时</td></tr><tr><td>早餐</td><td> </td><td>半场</td><td>1.04</td><td>平手</td><td>0.84</td><td>0.91</td><td>平手</td><td>0.95</td><td>0.79</td><td>1/1.5</td><td>1.07</td><td>0.75</td><td>1/1.5</td><td>1.09</td></tr><tr><td>全场</td><td>0.82</td><td>*平/半</td><td>1.06</td><td>0.92</td><td>平手</td><td>0.96</td><td>0.86</td><td>3/3.5</td><td>1</td><td>0.91</td><td>3/3.5</td><td>0.97</td></tr><tr><td>未开场</td><td> </td><td>半场</td><td>0.92</td><td>平手</td><td>0.97</td><td>0.92</td><td>平手</td><td>0.97</td><td>0.77</td><td>1/1.5</td><td>1.12</td><td>0.79</td><td>1/1.5</td><td>1.09</td></tr><tr><td>全场</td><td>0.92</td><td>平手</td><td>0.97</td><td>0.91</td><td>平手</td><td>0.98</td><td>0.9</td><td>3/3.5</td><td>0.98</td><td>0.85</td><td>3/3.5</td><td>1.04</td></tr></table>\n\n<input type=\"hidden\" value=\"1;澳*;2.53,3.67,2.25,0.90,*平/半,0.95,1.85,1.03,平手,0.81,1.84,0.83,3/3.5,0.97,;2.35,3.73,2.38,1.025,平/半,0.825,1.85,0.88,平手,0.96,1.84,0.99,3.5,0.81,;,,,,,,,,,,,,,,;2,2,2^3;Crow*;2.72,4.05,2.34,0.825,*平/半,1.025,1.85,0.82,*平/半,1.06,1.88,0.86,3/3.5,1.00,;2.49,3.90,2.60,0.75,平手,1.10,1.85,0.91,平手,0.98,1.89,0.85,3/3.5,1.04,;,,,,,,,,,,,,,,;2,2,2^8;36*;2.88,3.70,2.20,0.95,*平/半,0.90,1.85,0.88,*平/半,0.98,1.86,0.80,3,1.05,;2.50,3.90,2.55,0.75,平手,1.10,1.85,0.93,平手,0.93,1.86,1.00,3.5,0.80,;,,,,,,,,,,,,,,;2,2,2^12;易*;2.60,3.70,2.32,0.85,*平/半,1.00,1.85,1.05,平手,0.80,1.85,0.85,3/3.5,0.97,;2.50,3.80,2.60,0.75,平手,1.10,1.85,0.92,平手,0.97,1.89,1.01,3.5,0.85,;,,,,,,,,,,,,,,;2,2,2^14;伟*;2.88,3.80,2.15,0.975,*平/半,0.875,1.85,0.90,*平/半,0.90,1.80,0.95,3/3.5,0.84,;2.45,3.70,2.50,1.10,平/半,0.75,1.85,0.88,平手,0.91,1.79,0.97,3.5,0.83,;,,,,,,,,,,,,,,;2,2,2^17;明*;2.49,3.80,2.41,0.775,*平/半,1.075,1.85,0.97,平手,0.91,1.88,0.87,3/3.5,0.99,;2.58,3.95,2.44,0.75,*平/半,1.10,1.85,0.97,平手,0.97,1.94,0.82,3/3.5,1.11,;,,,,,,,,,,,,,,;2,2,2^24;12*;2.49,3.80,2.41,0.775,*平/半,1.075,1.85,0.97,平手,0.91,1.88,0.87,3/3.5,0.99,;2.58,3.95,2.44,0.75,*平/半,1.10,1.85,0.98,平手,0.96,1.94,1.04,3.5,0.88,;,,,,,,,,,,,,,,;2,2,2^31;利*;2.54,3.64,2.31,0.85,*平/半,1.00,1.85,1.04,平手,0.86,1.90,0.88,3/3.5,1.00,;2.58,3.81,2.49,1.10,平手,0.75,1.85,0.96,平手,0.98,1.94,1.02,3.5,0.90,;,,,,,,,,,,,,,,;2,2,2^35;盈*;2.87,4.01,2.19,0.90,*平/半,0.95,1.85,0.91,*平/半,0.97,1.88,1.03,3/3.5,0.83,;2.47,4.07,2.48,0.775,平手,1.075,1.85,0.95,平手,0.97,1.92,1.04,3.5,0.86,;,,,,,,,,,,,,,,;2,2,2^42;18*;2.95,3.80,2.15,0.975,*平/半,0.875,1.85,0.88,*平/半,0.88,1.76,0.94,3/3.5,0.83,;2.55,3.80,2.60,0.775,平手,1.075,1.85,0.89,平手,0.94,1.83,0.99,3.5,0.83,;,,,,,,,,,,,,,,;2,2,2^47;平*;2.57,3.96,2.40,0.80,*平/半,1.05,1.85,0.97,平手,0.85,1.82,0.82,3/3.5,0.99,;2.59,3.82,2.65,0.825,平手,1.025,1.85,0.94,平手,0.98,1.92,1.04,3.5,0.84,;,,,,,,,,,,,,,,;2,2,2^48;香港马*;2.47,3.50,2.29,0.825,*平/半,1.025,1.85,0.96,平手,0.81,1.77,0.90,3/3.5,0.80,;2.31,3.40,2.49,1.00,平/半,0.85,1.85,0.82,平手,0.98,1.80,0.94,3.5,0.76,;,,,,,,,,,,,,,,;2,2,2^9;威*;2.90,3.60,2.20,0.95,*平/半,0.90,1.85,0.85,*平/半,0.85,1.70,1.20,3.5,0.62,;2.45,3.75,2.50,1.10,平/半,0.75,1.85,0.80,平手,0.91,1.71,0.95,3.5,0.80,;,,,,,,,,,,,,,,;2,2,2^19;Interwet*;2.70,3.90,2.40,0.80,*平/半,1.05,1.85,0.97,平手,0.75,1.72,0.97,3.5,0.80,;2.60,3.65,2.55,1.075,平手,0.775,1.85,0.85,平手,0.85,1.70,0.95,3.5,0.80,;,,,,,,,,,,,,,,;2,2,2^50;1x*;3.09,3.92,2.29,0.825,*平/半,1.025,1.85,0.97,*平/半,0.97,1.94,1.29,3.5,0.73,;2.56,4.06,2.64,0.825,平手,1.025,1.85,0.94,平手,1.00,1.94,1.05,3.5,0.90,;,,,,,,,,,,,,,,;2,2,2\"/>\n\nCrow*全指数\n\n<table><tr><td> </td><td>独赢</td><td>亚让</td><td>进球数</td><td>单双</td></tr><tr><td>全场</td><td>2.49</td><td>3.90</td><td>2.60</td><td>0.91</td><td>0</td><td>0.98</td><td>0.85</td><td>3/3.5</td><td>1.04</td><td>单0.94</td><td>双0.93</td></tr><tr><td>半场</td><td>2.80</td><td>2.55</td><td>3.00</td><td>0.92</td><td>0</td><td>0.97</td><td>0.79</td><td>1/1.5</td><td>1.09</td><td></td><td></td></tr></table>\n\n<table><tr><td>波胆</td><td>1:0</td><td>2:0</td><td>2:1</td><td>3:0</td><td>3:1</td><td>3:2</td><td>4:0</td><td>4:1</td><td>4:2</td><td>4:3</td><td>0:0</td><td>1:1</td><td>2:2</td><td>3:3</td><td>4:4</td></tr><tr><td>主</td><td>13</td><td>16.5</td><td>8.9</td><td>30</td><td>16.5</td><td>17</td><td>70</td><td>40</td><td>35</td><td>55</td><td>22</td><td>7.5</td><td>10</td><td>28</td><td>95</td></tr><tr><td>客</td><td>13.5</td><td>17.5</td><td>9</td><td>35</td><td>17</td><td>17.5</td><td>75</td><td>40</td><td>40</td><td>55</td></tr></table>\n\n<table><tr><td>入球数</td><td>0~1</td><td>2~3</td><td>4~6</td><td>7+</td></tr><tr><td>4.6</td><td>1.31</td><td>1.29</td><td>8.5</td></tr></table>\n\n<table><tr><td>半全场</td><td>主/主</td><td>主/和</td><td>主/客</td><td>和/主</td><td>和/和</td><td>和/客</td><td>客/主</td><td>客/和</td><td>客/客</td></tr><tr><td>2.7</td><td>11</td><td>20</td><td>6.3</td><td>5.8</td><td>6.5</td><td>20</td><td>11</td><td>2.85</td></tr></table>\n\n<table><tr><td>角球数</td><td>标准盘</td><td>亚让</td><td>进球数</td></tr><tr><td>2.08</td><td>6.4</td><td>2.07</td><td>0.92</td><td>0</td><td>0.9</td><td>1</td><td>11</td><td>0.8</td></tr></table>\n\n<table><tr><td>罚牌数</td><td>标准盘</td><td>亚让</td><td>总牌数</td></tr><tr><td>2.47</td><td>4.3</td><td>2.08</td><td>0.86</td><td>0/-0.5</td><td>0.96</td><td>0.94</td><td>4.25</td><td>0.86</td></tr></table>\n\n<table><tr><td>总入球</td><td>主队</td><td>客队</td></tr><tr><td>0.79</td><td>1.5</td><td>1.03</td><td>0.82</td><td>1.5</td><td>1</td></tr></table>\n\n<table><tr><td>先/后进球</td><td>主队先进球</td><td>客队先进球</td><td>主队后进球</td><td>客队后进球</td><td>无进球</td></tr><tr><td>0.84</td><td>0.87</td><td>0.84</td><td>0.87</td><td>22</td></tr></table>\n\n必发指数\n\n<table><tr><td>必发标盘数据对比\n\n<a href=\"https://vip.titan007.com/betfa/detail.aspx?id=3004019\">交易明细</a>  <a href=\"https://vip.titan007.com/betfa/single.aspx?id=3004019\">大额交易</a></td></tr><tr><td>选项</td><td><select><option value=\"0\" selected=\"true\">胜平负均值</option><option value=\"3\">Crown</option><option value=\"1\">澳门</option><option value=\"4\">立博</option><option value=\"8\">365</option><option value=\"12\">易胜</option></select></td><td>必发成交数据</td><td>必发\n\n转换</td><td>庄家\n\n盈亏</td><td>盈亏\n\n指数</td><td>冷热\n\n指数</td></tr><tr><td>指数</td><td>概率</td><td>返还率</td><td>价位</td><td>概率</td><td>返还率</td><td>成交量</td><td>成交比</td></tr><tr><td>主队</td><td>2.50</td><td>37.81%</td><td>94.45%</td><td>0.00</td><td>0.00</td><td>0.00</td><td></td><td></td><td>0.00</td><td></td><td></td><td></td></tr><tr><td>平局</td><td>3.80</td><td>24.86%</td><td>0.00</td><td>0.00</td><td></td><td></td><td>三球</td><td></td><td></td><td></td></tr><tr><td>客队</td><td>2.53</td><td>37.34%</td><td>0.00</td><td>0.00</td><td></td><td></td><td>1.85</td><td></td><td></td><td></td></tr></table>\n\n<table><tr><td>必发进球数数据\n\n<a href=\"https://vip.titan007.com/betfa/single.aspx?id=3004019\">大额交易</a></td></tr><tr><td>选项</td><td>买家挂牌</td><td>价位</td><td>卖家挂牌</td><td>价位</td><td>成交额</td><td>价位</td><td>成交比例</td><td>庄家盈亏</td><td>冷热指数</td><td>必发指数</td><td>盈亏指数</td></tr><tr><td>&gt;2.5球</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>&lt;2.5球</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>\n\n<input type=\"hidden\" value=\"\"/>\n\n即时走势比较<input type=\"checkbox\" checked=\"true\"/>初<input type=\"checkbox\" checked=\"true\"/>即时<input type=\"checkbox\" checked=\"true\"/>滚球\n\n<table><tr><td>公司</td><td></td><td>欧洲指数</td><td>欧转亚盘</td><td>实际最新亚盘</td><td>进球数</td><td>变化</td><td><img src=\"fx.jpg\" alt=\"\"/></td></tr><tr><td>主胜</td><td>和局</td><td>客胜</td><td>主队</td><td>亚让</td><td>客队</td><td>主队</td><td>亚让</td><td>客队</td><td>大球</td><td>盘口</td><td>小球</td></tr><tr><td>澳*</td><td>初</td><td>2.53</td><td>3.67</td><td>2.25</td><td>0.90</td><td>*平/半</td><td>0.95</td><td>1.03</td><td>平手</td><td>0.81</td><td>0.83</td><td>3/3.5</td><td>0.97</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=1&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.35</td><td>3.73</td><td>2.38</td><td>1.025</td><td>平/半</td><td>0.825</td><td>0.88</td><td>平手</td><td>0.96</td><td>0.99</td><td>3.5</td><td>0.81</td></tr><tr><td>Crow*</td><td>初</td><td>2.72</td><td>4.05</td><td>2.34</td><td>0.825</td><td>*平/半</td><td>1.025</td><td>0.82</td><td>*平/半</td><td>1.06</td><td>0.86</td><td>3/3.5</td><td>1.00</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=3&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.49</td><td>3.90</td><td>2.60</td><td>0.75</td><td>平手</td><td>1.10</td><td>0.91</td><td>平手</td><td>0.98</td><td>0.85</td><td>3/3.5</td><td>1.04</td></tr><tr><td>36*</td><td>初</td><td>2.88</td><td>3.70</td><td>2.20</td><td>0.95</td><td>*平/半</td><td>0.90</td><td>0.88</td><td>*平/半</td><td>0.98</td><td>0.80</td><td>3</td><td>1.05</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=8&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.50</td><td>3.90</td><td>2.55</td><td>0.75</td><td>平手</td><td>1.10</td><td>0.93</td><td>平手</td><td>0.93</td><td>1.00</td><td>3.5</td><td>0.80</td></tr><tr><td>易*</td><td>初</td><td>2.60</td><td>3.70</td><td>2.32</td><td>0.85</td><td>*平/半</td><td>1.00</td><td>1.05</td><td>平手</td><td>0.80</td><td>0.85</td><td>3/3.5</td><td>0.97</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=12&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.50</td><td>3.80</td><td>2.60</td><td>0.75</td><td>平手</td><td>1.10</td><td>0.92</td><td>平手</td><td>0.97</td><td>1.01</td><td>3.5</td><td>0.85</td></tr><tr><td>伟*</td><td>初</td><td>2.88</td><td>3.80</td><td>2.15</td><td>0.975</td><td>*平/半</td><td>0.875</td><td>0.90</td><td>*平/半</td><td>0.90</td><td>0.95</td><td>3/3.5</td><td>0.84</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=14&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.45</td><td>3.70</td><td>2.50</td><td>1.10</td><td>平/半</td><td>0.75</td><td>0.88</td><td>平手</td><td>0.91</td><td>0.97</td><td>3.5</td><td>0.83</td></tr><tr><td>明*</td><td>初</td><td>2.49</td><td>3.80</td><td>2.41</td><td>0.775</td><td>*平/半</td><td>1.075</td><td>0.97</td><td>平手</td><td>0.91</td><td>0.87</td><td>3/3.5</td><td>0.99</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=17&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.58</td><td>3.95</td><td>2.44</td><td>0.75</td><td>*平/半</td><td>1.10</td><td>0.97</td><td>平手</td><td>0.97</td><td>0.82</td><td>3/3.5</td><td>1.11</td></tr><tr><td>12*</td><td>初</td><td>2.49</td><td>3.80</td><td>2.41</td><td>0.775</td><td>*平/半</td><td>1.075</td><td>0.97</td><td>平手</td><td>0.91</td><td>0.87</td><td>3/3.5</td><td>0.99</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=24&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.58</td><td>3.95</td><td>2.44</td><td>0.75</td><td>*平/半</td><td>1.10</td><td>0.98</td><td>平手</td><td>0.96</td><td>1.04</td><td>3.5</td><td>0.88</td></tr><tr><td>利*</td><td>初</td><td>2.54</td><td>3.64</td><td>2.31</td><td>0.85</td><td>*平/半</td><td>1.00</td><td>1.04</td><td>平手</td><td>0.86</td><td>0.88</td><td>3/3.5</td><td>1.00</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=31&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.58</td><td>3.81</td><td>2.49</td><td>1.10</td><td>平手</td><td>0.75</td><td>0.96</td><td>平手</td><td>0.98</td><td>1.02</td><td>3.5</td><td>0.90</td></tr><tr><td>盈*</td><td>初</td><td>2.87</td><td>4.01</td><td>2.19</td><td>0.90</td><td>*平/半</td><td>0.95</td><td>0.91</td><td>*平/半</td><td>0.97</td><td>1.03</td><td>3/3.5</td><td>0.83</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=35&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.47</td><td>4.07</td><td>2.48</td><td>0.775</td><td>平手</td><td>1.075</td><td>0.95</td><td>平手</td><td>0.97</td><td>1.04</td><td>3.5</td><td>0.86</td></tr><tr><td>18*</td><td>初</td><td>2.95</td><td>3.80</td><td>2.15</td><td>0.975</td><td>*平/半</td><td>0.875</td><td>0.88</td><td>*平/半</td><td>0.88</td><td>0.94</td><td>3/3.5</td><td>0.83</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=42&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.55</td><td>3.80</td><td>2.60</td><td>0.775</td><td>平手</td><td>1.075</td><td>0.89</td><td>平手</td><td>0.94</td><td>0.99</td><td>3.5</td><td>0.83</td></tr><tr><td>平*</td><td>初</td><td>2.57</td><td>3.96</td><td>2.40</td><td>0.80</td><td>*平/半</td><td>1.05</td><td>0.97</td><td>平手</td><td>0.85</td><td>0.82</td><td>3/3.5</td><td>0.99</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=47&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.59</td><td>3.82</td><td>2.65</td><td>0.825</td><td>平手</td><td>1.025</td><td>0.94</td><td>平手</td><td>0.98</td><td>1.04</td><td>3.5</td><td>0.84</td></tr><tr><td>香港马*</td><td>初</td><td>2.47</td><td>3.50</td><td>2.29</td><td>0.825</td><td>*平/半</td><td>1.025</td><td>0.96</td><td>平手</td><td>0.81</td><td>0.90</td><td>3/3.5</td><td>0.80</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=48&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.31</td><td>3.40</td><td>2.49</td><td>1.00</td><td>平/半</td><td>0.85</td><td>0.82</td><td>平手</td><td>0.98</td><td>0.94</td><td>3.5</td><td>0.76</td></tr><tr><td>威*</td><td>初</td><td>2.90</td><td>3.60</td><td>2.20</td><td>0.95</td><td>*平/半</td><td>0.90</td><td>0.85</td><td>*平/半</td><td>0.85</td><td>1.20</td><td>3.5</td><td>0.62</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=9&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.45</td><td>3.75</td><td>2.50</td><td>1.10</td><td>平/半</td><td>0.75</td><td>0.80</td><td>平手</td><td>0.91</td><td>0.95</td><td>3.5</td><td>0.80</td></tr><tr><td>Interwet*</td><td>初</td><td>2.70</td><td>3.90</td><td>2.40</td><td>0.80</td><td>*平/半</td><td>1.05</td><td>0.97</td><td>平手</td><td>0.75</td><td>0.97</td><td>3.5</td><td>0.80</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=19&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.60</td><td>3.65</td><td>2.55</td><td>1.075</td><td>平手</td><td>0.775</td><td>0.85</td><td>平手</td><td>0.85</td><td>0.95</td><td>3.5</td><td>0.80</td></tr><tr><td>1x*</td><td>初</td><td>3.09</td><td>3.92</td><td>2.29</td><td>0.825</td><td>*平/半</td><td>1.025</td><td>0.97</td><td>*平/半</td><td>0.97</td><td>1.29</td><td>3.5</td><td>0.73</td><td><a href=\"https://vip.titan007.com/changeDetail/handicap.aspx?id=3004019&amp;companyID=50&amp;l=0\">详</a></td><td><img src=\"sub.jpg\" alt=\"\"/></td></tr><tr><td>即时</td><td>2.56</td><td>4.06</td><td>2.64</td><td>0.825</td><td>平手</td><td>1.025</td><td>0.94</td><td>平手</td><td>1.00</td><td>1.05</td><td>3.5</td><td>0.90</td></tr></table>\n\nCrow*全指数\n\n<table><tr><td> </td><td>独赢</td><td>亚让</td><td>进球数</td><td>单双</td></tr><tr><td>全场</td><td>2.49</td><td>3.90</td><td>2.60</td><td>0.91</td><td>0</td><td>0.98</td><td>0.85</td><td>3/3.5</td><td>1.04</td><td>单0.94</td><td>双0.93</td></tr><tr><td>半场</td><td>2.80</td><td>2.55</td><td>3.00</td><td>0.92</td><td>0</td><td>0.97</td><td>0.79</td><td>1/1.5</td><td>1.09</td><td></td><td></td></tr></table>\n\n<table><tr><td>波胆</td><td>1:0</td><td>2:0</td><td>2:1</td><td>3:0</td><td>3:1</td><td>3:2</td><td>4:0</td><td>4:1</td><td>4:2</td><td>4:3</td><td>0:0</td><td>1:1</td><td>2:2</td><td>3:3</td><td>4:4</td></tr><tr><td>主</td><td>13</td><td>16.5</td><td>8.9</td><td>30</td><td>16.5</td><td>17</td><td>70</td><td>40</td><td>35</td><td>55</td><td>22</td><td>7.5</td><td>10</td><td>28</td><td>95</td></tr><tr><td>客</td><td>13.5</td><td>17.5</td><td>9</td><td>35</td><td>17</td><td>17.5</td><td>75</td><td>40</td><td>40</td><td>55</td></tr></table>\n\n<table><tr><td>入球数</td><td>0~1</td><td>2~3</td><td>4~6</td><td>7+</td></tr><tr><td>4.6</td><td>1.31</td><td>1.29</td><td>8.5</td></tr></table>\n\n<table><tr><td>半全场</td><td>主/主</td><td>主/和</td><td>主/客</td><td>和/主</td><td>和/和</td><td>和/客</td><td>客/主</td><td>客/和</td><td>客/客</td></tr><tr><td>2.7</td><td>11</td><td>20</td><td>6.3</td><td>5.8</td><td>6.5</td><td>20</td><td>11</td><td>2.85</td></tr></table>\n\n<table><tr><td>角球数</td><td>标准盘</td><td>亚让</td><td>进球数</td></tr><tr><td>2.08</td><td>6.4</td><td>2.07</td><td>0.92</td><td>0</td><td>0.9</td><td>1</td><td>11</td><td>0.8</td></tr></table>\n\n<table><tr><td>罚牌数</td><td>标准盘</td><td>亚让</td><td>总牌数</td></tr><tr><td>2.47</td><td>4.3</td><td>2.08</td><td>0.86</td><td>0/-0.5</td><td>0.96</td><td>0.94</td><td>4.25</td><td>0.86</td></tr></table>\n\n<table><tr><td>总入球</td><td>主队</td><td>客队</td></tr><tr><td>0.79</td><td>1.5</td><td>1.03</td><td>0.82</td><td>1.5</td><td>1</td></tr></table>\n\n<table><tr><td>先/后进球</td><td>主队先进球</td><td>客队先进球</td><td>主队后进球</td><td>客队后进球</td><td>无进球</td></tr><tr><td>0.84</td><td>0.87</td><td>0.84</td><td>0.87</td><td>22</td></tr></table>\n\n必发指数\n\n<table><tr><td>必发标盘数据对比\n\n<a href=\"https://vip.titan007.com/betfa/detail.aspx?id=3004019\">交易明细</a>  <a href=\"https://vip.titan007.com/betfa/single.aspx?id=3004019\">大额交易</a></td></tr><tr><td>选项</td><td><select><option value=\"0\" selected=\"true\">胜平负均值</option><option value=\"3\">Crown</option><option value=\"1\">澳门</option><option value=\"4\">立博</option><option value=\"8\">365</option><option value=\"12\">易胜</option></select></td><td>必发成交数据</td><td>必发\n\n转换</td><td>庄家\n\n盈亏</td><td>盈亏\n\n指数</td><td>冷热\n\n指数</td></tr><tr><td>指数</td><td>概率</td><td>返还率</td><td>价位</td><td>概率</td><td>返还率</td><td>成交量</td><td>成交比</td></tr><tr><td>主队</td><td>2.50</td><td>37.81%</td><td>94.45%</td><td>0.00</td><td>0.00</td><td>0.00</td><td></td><td></td><td>0.00</td><td></td><td></td><td></td></tr><tr><td>平局</td><td>3.80</td><td>24.86%</td><td>0.00</td><td>0.00</td><td></td><td></td><td>三球</td><td></td><td></td><td></td></tr><tr><td>客队</td><td>2.53</td><td>37.34%</td><td>0.00</td><td>0.00</td><td></td><td></td><td>1.85</td><td></td><td></td><td></td></tr></table>\n\n<table><tr><td>必发进球数数据\n\n<a href=\"https://vip.titan007.com/betfa/single.aspx?id=3004019\">大额交易</a></td></tr><tr><td>选项</td><td>买家挂牌</td><td>价位</td><td>卖家挂牌</td><td>价位</td><td>成交额</td><td>价位</td><td>成交比例</td><td>庄家盈亏</td><td>冷热指数</td><td>必发指数</td><td>盈亏指数</td></tr><tr><td>&gt;2.5球</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>&lt;2.5球</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>\n\n裁判统计    近<select><option value=\"1\" selected=\"true\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\">10</option><option value=\"11\">11</option><option value=\"12\">12</option><option value=\"13\">13</option><option value=\"14\">14</option><option value=\"15\">15</option><option value=\"16\">16</option><option value=\"17\">17</option><option value=\"18\">18</option><option value=\"19\">19</option><option value=\"20\">20</option><option value=\"21\">21</option><option value=\"22\">22</option><option value=\"23\">23</option><option value=\"24\">24</option><option value=\"25\">25</option><option value=\"26\">26</option><option value=\"27\">27</option><option value=\"28\">28</option><option value=\"29\">29</option><option value=\"30\">30</option></select>场\n\n<table><tr><td>马德利</td><td>球队</td><td>场次</td><td>胜</td><td>平</td><td>负</td><td>上盘率</td><td>场均黄牌</td></tr><tr><td>阿斯顿维拉</td><td>近10场</td><td>5</td><td>2</td><td>3</td><td>50%</td><td>2.1</td></tr><tr><td>利物浦</td><td>近10场</td><td>5</td><td>1</td><td>4</td><td>40%</td><td>1.8</td></tr></table>\n\n<table><tr><td> </td></tr></table>\n\n<table><tr><td> </td></tr></table>\n\n<a href=\"https://ba2.titan007.com/60932/36742314.html\">足篮双线跨年大战，AI深度拆解阿森纳与火箭</a>\n\n竞足数据\n\n<table><tr><th>胜平负/亚让</th><th>进球数</th></tr><tr><td>全场</td><td> 2.383.22.46</td><td>0球1球2球3球4球5球6球7+球</td></tr><tr><td>11.44.454.98</td><td>288.754.93.653.96911</td></tr></table>\n\n<table><tr><td>胜</td><td>1:0</td><td>2:0</td><td>2:1</td><td>3:0</td><td>3:1</td><td>3:2</td><td>4:0</td><td>4:1</td><td>4:2</td><td>5:0</td><td>5:1</td><td>5:2</td><td>胜其它</td></tr><tr><td>16</td><td>17</td><td>8</td><td>28</td><td>15.5</td><td>15.5</td><td>65</td><td>34</td><td>35</td><td>175</td><td>80</td><td>75</td><td>25</td></tr><tr><td>平</td><td>0:0</td><td>1:1</td><td>2:2</td><td>3:3</td><td>平其它</td><td></td></tr><tr><td>28</td><td>7.25</td><td>7.75</td><td>20</td><td>80</td></tr><tr><td>负</td><td>0:1</td><td>0:2</td><td>1:2</td><td>0:3</td><td>1:3</td><td>2:3</td><td>0:4</td><td>1:4</td><td>2:4</td><td>0:5</td><td>1:5</td><td>2:5</td><td>负其它</td></tr><tr><td>16.5</td><td>17.5</td><td>8.25</td><td>28</td><td>15.5</td><td>16.5</td><td>65</td><td>34</td><td>36</td><td>200</td><td>90</td><td>85</td><td>26</td></tr></table>\n\n<table><tr><td>半全场</td><td>胜/胜</td><td>胜/平</td><td>胜/负</td><td>平/胜</td><td>平/平</td><td>平/负</td><td>负/胜</td><td>负/平</td><td>负/负</td></tr><tr><td>3.85</td><td>12</td><td>19.5</td><td>6.2</td><td>6.8</td><td>6.3</td><td>18</td><td>12</td><td>3.95</td></tr></table>\n\n<a href=\"https://info.titan007.com/score/2026-2027/36.htm\">联赛积分排名</a>\n\n<table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">[英超-6]阿斯顿维拉</a></td></tr><tr><td>全场</td><td>赛</td><td>胜</td><td>平</td><td>负</td><td>得</td><td>失</td><td>净</td><td>积分</td><td>排名</td><td>胜率</td></tr><tr><td>总</td><td>17</td><td>7</td><td>7</td><td>3</td><td>31</td><td>23</td><td>8</td><td>28</td><td>6</td><td>41.2%</td></tr><tr><td>主</td><td>9</td><td>3</td><td>4</td><td>2</td><td>13</td><td>11</td><td>2</td><td>13</td><td>11</td><td>33.3%</td></tr><tr><td>客</td><td>8</td><td>4</td><td>3</td><td>1</td><td>18</td><td>12</td><td>6</td><td>15</td><td>4</td><td>50.0%</td></tr><tr><td>近6</td><td>6</td><td>4</td><td>2</td><td>0</td><td>17</td><td>6</td><td>11</td><td>14</td><td></td><td>66.7%</td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">[英超-5]利物浦</a></td></tr><tr><td>全场</td><td>赛</td><td>胜</td><td>平</td><td>负</td><td>得</td><td>失</td><td>净</td><td>积分</td><td>排名</td><td>胜率</td></tr><tr><td>总</td><td>17</td><td>8</td><td>6</td><td>3</td><td>24</td><td>17</td><td>7</td><td>30</td><td>5</td><td>47.1%</td></tr><tr><td>主</td><td>9</td><td>4</td><td>3</td><td>2</td><td>12</td><td>8</td><td>4</td><td>15</td><td>8</td><td>44.4%</td></tr><tr><td>客</td><td>8</td><td>4</td><td>3</td><td>1</td><td>12</td><td>9</td><td>3</td><td>15</td><td>6</td><td>50.0%</td></tr><tr><td>近6</td><td>6</td><td>2</td><td>3</td><td>1</td><td>6</td><td>7</td><td>-1</td><td>9</td><td></td><td>33.3%</td></tr></table></td></tr><tr><td><table><tr><td>半场</td><td>赛</td><td>胜</td><td>平</td><td>负</td><td>得</td><td>失</td><td>净</td><td>积分</td><td>排名</td><td>胜率</td></tr><tr><td>总</td><td>17</td><td>8</td><td>6</td><td>3</td><td>15</td><td>12</td><td>3</td><td>30</td><td>3</td><td>47.1%</td></tr><tr><td>主</td><td>9</td><td>3</td><td>4</td><td>2</td><td>5</td><td>5</td><td>0</td><td>13</td><td>11</td><td>33.3%</td></tr><tr><td>客</td><td>8</td><td>5</td><td>2</td><td>1</td><td>10</td><td>7</td><td>3</td><td>17</td><td>1</td><td>62.5%</td></tr><tr><td>近6</td><td>6</td><td>4</td><td>0</td><td>2</td><td>8</td><td>5</td><td>3</td><td>12</td><td></td><td>66.7%</td></tr></table></td><td><table><tr><td>半场</td><td>赛</td><td>胜</td><td>平</td><td>负</td><td>得</td><td>失</td><td>净</td><td>积分</td><td>排名</td><td>胜率</td></tr><tr><td>总</td><td>17</td><td>6</td><td>6</td><td>5</td><td>11</td><td>7</td><td>4</td><td>24</td><td>9</td><td>35.3%</td></tr><tr><td>主</td><td>9</td><td>3</td><td>4</td><td>2</td><td>6</td><td>3</td><td>3</td><td>13</td><td>8</td><td>33.3%</td></tr><tr><td>客</td><td>8</td><td>3</td><td>2</td><td>3</td><td>5</td><td>4</td><td>1</td><td>11</td><td>9</td><td>37.5%</td></tr><tr><td>近6</td><td>6</td><td>2</td><td>3</td><td>1</td><td>4</td><td>3</td><td>1</td><td>9</td><td></td><td>33.3%</td></tr></table></td></tr></table>\n\n杯赛积分排名\n\n<table><tr><td></td></tr></table>\n\n数据对比    近<select><option value=\"1\" selected=\"true\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\">10</option><option value=\"11\">11</option><option value=\"12\">12</option><option value=\"13\">13</option><option value=\"14\">14</option><option value=\"15\">15</option><option value=\"16\">16</option><option value=\"17\">17</option><option value=\"18\">18</option><option value=\"19\">19</option><option value=\"20\">20</option><option value=\"21\">21</option><option value=\"22\">22</option><option value=\"23\">23</option><option value=\"24\">24</option><option value=\"25\">25</option><option value=\"26\">26</option><option value=\"27\">27</option><option value=\"28\">28</option><option value=\"29\">29</option><option value=\"30\">30</option><option value=\"31\">31</option><option value=\"32\">32</option><option value=\"33\">33</option><option value=\"34\">34</option><option value=\"35\">35</option><option value=\"36\">36</option><option value=\"37\">37</option><option value=\"38\">38</option><option value=\"39\">39</option><option value=\"40\">40</option><option value=\"41\">41</option><option value=\"42\">42</option><option value=\"43\">43</option><option value=\"44\">44</option><option value=\"45\">45</option><option value=\"46\">46</option><option value=\"47\">47</option><option value=\"48\">48</option><option value=\"49\">49</option><option value=\"50\">50</option><option value=\"51\">51</option><option value=\"52\">52</option><option value=\"53\">53</option><option value=\"54\">54</option></select>场\n\n<table><tr><td>球队</td><td>全部</td><td>同主客</td></tr><tr><td>胜</td><td>平</td><td>负</td><td>进球</td><td>失球</td><td>净胜球</td><td>场均进球</td><td>场均角球</td><td>场均黄牌</td><td>进球</td><td>失球</td><td>净胜球</td><td>场均进球</td><td>胜</td><td>平</td><td>负</td></tr><tr><td>阿斯顿维拉</td><td>40%</td><td>50%</td><td>10%</td><td>22</td><td>12</td><td>10</td><td>2.2</td><td>5.4</td><td>2.8</td><td>8</td><td>5</td><td>3</td><td>1.6</td><td>40%</td><td>60%</td><td>0%</td></tr><tr><td>利物浦</td><td>50%</td><td>30%</td><td>20%</td><td>18</td><td>11</td><td>7</td><td>1.8</td><td>7.6</td><td>2.2</td><td>5</td><td>5</td><td>0</td><td>1.25</td><td>25%</td><td>50%</td><td>25%</td></tr></table>\n\n阵容情况\n\n<table><tr><td><table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>球员</td><td>缺阵原因</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/20/82932.html\">3 (中卫) 维克托.林德洛夫</a></td><td>疑似伤病</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/20/101944.html\">27 (中前卫) 莱昂·格雷茨卡</a></td><td>受伤</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/20/183295.html\">24 (后腰) 阿马杜·奥纳纳</a></td><td>十字韧带撕裂</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/20/200955.html\">35 (中前卫) 若昂.戈麦斯</a></td><td>红牌禁赛</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/20/254684.html\">47 (右边锋) 艾利森</a></td><td>伤病</td></tr><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>球员</td><td>缺阵原因</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/82022.html\"> (中卫) 维吉尔·范戴克</a></td><td>膝盖发炎</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/83951.html\"> (后腰) 远藤航</a></td><td>受伤</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/156252.html\">18 (左边锋) 科迪·加克波</a></td><td>肌肉问题</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/169765.html\">38 (后腰) 瑞安·赫拉芬贝赫</a></td><td>脚后跟受伤</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/201001.html\">22 (中锋) 雨果·埃基蒂克</a></td><td>跟腱断裂</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/201132.html\">56 (守门员) 维特斯拉夫·贾罗斯</a></td><td>膝关节手术</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/213682.html\">12 (右后卫) 康纳·布拉德利</a></td><td>膝关节手术</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/219105.html\">29 (左边锋) 布拉德利.巴尔科拉</a></td><td>肌肉问题</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/222311.html\">6 (左后卫) 米洛斯.科克斯</a></td><td>红牌禁赛</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/team/player/25/244326.html\"> (中场) 阿玛拉·纳洛</a></td><td>受伤</td></tr></table></td></tr></table></td></tr><tr><td>球员上一场出场评分</td></tr><tr><td><table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>号码</td><td>球员</td><td>位置</td><td>首发</td><td>评分</td></tr><tr><td>1</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/184122.html\">铃木彩艳</a></td><td>守门员</td><td>*</td><td>7.4</td></tr><tr><td>22</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/182378.html\">马特森</a></td><td>左后卫</td><td>*</td><td>7.5</td></tr><tr><td>5</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/109598.html\">明斯</a></td><td>中卫</td><td>*</td><td>7.1</td></tr><tr><td>4</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/183173.html\">T.贝利斯</a></td><td>中卫</td><td>*</td><td>7.1</td></tr><tr><td>2</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/145445.html\">卡什</a></td><td>右后卫</td><td>*</td><td>6.7</td></tr><tr><td>6</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/78733.html\">巴克利</a></td><td>中前卫</td><td>*</td><td>6.9</td></tr><tr><td>8</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/150376.html\">B·卡马拉</a></td><td>后腰</td><td>*</td><td>6.8</td></tr><tr><td>44</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/262456.html\">曼赞比</a></td><td>前腰</td><td>*</td><td>7.7</td></tr><tr><td>10</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/128873.html\">布恩迪亚</a></td><td>前腰</td><td>*</td><td>7.0</td></tr><tr><td>7</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/101962.html\">麦金</a></td><td>右中场</td><td>*</td><td>6.6</td></tr><tr><td>11</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/201058.html\">杰克逊</a></td><td>中锋</td><td>*</td><td>7.5</td></tr><tr><td>13</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/200498.html\">M.鲁格里</a></td><td>左后卫</td><td></td><td>6.0</td></tr><tr><td>19</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/244342.html\">姆巴耶</a></td><td>右边锋</td><td></td><td>6.5</td></tr><tr><td>29</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/150386.html\">万比萨卡</a></td><td>右后卫</td><td></td><td>6.0</td></tr><tr><td>39</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/313993.html\">B·马德乔</a></td><td>中锋</td><td></td><td>6.2</td></tr><tr><td>53</td><td><a href=\"https://zq.titan007.com/cn/team/player/20/291318.html\">海明斯</a></td><td>左边锋</td><td></td><td>6.0</td></tr><tr><td>平均评分</td><td>6.8</td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>号码</td><td>球员</td><td>位置</td><td>首发</td><td>评分</td></tr><tr><td>1</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/113213.html\">阿利松</a></td><td>守门员</td><td>*</td><td>6.4</td></tr><tr><td>30</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/181010.html\">弗林蓬</a></td><td>右后卫</td><td>*</td><td>6.9</td></tr><tr><td>2</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/124365.html\">戈麦斯</a></td><td>中卫</td><td>*</td><td>7.5</td></tr><tr><td>5</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/236604.html\">雅凯</a></td><td>中卫</td><td>*</td><td>6.6</td></tr><tr><td>6</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/222311.html\">M.科克斯</a></td><td>左后卫</td><td>*</td><td>6.5</td></tr><tr><td>8</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/153941.html\">索博斯洛伊</a></td><td>中前卫</td><td>*</td><td>8.3</td></tr><tr><td>42</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/244325.html\">特雷·尼奥尼</a></td><td>中前卫</td><td>*</td><td>6.7</td></tr><tr><td>10</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/158778.html\">麦卡利斯特</a></td><td>中前卫</td><td>*</td><td>7.1</td></tr><tr><td>73</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/261605.html\">恩古莫哈</a></td><td>左边锋</td><td>*</td><td>7.8</td></tr><tr><td>9</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/164496.html\">伊萨克</a></td><td>中锋</td><td>*</td><td>7.0</td></tr><tr><td>23</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/262164.html\">穆尼奥斯</a></td><td>左边锋</td><td>*</td><td>6.7</td></tr><tr><td>7</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/186860.html\">维尔茨</a></td><td>前腰</td><td></td><td>6.2</td></tr><tr><td>14</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/145997.html\">基耶萨</a></td><td>右边锋</td><td></td><td>6.2</td></tr><tr><td>21</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/142547.html\">蒂米卡斯</a></td><td>左后卫</td><td></td><td>6.3</td></tr><tr><td>67</td><td><a href=\"https://zq.titan007.com/cn/team/player/25/251896.html\">库马斯</a></td><td>中锋</td><td></td><td>5.9</td></tr><tr><td> </td><td> </td><td> </td><td> </td><td> </td></tr><tr><td>平均评分</td><td>6.8</td></tr></table></td></tr></table>\n\n主队近10场平均评分:6.806.967.466.686.536.706.826.236.746.50\n\n客队近10场平均评分:6.806.697.216.756.546.246.816.687.447.42</td></tr></table>\n\n赛前积分榜\n\n总主客\n\n1<a href=\"https://zq.titan007.com/cn/team/Summary/19.html\">阿森纳</a>\n\n38\n\n2<a href=\"https://zq.titan007.com/cn/team/Summary/26.html\">曼城</a>\n\n35\n\n3<a href=\"https://zq.titan007.com/cn/team/Summary/60.html\">布莱顿</a>\n\n34\n\n4<a href=\"https://zq.titan007.com/cn/team/Summary/56.html\">利兹联</a>\n\n30\n\n5<a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a>\n\n30\n\n6<a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a>\n\n28\n\n7<a href=\"https://zq.titan007.com/cn/team/Summary/365.html\">布伦特福德</a>\n\n26\n\n8<a href=\"https://zq.titan007.com/cn/team/Summary/24.html\">切尔西</a>\n\n26\n\n9<a href=\"https://zq.titan007.com/cn/team/Summary/28.html\">纽卡斯尔</a>\n\n25\n\n10<a href=\"https://zq.titan007.com/cn/team/Summary/384.html\">赫尔城</a>\n\n25\n\n11<a href=\"https://zq.titan007.com/cn/team/Summary/33.html\">托特纳姆热刺</a>\n\n24\n\n12<a href=\"https://zq.titan007.com/cn/team/Summary/348.html\">伯恩茅斯</a>\n\n23\n\n13<a href=\"https://zq.titan007.com/cn/team/Summary/31.html\">埃弗顿</a>\n\n19\n\n14<a href=\"https://zq.titan007.com/cn/team/Summary/49.html\">诺丁汉森林</a>\n\n18\n\n15<a href=\"https://zq.titan007.com/cn/team/Summary/65.html\">桑德兰</a>\n\n17\n\n16<a href=\"https://zq.titan007.com/cn/team/Summary/57.html\">考文垂</a>\n\n16\n\n17<a href=\"https://zq.titan007.com/cn/team/Summary/27.html\">曼联</a>\n\n14\n\n18<a href=\"https://zq.titan007.com/cn/team/Summary/29.html\">富勒姆</a>\n\n13\n\n19<a href=\"https://zq.titan007.com/cn/team/Summary/35.html\">水晶宫</a>\n\n13\n\n20<a href=\"https://zq.titan007.com/cn/team/Summary/68.html\">伊普斯维奇</a>\n\n13\n\n欧冠杯小组赛资格\n\n欧罗巴联赛杯小组赛\n\n降级球队\n\n对赛往绩\n\n<table><tr><td>近<select><option value=\"1\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\" selected=\"true\">10</option><option value=\"11\">11</option><option value=\"12\">12</option><option value=\"13\">13</option><option value=\"14\">14</option><option value=\"15\">15</option><option value=\"16\">16</option><option value=\"17\">17</option><option value=\"18\">18</option><option value=\"19\">19</option><option value=\"20\">20</option><option value=\"21\">21</option><option value=\"22\">22</option><option value=\"23\">23</option><option value=\"24\">24</option><option value=\"25\">25</option><option value=\"26\">26</option><option value=\"27\">27</option><option value=\"28\">28</option><option value=\"29\">29</option><option value=\"30\">30</option></select>场 <input type=\"checkbox\"/> 主客相同 <input type=\"checkbox\" checked=\"true\"/>英超<input type=\"checkbox\" checked=\"true\"/>英足总杯<input type=\"checkbox\" checked=\"true\"/>英联杯</td></tr><tr><td><table><tr><td>类型</td><td>日期</td><td>主场</td><td>比分(半场)</td><td>角球</td><td>客场</td><td><select><option value=\"3\" selected=\"true\">Crow*</option><option value=\"1\">澳*</option><option value=\"8\">36*</option><option value=\"12\">易胜*</option><option value=\"24\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">胜平负均值</option><option value=\"115\">威廉希*</option><option value=\"80\">澳*</option><option value=\"281\">36*</option><option value=\"545\">Crow*</option><option value=\"18\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">全场</option><option value=\"1\">半场</option></select></td></tr><tr><td>主</td><td>盘口</td><td>客</td><td>主</td><td>和</td><td>客</td><td>胜负</td><td>让球</td><td>进球数</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-05-16</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/2789490sb.htm\">4-2</a>(1-0)</td><td>4-9</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.96</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2789490&amp;l=0\">平手</a></td><td>0.92</td><td>2.81</td><td><a href=\"https://op1.titan007.com/oddslist/2789490.htm\">3.48</a></td><td>2.47</td><td>勝</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>25-11-02</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/2789223sb.htm\">2-0</a>(1-0)</td><td>1-4</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>0.83</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2789223&amp;l=0\">半/一</a></td><td>1.05</td><td>1.65</td><td><a href=\"https://op1.titan007.com/oddslist/2789223.htm\">4.29</a></td><td>4.67</td><td>負</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>25-02-20</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/2591180sb.htm\">2-2</a>(2-1)</td><td>6-8</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>1.00</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2591180&amp;l=0\">*半球</a></td><td>0.89</td><td>3.75</td><td><a href=\"https://op1.titan007.com/oddslist/2591180.htm\">3.93</a></td><td>1.89</td><td>平</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>24-11-10</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/2591002sb.htm\">2-0</a>(1-0)</td><td>2-9</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>1.03</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2591002&amp;l=0\">一/球半</a></td><td>0.86</td><td>1.46</td><td><a href=\"https://op1.titan007.com/oddslist/2591002.htm\">4.78</a></td><td>6.26</td><td>負</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>24-05-14</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/2399417sb.htm\">3-3</a>(1-2)</td><td>5-4</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.88</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2399417&amp;l=0\">*半/一</a></td><td>1.01</td><td>3.79</td><td><a href=\"https://op1.titan007.com/oddslist/2399417.htm\">4.48</a></td><td>1.77</td><td>平</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>23-09-03</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/2399093sb.htm\">3-0</a>(2-0)</td><td>7-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>1.05</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2399093&amp;l=0\">一球</a></td><td>0.85</td><td>1.60</td><td><a href=\"https://op1.titan007.com/oddslist/2399093.htm\">4.54</a></td><td>4.87</td><td>負</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>23-05-20</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/2213909sb.htm\">1-1</a>(0-1)</td><td>9-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>1.06</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2213909&amp;l=0\">一/球半</a></td><td>0.84</td><td>1.48</td><td><a href=\"https://op1.titan007.com/oddslist/2213909.htm\">4.82</a></td><td>6.01</td><td>平</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>22-12-27</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/2213700sb.htm\">1-3</a>(0-2)</td><td>0-6</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.98</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2213700&amp;l=0\">*半/一</a></td><td>0.91</td><td>4.69</td><td><a href=\"https://op1.titan007.com/oddslist/2213700.htm\">4.02</a></td><td>1.70</td><td>負</td><td>輸</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>22-05-11</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/2028110sb.htm\">1-2</a>(1-1)</td><td>2-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>1.00</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2028110&amp;l=0\">*一球</a></td><td>0.90</td><td>6.26</td><td><a href=\"https://op1.titan007.com/oddslist/2028110.htm\">4.53</a></td><td>1.49</td><td>負</td><td>走</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>21-12-11</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/2027949sb.htm\">1-0</a>(0-0)</td><td>11-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>0.90</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=2027949&amp;l=0\">球半/两</a></td><td>1.00</td><td>1.25</td><td><a href=\"https://op1.titan007.com/oddslist/2027949.htm\">6.38</a></td><td>11.08</td><td>負</td><td>贏</td><td>小</td></tr><tr><td>近 10 场,\t胜出 1 场,平局 3 场,输 6 场, 胜率：10% 赢率：50% 大率：50% 单率：30%</td></tr></table></td></tr></table>\n\n近期战绩<input type=\"radio\"/> 竖版 <input type=\"radio\" checked=\"true\"/> 横版\n\n<table><tr><td><table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>近<select><option value=\"0\" selected=\"true\">0</option></select>场</td></tr><tr><td></td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>近<select><option value=\"0\" selected=\"true\">0</option></select>场</td></tr><tr><td></td></tr></table></td></tr><tr><td><table><tr><td>近<select><option value=\"0\" selected=\"true\">0</option></select>场</td></tr><tr><td></td></tr></table></td><td><table><tr><td>近<select><option value=\"0\" selected=\"true\">0</option></select>场</td></tr><tr><td></td></tr></table></td></tr></table></td></tr></table>\n\n<table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a>\n\n近<select><option value=\"1\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\" selected=\"true\">10</option><option value=\"11\">11</option><option value=\"12\">12</option><option value=\"13\">13</option><option value=\"14\">14</option><option value=\"15\">15</option><option value=\"16\">16</option><option value=\"17\">17</option><option value=\"18\">18</option><option value=\"19\">19</option><option value=\"20\">20</option><option value=\"21\">21</option><option value=\"22\">22</option><option value=\"23\">23</option><option value=\"24\">24</option><option value=\"25\">25</option><option value=\"26\">26</option><option value=\"27\">27</option><option value=\"28\">28</option><option value=\"29\">29</option><option value=\"30\">30</option></select>场 <input type=\"checkbox\"/> 同主<input type=\"checkbox\" checked=\"true\"/>英超<input type=\"checkbox\" checked=\"true\"/>欧冠杯<input type=\"checkbox\" checked=\"true\"/>英联杯<input type=\"checkbox\" checked=\"true\"/>球会友谊<input type=\"checkbox\" checked=\"true\"/>欧超杯<input type=\"checkbox\" checked=\"true\"/>欧罗巴杯<input type=\"checkbox\" checked=\"true\"/>英足总杯</td></tr><tr><td><table><tr><td>类型</td><td>日期</td><td>主场</td><td>比分(半场)</td><td>角球</td><td>客场</td><td><select><option value=\"3\" selected=\"true\">Crow*</option><option value=\"1\">澳*</option><option value=\"8\">36*</option><option value=\"12\">易胜*</option><option value=\"24\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">胜平负均值</option><option value=\"115\">威廉希*</option><option value=\"80\">澳*</option><option value=\"281\">36*</option><option value=\"545\">Crow*</option><option value=\"18\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">全场</option><option value=\"1\">半场</option></select></td></tr><tr><td>主</td><td>盘口</td><td>客</td><td>主</td><td>和</td><td>客</td><td>胜负</td><td>让球</td><td>进球数</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-26</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/3004009sb.htm\">2-0</a>(2-0)</td><td>5-5</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/56.html\">利兹联</a></td><td>0.86</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3004009&amp;l=0\">平/半</a></td><td>1.03</td><td>2.14</td><td><a href=\"https://op1.titan007.com/oddslist/3004009.htm\">3.47</a></td><td>3.34</td><td>勝</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-22</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/24.html\">切尔西</a></td><td><a href=\"https://live.titan007.com/detail/3004003sb.htm\">0-2</a>(0-2)</td><td>8-0</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉1</a></td><td>1.03</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3004003&amp;l=0\">半球</a></td><td>0.86</td><td>2.03</td><td><a href=\"https://op1.titan007.com/oddslist/3004003.htm\">3.69</a></td><td>3.43</td><td>勝</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-14</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/57.html\">考文垂</a></td><td><a href=\"https://live.titan007.com/detail/3003991sb.htm\">0-6</a>(0-2)</td><td>4-6</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>0.90</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003991&amp;l=0\">*半球</a></td><td>0.99</td><td>3.84</td><td><a href=\"https://op1.titan007.com/oddslist/3003991.htm\">3.58</a></td><td>1.94</td><td>勝</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/cupmatch.aspx?sclassid=103\">欧冠杯</a></td><td>26-12-09</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/3073114sb.htm\">1-1</a>(1-0)</td><td>6-5</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/271.html\">巴黎圣日耳曼</a></td><td>0.92</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3073114&amp;l=0\">*半球</a></td><td>0.97</td><td>3.59</td><td><a href=\"https://op1.titan007.com/oddslist/3073114.htm\">3.81</a></td><td>1.94</td><td>平</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-05</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/3003980sb.htm\">3-3</a>(0-3)</td><td>12-0</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/35.html\">水晶宫</a></td><td>0.96</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003980&amp;l=0\">一球</a></td><td>0.93</td><td>1.60</td><td><a href=\"https://op1.titan007.com/oddslist/3003980.htm\">4.25</a></td><td>5.24</td><td>平</td><td>輸</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-03</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/3003970sb.htm\">2-1</a>(0-1)</td><td>9-6</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/31.html\">埃弗顿</a></td><td>0.88</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003970&amp;l=0\">半球</a></td><td>1.01</td><td>1.89</td><td><a href=\"https://op1.titan007.com/oddslist/3003970.htm\">3.68</a></td><td>3.90</td><td>勝</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-11-29</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/68.html\">伊普斯维奇</a></td><td><a href=\"https://live.titan007.com/detail/3003964sb.htm\">2-2</a>(1-2)</td><td>4-7</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>1.04</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003964&amp;l=0\">*平/半</a></td><td>0.85</td><td>3.41</td><td><a href=\"https://op1.titan007.com/oddslist/3003964.htm\">3.71</a></td><td>2.02</td><td>平</td><td>輸</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/cupmatch.aspx?sclassid=103\">欧冠杯</a></td><td>26-11-25</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/516.html\">加拉塔萨雷</a></td><td><a href=\"https://live.titan007.com/detail/3073158sb.htm\">1-0</a>(0-0)</td><td>5-1</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>0.88</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3073158&amp;l=0\">*半球</a></td><td>1.01</td><td>3.31</td><td><a href=\"https://op1.titan007.com/oddslist/3073158.htm\">3.82</a></td><td>2.04</td><td>負</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-11-21</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td><a href=\"https://live.titan007.com/detail/3003950sb.htm\">0-0</a>(0-0)</td><td>7-2</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/65.html\">桑德兰</a></td><td>0.87</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003950&amp;l=0\">半/一</a></td><td>1.02</td><td>1.74</td><td><a href=\"https://op1.titan007.com/oddslist/3003950.htm\">3.87</a></td><td>4.50</td><td>平</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-11-09</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/27.html\">曼联</a></td><td><a href=\"https://live.titan007.com/detail/3003946sb.htm\">4-4</a>(2-2)</td><td>8-1</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td><td>0.97</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003946&amp;l=0\">半球</a></td><td>0.92</td><td>2.02</td><td><a href=\"https://op1.titan007.com/oddslist/3003946.htm\">3.90</a></td><td>3.28</td><td>平</td><td>贏</td><td>大</td></tr><tr><td>近10场,胜4平5负1, 胜率:40% 赢率:60% 大:50% 单率:20%</td></tr></table></td></tr></table>\n\n<table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a>\n\n近<select><option value=\"1\">1</option><option value=\"2\">2</option><option value=\"3\">3</option><option value=\"4\">4</option><option value=\"5\">5</option><option value=\"6\">6</option><option value=\"7\">7</option><option value=\"8\">8</option><option value=\"9\">9</option><option value=\"10\" selected=\"true\">10</option><option value=\"11\">11</option><option value=\"12\">12</option><option value=\"13\">13</option><option value=\"14\">14</option><option value=\"15\">15</option><option value=\"16\">16</option><option value=\"17\">17</option><option value=\"18\">18</option><option value=\"19\">19</option><option value=\"20\">20</option><option value=\"21\">21</option><option value=\"22\">22</option><option value=\"23\">23</option><option value=\"24\">24</option><option value=\"25\">25</option><option value=\"26\">26</option><option value=\"27\">27</option><option value=\"28\">28</option><option value=\"29\">29</option><option value=\"30\">30</option></select>场 <input type=\"checkbox\"/> 同客 <input type=\"checkbox\" checked=\"true\"/>英超<input type=\"checkbox\" checked=\"true\"/>英联杯<input type=\"checkbox\" checked=\"true\"/>欧冠杯<input type=\"checkbox\" checked=\"true\"/>球会友谊<input type=\"checkbox\" checked=\"true\"/>英足总杯</td></tr><tr><td><table><tr><td>类型</td><td>日期</td><td>主场</td><td>比分(半场)</td><td>角球</td><td>客场</td><td><select><option value=\"3\" selected=\"true\">Crow*</option><option value=\"1\">澳*</option><option value=\"8\">36*</option><option value=\"12\">易胜*</option><option value=\"24\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">胜平负均值</option><option value=\"115\">威廉希*</option><option value=\"80\">澳*</option><option value=\"281\">36*</option><option value=\"545\">Crow*</option><option value=\"18\">12*</option></select>  <select><option value=\"0\">初</option><option value=\"1\" selected=\"true\">终</option></select></td><td><select><option value=\"0\" selected=\"true\">全场</option><option value=\"1\">半场</option></select></td></tr><tr><td>主</td><td>盘口</td><td>客</td><td>主</td><td>和</td><td>客</td><td>胜负</td><td>让球</td><td>进球数</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-27</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/384.html\">赫尔城</a></td><td><a href=\"https://live.titan007.com/detail/3004014sb.htm\">1-1</a>(0-1)</td><td>2-8</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.85</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3004014&amp;l=0\">*一球</a></td><td>1.04</td><td>5.19</td><td><a href=\"https://op1.titan007.com/oddslist/3004014.htm\">4.36</a></td><td>1.58</td><td>平</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-20</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3004005sb.htm\">2-1</a>(1-0)</td><td>7-5</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/33.html\">托特纳姆热刺</a></td><td>0.85</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3004005&amp;l=0\">半球</a></td><td>1.04</td><td>1.87</td><td><a href=\"https://op1.titan007.com/oddslist/3004005.htm\">3.91</a></td><td>3.78</td><td>勝</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/cupmatch.aspx?sclassid=84\">英联杯</a></td><td>26-12-17</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3107946sb.htm\">4-2</a>(2-0)</td><td>3-6</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/348.html\">伯恩茅斯</a></td><td>0.87</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3107946&amp;l=0\">平/半</a></td><td>1.02</td><td>2.01</td><td><a href=\"https://op1.titan007.com/oddslist/3107946.htm\">3.87</a></td><td>3.27</td><td>勝</td><td>贏</td><td>大</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-12</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3003996sb.htm\">0-0</a>(0-0)</td><td>9-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/56.html\">利兹联</a></td><td>1.02</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003996&amp;l=0\">半球</a></td><td>0.87</td><td>1.95</td><td><a href=\"https://op1.titan007.com/oddslist/3003996.htm\">3.69</a></td><td>3.71</td><td>平</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/cupmatch.aspx?sclassid=103\">欧冠杯</a></td><td>26-12-10</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3073117sb.htm\">1-2</a>(0-0)</td><td>8-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/468.html\">波尔图</a></td><td>0.89</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3073117&amp;l=0\">半/一</a></td><td>1.00</td><td>1.66</td><td><a href=\"https://op1.titan007.com/oddslist/3073117.htm\">4.12</a></td><td>4.82</td><td>負</td><td>輸</td><td>走</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-05</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/24.html\">切尔西</a></td><td><a href=\"https://live.titan007.com/detail/3003982sb.htm\">3-0</a>(1-0)</td><td>7-3</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦1</a></td><td>0.86</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003982&amp;l=0\">*半球</a></td><td>1.03</td><td>3.28</td><td><a href=\"https://op1.titan007.com/oddslist/3003982.htm\">3.78</a></td><td>2.03</td><td>負</td><td>輸</td><td>走</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-12-03</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3003975sb.htm\">2-1</a>(1-1)</td><td>10-2</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/65.html\">桑德兰</a></td><td>0.92</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003975&amp;l=0\">球半</a></td><td>0.97</td><td>1.30</td><td><a href=\"https://op1.titan007.com/oddslist/3003975.htm\">5.38</a></td><td>9.76</td><td>勝</td><td>輸</td><td>走</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-11-29</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/31.html\">埃弗顿</a></td><td><a href=\"https://live.titan007.com/detail/3003962sb.htm\">1-1</a>(1-1)</td><td>5-9</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.96</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003962&amp;l=0\">*半/一</a></td><td>0.93</td><td>4.47</td><td><a href=\"https://op1.titan007.com/oddslist/3003962.htm\">3.94</a></td><td>1.73</td><td>平</td><td>輸</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/cupmatch.aspx?sclassid=103\">欧冠杯</a></td><td>26-11-26</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/148.html\">布鲁日</a></td><td><a href=\"https://live.titan007.com/detail/3073120sb.htm\">0-3</a>(0-1)</td><td>8-4</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td>0.95</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3073120&amp;l=0\">*半/一</a></td><td>0.94</td><td>4.29</td><td><a href=\"https://op1.titan007.com/oddslist/3073120.htm\">4.51</a></td><td>1.66</td><td>勝</td><td>贏</td><td>小</td></tr><tr><td><a href=\"https://zq.titan007.com/cn/league.aspx?sclassid=36\">英超</a></td><td>26-11-23</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td><td><a href=\"https://live.titan007.com/detail/3003955sb.htm\">4-0</a>(2-0)</td><td>15-5</td><td><a href=\"https://zq.titan007.com/cn/team/Summary/27.html\">曼联1</a></td><td>1.00</td><td><a href=\"https://vip.titan007.com/AsianOdds_n.aspx?id=3003955&amp;l=0\">半/一</a></td><td>0.89</td><td>1.77</td><td><a href=\"https://op1.titan007.com/oddslist/3003955.htm\">4.06</a></td><td>4.08</td><td>勝</td><td>贏</td><td>大</td></tr><tr><td>近10场,胜5平3负2, 胜率:50% 赢率:40% 大:20% 单率:50%</td></tr></table></td></tr></table></td></tr></table>\n\n联赛盘路走势\n\n<table><tr><td><table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>全场</td><td>亚让盘</td><td>进球数</td></tr><tr><td> </td><td>赛</td><td>赢盘</td><td>走水</td><td>输盘</td><td>赢盘率</td><td>详细</td><td>大球</td><td>大球率</td><td>小球</td><td>小球率</td><td>详细</td></tr><tr><td>总</td><td>17</td><td>8</td><td>2</td><td>7</td><td>47.1%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td><td>9</td><td>52.9%</td><td>7</td><td>41.2%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td></tr><tr><td>主场</td><td>9</td><td>3</td><td>2</td><td>4</td><td>33.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=1\">查看</a></td><td>4</td><td>44.4%</td><td>4</td><td>44.4%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=1\">查看</a></td></tr><tr><td>客场</td><td>8</td><td>5</td><td>0</td><td>3</td><td>62.5%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=2\">查看</a></td><td>5</td><td>62.5%</td><td>3</td><td>37.5%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=2\">查看</a></td></tr><tr><td>近6场</td><td>6</td><td>输 赢 输 赢 赢 赢 </td><td>66.7%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;homeorguest=top\">查看</a></td><td>大 大 大 大 小 小 </td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>全场</td><td>亚让盘</td><td>进球数</td></tr><tr><td> </td><td>赛</td><td>赢盘</td><td>走水</td><td>输盘</td><td>赢盘率</td><td>详细</td><td>大球</td><td>大球率</td><td>小球</td><td>小球率</td><td>详细</td></tr><tr><td>总</td><td>17</td><td>7</td><td>1</td><td>9</td><td>41.2%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td><td>4</td><td>23.5%</td><td>9</td><td>52.9%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td></tr><tr><td>主场</td><td>9</td><td>3</td><td>1</td><td>5</td><td>33.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=1\">查看</a></td><td>2</td><td>22.2%</td><td>4</td><td>44.4%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=1\">查看</a></td></tr><tr><td>客场</td><td>8</td><td>4</td><td>0</td><td>4</td><td>50%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=2\">查看</a></td><td>2</td><td>25%</td><td>5</td><td>62.5%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=2\">查看</a></td></tr><tr><td>近6场</td><td>6</td><td>输 走 输 输 赢 输 </td><td>16.7%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;homeorguest=top\">查看</a></td><td>小 走 小 小 走 小 </td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=0\">查看</a></td></tr></table></td></tr><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>半场</td><td>亚让盘</td><td>进球数</td></tr><tr><td> </td><td>赛</td><td>赢盘</td><td>走水</td><td>输盘</td><td>赢盘率</td><td>详细</td><td>大球</td><td>大球率</td><td>小球</td><td>小球率</td><td>详细</td></tr><tr><td>总</td><td>17</td><td>9</td><td>2</td><td>6</td><td>52.9%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td><td>8</td><td>47.1%</td><td>6</td><td>35.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td></tr><tr><td>主场</td><td>9</td><td>4</td><td>1</td><td>4</td><td>44.4%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=4\">查看</a></td><td>3</td><td>33.3%</td><td>4</td><td>44.4%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=4\">查看</a></td></tr><tr><td>客场</td><td>8</td><td>5</td><td>1</td><td>2</td><td>62.5%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=5\">查看</a></td><td>5</td><td>62.5%</td><td>2</td><td>25%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=5\">查看</a></td></tr><tr><td>近6场</td><td>6</td><td>赢 输 输 赢 赢 赢 </td><td>66.7%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td><td>大 走 大 大 大 大 </td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=20&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>半场</td><td>亚让盘</td><td>进球数</td></tr><tr><td> </td><td>赛</td><td>赢盘</td><td>走水</td><td>输盘</td><td>赢盘率</td><td>详细</td><td>大球</td><td>大球率</td><td>小球</td><td>小球率</td><td>详细</td></tr><tr><td>总</td><td>17</td><td>6</td><td>1</td><td>10</td><td>35.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td><td>5</td><td>29.4%</td><td>11</td><td>64.7%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td></tr><tr><td>主场</td><td>9</td><td>3</td><td>1</td><td>5</td><td>33.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=4\">查看</a></td><td>3</td><td>33.3%</td><td>5</td><td>55.6%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=4\">查看</a></td></tr><tr><td>客场</td><td>8</td><td>3</td><td>0</td><td>5</td><td>37.5%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=5\">查看</a></td><td>2</td><td>25%</td><td>6</td><td>75%</td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=5\">查看</a></td></tr><tr><td>近6场</td><td>6</td><td>输 输 输 输 赢 赢 </td><td>33.3%</td><td><a href=\"https://zq.titan007.com/cn/Team/HandicapDetail.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td><td>大 大 小 小 小 小 </td><td><a href=\"https://zq.titan007.com/cn/Team/OuHandicap.aspx?sclassid=36&amp;teamid=25&amp;matchseason=2026-2027&amp;halfOrAll=3\">查看</a></td></tr></table></td></tr></table></td></tr></table>\n\n相同盘路<input type=\"radio\"/> 亚让 <input type=\"radio\" checked=\"true\"/> 进球数\n\n<table><tr><td><table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>初盘:受让平手/半球</td><td>赢</td><td>走</td><td>输</td><td>赢盘率</td></tr><tr><td>总</td><td>86</td><td>0</td><td>59</td><td>59.3%</td></tr><tr><td>主</td><td>18</td><td>0</td><td>15</td><td>54.5%</td></tr><tr><td>客</td><td>68</td><td>0</td><td>44</td><td>60.7%</td></tr><tr><td>近6场盘路走势: 赢 输 赢 输 输 输</td></tr></table>\n\n<table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>初盘:3/3.5</td><td>大</td><td>走</td><td>小</td><td>大球率</td></tr><tr><td>总</td><td>15</td><td>0</td><td>30</td><td>33.3%</td></tr><tr><td>主</td><td>6</td><td>0</td><td>9</td><td>40%</td></tr><tr><td>客</td><td>9</td><td>0</td><td>21</td><td>30%</td></tr><tr><td>近6场盘路走势: 小 小 小 小 大 小</td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>初盘:受让平手/半球</td><td>赢</td><td>走</td><td>输</td><td>赢盘率</td></tr><tr><td>总</td><td>76</td><td>0</td><td>84</td><td>47.5%</td></tr><tr><td>主</td><td>28</td><td>0</td><td>27</td><td>50.9%</td></tr><tr><td>客</td><td>48</td><td>0</td><td>57</td><td>45.7%</td></tr><tr><td>近6场盘路走势: 输 输 赢 输 赢 输</td></tr></table>\n\n<table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>初盘:3/3.5</td><td>大</td><td>走</td><td>小</td><td>大球率</td></tr><tr><td>总</td><td>58</td><td>0</td><td>100</td><td>36.7%</td></tr><tr><td>主</td><td>37</td><td>0</td><td>56</td><td>39.8%</td></tr><tr><td>客</td><td>21</td><td>0</td><td>44</td><td>32.3%</td></tr><tr><td>近6场盘路走势: 小 小 大 小 大 小</td></tr></table></td></tr></table></td></tr></table>\n\n入球数/上下半场入球分布\n\n<table><tr><td><table><tr><td> </td><td>0</td><td>1</td><td>2</td><td>3</td><td>4+</td><td>上半场</td><td>下半场</td></tr><tr><td>总</td><td>4</td><td>3</td><td>6</td><td>2</td><td>2</td><td>15</td><td>16</td></tr><tr><td>主</td><td>2</td><td>2</td><td>4</td><td>1</td><td>0</td><td>5</td><td>8</td></tr><tr><td>客</td><td>2</td><td>1</td><td>2</td><td>1</td><td>2</td><td>10</td><td>8</td></tr></table></td><td><table><tr><td> </td><td>0</td><td>1</td><td>2</td><td>3</td><td>4+</td><td>上半场</td><td>下半场</td></tr><tr><td>总</td><td>5</td><td>3</td><td>7</td><td>1</td><td>1</td><td>11</td><td>13</td></tr><tr><td>主</td><td>4</td><td>0</td><td>4</td><td>0</td><td>1</td><td>6</td><td>6</td></tr><tr><td>客</td><td>1</td><td>3</td><td>3</td><td>1</td><td>0</td><td>5</td><td>7</td></tr></table></td></tr></table>\n\n半全场\n\n<table><tr><td><table><tr><td>半场</td><td>胜</td><td>胜</td><td>胜</td><td>和</td><td>和</td><td>和</td><td>负</td><td>负</td><td>负</td></tr><tr><td>全场</td><td>胜</td><td>和</td><td>负</td><td>胜</td><td>和</td><td>负</td><td>胜</td><td>和</td><td>负</td></tr><tr><td>总</td><td>6</td><td>2</td><td>0</td><td>0</td><td>4</td><td>2</td><td>1</td><td>1</td><td>1</td></tr><tr><td>主</td><td>2</td><td>1</td><td>0</td><td>0</td><td>2</td><td>2</td><td>1</td><td>1</td><td>0</td></tr><tr><td>客</td><td>4</td><td>1</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table></td><td><table><tr><td>半场</td><td>胜</td><td>胜</td><td>胜</td><td>和</td><td>和</td><td>和</td><td>负</td><td>负</td><td>负</td></tr><tr><td>全场</td><td>胜</td><td>和</td><td>负</td><td>胜</td><td>和</td><td>负</td><td>胜</td><td>和</td><td>负</td></tr><tr><td>总</td><td>5</td><td>1</td><td>0</td><td>2</td><td>3</td><td>1</td><td>1</td><td>2</td><td>2</td></tr><tr><td>主</td><td>3</td><td>0</td><td>0</td><td>1</td><td>2</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>客</td><td>2</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr></table></td></tr></table>\n\n进球数/单双\n\n<table><tr><td><table><tr><td> </td><td>大</td><td>小</td><td>走</td><td>单</td><td>双</td></tr><tr><td>总</td><td>9(52.9%)</td><td>7(41.2%)</td><td>1(5.9%)</td><td>6(35.3%)</td><td>11(64.7%)</td></tr><tr><td>主</td><td>4(23.5%)</td><td>4(23.5%)</td><td>1(5.9%)</td><td>4(23.5%)</td><td>5(29.4%)</td></tr><tr><td>客</td><td>5(29.4%)</td><td>3(17.6%)</td><td>0(0.0%)</td><td>2(11.8%)</td><td>6(35.3%)</td></tr></table></td><td><table><tr><td> </td><td>大</td><td>小</td><td>走</td><td>单</td><td>双</td></tr><tr><td>总</td><td>4(23.5%)</td><td>9(52.9%)</td><td>4(23.5%)</td><td>7(41.2%)</td><td>10(58.8%)</td></tr><tr><td>主</td><td>2(11.8%)</td><td>4(23.5%)</td><td>3(17.6%)</td><td>4(23.5%)</td><td>5(29.4%)</td></tr><tr><td>客</td><td>2(11.8%)</td><td>5(29.4%)</td><td>1(5.9%)</td><td>3(17.6%)</td><td>5(29.4%)</td></tr></table></td></tr></table>\n\n进球时间\n\n<table><tr><td><table><tr><td> </td><td>1-10</td><td>11-20</td><td>21-30</td><td>31-40</td><td>41-45</td><td>46-50</td><td>51-60</td><td>61-70</td><td>71-80</td><td>81-90+</td></tr><tr><td>总</td><td>4</td><td>5</td><td>2</td><td>3</td><td>1</td><td>2</td><td>3</td><td>1</td><td>7</td><td>3</td></tr><tr><td>主</td><td>1</td><td>2</td><td>1</td><td>1</td><td>0</td><td>0</td><td>2</td><td>0</td><td>4</td><td>2</td></tr><tr><td>客</td><td>3</td><td>3</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td>第一个进球的时间统计</td></tr><tr><td>总</td><td>3</td><td>4</td><td>0</td><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>2</td><td>0</td></tr><tr><td>主</td><td>1</td><td>2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>2</td><td>0</td></tr><tr><td>客</td><td>2</td><td>2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table></td><td><table><tr><td> </td><td>1-10</td><td>11-20</td><td>21-30</td><td>31-40</td><td>41-45</td><td>46-50</td><td>51-60</td><td>61-70</td><td>71-80</td><td>81-90+</td></tr><tr><td>总</td><td>5</td><td>2</td><td>1</td><td>2</td><td>1</td><td>0</td><td>4</td><td>3</td><td>0</td><td>6</td></tr><tr><td>主</td><td>2</td><td>2</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>4</td></tr><tr><td>客</td><td>3</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>3</td><td>2</td><td>0</td><td>2</td></tr><tr><td>第一个进球的时间统计</td></tr><tr><td>总</td><td>4</td><td>1</td><td>0</td><td>2</td><td>1</td><td>0</td><td>3</td><td>1</td><td>0</td><td>0</td></tr><tr><td>主</td><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>客</td><td>2</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>2</td><td>1</td><td>0</td><td>0</td></tr></table></td></tr></table>\n\n本赛季数据统计比较\n\n<table><tr><td><table><tr><td>主队战绩统计</td></tr><tr><td><table><tr><td>总</td><td>胜</td><td><img src=\"HGreen.png\" alt=\"41%\"/></td><td>41% [7场]</td></tr><tr><td>平</td><td><img src=\"HBlue.png\" alt=\"41%\"/></td><td>41% [7场]</td></tr><tr><td>负</td><td><img src=\"HSky.png\" alt=\"17%\"/></td><td>17% [3场]</td></tr><tr><td>主场</td><td>胜</td><td><img src=\"HGreen.png\" alt=\"33%\"/></td><td>33% [3场]</td></tr><tr><td>平</td><td><img src=\"HBlue.png\" alt=\"44%\"/></td><td>44% [4场]</td></tr><tr><td>负</td><td><img src=\"HSky.png\" alt=\"22%\"/></td><td>22% [2场]</td></tr></table></td></tr></table>\n\n<table><tr><td>主队得失球统计</td></tr><tr><td><table><tr><td>总</td><td>进球总数</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>[31]</td></tr><tr><td>失球总数</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>[23]</td></tr><tr><td>平均进球</td><td><img src=\"HSky.png\" alt=\"\"/></td><td>[1.82]</td></tr><tr><td>平均失球</td><td><img src=\"HPurple.png\" alt=\"\"/></td><td>[1.35]</td></tr><tr><td>主\n\n场</td><td>进球总数</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>[13]</td></tr><tr><td>失球总数</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>[11]</td></tr><tr><td>平均进球</td><td><img src=\"HSky.png\" alt=\"-0.0%\"/></td><td>[1.44]</td></tr><tr><td>平均失球</td><td><img src=\"HPurple.png\" alt=\"0%\"/></td><td>[1.22]</td></tr><tr><td>近\n\n六\n\n场</td><td>进球总数</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>[17]</td></tr><tr><td>失球总数</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>[6]</td></tr><tr><td>平均进球</td><td><img src=\"HSky.png\" alt=\"45.5%\"/></td><td>[2.83]</td></tr><tr><td>平均失球</td><td><img src=\"HPurple.png\" alt=\"0%\"/></td><td>[1.00]</td></tr></table></td></tr></table>\n\n<table><tr><td>主队净胜球统计</td></tr><tr><td><table><tr><td>净胜2球或以上</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>17.65%[3场]</td></tr><tr><td>净胜1球</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>23.53%[4场]</td></tr><tr><td>平局</td><td><img src=\"HSky.png\" alt=\"\"/></td><td>41.18%[7场]</td></tr><tr><td>净输1球</td><td><img src=\"HPurple.png\" alt=\"\"/></td><td>11.76%[2场]</td></tr><tr><td>净输2球或以上</td><td><img src=\"HYellow.png\" alt=\"\"/></td><td>5.88%[1场]</td></tr></table></td></tr></table></td><td><table><tr><td>客队战绩统计</td></tr><tr></tr><tr><td><table><tr><td>[8场] 47%</td><td><img src=\"HGreen.png\" alt=\"47%\"/></td><td>胜</td><td>总</td></tr><tr><td>[6场] 35%</td><td><img src=\"HBlue.png\" alt=\"35%\"/></td><td>平</td></tr><tr><td>[3场] 17%</td><td><img src=\"HSky.png\" alt=\"17%\"/></td><td>负</td></tr><tr><td>[4场] 50%</td><td><img src=\"HGreen.png\" alt=\"50%\"/></td><td>胜</td><td>客场</td></tr><tr><td>[3场] 37%</td><td><img src=\"HBlue.png\" alt=\"37%\"/></td><td>平</td></tr><tr><td>[1场] 12%</td><td><img src=\"HSky.png\" alt=\"12%\"/></td><td>负</td></tr></table></td></tr></table>\n\n<table><tr><td>客队得失球统计</td></tr><tr><td><table><tr><td>[24]</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>进球总数</td><td>总</td></tr><tr><td>[17]</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>失球总数</td></tr><tr><td>[1.41]</td><td><img src=\"HSky.png\" alt=\"\"/></td><td>平均进球</td></tr><tr><td>[1.00]</td><td><img src=\"HPurple.png\" alt=\"\"/></td><td>平均失球</td></tr><tr><td>[12]</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>进球总数</td><td>客\n\n场</td></tr><tr><td>[9]</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>失球总数</td></tr><tr><td>[1.50]</td><td><img src=\"HSky.png\" alt=\"-0.0%\"/></td><td>平均进球</td></tr><tr><td>[1.13]</td><td><img src=\"HPurple.png\" alt=\"0%\"/></td><td>平均失球</td></tr><tr><td>[6]</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>进球总数</td><td>近\n\n六\n\n场</td></tr><tr><td>[7]</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>失球总数</td></tr><tr><td>[1.00]</td><td><img src=\"HSky.png\" alt=\"45.5%\"/></td><td>平均进球</td></tr><tr><td>[1.17]</td><td><img src=\"HPurple.png\" alt=\"0%\"/></td><td>平均失球</td></tr></table></td></tr></table>\n\n<table><tr><td>客队净胜球统计</td></tr><tr><td><table><tr><td>[4场]23.53%</td><td><img src=\"HGreen.png\" alt=\"\"/></td><td>净胜2球或以上</td></tr><tr><td>[4场]23.53%</td><td><img src=\"HBlue.png\" alt=\"\"/></td><td>净胜1球</td></tr><tr><td>[6场]35.29%</td><td><img src=\"HSky.png\" alt=\"\"/></td><td>平局</td></tr><tr><td>[1场]5.88%</td><td><img src=\"HPurple.png\" alt=\"\"/></td><td>净输1球</td></tr><tr><td>[2场]11.76%</td><td><img src=\"HYellow.png\" alt=\"\"/></td><td>净输2球或以上</td></tr></table></td></tr></table></td></tr></table>\n\n赛前简报\n\n<table><tr><td><table><tr><td><table><tr><td>英超维拉与利物浦排名相邻、积分接近，欧战资格竞争使双方心理压力均高。维拉近期连续取胜利兹、切尔西和考文垂后士气较稳，但平局偏多；利物浦胜场更多，却在赫尔城、利兹联身上出现停顿，客场稳定性不及主队近期气势。战术上维拉利用宽度、积极断球并固定首发，隐患在把握机会、高空球、边路防守与危险位置犯规；利物浦强调控球围攻和传中远射，失位回补与创造机会突出，但伤停更广，范戴克、加克波、赫拉芬贝赫及门将、边后卫、中锋等缺阵影响轮换和防守，维拉则受后腰、中卫、左后卫缺阵及中前卫红牌禁赛拖累。双方均有禁赛隐患，利物浦需防交锋占优后的松懈，维拉需避免因往绩劣势而保守。维拉处于回升但波动阶段，利物浦保持竞争力却受伤病牵制，压力下减少个人失误和保护危险区域将左右对位。</td></tr></table></td></tr></table></td></tr></table>\n\n未来五场\n\n<table><tr><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/20.html\">阿斯顿维拉</a></td></tr><tr><td>时间</td><td>赛事</td><td>对阵</td><td>分析</td><td>直播</td><td>相隔</td></tr><tr><td>01-03</td><td>英超</td><td>伯恩茅斯 - 阿斯顿维拉</td><td><a href=\"https://zq.titan007.com/analysis/3004029sb.htm\">分析</a></td><td><img src=\"tv.gif\" alt=\"\"/></td><td>3 天</td></tr><tr><td>01-06</td><td>英超</td><td>埃弗顿 - 阿斯顿维拉</td><td><a href=\"https://zq.titan007.com/analysis/3004042sb.htm\">分析</a></td><td></td><td>6 天</td></tr><tr><td>01-10</td><td>英足总杯</td><td>阿斯顿维拉 - 布里斯托城</td><td><a href=\"https://zq.titan007.com/analysis/3121088sb.htm\">分析</a></td><td></td><td>10 天</td></tr><tr><td>01-17</td><td>英超</td><td>阿斯顿维拉 - 曼联</td><td><a href=\"https://zq.titan007.com/analysis/3004050sb.htm\">分析</a></td><td></td><td>17 天</td></tr><tr><td>01-20</td><td>欧冠杯</td><td>阿斯顿维拉 - 多特蒙德</td><td><a href=\"https://zq.titan007.com/analysis/3073138sb.htm\">分析</a></td><td></td><td>20 天</td></tr></table></td><td><table><tr><td><a href=\"https://zq.titan007.com/cn/team/Summary/25.html\">利物浦</a></td></tr><tr><td>时间</td><td>赛事</td><td>对阵</td><td>分析</td><td>直播</td><td>相隔</td></tr><tr><td>01-02</td><td>英超</td><td>利物浦 - 考文垂</td><td><a href=\"https://zq.titan007.com/analysis/3004035sb.htm\">分析</a></td><td><img src=\"tv.gif\" alt=\"\"/></td><td>3 天</td></tr><tr><td>01-06</td><td>英超</td><td>桑德兰 - 利物浦</td><td><a href=\"https://zq.titan007.com/analysis/3004048sb.htm\">分析</a></td><td></td><td>6 天</td></tr><tr><td>01-10</td><td>英足总杯</td><td>诺丁汉森林 - 利物浦</td><td><a href=\"https://zq.titan007.com/analysis/3121113sb.htm\">分析</a></td><td></td><td>10 天</td></tr><tr><td>01-14</td><td>英联杯</td><td>利物浦 - 水晶宫</td><td><a href=\"https://zq.titan007.com/analysis/3124823sb.htm\">分析</a></td><td></td><td>14 天</td></tr><tr><td>01-16</td><td>英超</td><td>利物浦 - 水晶宫</td><td></td><td></td><td>17 天</td></tr></table></td></tr></table>\n\n<table><tr><td>以上资料仅供参考，更新于2026/12/30 11:21:32 Copyright (c) 2002 - 2026 titan007.com, <a href=\"https://www.titan007.com/\">新球体育</a>. All Rights Reserved.\n\n声明：本网资讯仅供体育爱好者浏览、购买中国足彩参考之用。任何人不得用于非法用途，否则责任自负。本网所登载广告均为广告客户的个人意见及表达方式，和本网无任何关系。链接的广告不得违反国家法律规定，如有违者，本网有权随时予以删除，并保留与有关部门合作追究的权利。</td></tr></table>\n\n本页面仅汇总公开市场数据，仅供体育资讯参考，不构成任何投注建议，请理性查看。\n\n<button aria-label=\"关闭提示\"></button>\n\n开通会员解锁权益\n\n<a href=\"javascript:void(0);\">取消</a>\n\n<a href=\"javascript:void(0);\">前往开通</a>\n\n<a href=\"javascript:void(0);\">定制</a>",
+    "source_url": "https://zq.titan007.com/analysis/3004019sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": false,
+  "score_projection_shadow": null,
+  "score_residual_shadow": null,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "monte_carlo_empirical": {
+      "asian_handicap_home": {
+        "full_loss": 0.2212,
+        "full_win": 0.51875,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.26005
+      },
+      "one_x_two": {
+        "away_win": 0.2212,
+        "draw": 0.26005,
+        "home_win": 0.51875
+      },
+      "total_over": {
+        "full_loss": 0.7571,
+        "full_win": 0.2429,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.0
+      },
+      "total_under": {
+        "full_loss": 0.2429,
+        "full_win": 0.7571,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.0
+      }
+    },
+    "one_x_two_counts": {
+      "away_win": 4424,
+      "draw": 5201,
+      "home_win": 10375
+    },
+    "seed": 3004019
+  },
+  "source_captured_at": "2026-12-30T23:06:00+08:00",
+  "sport": "FOOTBALL"
+}
