@@ -1193,6 +1193,181 @@ def _rolling_margin_mean_sigma_validation(calibration_records, test_records,
         "production_integration": "not_attempted_candidate_only",
     }
 
+
+def _rolling_margin_mean_recency_validation(calibration_records, test_records,
+                                             shrinkage=0.50, simulations=10000):
+    """Compare all-history and trailing-season mean calibration with strict walk-forward fitting."""
+    names = ("all_history", "last_two_seasons", "last_one_season")
+    history = list(calibration_records)
+    all_variants = {name: [] for name in names}
+    all_rows = {name: [] for name in names}
+    baseline_all = []
+    season_reports = []
+    seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
+    for season_start in seasons:
+        current = [
+            row for row in test_records
+            if _cba_season_key(row["game"]["date"]) == season_start
+        ]
+        if len(history) < 100:
+            raise ValueError("rolling recency calibration requires at least 100 prior games")
+        available_seasons = sorted({
+            _cba_season_key(row["game"]["date"]) for row in history
+        })
+        fit_sets = {
+            "all_history": list(history),
+            "last_two_seasons": [
+                row for row in history
+                if _cba_season_key(row["game"]["date"]) in available_seasons[-2:]
+            ],
+            "last_one_season": [
+                row for row in history
+                if _cba_season_key(row["game"]["date"]) == available_seasons[-1]
+            ],
+        }
+        fits = {}
+        variants = {"baseline": current}
+        window_info = {}
+        for name in names:
+            selected = fit_sets[name]
+            fallback = False
+            if len(selected) < 100:
+                selected = list(history)
+                fallback = True
+            fit = _fit_margin_mean_calibration(selected, shrinkage=shrinkage)
+            fits[name] = fit
+            variants[name] = _apply_margin_mean_calibration(current, fit)
+            window_info[name] = {
+                "fit_games": len(selected),
+                "fallback_to_all_history": fallback,
+                "fit_seasons": sorted({
+                    _cba_season_key(row["game"]["date"]) for row in selected
+                }),
+                "fit_date_range": fit["fit_date_range"],
+                "intercept": fit["intercept"],
+                "slope": fit["slope"],
+            }
+        probability_rows = _margin_mean_recency_probability_rows(
+            variants, seed=20261241 + season_start, simulations=simulations
+        )
+        baseline_all.extend(current)
+        for name in names:
+            all_variants[name].extend(variants[name])
+            all_rows[name].extend(probability_rows[name])
+        season_metrics = {}
+        for name in ("baseline",) + names:
+            records = variants[name]
+            distribution = _distribution_metrics(records)
+            season_metrics[name] = {
+                "games": len(records),
+                "margin_mae": _margin_mae(records),
+                "margin_gaussian_nll": distribution["margin"]["gaussian_nll"],
+                "synthetic_spread_probability_metrics": _margin_probability_metrics(
+                    probability_rows[name]
+                ),
+            }
+        season_reports.append({
+            "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
+            "forecast_games": len(current),
+            "fit_windows": window_info,
+            "metrics": season_metrics,
+        })
+        # Current-season outcomes become eligible only for the next season.
+        history.extend(current)
+
+    baseline_losses = _margin_gaussian_nll_losses(baseline_all)
+    baseline_brier, baseline_logloss = _margin_probability_game_losses(
+        _margin_mean_recency_probability_rows(
+            {"baseline": baseline_all}, seed=20261241, simulations=simulations
+        )["baseline"]
+    )
+    aggregate = {
+        "baseline": {
+            "games": len(baseline_all),
+            "margin_mae": _margin_mae(baseline_all),
+            "margin_gaussian_nll": _distribution_metrics(baseline_all)["margin"]["gaussian_nll"],
+            "synthetic_spread_probability_metrics": _margin_probability_metrics(
+                _margin_mean_recency_probability_rows(
+                    {"baseline": baseline_all}, seed=20261241, simulations=simulations
+                )["baseline"]
+            ),
+        }
+    }
+    paired = {}
+    for name in names:
+        records = all_variants[name]
+        distribution = _distribution_metrics(records)
+        brier, logloss = _margin_probability_game_losses(all_rows[name])
+        aggregate[name] = {
+            "games": len(records),
+            "margin_mae": _margin_mae(records),
+            "margin_gaussian_nll": distribution["margin"]["gaussian_nll"],
+            "synthetic_spread_probability_metrics": _margin_probability_metrics(all_rows[name]),
+        }
+        paired[name] = {
+            "margin_mae_delta": _paired_bootstrap_margin_mae_delta(
+                records, baseline_all, seed=20261242 + len(paired)
+            ),
+            "margin_gaussian_nll_delta": _paired_bootstrap_loss_delta(
+                _margin_gaussian_nll_losses(records), baseline_losses,
+                seed=20261245 + len(paired)
+            ),
+            "synthetic_spread_brier_delta": _paired_bootstrap_loss_delta(
+                brier, baseline_brier, seed=20261248 + len(paired)
+            ),
+            "synthetic_spread_log_loss_delta": _paired_bootstrap_loss_delta(
+                logloss, baseline_logloss, seed=20261251 + len(paired)
+            ),
+        }
+    return {
+        "method": "CBA_walk_forward_affine_margin_calibration_by_history_window",
+        "fit_policy": "all fit records precede forecast season; completed holdout seasons are appended only after scoring",
+        "windows": ["all_history", "last_two_seasons", "last_one_season"],
+        "minimum_fit_games": 100,
+        "shrinkage_toward_identity": shrinkage,
+        "monte_carlo": {
+            "method": "empirical_normal_margin_draws_with_common_random_numbers",
+            "simulations_per_game": simulations,
+            "synthetic_line_offsets_from_baseline_projected_margin": [-10, -5, 0, 5, 10],
+        },
+        "seasons": season_reports,
+        "aggregate": aggregate,
+        "paired_bootstrap_3000": paired,
+        "market_ats_validation": "not_evaluated",
+        "line_source": "synthetic lines around the baseline projected margin; no historical bookmaker ATS line corpus",
+        "production_integration": "not_attempted_candidate_only",
+    }
+
+
+def _margin_mean_recency_probability_rows(variants, seed=20261241, simulations=10000,
+                                          offsets=(-10.0, -5.0, 0.0, 5.0, 10.0)):
+    names = [name for name in variants if name != "baseline"]
+    if "baseline" not in variants:
+        names = ["baseline"]
+    baseline = variants["baseline"]
+    rows = {name: [] for name in variants}
+    for index, base in enumerate(baseline):
+        game = base["game"]
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        base_line = float(base["margin_pred"])
+        rng = random.Random(seed + index)
+        standardized_draws = sorted(rng.gauss(0.0, 1.0) for _ in range(simulations))
+        key = (str(game["date"]), str(game["home_team"]), str(game["away_team"]))
+        for name, records in variants.items():
+            candidate = records[index]
+            mean = float(candidate["margin_pred"])
+            sigma = max(1e-9, float(candidate["margin_sd"]))
+            for offset in offsets:
+                threshold_z = (base_line + float(offset) - mean) / sigma
+                covers = simulations - bisect.bisect_right(standardized_draws, threshold_z)
+                rows[name].append({
+                    "game_key": key,
+                    "offset": float(offset),
+                    "probability": min(1.0 - 1e-12, max(1e-12, covers / simulations)),
+                    "outcome": int(actual_margin > base_line + float(offset)),
+                })
+    return rows
+
 def _rolling_joint_correlation_validation(calibration_records, test_records):
     history = list(calibration_records)
     seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
@@ -1766,6 +1941,26 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         encoding="utf-8",
     )
 
+    # Compare recency windows for margin calibration; no current-season outcome enters its own fit.
+    margin_mean_recency_comparison = _rolling_margin_mean_recency_validation(
+        calibration_predictions, production_test_predictions,
+        shrinkage=0.50, simulations=10000,
+    )
+    margin_mean_recency_candidate_path = str(
+        Path(model_path).with_name("margin_mean_recency_rolling_candidate.json")
+    )
+    margin_mean_recency_artifact = {
+        "sport": "CBA",
+        "candidate_type": "rolling_margin_mean_calibration_recency_windows",
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "validation": margin_mean_recency_comparison,
+        "note": "Research-only comparison of all-history, trailing two-season and trailing one-season calibration windows; no production integration.",
+    }
+    Path(margin_mean_recency_candidate_path).write_text(
+        json.dumps(margin_mean_recency_artifact, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
         _select_residual_alpha(
@@ -2032,6 +2227,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "rolling_season_home_away_team_score_residual_candidate_artifact": rolling_team_score_candidate_path,
       "rolling_margin_mean_sigma_candidate": margin_mean_sigma_comparison,
       "rolling_margin_mean_sigma_candidate_artifact": margin_mean_sigma_candidate_path,
+      "rolling_margin_mean_recency_candidate": margin_mean_recency_comparison,
+      "rolling_margin_mean_recency_candidate_artifact": margin_mean_recency_candidate_path,
       "rolling_joint_residual_correlation_candidate": rolling_correlation_comparison,
       "conditional_spread_probability_calibration_candidate": conditional_spread_calibration,
       "conditional_spread_probability_calibration_candidate_artifact": conditional_spread_candidate_path,
