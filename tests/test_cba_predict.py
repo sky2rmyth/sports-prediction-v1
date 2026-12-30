@@ -21,7 +21,7 @@ def test_trained_cba_v1_artifact_loads_and_predicts():
     assert result["markets"]["home_handicap"]["home_cover"] == diagnostics["monte_carlo_empirical"]["home_cover"]
     assert result["markets"]["total"]["raw_over"] == diagnostics["monte_carlo_empirical"]["over"]
     assert result["markets"]["total"]["over"] == pytest.approx(
-        0.5 + 0.5 * diagnostics["monte_carlo_empirical"]["over"]
+        0.5 + 0.5 * (diagnostics["monte_carlo_empirical"]["over"] - 0.5)
     )
     assert result["simulation"]["probability_source"] == "monte_carlo_empirical"
     assert abs(sum(diagnostics["monte_carlo_empirical"][k] for k in ("home_win", "away_win")) - 1.0) < 1e-12
