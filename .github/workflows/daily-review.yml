@@ -95,6 +95,11 @@ jobs:
           python -m CBA.ingest_current_season \
             --min-season-games 150 \
             --max-date 2026-12-29
+      - name: Rebuild verified current-season football training corpus
+        run: |
+          python -m FOOTBALL.ingest_current_season \
+            --min-new-games 250 \
+            --max-date 2026-12-29
       - name: Build review samples for new verified results
         env:
           REVIEW_DATE: ${{ steps.date.outputs.date }}
