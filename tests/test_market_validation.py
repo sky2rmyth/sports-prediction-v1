@@ -76,7 +76,15 @@ class MarketValidationTests(unittest.TestCase):
                 "home_handicap": {"home_cover": 0.40, "away_cover": 0.60},
                 "total": {"over": 0.48, "under": 0.52},
             },
-            "simulation": {"iterations": 20000, "seed": 42},
+            "simulation": {
+                "iterations": 20000, "seed": 42, "probability_source": "analytic_normal_marginals",
+                "counts": {"home_win": 11000, "away_win": 9000,
+                           "home_cover": 8000, "away_cover": 12000,
+                           "over": 9600, "under": 10400},
+                "monte_carlo_empirical": {"home_win": 0.55, "away_win": 0.45,
+                                          "home_cover": 0.4, "away_cover": 0.6,
+                                          "over": 0.48, "under": 0.52},
+            },
         }
         self.assertEqual(validate_basketball_probability_consistency(result)["status"], "VALID")
         result["markets"]["home_handicap"]["away_cover"] = 0.50
