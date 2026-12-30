@@ -338,6 +338,7 @@ def archive_forecast(
             "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
         },
         "simulation": result.get("simulation", {}),
+        "score_residual_shadow": result.get("score_residual_shadow"),
         "decision": result.get("recommendations", {}),
         "forward_validation": result.get("market_calibration", {"status": "NOT_AVAILABLE", "forward_validation": False}),
         "market_movement_diagnostics": result.get("market_movement_diagnostics", {
