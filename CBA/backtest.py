@@ -587,8 +587,10 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
           "interpretation": "negative favors the selected candidate; this comparison is on the untouched chronological holdout and does not validate ATS/O-U markets",
         },
       },
-      "out_of_sample_score_by_year":_score_year_comparison(test_predictions,baseline_test_predictions),
-      "out_of_sample_paired_bootstrap_total_mae_delta":_paired_bootstrap_total_mae_delta(test_predictions,baseline_test_predictions),
+      "out_of_sample_score_by_year_vs_production":_score_year_comparison(test_predictions,production_test_predictions),
+      "out_of_sample_paired_bootstrap_total_mae_delta_vs_production":_paired_bootstrap_total_mae_delta(
+          test_predictions,production_test_predictions
+      ),
       "out_of_sample_metrics":{
         "CBA_model":_metrics(model_probs,outcomes),
         "fixed_training_prior":_metrics(prior_probs,outcomes),
