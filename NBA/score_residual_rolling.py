@@ -89,7 +89,7 @@ def main():
     fit_res=walk(m,offset_fit,a.simulations,20261230)
     raw_h=sum(r["actual_home"]-r["pred_home"] for r in fit_res)/len(fit_res)
     raw_a=sum(r["actual_away"]-r["pred_away"] for r in fit_res)/len(fit_res)
-    m.fit(offset_fit)
+    # walk() already updated the model with each offset-estimation date exactly once.
     select_res=walk(m,offset_select,a.simulations,20262230)
     candidates=[]
     for shrink in (0,.2,.4,.6,.8,1.0):
