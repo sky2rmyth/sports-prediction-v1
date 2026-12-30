@@ -397,6 +397,7 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
 
     checked_count_pairs = []
     checked_frequency_pairs = []
+    checked_single_frequency_fields = []
     unverifiable_pairs = []
     frequency_sources = []
     for key in ("monte_carlo_empirical", "empirical_probabilities", "probabilities", "empirical"):
@@ -439,7 +440,11 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
                     raise ValueError(f"MC_COUNT_FREQUENCY_MISMATCH:{label}")
                 checked_frequency_pairs.append(label)
                 return count_pair
-            unverifiable_pairs.append(f"{label}:FREQUENCY_PAIR_INCOMPLETE")
+            present = a if a is not None else b
+            numeric = _finite(present, f"{label}.empirical")
+            if not 0.0 <= numeric <= 1.0:
+                raise ValueError(f"MC_FREQUENCY_OUT_OF_RANGE:{label}")
+            checked_single_frequency_fields.append(label)
             return
         validate_probability_pair(a, b, name=f"archived.{label}")
         checked_frequency_pairs.append(label)
@@ -562,7 +567,7 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
             "frequency_pairs_checked": checked_frequency_pairs,
         }
 
-    if not checked_count_pairs and not checked_frequency_pairs:
+    if not checked_count_pairs and not checked_frequency_pairs and not checked_single_frequency_fields:
         return {
             "status": "UNVERIFIABLE",
             "reason": "NO_RECONCILABLE_MONTE_CARLO_COUNTS_OR_FREQUENCIES",
@@ -570,11 +575,12 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
             "unverifiable_pairs": unverifiable_pairs,
         }
     return {
-        "status": "VALID" if not unverifiable_pairs else "PARTIALLY_VERIFIABLE",
+        "status": "VALID" if not unverifiable_pairs and not checked_single_frequency_fields else "PARTIALLY_VERIFIABLE",
         "iterations": iterations,
         "seed_present": simulation.get("seed") is not None or simulation.get("random_seed") is not None,
         "count_pairs_checked": checked_count_pairs,
         "frequency_pairs_checked": checked_frequency_pairs,
+        "single_frequency_fields_checked": checked_single_frequency_fields,
         "unverifiable_pairs": unverifiable_pairs,
         "empirical_output_declared": declares_empirical_output,
         "final_probability_fields_checked": output_checks,
