@@ -703,17 +703,18 @@ def build_one(record: dict, result: dict) -> dict:
     # score projection and observed market median.
     if t_pred not in ("OVER", "UNDER") and t_line is not None and projected_total is not None:
         t_pred = "OVER" if float(projected_total) > float(t_line) else "UNDER"
+        t_result = total_bucket(total, float(t_line), t_pred)
     score_projection = None
     score_error = None
     shadow_score_review = shadow_score_diagnostics(record, hs, aws)
     if projected_home is not None and projected_away is not None:
         projected_home, projected_away = float(projected_home), float(projected_away)
         score_source = (
-            "archived_projected_scores"
+            "archived_expected_goals" if sport == "FOOTBALL"
+            else "archived_projected_scores"
             if model_payload.get("projected_home_score") is not None
             and model_payload.get("projected_away_score") is not None
             else "simulation.mean_scores" if simulation.get("mean_home_score") is not None
-            else "archived_expected_goals" if sport == "FOOTBALL"
             else "archived_projected_scores"
         )
         projected_total = float(projected_total) if projected_total is not None else projected_home + projected_away
