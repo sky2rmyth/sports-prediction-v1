@@ -391,6 +391,138 @@ def _apply_piecewise_score_residual_adjustment(records, adjustment):
     return output
 
 
+
+def _fit_team_score_joint_residual_adjustment(calibration_records, bins=5, shrinkage=0.50):
+    """Fit separate home/away score residual curves using calibration data only."""
+    if len(calibration_records) < bins * 30:
+        raise ValueError("team-score adjustment requires at least 30 games per role/bin")
+    roles = {}
+    for role, pred_key, actual_key in (
+        ("home", "home_score_pred", "home_score"),
+        ("away", "away_score_pred", "away_score"),
+    ):
+        rows = [{
+            "predicted": float(row[pred_key]),
+            "residual": float(row["game"][actual_key]) - float(row[pred_key]),
+        } for row in calibration_records]
+        ordered = sorted(rows, key=lambda row: row["predicted"])
+        global_residual = sum(row["residual"] for row in ordered) / len(ordered)
+        knots = []
+        for index in range(bins):
+            bucket = ordered[index * len(ordered) // bins:(index + 1) * len(ordered) // bins]
+            if len(bucket) < 30:
+                raise ValueError("team-score adjustment produced a bin below 30 games")
+            center = sum(row["predicted"] for row in bucket) / len(bucket)
+            local = sum(row["residual"] for row in bucket) / len(bucket)
+            correction = shrinkage * local + (1.0 - shrinkage) * global_residual
+            knots.append({
+                "games": len(bucket), "center_predicted_score": center,
+                "prediction_min": bucket[0]["predicted"],
+                "prediction_max": bucket[-1]["predicted"],
+                "mean_residual": local, "correction": correction,
+            })
+        roles[role] = {"global_residual": global_residual, "knots": knots}
+    return {
+        "method": "separate_home_away_piecewise_team_score_residual",
+        "bins": bins, "shrinkage": shrinkage, "fit_games": len(calibration_records),
+        "roles": roles,
+        "fit_date_range": [
+            min(str(row["game"]["date"]) for row in calibration_records),
+            max(str(row["game"]["date"]) for row in calibration_records),
+        ],
+    }
+
+
+def _apply_team_score_joint_residual_adjustment(records, adjustment, blend=1.0):
+    """Apply frozen role-specific score corrections; no holdout outcomes are read."""
+    if not 0.0 <= float(blend) <= 1.0:
+        raise ValueError("team-score adjustment blend must be between zero and one")
+    output = []
+    for original in records:
+        row = dict(original)
+        deltas = {}
+        for role, pred_key in (("home", "home_score_pred"), ("away", "away_score_pred")):
+            role_fit = adjustment["roles"][role]
+            knots = role_fit["knots"]
+            x = float(row[pred_key])
+            centers = [float(knot["center_predicted_score"]) for knot in knots]
+            corrections = [float(knot["correction"]) for knot in knots]
+            if x <= centers[0]:
+                correction = corrections[0]
+            elif x >= centers[-1]:
+                correction = corrections[-1]
+            else:
+                correction = corrections[-1]
+                for i in range(len(centers) - 1):
+                    if centers[i] <= x <= centers[i + 1]:
+                        width = centers[i + 1] - centers[i]
+                        weight = (x - centers[i]) / width if width else 0.0
+                        correction = corrections[i] * (1.0 - weight) + corrections[i + 1] * weight
+                        break
+            delta = float(blend) * correction
+            row[pred_key] = x + delta
+            deltas[role] = delta
+        row["total_score_pred"] = row["home_score_pred"] + row["away_score_pred"]
+        row["margin_pred"] = row["home_score_pred"] - row["away_score_pred"]
+        row["team_score_residual_adjustment"] = deltas
+        output.append(row)
+    return output
+
+
+def _select_team_score_adjustment_blend(calibration_records, adjustment):
+    """Choose a conservative blend using calibration data only."""
+    trials = []
+    for blend in (0.0, 0.25, 0.50, 0.75, 1.0):
+        adjusted = _apply_team_score_joint_residual_adjustment(
+            calibration_records, adjustment, blend=blend
+        )
+        metrics = _distribution_metrics(adjusted)
+        score = _score_metrics(adjusted)
+        trials.append({
+            "blend": blend,
+            "joint_distribution_nll": metrics["joint_margin_total_gaussian_nll"],
+            "total_mae": score["total_mae"],
+            "per_team_mae": score["per_team_mae"],
+            "margin_mae": _margin_mae(adjusted),
+        })
+    selected = min(trials, key=lambda row: row["joint_distribution_nll"])
+    return selected, trials
+
+
+def _paired_bootstrap_per_team_mae_delta(candidate_records, baseline_records,
+                                         seed=20261230, iterations=3000):
+    baseline = {
+        (r["game"]["date"], r["game"]["home_team"], r["game"]["away_team"]): r
+        for r in baseline_records
+    }
+    deltas = []
+    for row in candidate_records:
+        key = (row["game"]["date"], row["game"]["home_team"], row["game"]["away_team"])
+        base = baseline[key]
+        game = row["game"]
+        candidate_error = (
+            abs(float(row["home_score_pred"]) - float(game["home_score"]))
+            + abs(float(row["away_score_pred"]) - float(game["away_score"]))
+        ) / 2.0
+        baseline_error = (
+            abs(float(base["home_score_pred"]) - float(game["home_score"]))
+            + abs(float(base["away_score_pred"]) - float(game["away_score"]))
+        ) / 2.0
+        deltas.append(candidate_error - baseline_error)
+    rng = random.Random(seed)
+    n = len(deltas)
+    samples = sorted(
+        sum(deltas[rng.randrange(n)] for _ in range(n)) / n
+        for _ in range(iterations)
+    )
+    return {
+        "games": n, "iterations": iterations, "mean_delta": sum(deltas) / n,
+        "ci_95": [samples[int(0.025 * iterations)],
+                  samples[min(iterations - 1, int(0.975 * iterations))]],
+        "interpretation": "negative favors candidate; interval excluding zero indicates paired evidence",
+    }
+
+
 def _margin_mae(records):
     return sum(abs(float(row["game"]["home_score"]) - float(row["game"]["away_score"])
                    - float(row["margin_pred"])) for row in records) / len(records) if records else None
@@ -661,6 +793,51 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "probabilities_changed": False,
         "production_integration": "not_attempted_candidate_only",
     }
+
+    # Separate home/away scoring residuals, then derive total and margin jointly.
+    # Fit bins and select the blend only on the earlier calibration block.
+    team_score_adjustment = _fit_team_score_joint_residual_adjustment(
+        calibration_predictions, bins=5, shrinkage=0.50
+    )
+    selected_team_blend, team_blend_trials = _select_team_score_adjustment_blend(
+        calibration_predictions, team_score_adjustment
+    )
+    team_score_test_predictions = _apply_team_score_joint_residual_adjustment(
+        production_test_predictions, team_score_adjustment,
+        blend=selected_team_blend["blend"],
+    )
+    team_score_joint_comparison = {
+        "calibration_fit": team_score_adjustment,
+        "calibration_blend_selection": {
+            "objective": "minimum joint Gaussian NLL of total and margin on prior calibration block",
+            "selected": selected_team_blend,
+            "trials": team_blend_trials,
+        },
+        "holdout_candidate": {
+            "score": _score_metrics(team_score_test_predictions),
+            "distribution": _distribution_metrics(team_score_test_predictions),
+            "margin_mae": _margin_mae(team_score_test_predictions),
+        },
+        "holdout_production_baseline": {
+            "score": _score_metrics(production_test_predictions),
+            "distribution": _distribution_metrics(production_test_predictions),
+            "margin_mae": _margin_mae(production_test_predictions),
+        },
+        "holdout_delta_candidate_minus_baseline": {
+            "total_mae": _score_metrics(team_score_test_predictions)["total_mae"] - _score_metrics(production_test_predictions)["total_mae"],
+            "per_team_mae": _score_metrics(team_score_test_predictions)["per_team_mae"] - _score_metrics(production_test_predictions)["per_team_mae"],
+            "margin_mae": _margin_mae(team_score_test_predictions) - _margin_mae(production_test_predictions),
+            "joint_distribution_nll": _distribution_metrics(team_score_test_predictions)["joint_margin_total_gaussian_nll"] - _distribution_metrics(production_test_predictions)["joint_margin_total_gaussian_nll"],
+        },
+        "paired_bootstrap_3000": {
+            "total_mae": _paired_bootstrap_total_mae_delta(team_score_test_predictions, production_test_predictions, seed=seed+74001),
+            "per_team_mae": _paired_bootstrap_per_team_mae_delta(team_score_test_predictions, production_test_predictions, seed=seed+74002),
+            "margin_mae": _paired_bootstrap_margin_mae_delta(team_score_test_predictions, production_test_predictions, seed=seed+74003),
+        },
+        "probabilities_changed": False,
+        "production_integration": "not_attempted_candidate_only",
+    }
+
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
         _select_residual_alpha(
@@ -828,6 +1005,23 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         with open(model_path,"wb") as f:
             pickle.dump(score_candidate_final_model,f,pickle.HIGHEST_PROTOCOL)
         production_residual_candidate_path = None
+    team_score_joint_candidate_path = str(
+        Path(model_path).with_name("team_score_joint_residual_candidate.json")
+    )
+    team_score_joint_artifact = {
+        "sport": "CBA",
+        "candidate_type": "joint_home_away_team_score_residual_adjustment",
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "fit": team_score_adjustment,
+        "selected_blend": selected_team_blend,
+        "monte_carlo_iterations_per_game": simulations,
+        "note": "Score-projection-only candidate; probability outputs are unchanged and production integration is not attempted.",
+    }
+    Path(team_score_joint_candidate_path).write_text(
+        json.dumps(team_score_joint_artifact, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
     calibration_candidate_path = str(
         Path(model_path).with_name("winner_probability_calibration.json")
     )
@@ -904,6 +1098,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       },
       "out_of_sample_residual_shape_diagnostics": _residual_shape_metrics(production_test_predictions),
       "piecewise_score_residual_adjustment_candidate": piecewise_score_comparison,
+      "joint_home_away_team_score_residual_candidate": team_score_joint_comparison,
+      "joint_home_away_team_score_residual_candidate_artifact": team_score_joint_candidate_path,
       "winner_probability_calibration_rolling": {
         "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
         "yearly_fits": rolling_calibration_fits,
