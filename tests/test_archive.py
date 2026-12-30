@@ -253,7 +253,7 @@ def test_active_revision_normalizes_legacy_model_string_and_preserves_forward_va
         tmp_path, "NBA", first["canonical_id"],
         {
             "revision_id": "forecast-001",
-            "created_at": "2026-12-20T08:10:00Z",
+            "created_at": "2026-12-31T00:00:00Z",
             "reason": "legacy model activation test",
             "forecast": revision_forecast,
         },
