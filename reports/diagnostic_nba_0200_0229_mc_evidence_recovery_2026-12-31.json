@@ -1,0 +1,86 @@
+{
+  "report_type": "diagnostic_only_nba_0200_0229_monte_carlo_evidence_recovery",
+  "generated_at": "2026-12-31",
+  "branch": "audit/cba-titan007-sign-guard-20261231",
+  "based_on_commit": "341f2bb4d7d1b2696b72427f214c6765d447c049",
+  "scope": {
+    "canonical_records": 30,
+    "first_id": "NBA-0200",
+    "last_id": "NBA-0229",
+    "canonical_archives_modified": false
+  },
+  "findings": {
+    "metadata_only_or_score_means_only": {
+      "count": 14,
+      "ids": [
+        "NBA-0200",
+        "NBA-0201",
+        "NBA-0202",
+        "NBA-0203",
+        "NBA-0204",
+        "NBA-0205",
+        "NBA-0206",
+        "NBA-0207",
+        "NBA-0208",
+        "NBA-0209",
+        "NBA-0210",
+        "NBA-0211",
+        "NBA-0215",
+        "NBA-0216"
+      ],
+      "detail": "Canonical archives preserve iterations and seed; NBA-0200–0206 have no stored simulated score means in simulation object, while NBA-0207–0211 and NBA-0215–0216 preserve simulated score means. No market empirical frequencies or event counts were found in those canonical simulation objects."
+    },
+    "external_frequency_audit_sidecars_without_counts": {
+      "count": 3,
+      "ids": [
+        "NBA-0212",
+        "NBA-0213",
+        "NBA-0214"
+      ],
+      "sidecars": [
+        "reports/predictions/NBA-0212-mc-audit.json",
+        "reports/predictions/NBA-0213-mc-audit.json",
+        "reports/predictions/NBA-0214-mc-audit.json"
+      ],
+      "detail": "Separate audit files preserve seeded-replay methodology, iterations, seed, model parameters, complementary empirical market frequency pairs and simulated means. They do not persist event count pairs. The sidecars are diagnostic supplements, not proof of original in-run count logging; frequency-times-iterations arithmetic must not be misrepresented as recovered raw counts."
+    },
+    "external_count_and_frequency_sidecar": {
+      "count": 1,
+      "ids": [
+        "NBA-0217"
+      ],
+      "sidecar": "reports/predictions/NBA-0217-728462-mc-frequencies.json",
+      "detail": "Separate sidecar contains explicit complementary event count/probability pairs for winner, handicap and total, each count pair summing to 20,000, with seed, iterations, lines and replay method. Canonical archive itself still stores only score means and not these count pairs. Treat as source-backed external audit evidence; do not silently rewrite canonical archive."
+    },
+    "canonical_one_sided_empirical_marginals": {
+      "count": 12,
+      "ids": [
+        "NBA-0218",
+        "NBA-0219",
+        "NBA-0220",
+        "NBA-0221",
+        "NBA-0222",
+        "NBA-0223",
+        "NBA-0224",
+        "NBA-0225",
+        "NBA-0226",
+        "NBA-0227",
+        "NBA-0228",
+        "NBA-0229"
+      ],
+      "detail": "Canonical simulation objects preserve iterations, seed, simulated score means, and one-sided home_win_probability, home_cover_probability and over_probability. Complementary event frequencies and raw event counts are not stored. These can be range-checked, but cannot establish count/frequency consistency or full complementary integrity."
+    }
+  },
+  "integrity_decision": {
+    "canonical_archive_status_unchanged": "UNVERIFIABLE",
+    "reason": "The archive validator evaluates self-contained canonical records. External sidecars are separately catalogued and are not implicitly merged into immutable match records. Most records still lack raw complementary event count pairs; NBA-0217 is the sole discovered complete external count/frequency sidecar.",
+    "no_backfill_or_reconstruction": true,
+    "no_training_or_calibration": true,
+    "no_forecast_or_result_rewrite": true
+  },
+  "next_steps": [
+    "Keep the original 30 canonical archive records unchanged.",
+    "Add explicit evidence crosswalk support to a later validator only if sidecar-to-canonical identity, seed, iteration, line and model-parameter consistency are all checked.",
+    "For future predictions, persist event counts and complementary empirical frequencies inside the canonical archive at write time."
+  ]
+}
