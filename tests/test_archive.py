@@ -269,3 +269,92 @@ def test_active_revision_normalizes_legacy_model_string_and_preserves_forward_va
     assert updated["market_calibration"]["status"] == "REVISION_CALIBRATION"
     assert updated["forward_validation"] == {"status": "DO_NOT_OVERWRITE"}
     assert updated["decision"]["handicap"] == "HOME"
+
+
+
+def test_activate_existing_forecast_revision_without_duplicate_and_preserve_initial_snapshot(tmp_path):
+    import copy
+    import json
+    from SHARED.archive import activate_existing_match_revision
+    from SHARED.prediction_archive import archive_forecast
+
+    initial = _basketball_archive_result()
+    created = archive_forecast(
+        tmp_path, sport="CBA", competition="CBA", home_team="Home", away_team="Away",
+        result=initial, event_id="existing-revision-activation",
+    )
+    path = tmp_path / "CBA" / "records" / f'{created["canonical_id"]}.json'
+    record = json.loads(path.read_text(encoding="utf-8"))
+    revised = copy.deepcopy(initial)
+    revised["recommendations"]["handicap"] = "HOME"
+    revised["recommendations"]["handicap_probability"] = 0.6
+    revised["markets"]["home_handicap"]["home_cover"] = 0.6
+    revised["markets"]["home_handicap"]["away_cover"] = 0.4
+    record["revisions"] = [{
+        "revision_id": "forecast-001",
+        "created_at": "2026-12-30T11:18:50+00:00",
+        "reason": "previously archived pregame forecast",
+        "forecast": revised,
+    }]
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    activate_existing_match_revision(
+        tmp_path, "CBA", created["canonical_id"], "forecast-001",
+        reason="historical revision activation audit",
+        activated_at="2026-12-31T03:00:00Z",
+    )
+    updated = json.loads(path.read_text(encoding="utf-8"))
+    assert len(updated["revisions"]) == 1
+    assert updated["current_revision_id"] == "forecast-001"
+    assert updated["decision"]["handicap"] == "HOME"
+    assert updated["initial_decision"]["handicap"] == "AWAY"
+    assert updated["initial_forecast_snapshot"]["decision"]["handicap"] == "AWAY"
+    assert updated["revision_activation_audit"] == [{
+        "revision_id": "forecast-001",
+        "activated_at": "2026-12-31T03:00:00Z",
+        "reason": "historical revision activation audit",
+    }]
+
+
+def test_activate_existing_revision_rejects_diagnostic_only_revision(tmp_path):
+    import json
+    from SHARED.archive import activate_existing_match_revision
+    from SHARED.prediction_archive import archive_forecast
+
+    created = archive_forecast(
+        tmp_path, sport="CBA", competition="CBA", home_team="Home", away_team="Away",
+        result=_basketball_archive_result(), event_id="diagnostic-revision-not-forecast",
+    )
+    path = tmp_path / "CBA" / "records" / f'{created["canonical_id"]}.json'
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["revisions"] = [{
+        "revision_id": "market-diagnostic-001",
+        "created_at": "2026-12-30T11:10:16+00:00",
+        "reason": "diagnostic only; no forecast payload",
+    }]
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="requires a forecast object"):
+        activate_existing_match_revision(
+            tmp_path, "CBA", created["canonical_id"], "market-diagnostic-001",
+            reason="must not activate diagnostic revision",
+        )
+
+
+def test_append_match_revision_still_rejects_duplicate_revision_id(tmp_path):
+    import pytest
+    from SHARED.archive import append_match_revision
+    from SHARED.prediction_archive import archive_forecast
+
+    created = archive_forecast(
+        tmp_path, sport="CBA", competition="CBA", home_team="Home", away_team="Away",
+        result=_basketball_archive_result(), event_id="duplicate-revision-id",
+    )
+    revision = {
+        "revision_id": "forecast-001",
+        "created_at": "2026-12-30T11:18:50+00:00",
+        "reason": "first append",
+        "forecast": _basketball_archive_result(),
+    }
+    append_match_revision(tmp_path, "CBA", created["canonical_id"], revision)
+    with pytest.raises(ValueError, match="revision_id already exists"):
+        append_match_revision(tmp_path, "CBA", created["canonical_id"], revision)
