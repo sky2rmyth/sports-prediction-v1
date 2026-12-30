@@ -542,3 +542,38 @@ def test_cba_pass_total_is_scored_from_projection_against_blocked_market_median(
     assert sample["prediction"]["score_projection"]["total"] == 188.05
     assert sample["prediction"]["score_projection"]["source"] == "archived_projected_scores"
     assert sample["settlement"]["total_result"] == "full_win"
+
+
+
+def test_cba_dec30_all_six_canonical_archives_review_including_pass_totals():
+    from pathlib import Path
+    from SHARED.build_review_dataset import load_record
+
+    root = Path(__file__).resolve().parents[1] / "historical_archive" / "predictions"
+    results = {
+        "CBA-0056": (82, 92),
+        "CBA-0057": (90, 82),
+        "CBA-0058": (97, 98),
+        "CBA-0059": (82, 91),
+        "CBA-0060": (104, 103),
+        "CBA-0061": (102, 97),
+    }
+    samples = [
+        build_one(load_record(root, canonical_id),
+                  {"home_score": scores[0], "away_score": scores[1]})
+        for canonical_id, scores in results.items()
+    ]
+
+    assert len(samples) == 6
+    assert sum(s["settlement"]["winner_correct"] is True for s in samples) == 3
+    assert sum(s["settlement"]["handicap_result"] in ("full_win", "half_win")
+               for s in samples) == 3
+    assert sum(s["settlement"]["total_result"] in ("full_win", "half_win")
+               for s in samples) == 2
+    assert all(s["prediction"]["total"] in ("OVER", "UNDER") for s in samples)
+    assert samples[2]["market_action_status"]["total"] == "PASS_BOOKMAKER_DIVERGENCE"
+    assert samples[3]["prediction"]["handicap"] == "AWAY"
+    assert samples[3]["market_lines"]["handicap"] == -3.5
+    assert samples[5]["market_lines"] == {"handicap": -7.5, "total": 194.5}
+    total_mae = sum(abs(s["score_error"]["total"]) for s in samples) / len(samples)
+    assert round(total_mae, 2) == 13.50
