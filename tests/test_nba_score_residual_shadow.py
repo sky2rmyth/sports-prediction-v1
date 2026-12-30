@@ -16,3 +16,45 @@ def test_shadow_pair_recomputes_all_probabilities_and_keeps_mc_paired():
     assert result["candidate"]["projected_home_score"] < result["baseline"]["projected_home_score"]
     assert result["candidate"]["projected_away_score"] < result["baseline"]["projected_away_score"]
     assert result["candidate"]["markets"]["total"]["over"] < result["baseline"]["markets"]["total"]["over"]
+
+
+
+def test_predict_entrypoint_can_select_candidate_only_for_isolated_validation():
+    from NBA.predict import apply_score_residual_candidate, add_recommendations
+
+    baseline = {
+        "sport": "NBA",
+        "projected_home_score": 110.0,
+        "projected_away_score": 108.0,
+        "projected_total": 218.0,
+        "projected_home_margin": 2.0,
+        "probabilities": {"home_win": 0.56, "away_win": 0.44, "tie": 0.0},
+        "markets": {
+            "home_handicap": {"home_line": -2.5, "home_cover": 0.48, "away_cover": 0.52},
+            "total": {"line": 220.5, "over": 0.43, "under": 0.57},
+        },
+        "simulation": {"iterations": 1000},
+    }
+    pair = {
+        "candidate": {
+            "projected_home_score": 109.5,
+            "projected_away_score": 107.0,
+            "projected_total": 216.5,
+            "projected_home_margin": 2.5,
+            "probabilities": {"home_win": 0.58, "away_win": 0.42, "tie": 0.0},
+            "markets": {
+                "home_handicap": {"home_line": -2.5, "home_cover": 0.50, "away_cover": 0.50},
+                "total": {"line": 220.5, "over": 0.40, "under": 0.60},
+            },
+            "simulation": {"iterations": 1000},
+        }
+    }
+    out = apply_score_residual_candidate(baseline, {
+        "forecasts": pair, "candidate_offsets": {"home": -0.5, "away": -1.0}
+    })
+    out = add_recommendations(out)
+    assert out["model_status"] == "CANDIDATE_VALIDATION_ONLY"
+    assert out["probabilities"]["home_win"] == 0.58
+    assert out["markets"]["total"]["over"] == 0.40
+    assert out["simulation"]["iterations"] == 1000
+    assert out["recommendations"]["winner"] == "HOME"
