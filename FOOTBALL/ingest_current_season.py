@@ -189,13 +189,22 @@ def date_chunks():
 def fetch_league_range(league: str, start: str, end: str) -> tuple[list[dict], dict]:
     params = urlencode({"dates": start.replace("-", "") + "-" + end.replace("-", ""), "limit": 1000})
     url = BASE_URL.format(league=league) + "?" + params
-    payload = fetch_json(url)
+    range_error = None
+    try:
+        payload = fetch_json(url)
+    except RuntimeError as exc:
+        # ESPN scoreboard deployments may reject multi-day date ranges; the
+        # single-day dates=YYYYMMDD endpoint remains the supported fallback.
+        payload = {"events": []}
+        range_error = str(exc)[:500]
     events = payload.get("events", [])
     dates = sorted({str(e.get("date", ""))[:10] for e in events if e.get("date")})
     meta = {"league": league, "start": start, "end": end, "range_event_count": len(events),
             "range_date_count": len(dates), "range_url": url}
-    # ESPN supports date ranges, but fall back to date-by-date if the response
-    # behaves like a single-day scoreboard rather than the requested period.
+    if range_error:
+        meta["range_error"] = range_error
+    # Fall back to daily scoreboards whenever the range endpoint is rejected
+    # or returns fewer than two distinct event dates.
     if len(dates) >= 2:
         return payload_to_rows(payload, league), meta
     rows = []
