@@ -1,0 +1,33 @@
+{
+  "deployment_id": "FOOTBALL-CURRENT-SEASON-2026-12-30",
+  "status": "DEPLOYED_PRODUCTION_SMOKE_TEST_PASSED",
+  "sport": "FOOTBALL",
+  "production_artifact": "artifacts/FOOTBALL/model.pkl",
+  "training_games": 90912,
+  "parameters": {
+    "home_advantage_log": 0.08,
+    "ewma_alpha": 0.08,
+    "dc_rho": -0.03,
+    "probability_temperature": 1.0,
+    "max_goals": 12,
+    "goal_dispersion": 10.0
+  },
+  "dataset": {
+    "refresh_report": "reports/backtest/FOOTBALL_2026_27_PRODUCTION_REFRESH.json",
+    "candidate_validation_report": "reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json",
+    "training_date_range": ["2010-07-12", "2026-12-29"],
+    "incremental_training_count": 849
+  },
+  "validation": {
+    "candidate_promoted": false,
+    "production_hyperparameters_changed": false,
+    "policy": "Candidate failed independent outer holdout. Production was rebuilt from the verified refreshed corpus using the unchanged production hyperparameters."
+  },
+  "production_commit_sha": "2c6897aa866722f083db72d520542cce81d7d772",
+  "workflow_run_id": 52699334338,
+  "post_merge_smoke_test": {
+    "workflow_run_id": 52699334338,
+    "conclusion": "success",
+    "scope": "all production models and simulation outputs"
+  }
+}
