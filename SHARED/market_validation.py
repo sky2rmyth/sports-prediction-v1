@@ -352,3 +352,212 @@ def validate_archived_basketball_simulation(record: dict) -> dict:
     validate_probability_pair(home, away, name="archived.handicap_simulation")
     return {"status": "VALID", "line": line, "source_line": source_line, "home_cover": float(home), "away_cover": float(away)}
 
+
+
+def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1e-6) -> dict:
+    """Non-destructive integrity audit across canonical and legacy NBA/CBA archive schemas.
+
+    Distinguishes invalid internal Monte Carlo evidence from records whose
+    simulation provenance or market line is insufficient to verify. Analytic
+    market probabilities are not required to equal raw Monte Carlo frequencies
+    unless the archive explicitly declares the latter as its output source.
+    """
+    sport = str(record.get("sport") or record.get("identity", {}).get("sport") or "").upper()
+    if sport not in ("NBA", "CBA"):
+        return {"status": "UNVERIFIABLE", "reason": "SPORT_MISSING_OR_UNSUPPORTED"}
+
+    simulation = record.get("simulation")
+    if not isinstance(simulation, dict) or not simulation:
+        return {"status": "UNVERIFIABLE", "reason": "SIMULATION_MISSING"}
+    iterations_value = simulation.get("iterations", simulation.get("simulations"))
+    if iterations_value is None:
+        return {"status": "UNVERIFIABLE", "reason": "ITERATION_COUNT_MISSING"}
+    try:
+        iterations_number = _finite(iterations_value, "simulation.iterations")
+    except ValueError as exc:
+        return {"status": "INVALID", "reason": str(exc)}
+    if iterations_number < 1000 or iterations_number != int(iterations_number):
+        return {"status": "INVALID", "reason": "ITERATION_COUNT_INVALID"}
+    iterations = int(iterations_number)
+
+    # Normalize old direct-count and nested-count schemas into named pairs.
+    count_sources = []
+    for key in ("counts", "empirical_counts"):
+        value = simulation.get(key)
+        if isinstance(value, dict):
+            count_sources.append(value)
+    direct_counts = {}
+    for key, value in simulation.items():
+        if not isinstance(key, str) or not key.endswith("_count"):
+            continue
+        direct_counts[key[:-6]] = value
+    if direct_counts:
+        count_sources.append(direct_counts)
+
+    pair_aliases = [
+        ("home_win", "away_win", "winner"),
+        ("home_cover", "away_cover", "handicap"),
+        ("over", "under", "total"),
+    ]
+
+    def find_named_pair(source, first, second):
+        if first in source or second in source:
+            return source.get(first), source.get(second), first, second
+        # Line-qualified variants used by early CBA archives.
+        candidates = [
+            (f"home_cover_minus_", f"away_cover_plus_", "handicap"),
+            (f"home_plus_", f"away_minus_", "handicap"),
+            (f"over_", f"under_", "total"),
+        ]
+        for a_prefix, b_prefix, label in candidates:
+            if label != ("handicap" if first == "home_cover" else "total"):
+                continue
+            a_keys = [k for k in source if isinstance(k, str) and k.startswith(a_prefix)]
+            for a_key in a_keys:
+                suffix = a_key[len(a_prefix):]
+                b_key = b_prefix + suffix
+                if b_key in source:
+                    return source.get(a_key), source.get(b_key), a_key, b_key
+        return None, None, first, second
+
+    checked_count_pairs = []
+    checked_frequency_pairs = []
+    unverifiable_pairs = []
+    frequency_sources = []
+    for key in ("monte_carlo_empirical", "empirical_probabilities", "probabilities", "empirical"):
+        value = simulation.get(key)
+        if isinstance(value, dict):
+            frequency_sources.append((key, value))
+    direct_frequencies = {
+        key[:-10]: value for key, value in simulation.items()
+        if isinstance(key, str) and key.endswith("_frequency")
+    }
+    if direct_frequencies:
+        frequency_sources.append(("direct_frequency_fields", direct_frequencies))
+
+    def validate_count_pair(a, b, label):
+        if a is None and b is None:
+            return
+        if a is None or b is None:
+            unverifiable_pairs.append(f"{label}:COUNT_PAIR_INCOMPLETE")
+            return
+        ca = _finite(a, f"{label}.count_a")
+        cb = _finite(b, f"{label}.count_b")
+        if ca < 0 or cb < 0 or ca != int(ca) or cb != int(cb):
+            raise ValueError(f"MC_COUNTS_INVALID:{label}:counts must be non-negative integers")
+        if int(ca + cb) != iterations:
+            raise ValueError(f"MC_COUNTS_INVALID:{label}:counts do not sum to iterations")
+        checked_count_pairs.append(label)
+        return ca, cb
+
+    def validate_frequency_pair(a, b, label):
+        if a is None and b is None:
+            return
+        if a is None or b is None:
+            unverifiable_pairs.append(f"{label}:FREQUENCY_PAIR_INCOMPLETE")
+            return
+        validate_probability_pair(a, b, name=f"archived.{label}")
+        checked_frequency_pairs.append(label)
+        return float(a), float(b)
+
+    try:
+        count_pair_values = {}
+        for source_index, source in enumerate(count_sources):
+            for first, second, label in pair_aliases:
+                a, b, a_key, b_key = find_named_pair(source, first, second)
+                result = validate_count_pair(a, b, f"{label}.counts")
+                if result is not None:
+                    count_pair_values[label] = (result[0] / iterations, result[1] / iterations)
+
+        frequency_pair_values = {}
+        for source_name, source in frequency_sources:
+            for first, second, label in pair_aliases:
+                a, b, a_key, b_key = find_named_pair(source, first, second)
+                result = validate_frequency_pair(a, b, f"{label}.{source_name}")
+                if result is not None:
+                    frequency_pair_values[label] = result
+
+        # CBA-0017 and early line-specific records store frequencies as
+        # individual fields rather than nested pairs.
+        if "direct_frequency_fields" in [name for name, _ in frequency_sources]:
+            direct = direct_frequencies
+            for a_prefix, b_prefix, label in (
+                ("home_plus_", "away_minus_", "handicap"),
+                ("home_cover_minus_", "away_cover_plus_", "handicap"),
+                ("over_", "under_", "total"),
+            ):
+                for a_key in [k for k in direct if k.startswith(a_prefix)]:
+                    suffix = a_key[len(a_prefix):]
+                    b_key = b_prefix + suffix
+                    if b_key in direct:
+                        result = validate_frequency_pair(direct[a_key], direct[b_key], f"{label}.direct_frequency_fields")
+                        if result is not None:
+                            frequency_pair_values[label] = result
+
+        # Count-derived frequencies must agree with any stored empirical
+        # frequencies for the same market.
+        for label, count_values in count_pair_values.items():
+            if label in frequency_pair_values:
+                observed = frequency_pair_values[label]
+                if any(abs(a - b) > tolerance for a, b in zip(count_values, observed)):
+                    raise ValueError(f"MC_COUNT_FREQUENCY_MISMATCH:{label}")
+
+        source_label = str(simulation.get("probability_source", "")).casefold()
+        policy = str(simulation.get("probability_policy", "")).casefold()
+        declares_empirical_output = (
+            "monte_carlo_empirical" in source_label
+            or "empirical_frequencies" in source_label
+            or ("实际模拟频数" in policy)
+        )
+        output_checks = []
+        if declares_empirical_output:
+            decision = record.get("decision", {}) if isinstance(record.get("decision"), dict) else {}
+            markets = record.get("markets", {}) if isinstance(record.get("markets"), dict) else {}
+            model_markets = markets.get("model", {}) if isinstance(markets.get("model"), dict) else {}
+            home_market = model_markets.get("home_handicap", {}) if isinstance(model_markets.get("home_handicap"), dict) else {}
+            total_market = model_markets.get("total", {}) if isinstance(model_markets.get("total"), dict) else {}
+            empirical = simulation.get("monte_carlo_empirical") or simulation.get("empirical_probabilities") or simulation.get("probabilities") or simulation.get("empirical") or {}
+            # Only compare final fields when their market-side semantics are explicit.
+            expected_fields = []
+            for field, value in (("home_cover", home_market.get("home_cover")), ("over", total_market.get("over"))):
+                if value is not None:
+                    expected_fields.append((field, value))
+            for field, value in (("home_cover", decision.get("home_cover_probability")), ("over", decision.get("over_probability"))):
+                if value is not None:
+                    expected_fields.append((field, value))
+            if decision.get("winner") == "HOME" and decision.get("winner_probability") is not None:
+                expected_fields.append(("home_win", decision.get("winner_probability")))
+            if decision.get("winner") == "AWAY" and decision.get("winner_probability") is not None:
+                expected_fields.append(("away_win", decision.get("winner_probability")))
+            for field, final_value in expected_fields:
+                empirical_value = empirical.get(field)
+                if empirical_value is None or abs(_finite(final_value, f"decision.{field}") - _finite(empirical_value, f"simulation.{field}")) > tolerance:
+                    raise ValueError(f"FINAL_PROBABILITY_NOT_MONTE_CARLO:{field}")
+                output_checks.append(field)
+
+    except ValueError as exc:
+        return {
+            "status": "INVALID",
+            "reason": str(exc),
+            "iterations": iterations,
+            "count_pairs_checked": checked_count_pairs,
+            "frequency_pairs_checked": checked_frequency_pairs,
+        }
+
+    if not checked_count_pairs and not checked_frequency_pairs:
+        return {
+            "status": "UNVERIFIABLE",
+            "reason": "NO_RECONCILABLE_MONTE_CARLO_COUNTS_OR_FREQUENCIES",
+            "iterations": iterations,
+            "unverifiable_pairs": unverifiable_pairs,
+        }
+    return {
+        "status": "VALID" if not unverifiable_pairs else "PARTIALLY_VERIFIABLE",
+        "iterations": iterations,
+        "seed_present": simulation.get("seed") is not None or simulation.get("random_seed") is not None,
+        "count_pairs_checked": checked_count_pairs,
+        "frequency_pairs_checked": checked_frequency_pairs,
+        "unverifiable_pairs": unverifiable_pairs,
+        "empirical_output_declared": declares_empirical_output,
+        "final_probability_fields_checked": output_checks,
+    }
