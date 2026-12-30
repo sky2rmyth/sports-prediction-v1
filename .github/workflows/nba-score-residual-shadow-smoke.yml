@@ -1,0 +1,59 @@
+name: nba-score-residual-shadow-smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      home_team:
+        description: "Exact NBA model team name or supported alias"
+        required: true
+        type: string
+      away_team:
+        description: "Exact NBA model team name or supported alias"
+        required: true
+        type: string
+      home_spread:
+        description: "Optional home-signed handicap, e.g. -2.5"
+        required: false
+        type: string
+      total_line:
+        description: "Optional game total line"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run isolated baseline-versus-candidate shadow smoke test
+        env:
+          HOME_TEAM: ${{ inputs.home_team }}
+          AWAY_TEAM: ${{ inputs.away_team }}
+          HOME_SPREAD: ${{ inputs.home_spread }}
+          TOTAL_LINE: ${{ inputs.total_line }}
+        run: |
+          args=(--home-team "$HOME_TEAM" --away-team "$AWAY_TEAM" --simulations 1000)
+          if [ -n "$HOME_SPREAD" ]; then args+=(--home-spread "$HOME_SPREAD"); fi
+          if [ -n "$TOTAL_LINE" ]; then args+=(--total-line "$TOTAL_LINE"); fi
+          python -m NBA.score_residual_shadow "${args[@]}" --output reports/shadow/NBA_SCORE_RESIDUAL_SMOKE.json
+      - name: Verify shadow isolation and checks
+        run: |
+          python - <<'PY'
+          import json
+          r=json.load(open("reports/shadow/NBA_SCORE_RESIDUAL_SMOKE.json", encoding="utf-8"))
+          assert r["status"] == "SHADOW_SMOKE_TEST_PASSED"
+          assert r["production_artifact_unchanged"] is True
+          assert r["official_forecast_source"] == "baseline_only"
+          assert r["candidate_published"] is False
+          assert r["notifications_sent"] is False
+          assert r["archive_written"] is False
+          assert r["monte_carlo_iterations"] == 1000
+          assert set(r["forecasts"]) == {"baseline", "candidate"}
+          print("Shadow smoke test passed; candidate remains non-production.")
+          PY
