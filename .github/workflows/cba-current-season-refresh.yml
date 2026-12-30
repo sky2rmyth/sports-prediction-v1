@@ -107,7 +107,7 @@ jobs:
           report=json.load(open("reports/backtest/CBA_2026_27_REFRESH.json",encoding="utf-8"))
           comp=report["out_of_sample_production_residual_candidate_comparison"]
           delta=comp["candidate_minus_production_baseline"]
-          paired=report["paired_bootstrap_3000"]
+          paired=comp["paired_bootstrap_3000"]
           ci=paired["joint_distribution_nll_delta"]["ci_95"]
           gates={
               "paired_joint_distribution_nll_ci_upper_below_zero": ci[1] < 0,
