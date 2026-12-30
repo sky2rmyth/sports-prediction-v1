@@ -49,7 +49,8 @@
         "difference": 0.086785,
         "iterations": 200000
       },
-      "impact": "The archived simulation fields are internally inconsistent for mutually exclusive no-push sides. Do not use this away-cover frequency for calibration or backtesting until the source calculation is reconstructed. The recommendation label itself is HOME_PLUS_6_5 and must not be silently rewritten."
+      "impact": "The archived simulation fields are internally inconsistent for mutually exclusive no-push sides. Do not use this away-cover frequency for calibration or backtesting until the source calculation is reconstructed. The recommendation label itself is HOME_PLUS_6_5 and must not be silently rewritten.",
+      "root_cause": "The archived one-off page_derived_independent_gaussian_score_simulation has no retained source-code path or per-outcome counts. For a half-point line of 6.5 there is no push state, so the two cover frequencies must sum to 1. The stored values do not. Root cause cannot be attributed to a specific predicate without the original generating code; do not guess which side is correct."
     },
     {
       "id": "CBA-0014",
@@ -62,7 +63,8 @@
         "simulation_analytic_reference_home_cover": 0.00009256539786628437,
         "simulation_analytic_reference_home_win": 0.010269618160703153
       },
-      "impact": "The archive explicitly marks the empirical handicap probabilities as corrected and prior calibrated values invalidated, but retains an analytic_reference with a radically different home-cover probability. Keep it as historical diagnostic evidence, never treat it as the active probability or training label."
+      "impact": "The archive explicitly marks the empirical handicap probabilities as corrected and prior calibrated values invalidated, but retains an analytic_reference with a radically different home-cover probability. Keep it as historical diagnostic evidence, never treat it as the active probability or training label.",
+      "root_cause": "The corrected active line is home +18.5 (home receives points), but the retained analytic_reference.home_cover≈0.0000926 is numerically consistent with the old reversed home line -18.5 (home gives points). This is stale pre-correction analytic evidence, not a current probability."
     }
   ],
   "review_required": [
@@ -100,7 +102,11 @@
     ],
     "risk": "A generic reader that assumes every numeric spread field is already a normalized home-signed line can invert a historical recommendation. Raw Titan007 page display, normalized home line, model input line, and selected recommendation must remain distinct."
   },
-  "safe_actions_taken": [],
+  "safe_actions_taken": [
+    "Added validate_archived_basketball_simulation() to SHARED/market_validation.py. It checks legacy home-plus half-point line-specific Monte Carlo cover frequencies for complementary probability mass and marks missing/ambiguous evidence UNVERIFIABLE.",
+    "Added regression tests that reject CBA-0017's stored 0.62074/0.292475 pair and accept the corrected complement 0.62074/0.37926.",
+    "Restricted the legacy checker to positive home-plus half-point lines so it will not infer sign semantics for other archive schemas."
+  ],
   "prohibited_actions_not_taken": [
     "No canonical historical recommendation was rewritten by this audit.",
     "No PASS fixture was removed from directional review.",
@@ -108,10 +114,9 @@
     "No model retraining or production deployment was performed."
   ],
   "next_actions": [
-    "Add a schema-aware CBA archive auditor that emits raw_page_line, normalized_home_signed_line, model_input_line, recommendation_side, and evidence source as separate fields.",
-    "Add a strict no-push complement invariant for handicap cover probabilities, with push handling explicit for integer lines.",
-    "Reconstruct CBA-0017 simulation event predicates from the original code/input before deciding whether its away-side frequency or home-side frequency is erroneous.",
-    "Keep CBA-0014 analytic_reference quarantined from active probability consumers unless independently recomputed.",
-    "Backfill standardized line provenance only when original page evidence and the transformation can be proven; otherwise mark direction_unverified rather than guessing."
+    "For CBA-0017, original generator source is absent from the current repository tree. Preserve both archived frequencies and mark the pair invalid; do not fabricate a corrected AWAY probability or rewrite the recommendation.",
+    "For CBA-0014, treat the 0.0000926 analytic reference as a stale calculation on the old reversed -18.5 line; current corrected home +18.5 empirical result is the active diagnostic value. Keep old analytic reference only as historical evidence.",
+    "Add a pre-archive validation call for all CBA/NBA simulation results, including nested empirical frequencies and legacy half-point schema checks.",
+    "Continue full provenance standardization only where raw source evidence proves the transform."
   ]
 }
