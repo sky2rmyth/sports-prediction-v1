@@ -47,6 +47,7 @@ def append_verified_post_match(
             "result_source": ledger_path,
             "actual": sample["actual"],
             "settlement": sample["settlement"],
+            "shadow_score_review": sample.get("shadow_score_review"),
             "review_sample": f"{samples_path}#{cid}",
             "note": "Original pre-match forecast, page extraction and market snapshot are preserved unchanged.",
         }
