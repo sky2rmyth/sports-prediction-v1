@@ -1872,15 +1872,14 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     selected_params = dict(residual_selected["parameters"])
     test_model=CBAPregameModel(**selected_params).fit(train)
     test_predictions=_predict_period(test_model,test,seed+100000,simulations,run_simulation=True)
-    baseline_params = {**mean_params, "residual_alpha": production_params["residual_alpha"]}
-    baseline_test_model = CBAPregameModel(**baseline_params).fit(train)
-    baseline_test_predictions = _predict_period(
-        baseline_test_model, test, seed+100000, simulations, run_simulation=True
-    )
+    # Compare the selected score candidate against the actual production
+    # hyperparameters. Reusing mean_params here would compare the candidate
+    # against itself with only residual_alpha changed, overstating validation.
     production_test_model = CBAPregameModel(**production_params).fit(train)
     production_test_predictions = _predict_period(
         production_test_model, test, seed+100000, simulations, run_simulation=True
     )
+    baseline_test_predictions = production_test_predictions
     # Fit only on the prior calibration block; apply unchanged to untouched holdout.
     score_adjustment = _fit_piecewise_score_residual_adjustment(
         calibration_predictions, bins=5, shrinkage=0.50
@@ -2266,6 +2265,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "baseline":{k:v for k,v in score_baseline.items() if k != "parameters"},
       },
       "out_of_sample_score_comparison":{
+        "baseline_definition": "current production model hyperparameters from artifacts/CBA/model.json; same chronological training and holdout dates",
         "selected_candidate":selected_score_test_metrics,
         "baseline":baseline_score_test_metrics,
         "selected_minus_baseline_total_mae":selected_score_test_metrics["total_mae"]-baseline_score_test_metrics["total_mae"],
@@ -2280,7 +2280,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       },
       "out_of_sample_distribution_comparison": {
         "selected_candidate": _distribution_metrics(test_predictions),
-        "baseline_same_mean_params_production_residual_alpha": _distribution_metrics(baseline_test_predictions),
+        "production_baseline": _distribution_metrics(baseline_test_predictions),
       },
       "production_mean_residual_alpha_selection": {
         "objective": "chronological calibration joint Gaussian NLL using prior production mean parameters; this candidate changes residual uncertainty only",
