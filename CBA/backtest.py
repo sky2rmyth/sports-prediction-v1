@@ -102,6 +102,43 @@ def _apply_winner_platt_scaler(probabilities, calibration):
         raise ValueError("winner calibration slope must be positive")
     return [_sigmoid(intercept + slope * _logit_probability(p)) for p in probabilities]
 
+def _rolling_winner_calibration(calibration_records, test_records):
+    """Calibrate each test season using only earlier chronological observations."""
+    history = list(calibration_records)
+    output = []
+    yearly_fits = []
+    years = sorted({str(row["game"]["date"])[:4] for row in test_records})
+    for year in years:
+        current = [row for row in test_records if str(row["game"]["date"]).startswith(year)]
+        if len(history) < 100:
+            raise ValueError("rolling winner calibration history is below 100 games")
+        fit = _fit_winner_platt_scaler(
+            [row["model"] for row in history],
+            [row["actual"] for row in history],
+        )
+        adjusted = _apply_winner_platt_scaler(
+            [row["model"] for row in current], fit
+        )
+        output.extend({
+            "game": row["game"], "model": probability, "actual": row["actual"],
+            "raw_model": row["model"], "calibration_year": year,
+        } for row, probability in zip(current, adjusted))
+        yearly_fits.append({
+            "forecast_year": year,
+            "fit_games": fit["fit_games"],
+            "fit_intercept": fit["intercept"],
+            "fit_slope": fit["slope"],
+            "history_end_date": max(str(row["game"]["date"]) for row in history),
+        })
+        # Outcomes from this completed season become available only for the
+        # next season's calibrator, never for the current season.
+        history.extend(current)
+    output.sort(key=lambda row: (
+        str(row["game"]["date"]), str(row["game"]["home_team"]),
+        str(row["game"]["away_team"]),
+    ))
+    return output, yearly_fits, history
+
 
 def _metrics(probs, outcomes):
     n = len(outcomes)
@@ -477,6 +514,49 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     calibrated_production_model_probs = _apply_winner_platt_scaler(
         production_model_probs, calibration_params
     )
+    rolling_calibrated_records, rolling_calibration_fits, rolling_calibration_history = (
+        _rolling_winner_calibration(calibration_predictions, production_test_predictions)
+    )
+    rolling_calibrated_probs = [row["model"] for row in rolling_calibrated_records]
+    rolling_calibrated_metrics = _metrics(rolling_calibrated_probs, outcomes)
+    rolling_market_indices = [
+        i for i, row in enumerate(rolling_calibrated_records)
+        if _odds(row["game"].get("home_odds_close")) is not None
+        and _odds(row["game"].get("away_odds_close")) is not None
+    ]
+    rolling_market_probs = [rolling_calibrated_probs[i] for i in rolling_market_indices]
+    rolling_market_outcomes = [rolling_calibrated_records[i]["actual"] for i in rolling_market_indices]
+    rolling_market_metrics = _metrics(rolling_market_probs, rolling_market_outcomes)
+    rolling_winner_losses = [
+        -(y * math.log(max(1e-12, min(1-1e-12, p))) +
+          (1-y) * math.log(max(1e-12, min(1-1e-12, 1-p))))
+        for p, y in zip(rolling_calibrated_probs, outcomes)
+    ]
+    rolling_brier_losses = [(p-y)**2 for p, y in zip(rolling_calibrated_probs, outcomes)]
+    rolling_calibration_candidate_path = str(
+        Path(model_path).with_name("winner_probability_calibration_rolling.json")
+    )
+    rolling_last_fit = _fit_winner_platt_scaler(
+        [row["model"] for row in rolling_calibration_history],
+        [row["actual"] for row in rolling_calibration_history],
+    )
+    rolling_calibration_artifact = {
+        "sport": "CBA",
+        "calibration_type": "winner_probability_only_rolling",
+        **rolling_last_fit,
+        "fit_date_range": [
+            min(str(row["game"]["date"]) for row in rolling_calibration_history),
+            max(str(row["game"]["date"]) for row in rolling_calibration_history),
+        ],
+        "base_model_parameters": production_params,
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "note": "Rolling walk-forward validation only; this final artifact is for the next unseen season and is not wired into production.",
+    }
+    Path(rolling_calibration_candidate_path).write_text(
+        json.dumps(rolling_calibration_artifact, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     production_market_indices = [
         i for i, row in enumerate(production_test_predictions) if row["market"] is not None
     ]
@@ -634,6 +714,22 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "selected_candidate_calibration": {k:v for k,v in production_residual_selected.items() if k != "parameters"},
         "baseline_calibration": {k:v for k,v in production_residual_baseline.items() if k != "parameters"},
         "selected_parameters": production_residual_params,
+      },
+      "winner_probability_calibration_rolling": {
+        "method": "season-by-season walk-forward Platt calibration; each season uses only prior calibration and completed holdout seasons",
+        "yearly_fits": rolling_calibration_fits,
+        "raw_production": raw_production_metrics,
+        "rolling_calibrated_production": rolling_calibrated_metrics,
+        "rolling_calibrated_market_matched": rolling_market_metrics,
+        "paired_bootstrap_3000": {
+          "winner_log_loss_delta": _paired_bootstrap_loss_delta(
+              rolling_winner_losses, raw_winner_losses, seed=seed+71001
+          ),
+          "brier_delta": _paired_bootstrap_loss_delta(
+              rolling_brier_losses, raw_brier_losses, seed=seed+71002
+          ),
+        },
+        "candidate_artifact_path": rolling_calibration_candidate_path,
       },
       "winner_probability_calibration_candidate": {
         "fit": calibration_artifact,
