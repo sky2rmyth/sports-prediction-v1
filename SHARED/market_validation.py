@@ -250,7 +250,7 @@ def validate_football_score_matrix_consistency(result: dict, *, tolerance: float
 
 
 def validate_basketball_probability_consistency(result: dict) -> dict:
-    """Check complementary market probabilities and mandatory simulation metadata."""
+    """Fail closed on current NBA/CBA forecast MC evidence before publication."""
     sport = str(result.get("sport", "")).upper()
     if sport not in ("NBA", "CBA"):
         raise ValueError("BASKETBALL_VALIDATOR_REQUIRES_NBA_OR_CBA")
@@ -258,64 +258,35 @@ def validate_basketball_probability_consistency(result: dict) -> dict:
     validate_probability_pair(probabilities.get("home_win"), probabilities.get("away_win"), name=f"{sport}.winner")
     markets = result.get("markets", {})
     handicap = markets.get("home_handicap")
-    if handicap is not None:
+    if handicap is not None and handicap.get("home_cover") is not None and handicap.get("away_cover") is not None:
         validate_probability_pair(handicap.get("home_cover"), handicap.get("away_cover"), name=f"{sport}.handicap")
     total = markets.get("total")
-    if total is not None:
+    if total is not None and total.get("over") is not None and total.get("under") is not None:
         validate_probability_pair(total.get("over"), total.get("under"), name=f"{sport}.total")
+
     simulation = result.get("simulation", {})
-    if int(simulation.get("iterations", 0)) < 1000:
+    iterations = simulation.get("iterations", simulation.get("simulations", 0))
+    if int(iterations or 0) < 1000:
         raise ValueError(f"{sport}_MONTE_CARLO_REQUIRED: at least 1000 iterations are required")
-    if simulation.get("seed") is None:
+    if simulation.get("seed", simulation.get("random_seed")) is None:
         raise ValueError(f"{sport}_SIMULATION_SEED_REQUIRED")
 
-    iterations = int(simulation["iterations"])
-    counts = simulation.get("counts")
-    empirical = simulation.get("monte_carlo_empirical")
-    pairs = (
-        ("home_win", "away_win", "winner"),
-        ("home_cover", "away_cover", "handicap"),
-        ("over", "under", "total"),
-    )
-    checked = []
-    for first, second, label in pairs:
-        if isinstance(empirical, dict):
-            a, b = empirical.get(first), empirical.get(second)
-            if (a is None) != (b is None):
-                raise ValueError(f"{sport}_MC_EMPIRICAL_PAIR_INCOMPLETE: {label}")
-            if a is not None:
-                validate_probability_pair(a, b, name=f"{sport}.mc.{label}")
-                checked.append(label)
-        if isinstance(counts, dict):
-            a, b = counts.get(first), counts.get(second)
-            if (a is None) != (b is None):
-                raise ValueError(f"{sport}_MC_COUNT_PAIR_INCOMPLETE: {label}")
-            if a is not None:
-                ca, cb = _finite(a, f"{sport}.counts.{first}"), _finite(b, f"{sport}.counts.{second}")
-                if ca < 0 or cb < 0 or ca != int(ca) or cb != int(cb) or int(ca + cb) != iterations:
-                    raise ValueError(f"{sport}_MC_COUNTS_INVALID: {label} counts must be non-negative integers summing to iterations")
-                if isinstance(empirical, dict) and empirical.get(first) is not None:
-                    if abs(float(empirical[first]) - ca / iterations) > 1e-9:
-                        raise ValueError(f"{sport}_MC_COUNT_FREQUENCY_MISMATCH: {label}.{first}")
-                    if abs(float(empirical[second]) - cb / iterations) > 1e-9:
-                        raise ValueError(f"{sport}_MC_COUNT_FREQUENCY_MISMATCH: {label}.{second}")
+    audit = inspect_archived_basketball_simulation(result)
+    if audit["status"] == "INVALID":
+        raise ValueError(audit.get("reason", f"{sport}_MONTE_CARLO_INTEGRITY_INVALID"))
+    if audit["status"] == "UNVERIFIABLE":
+        raise ValueError(f"{sport}_MONTE_CARLO_EVIDENCE_UNVERIFIABLE: {audit.get('reason')}")
+    if audit["status"] == "PARTIALLY_VERIFIABLE":
+        raise ValueError(f"{sport}_MONTE_CARLO_EVIDENCE_PARTIAL: {audit.get('unverifiable_pairs')}")
 
-    if simulation.get("probability_source") == "monte_carlo_empirical":
-        if not isinstance(empirical, dict):
-            raise ValueError(f"{sport}_MC_EMPIRICAL_REQUIRED")
-        expected_fields = (
-            (probabilities, "home_win", "home_win", "winner"),
-            (markets.get("home_handicap", {}), "home_cover", "home_cover", "handicap"),
-            (markets.get("total", {}), "over", "over", "total"),
-        )
-        for container, output_key, empirical_key, label in expected_fields:
-            if output_key in container and container.get(output_key) is not None:
-                value = empirical.get(empirical_key)
-                if value is None or abs(_finite(container[output_key], f"{sport}.{output_key}") -
-                                        _finite(value, f"{sport}.mc.{empirical_key}")) > 1e-9:
-                    raise ValueError(f"{sport}_FINAL_PROBABILITY_NOT_MONTE_CARLO: {label}")
-    return {"status": "VALID", "sport": sport, "simulation_iterations": iterations,
-            "monte_carlo_pairs_checked": checked}
+    checked = sorted(set(audit.get("count_pairs_checked", []) + audit.get("frequency_pairs_checked", [])))
+    return {
+        "status": "VALID",
+        "sport": sport,
+        "simulation_iterations": int(iterations),
+        "monte_carlo_pairs_checked": checked,
+        "simulation_audit": audit,
+    }
 
 def validate_archived_basketball_simulation(record: dict) -> dict:
     """Validate legacy archived cover frequencies when a half-point line makes push impossible.
@@ -527,13 +498,16 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
         if declares_empirical_output:
             decision = record.get("decision", {}) if isinstance(record.get("decision"), dict) else {}
             markets = record.get("markets", {}) if isinstance(record.get("markets"), dict) else {}
-            model_markets = markets.get("model", {}) if isinstance(markets.get("model"), dict) else {}
+            model_markets = markets.get("model", markets) if isinstance(markets.get("model", markets), dict) else {}
             home_market = model_markets.get("home_handicap", {}) if isinstance(model_markets.get("home_handicap"), dict) else {}
             total_market = model_markets.get("total", {}) if isinstance(model_markets.get("total"), dict) else {}
             empirical = simulation.get("monte_carlo_empirical") or simulation.get("empirical_probabilities") or simulation.get("probabilities") or simulation.get("empirical") or {}
+            root_probabilities = record.get("probabilities", {}) if isinstance(record.get("probabilities"), dict) else {}
             # Only compare final fields when their market-side semantics are explicit.
             expected_fields = []
-            for field, value in (("home_cover", home_market.get("home_cover")), ("over", total_market.get("over"))):
+            for field, value in (("home_win", root_probabilities.get("home_win")),
+                                 ("home_cover", home_market.get("home_cover")),
+                                 ("over", total_market.get("over"))):
                 if value is not None:
                     expected_fields.append((field, value))
             for field, value in (("home_cover", decision.get("home_cover_probability")), ("over", decision.get("over_probability"))):
