@@ -3,7 +3,7 @@
   "base_source": "historical_archive/CBA/normalized/completed_games.csv.gz",
   "base_games": 4347,
   "frozen_cutoff": "2025-12-31",
-  "unique_verified_cba_result_ids": 19,
+  "unique_verified_cba_result_ids": 25,
   "duplicate_ledger_entries_deduplicated": [
     {
       "canonical_id": "CBA-0039",
@@ -56,10 +56,102 @@
     {
       "canonical_id": "CBA-0024",
       "ledger": "verified_results_rebuild_2026-12-23.json"
+    },
+    {
+      "canonical_id": "CBA-0007",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0008",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0009",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0010",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0011",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0018",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0019",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0020",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0021",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0022",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0023",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0024",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0039",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0033",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0034",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0035",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0036",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0037",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0038",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0050",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0051",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0052",
+      "ledger": "verified_results_rebuild_all.json"
+    },
+    {
+      "canonical_id": "CBA-0053",
+      "ledger": "verified_results_rebuild_all.json"
     }
   ],
-  "verified_post_cutoff_games_added": 19,
-  "final_training_games": 4366,
+  "verified_post_cutoff_games_added": 25,
+  "final_training_games": 4372,
   "included_canonical_ids": [
     "CBA-0007",
     "CBA-0008",
@@ -79,18 +171,24 @@
     "CBA-0036",
     "CBA-0037",
     "CBA-0038",
-    "CBA-0039"
+    "CBA-0039",
+    "CBA-0050",
+    "CBA-0051",
+    "CBA-0052",
+    "CBA-0053",
+    "CBA-0054",
+    "CBA-0055"
   ],
   "included_training_roles": {
     "score_training_only_no_pregame_forecast": 6,
-    "verified_pregame_forecast_review_and_score_training": 7,
-    "verified_result": 6
+    "verified_pregame_forecast_review_and_score_training": 11,
+    "verified_result": 8
   },
   "excluded": [],
   "output": {
     "path": "historical_archive/CBA/normalized/clean_completed_games.csv.gz",
-    "sha256": "6a9b160bab0c8fecfbbf5cb2046eb97f9ab37c7905e55d588e69a28e26b75759",
-    "bytes": 56391
+    "sha256": "88dc1e986d161c5a1b7288a53c3907b7481c846d15e0ba75a05979fe1ccdf441",
+    "bytes": 56476
   },
   "policy": "Rebuild only from the frozen 2015-2025 base plus one row per unique verified post-cutoff result. Duplicate ledger appearances are deduplicated by canonical ID; archive score conflicts, duplicate fixtures, missing archives, and unknown teams fail closed. Score-only legacy verified results may train score state; diagnostic-only and pending samples do not."
 }
