@@ -74,10 +74,9 @@ def resolve_pair(model, record: dict, sport: str) -> tuple[str, str]:
 def expected_training_state(sport: str, reports_dir: Path) -> tuple[int | None, str | None]:
     """Return the latest authoritative trained-game count for one sport.
 
-    A same-day explicit deployment record supersedes its earlier incremental
-    review report (for example, a clean candidate deployment that intentionally
-    replaces a pre-deployment artifact). A later review report supersedes an
-    older deployment.
+    The highest trained-game count on the latest date is authoritative. If
+    counts tie, a same-day explicit deployment record wins over an incremental
+    review report; a later review with additional fitted games supersedes it.
     """
     candidates = []
     for path in reports_dir.glob("review_training_update_*.json"):
