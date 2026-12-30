@@ -1,1 +1,1 @@
-Validate automatic per-forecast NBA residual shadow integration.
+Verify residual shadow is present in actual NBA.predict output while baseline remains official.
