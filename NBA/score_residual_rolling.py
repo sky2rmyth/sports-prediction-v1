@@ -32,8 +32,8 @@ def walk(model, rows, simulations, seed):
 def residual_stats(rows, offsets=(0.0,0.0)):
     n=len(rows); eh=[]; ea=[]; em=[]; et=[]
     for r in rows:
-        xh=r["actual_home"]-r["pred_home"]+offsets[0]
-        xa=r["actual_away"]-r["pred_away"]+offsets[1]
+        xh=r["actual_home"]-r["pred_home"]-offsets[0]
+        xa=r["actual_away"]-r["pred_away"]-offsets[1]
         eh.append(xh); ea.append(xa); em.append(xh-xa); et.append(xh+xa)
     mae=(sum(abs(x) for x in eh+ea)/(2*n))
     return {"games":n,"home_bias_actual_minus_pred":sum(eh)/n,
