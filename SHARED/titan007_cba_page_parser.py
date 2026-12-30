@@ -63,17 +63,28 @@ def _decimal_from_hk(value):
 
 
 def _verified_spread(capture, company, timing, raw_line):
+    """Accept only corroboration that follows Titan007 CBA's signed-line rule.
+
+    In this table the handicap column is favorite-signed: positive means the
+    home side gives points; negative means the home side receives points.
+    Therefore the home-team signed line is always the negative of raw_line.
+    """
     target = _number(raw_line)
+    if target is None:
+        return None
+    expected_home_signed = -target
     for row in capture.get("markets", []):
         if not isinstance(row, dict):
             continue
+        candidate = _number(row.get("line"))
         if (row.get("market") in {"spread", "asian_handicap"}
                 and row.get("source_company") == company
                 and row.get("timing") == timing
                 and row.get("direction_verified") is True
                 and _number(row.get("raw_line")) == target
-                and _number(row.get("line")) is not None):
-            return _number(row["line"])
+                and candidate is not None
+                and abs(candidate - expected_home_signed) <= 1e-9):
+            return candidate
     return None
 
 
