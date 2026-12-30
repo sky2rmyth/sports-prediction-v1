@@ -9,6 +9,7 @@ from SHARED.market_calibration import apply_market_calibration
 from SHARED.market_validation import forecast_quality_gate, validate_basketball_probability_consistency
 from NBA.model import NBAPregameModel
 from NBA.team_aliases import resolve_team
+from NBA.score_residual_shadow import CANDIDATE as SCORE_RESIDUAL_CANDIDATE, forecast_pair as score_residual_forecast_pair
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "NBA" / "model.pkl"
 
@@ -89,6 +90,21 @@ def main() -> None:
     result = model.predict(
         home_team, away_team, home_spread=a.home_spread,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
+    # Shadow candidate runs alongside the official forecast. It is deliberately
+    # excluded from recommendation selection and Telegram/publishing decisions.
+    shadow_pair = score_residual_forecast_pair(
+        model, home_team, away_team, home_spread=a.home_spread,
+        total_line=a.total_line, simulations=1000, seed=a.seed + 1,
+        offsets=SCORE_RESIDUAL_CANDIDATE)
+    result["score_residual_shadow"] = {
+        "status": "SHADOW_ONLY",
+        "candidate_published": False,
+        "official_forecast_source": "baseline_only",
+        "production_artifact_modified": False,
+        "candidate_offsets": SCORE_RESIDUAL_CANDIDATE,
+        "monte_carlo_iterations": 1000,
+        "forecasts": shadow_pair,
+    }
     result = add_recommendations(result)
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
