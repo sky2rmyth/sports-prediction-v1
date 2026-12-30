@@ -458,6 +458,16 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
         if a is None and b is None:
             return
         if a is None or b is None:
+            # Several legacy CBA archives retain only one empirical marginal
+            # because the complementary side is derivable from the count pair.
+            count_pair = count_pair_values.get(label)
+            if count_pair is not None:
+                observed = _finite(a if a is not None else b, f"{label}.empirical")
+                expected = count_pair[0] if a is not None else count_pair[1]
+                if abs(observed - expected) > tolerance:
+                    raise ValueError(f"MC_COUNT_FREQUENCY_MISMATCH:{label}")
+                checked_frequency_pairs.append(label)
+                return count_pair
             unverifiable_pairs.append(f"{label}:FREQUENCY_PAIR_INCOMPLETE")
             return
         validate_probability_pair(a, b, name=f"archived.{label}")
