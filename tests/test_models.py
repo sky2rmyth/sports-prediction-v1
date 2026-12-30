@@ -88,7 +88,7 @@ def test_nba_market_probabilities_are_analytic_and_seed_independent():
     b = model.predict("A", "B", home_spread=-3.5, total_line=220.5,
                       simulations=3000, seed=999)
     assert a["simulation"]["iterations"] == 3000
-    assert a["simulation"]["method"] == "monte_carlo_scoreline_with_analytic_market_probabilities"
+    assert a["simulation"]["method"] == "monte_carlo_joint_normal_margin_total"
     assert a["simulation"]["probability_source"] == "analytic_normal_marginals"
     assert a["probabilities"] == b["probabilities"]
     assert a["markets"] == b["markets"]
@@ -128,7 +128,7 @@ def test_nba_elo_factor_changes_margin_projection():
     assert after > before
 
 
-def test_cba_market_probabilities_are_analytic_and_seed_independent():
+def test_cba_market_probabilities_are_monte_carlo_and_seeded():
     model = CBAPregameModel().fit(basketball_games())
     a = model.predict("A", "B", home_spread=-2.5, total_line=205.5,
                       simulations=3000, seed=11)
@@ -136,8 +136,11 @@ def test_cba_market_probabilities_are_analytic_and_seed_independent():
                       simulations=3000, seed=22)
     assert a["simulation"]["iterations"] == 3000
     assert a["simulation"]["method"] == "monte_carlo_scoreline_with_analytic_market_probabilities"
-    assert a["markets"] == b["markets"]
-    assert a["probabilities"] == b["probabilities"]
+    assert a["markets"]["home_handicap"]["home_cover"] == a["simulation"]["monte_carlo_empirical"]["home_cover"]
+    assert a["markets"]["total"]["over"] == a["simulation"]["monte_carlo_empirical"]["over"]
+    assert a["probabilities"]["home_win"] == a["simulation"]["monte_carlo_empirical"]["home_win"]
+    # Different seeds may change empirical frequencies; simulation is authoritative.
+    assert a["simulation"]["probability_source"] == "monte_carlo_empirical"
     assert a["simulation"]["monte_carlo_empirical"]["home_win"] == (
         a["simulation"]["counts"]["home_win"] / 3000
     )
