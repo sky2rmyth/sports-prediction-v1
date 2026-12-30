@@ -577,3 +577,51 @@ def test_cba_dec30_all_six_canonical_archives_review_including_pass_totals():
     assert samples[5]["market_lines"] == {"handicap": -7.5, "total": 194.5}
     total_mae = sum(abs(s["score_error"]["total"]) for s in samples) / len(samples)
     assert round(total_mae, 2) == 13.50
+
+
+
+def test_diagnostic_cba_review_file_matches_canonical_archive_builder():
+    import json
+    import math
+    from pathlib import Path
+    from SHARED.build_review_dataset import load_record
+
+    root = Path(__file__).resolve().parents[1]
+    archive_root = root / "historical_archive" / "predictions"
+    report_path = root / "reports" / "review_samples_diagnostic_2026-12-31.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    result_path = root / "historical_archive" / "reviews" / "diagnostic_results_2026-12-31.json"
+    results = json.loads(result_path.read_text(encoding="utf-8"))
+    result_by_id = {row["canonical_id"]: row for row in results["records"]}
+
+    assert report["diagnostic_only"] is True
+    assert report["model_fit_allowed"] is False
+    assert report["production_calibration_allowed"] is False
+    assert report["sample_count"] == 6
+    assert len(report["samples"]) == 6
+
+    for stored in report["samples"]:
+        canonical_id = stored["canonical_id"]
+        result = result_by_id[canonical_id]
+        rebuilt = build_one(
+            load_record(archive_root, canonical_id),
+            {"home_score": result["home_score"], "away_score": result["away_score"]},
+        )
+        assert stored["production_calibration_eligible"] is False
+        assert stored["market_calibration_eligibility"] == {
+            "winner": False, "football_1x2": False, "handicap": False, "total": False
+        }
+        for key in ("winner", "handicap", "total"):
+            assert stored["prediction"][key] == rebuilt["prediction"][key]
+        assert stored["settlement"] == rebuilt["settlement"]
+        assert stored["market_lines"] == rebuilt["market_lines"]
+        assert stored["actual"] == rebuilt["actual"]
+        assert stored["market_action_status"] == rebuilt["market_action_status"]
+        for key in ("winner_probability", "handicap_probability", "total_probability"):
+            a, b = stored["prediction"][key], rebuilt["prediction"][key]
+            assert (a is None and b is None) or math.isclose(float(a), float(b), abs_tol=1e-12)
+        stored_projection = stored["prediction"]["score_projection"]
+        rebuilt_projection = rebuilt["prediction"]["score_projection"]
+        for key in ("home_score", "away_score", "total", "margin"):
+            assert math.isclose(stored_projection[key], rebuilt_projection[key], abs_tol=1e-9)
+        assert stored["score_error"] == rebuilt["score_error"]
