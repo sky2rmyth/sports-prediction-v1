@@ -24,6 +24,7 @@ on:
     paths:
       - 'requests/run-nba-score-residual-shadow.trigger'
       - 'NBA/score_residual_shadow.py'
+      - 'NBA/predict.py'
       - 'tests/test_nba_score_residual_shadow.py'
 
 permissions:
@@ -81,6 +82,35 @@ jobs:
           assert set(shadow["forecasts"]) == {"baseline", "candidate"}
           assert r["recommendations"]["winner"] in ("HOME", "AWAY")
           print("Actual NBA.predict entrypoint passed with isolated shadow output.")
+          PY
+      - name: Exercise isolated NBA candidate validation mode
+        env:
+          INPUT_HOME_TEAM: ${{ inputs.home_team }}
+          INPUT_AWAY_TEAM: ${{ inputs.away_team }}
+          HOME_SPREAD: ${{ inputs.home_spread }}
+          TOTAL_LINE: ${{ inputs.total_line }}
+        run: |
+          HOME_TEAM="$INPUT_HOME_TEAM"
+          AWAY_TEAM="$INPUT_AWAY_TEAM"
+          if [ -z "$HOME_TEAM" ]; then HOME_TEAM="Boston Celtics"; fi
+          if [ -z "$AWAY_TEAM" ]; then AWAY_TEAM="Los Angeles Lakers"; fi
+          args=(--home-team "$HOME_TEAM" --away-team "$AWAY_TEAM" --simulations 1000 --no-archive --use-score-residual-candidate)
+          if [ -n "$HOME_SPREAD" ]; then args+=(--home-spread "$HOME_SPREAD"); fi
+          if [ -n "$TOTAL_LINE" ]; then args+=(--total-line "$TOTAL_LINE"); fi
+          python -m NBA.predict "${args[@]}" > reports/shadow/NBA_SCORE_RESIDUAL_CANDIDATE_ENTRYPOINT_SMOKE.json
+          python - <<'PY'
+          import json
+          r=json.load(open("reports/shadow/NBA_SCORE_RESIDUAL_CANDIDATE_ENTRYPOINT_SMOKE.json",encoding="utf-8"))
+          assert r["model_status"] == "CANDIDATE_VALIDATION_ONLY"
+          assert r["score_residual_candidate"]["status"] == "CANDIDATE_VALIDATION_ONLY"
+          assert r["simulation"]["iterations"] == 1000
+          assert r["score_residual_shadow"]["official_forecast_source"] == "baseline_only"
+          assert r["recommendations"]["winner"] in ("HOME","AWAY")
+          if "home_handicap" in r.get("markets",{}):
+              assert abs(r["markets"]["home_handicap"]["home_cover"]+r["markets"]["home_handicap"]["away_cover"]-1)<1e-9
+          if "total" in r.get("markets",{}):
+              assert abs(r["markets"]["total"]["over"]+r["markets"]["total"]["under"]-1)<1e-9
+          print("NBA candidate validation entrypoint passed; default production remains baseline-only.")
           PY
       - name: Verify shadow isolation and checks
         run: |
