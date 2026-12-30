@@ -446,6 +446,68 @@ def validate_review_ledger_date(record: dict, review_date: str, result: dict | N
         raise ValueError(f"{record.get('canonical_id')}: kickoff timezone is required")
 
 
+def shadow_score_diagnostics(record: dict, home_score: float, away_score: float) -> dict | None:
+    """Score archived shadow baselines/candidates against the verified final score."""
+    for field in ("score_projection_shadow", "score_residual_shadow"):
+        shadow = record.get(field)
+        if not isinstance(shadow, dict):
+            continue
+        forecasts = shadow.get("forecasts")
+        if not isinstance(forecasts, dict):
+            continue
+        metrics = {}
+        for label in ("baseline", "candidate"):
+            forecast = forecasts.get(label)
+            if not isinstance(forecast, dict):
+                continue
+            projected_home = forecast.get("projected_home_score")
+            projected_away = forecast.get("projected_away_score")
+            if projected_home is None or projected_away is None:
+                simulation = forecast.get("simulation", {}) or {}
+                projected_home = projected_home if projected_home is not None else simulation.get("mean_home_score")
+                projected_away = projected_away if projected_away is not None else simulation.get("mean_away_score")
+            try:
+                projected_home = float(projected_home)
+                projected_away = float(projected_away)
+            except (TypeError, ValueError):
+                continue
+            if not (math.isfinite(projected_home) and math.isfinite(projected_away)):
+                continue
+            actual_total = float(home_score) + float(away_score)
+            actual_margin = float(home_score) - float(away_score)
+            projected_total = projected_home + projected_away
+            projected_margin = projected_home - projected_away
+            metrics[label] = {
+                "projected_home_score": projected_home,
+                "projected_away_score": projected_away,
+                "projected_total": projected_total,
+                "projected_margin": projected_margin,
+                "home_error_actual_minus_predicted": float(home_score) - projected_home,
+                "away_error_actual_minus_predicted": float(away_score) - projected_away,
+                "total_error_actual_minus_predicted": actual_total - projected_total,
+                "margin_error_actual_minus_predicted": actual_margin - projected_margin,
+                "per_team_mae": (
+                    abs(float(home_score) - projected_home)
+                    + abs(float(away_score) - projected_away)
+                ) / 2.0,
+                "total_mae": abs(actual_total - projected_total),
+                "margin_mae": abs(actual_margin - projected_margin),
+            }
+        if set(metrics) == {"baseline", "candidate"}:
+            return {
+                "source_field": field,
+                "status": shadow.get("status"),
+                "scope": shadow.get("scope", "score_residual_research"),
+                "baseline": metrics["baseline"],
+                "candidate": metrics["candidate"],
+                "candidate_minus_baseline": {
+                    key: metrics["candidate"][key] - metrics["baseline"][key]
+                    for key in ("per_team_mae", "total_mae", "margin_mae")
+                },
+            }
+    return None
+
+
 def build_one(record: dict, result: dict) -> dict:
     sport = record["sport"]
     decision = extract_decision(record, sport)
@@ -590,6 +652,7 @@ def build_one(record: dict, result: dict) -> dict:
                       else simulation.get("mean_away_score", model_payload.get("projected_away_score")))
     score_projection = None
     score_error = None
+    shadow_score_review = shadow_score_diagnostics(record, hs, aws)
     if projected_home is not None and projected_away is not None:
         projected_home, projected_away = float(projected_home), float(projected_away)
         score_source = (
@@ -669,6 +732,7 @@ def build_one(record: dict, result: dict) -> dict:
             "score_projection": score_projection
         },
         "score_error": score_error,
+        "shadow_score_review": shadow_score_review,
         "actual": {"home_score": hs, "away_score": aws, "total": total, "winner": actual_winner},
         "settlement": {
             "winner_correct": (None if winner_correct is None else bool(winner_correct)),
@@ -853,9 +917,37 @@ def main():
                 "total": confidence_diagnostics(subset, "total_probability", "total_result"),
             }
         }
+    shadow_score_comparison = {}
+    for sport in SPORTS:
+        shadow_rows = [row["shadow_score_review"] for row in rows
+                       if row["sport"] == sport and row.get("shadow_score_review")]
+        shadow_score_comparison[sport] = {
+            "samples": len(shadow_rows),
+            "baseline_per_team_mae": (
+                sum(row["baseline"]["per_team_mae"] for row in shadow_rows) / len(shadow_rows)
+                if shadow_rows else None
+            ),
+            "candidate_per_team_mae": (
+                sum(row["candidate"]["per_team_mae"] for row in shadow_rows) / len(shadow_rows)
+                if shadow_rows else None
+            ),
+            "candidate_minus_baseline_per_team_mae": (
+                sum(row["candidate_minus_baseline"]["per_team_mae"] for row in shadow_rows) / len(shadow_rows)
+                if shadow_rows else None
+            ),
+            "candidate_minus_baseline_total_mae": (
+                sum(row["candidate_minus_baseline"]["total_mae"] for row in shadow_rows) / len(shadow_rows)
+                if shadow_rows else None
+            ),
+            "candidate_minus_baseline_margin_mae": (
+                sum(row["candidate_minus_baseline"]["margin_mae"] for row in shadow_rows) / len(shadow_rows)
+                if shadow_rows else None
+            ),
+        }
     report = {
         "review_date": ledger["review_date"], "status": "BUILT_FROM_CANONICAL_FORECASTS_AND_RESULT_LEDGER",
         "sample_count": len(rows), "by_sport": counts, "samples": rows,
+        "shadow_score_comparison": shadow_score_comparison,
         "market_movement_outcomes": market_movement_outcome_summary(rows),
         "limitations": [
             "This one-day review set is too small for standalone core-model refitting.",
