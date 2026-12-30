@@ -49,8 +49,8 @@ def residual_stats(rows, offsets=(0.0,0.0)):
 def nll(rows, offsets=(0.0,0.0)):
     vals=[]
     for r in rows:
-        eh=r["actual_home"]-r["pred_home"]+offsets[0]
-        ea=r["actual_away"]-r["pred_away"]+offsets[1]
+        eh=r["actual_home"]-r["pred_home"]-offsets[0]
+        ea=r["actual_away"]-r["pred_away"]-offsets[1]
         em,et=eh-ea,eh+ea
         for err,sd in ((em,r["margin_sd"]),(et,r["total_sd"])):
             sd=max(1e-6,sd)
