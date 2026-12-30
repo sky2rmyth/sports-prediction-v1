@@ -88,6 +88,26 @@ def _verified_spread(capture, company, timing, raw_line):
     return None
 
 
+def validate_normalized_cba_capture(capture: dict[str, Any]) -> dict[str, Any]:
+    """Fail closed if a structured Titan007 CBA row contradicts its sign rule."""
+    rows = capture.get("markets")
+    if not isinstance(rows, list):
+        raise ValueError("TITAN007_CBA_MARKETS_REQUIRED")
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or row.get("market") not in {"spread", "asian_handicap"}:
+            continue
+        if row.get("direction_verified") is not True:
+            continue
+        raw = _number(row.get("raw_line"))
+        line = _number(row.get("line"))
+        if raw is None or line is None or abs(line + raw) > 1e-9:
+            raise ValueError(
+                f"TITAN007_CBA_SIGN_CONVENTION_MISMATCH: markets[{index}] "
+                "requires home_signed_line == -raw_line"
+            )
+    return capture
+
+
 def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
     """Parse the first Titan007 CBA odds table and corroborate home-line signs."""
     raw = capture.get("raw_excerpt")
