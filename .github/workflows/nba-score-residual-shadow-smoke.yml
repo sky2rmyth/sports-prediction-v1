@@ -2,12 +2,6 @@ name: nba-score-residual-shadow-smoke
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'requests/run-nba-score-residual-shadow.trigger'
-      - 'NBA/score_residual_shadow.py'
-      - 'tests/test_nba_score_residual_shadow.py'
     inputs:
       home_team:
         description: "Exact NBA model team name or supported alias"
@@ -25,6 +19,12 @@ on:
         description: "Optional game total line"
         required: false
         type: string
+  push:
+    branches: [main]
+    paths:
+      - 'requests/run-nba-score-residual-shadow.trigger'
+      - 'NBA/score_residual_shadow.py'
+      - 'tests/test_nba_score_residual_shadow.py'
 
 permissions:
   contents: read
@@ -39,11 +39,15 @@ jobs:
           python-version: "3.11"
       - name: Run isolated baseline-versus-candidate shadow smoke test
         env:
-          HOME_TEAM: ${{ inputs.home_team }}
-          AWAY_TEAM: ${{ inputs.away_team }}
+          INPUT_HOME_TEAM: ${{ inputs.home_team }}
+          INPUT_AWAY_TEAM: ${{ inputs.away_team }}
           HOME_SPREAD: ${{ inputs.home_spread }}
           TOTAL_LINE: ${{ inputs.total_line }}
         run: |
+          HOME_TEAM="$INPUT_HOME_TEAM"
+          AWAY_TEAM="$INPUT_AWAY_TEAM"
+          if [ -z "$HOME_TEAM" ]; then HOME_TEAM="Boston Celtics"; fi
+          if [ -z "$AWAY_TEAM" ]; then AWAY_TEAM="Los Angeles Lakers"; fi
           args=(--home-team "$HOME_TEAM" --away-team "$AWAY_TEAM" --simulations 1000)
           if [ -n "$HOME_SPREAD" ]; then args+=(--home-spread "$HOME_SPREAD"); fi
           if [ -n "$TOTAL_LINE" ]; then args+=(--total-line "$TOTAL_LINE"); fi
