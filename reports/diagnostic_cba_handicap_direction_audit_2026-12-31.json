@@ -1,0 +1,117 @@
+{
+  "audit_id": "CBA-HANDICAP-DIRECTION-AUDIT-2026-12-31",
+  "audit_type": "diagnostic_only",
+  "source_branch": "audit/cba-titan007-sign-guard-20261231",
+  "scope": {
+    "archive_directory": "historical_archive/predictions/CBA/records",
+    "records_expected": 55,
+    "record_ids": [
+      "CBA-0007",
+      "CBA-0061"
+    ],
+    "method": "Read-only schema-aware review of canonical JSON archives; compared raw/displayed page lines, normalized home-signed model lines, decision labels, probabilities, simulation counts, and inline orientation notes where present."
+  },
+  "classification": {
+    "metadata_only_or_placeholder_records": [
+      "CBA-0019",
+      "CBA-0020",
+      "CBA-0021",
+      "CBA-0022",
+      "CBA-0023",
+      "CBA-0024",
+      "CBA-0029",
+      "CBA-0030",
+      "CBA-0031"
+    ],
+    "no_verified_handicap_line_records": [
+      "CBA-0054",
+      "CBA-0055"
+    ],
+    "valid_forecast_revisions_activated_in_prior_backfill": [
+      "CBA-0056",
+      "CBA-0057",
+      "CBA-0059"
+    ],
+    "diagnostic_only_revision_not_activated": [
+      "CBA-0058"
+    ]
+  },
+  "confirmed_findings": [
+    {
+      "id": "CBA-0017",
+      "severity": "high",
+      "type": "simulation_probability_complement_mismatch",
+      "details": {
+        "market": "6.5 handicap",
+        "home_plus_6_5_probability": 0.62074,
+        "expected_away_minus_6_5_probability": 0.37926,
+        "stored_away_minus_6_5_probability": 0.292475,
+        "difference": 0.086785,
+        "iterations": 200000
+      },
+      "impact": "The archived simulation fields are internally inconsistent for mutually exclusive no-push sides. Do not use this away-cover frequency for calibration or backtesting until the source calculation is reconstructed. The recommendation label itself is HOME_PLUS_6_5 and must not be silently rewritten."
+    },
+    {
+      "id": "CBA-0014",
+      "severity": "high",
+      "type": "stale_analytic_reference_after_direction_correction",
+      "details": {
+        "active_home_signed_line": 18.5,
+        "corrected_mc_home_cover": 0.18935,
+        "corrected_mc_away_cover": 0.81065,
+        "simulation_analytic_reference_home_cover": 0.00009256539786628437,
+        "simulation_analytic_reference_home_win": 0.010269618160703153
+      },
+      "impact": "The archive explicitly marks the empirical handicap probabilities as corrected and prior calibrated values invalidated, but retains an analytic_reference with a radically different home-cover probability. Keep it as historical diagnostic evidence, never treat it as the active probability or training label."
+    }
+  ],
+  "review_required": [
+    {
+      "id": "CBA-0017",
+      "type": "ambiguous_or_inconsistent_source_semantics",
+      "details": "The page mapping note says a positive page handicap means the home team lays points; stored company current_home_line values are negative, while the model_input handicap_reference is also -6.5 and the decision is HOME_PLUS_6_5. Preserve the original page convention and explicit HOME_PLUS label; do not infer normalized sign from the bare numeric field."
+    },
+    {
+      "id": "CBA-0034",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "The page's home_displayed_handicap is -2.5 while the model's normalized home_spread is +2.5; the archive has an orientation note explaining the away-favorite interpretation. This is internally documented but illustrates why displayed line and normalized home line must be separate fields."
+    },
+    {
+      "id": "CBA-0038",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "Displayed home handicap +10.5 is normalized to model home_spread -10.5; the archive includes an explicit orientation note. Retain both fields and transformation evidence."
+    },
+    {
+      "id": "CBA-0039",
+      "type": "page_display_vs_model_signed_line_transform",
+      "details": "Displayed home handicap +8.5 is normalized to model home_spread -8.5; the archive includes an explicit orientation note. Retain both fields and transformation evidence."
+    }
+  ],
+  "schema_findings": {
+    "standardized_top_level_handicap_line_provenance": "Not present in the legacy CBA records inspected; several records rely on inline mapping/orientation notes or implicit field naming.",
+    "mixed_schemas": [
+      "legacy Chinese string recommendations",
+      "home_signed_handicap",
+      "home_handicap_signed_line",
+      "markets.model.home_handicap.home_line",
+      "markets.model.spread.line_home",
+      "page.model_input.home_spread",
+      "page.model_input.handicap_reference"
+    ],
+    "risk": "A generic reader that assumes every numeric spread field is already a normalized home-signed line can invert a historical recommendation. Raw Titan007 page display, normalized home line, model input line, and selected recommendation must remain distinct."
+  },
+  "safe_actions_taken": [],
+  "prohibited_actions_not_taken": [
+    "No canonical historical recommendation was rewritten by this audit.",
+    "No PASS fixture was removed from directional review.",
+    "No diagnostic artifact was added to production training/calibration input.",
+    "No model retraining or production deployment was performed."
+  ],
+  "next_actions": [
+    "Add a schema-aware CBA archive auditor that emits raw_page_line, normalized_home_signed_line, model_input_line, recommendation_side, and evidence source as separate fields.",
+    "Add a strict no-push complement invariant for handicap cover probabilities, with push handling explicit for integer lines.",
+    "Reconstruct CBA-0017 simulation event predicates from the original code/input before deciding whether its away-side frequency or home-side frequency is erroneous.",
+    "Keep CBA-0014 analytic_reference quarantined from active probability consumers unless independently recomputed.",
+    "Backfill standardized line provenance only when original page evidence and the transformation can be proven; otherwise mark direction_unverified rather than guessing."
+  ]
+}
