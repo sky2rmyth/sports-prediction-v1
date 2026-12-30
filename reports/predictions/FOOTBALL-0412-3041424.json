@@ -441,7 +441,35 @@
   "market_divergence_diagnostics": {
     "status": "NO_EXTREME_DIRECTION_CONFLICT",
     "threshold": 0.25,
-    "markets": {},
+    "markets": {
+      "1X2": {
+        "conflict": false,
+        "model_side_index": 0,
+        "market_side_index": 0,
+        "model_probability_on_model_side": 0.45477971349037616,
+        "market_probability_on_model_side": 0.46979109439490624,
+        "absolute_probability_gap": 0.01501138090453008,
+        "threshold": 0.25,
+        "market_probabilities": {
+          "home_win": 0.46979109439490624,
+          "draw": 0.2585470988463001,
+          "away_win": 0.27166180675879364
+        }
+      },
+      "asian_handicap": {
+        "conflict": false,
+        "model_side_index": 1,
+        "market_side_index": 1,
+        "model_probability_on_model_side": 0.545220286509624,
+        "market_probability_on_model_side": 0.5202086049543677,
+        "absolute_probability_gap": 0.025011681555256238,
+        "threshold": 0.25,
+        "market_probabilities": {
+          "home": 0.47979139504563223,
+          "away": 0.5202086049543677
+        }
+      }
+    },
     "policy": "preserve_model_probabilities_and_lean; block_only_extreme_favourite_reversals"
   },
   "recommendations": {
@@ -450,18 +478,28 @@
     "asian_handicap_home_conditional_win_probability": 0.45477971349037605,
     "asian_handicap_away_conditional_win_probability": 0.545220286509624,
     "asian_handicap_push_probability": 0.0,
-    "asian_handicap": "NO_ODDS",
+    "asian_handicap": "NO_VALUE",
+    "asian_handicap_expected_roi": 0.0032053271777080505,
     "total_over_conditional_win_probability": 0.4176328364232005,
     "total_under_conditional_win_probability": 0.5823671635767995,
     "total_push_probability": 0.0,
-    "total_goals": "NO_ODDS",
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.18062129861672147,
     "minimum_expected_roi": 0.02,
     "value_checks": {
       "asian_handicap": {
-        "status": "MISSING_PAIRED_CURRENT_ODDS"
+        "home_expected_roi": -0.09271447158669976,
+        "away_expected_roi": 0.0032053271777080505,
+        "home_odds": 0.995,
+        "away_odds": 0.84,
+        "odds_format": "hong_kong"
       },
       "total_goals": {
-        "status": "MISSING_PAIRED_CURRENT_ODDS"
+        "over_expected_roi": -0.26695591844836336,
+        "under_expected_roi": 0.18062129861672147,
+        "over_odds": 0.985,
+        "under_odds": 0.86,
+        "odds_format": "hong_kong"
       }
     },
     "market_movement_gate": {
@@ -3073,9 +3111,10 @@
   },
   "archive": {
     "canonical_id": "FOOTBALL-0412",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/FOOTBALL/records/FOOTBALL-0412.json",
-    "sha256": "39352170887c9c79cc254a7b3f838f3e1d26e87ed38f98b09210167f69c7a537"
+    "sha256": "c248f42287fe5fd095c08c62ddf75a3e494071e93bc9f7d98b591cc876beb6d2"
   },
-  "request_file": "requests/predictions/FOOTBALL-3041424-20261230-retry1.json",
-  "prediction_generated_at": "2026-12-30T08:03:18+00:00"
+  "request_file": "requests/predictions/FOOTBALL-3041424-20261230-retry2.json",
+  "prediction_generated_at": "2026-12-30T08:04:49+00:00"
 }
