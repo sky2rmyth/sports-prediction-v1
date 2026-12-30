@@ -360,11 +360,11 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     baseline_params = {**mean_params, "residual_alpha": production_params["residual_alpha"]}
     baseline_test_model = CBAPregameModel(**baseline_params).fit(train)
     baseline_test_predictions = _predict_period(
-        baseline_test_model, test, seed+100000, simulations, run_simulation=False
+        baseline_test_model, test, seed+100000, simulations, run_simulation=True
     )
     production_test_model = CBAPregameModel(**production_params).fit(train)
     production_test_predictions = _predict_period(
-        production_test_model, test, seed+100000, simulations, run_simulation=False
+        production_test_model, test, seed+100000, simulations, run_simulation=True
     )
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
@@ -376,7 +376,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
     production_residual_params = dict(production_residual_selected["parameters"])
     production_residual_test_model = CBAPregameModel(**production_residual_params).fit(train)
     production_residual_test_predictions = _predict_period(
-        production_residual_test_model, test, seed+100000, simulations, run_simulation=False
+        production_residual_test_model, test, seed+100000, simulations, run_simulation=True
     )
     selected_score_test_metrics = _score_metrics(test_predictions)
     baseline_score_test_metrics = _score_metrics(baseline_test_predictions)
