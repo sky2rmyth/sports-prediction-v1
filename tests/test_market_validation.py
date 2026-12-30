@@ -82,6 +82,73 @@ class MarketValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must sum to 1"):
             validate_basketball_probability_consistency(result)
 
+    def test_basketball_rejects_inconsistent_monte_carlo_counts(self):
+        result = {
+            "sport": "CBA",
+            "probabilities": {"home_win": 0.55, "away_win": 0.45},
+            "markets": {"home_handicap": {"home_cover": 0.6, "away_cover": 0.4}},
+            "simulation": {
+                "iterations": 1000, "seed": 7, "probability_source": "monte_carlo_empirical",
+                "counts": {"home_win": 550, "away_win": 450,
+                           "home_cover": 620, "away_cover": 380},
+                "monte_carlo_empirical": {"home_win": 0.55, "away_win": 0.45,
+                                          "home_cover": 0.62, "away_cover": 0.38},
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "MC_COUNTS_INVALID"):
+            validate_basketball_probability_consistency(result)
+
+    def test_basketball_rejects_count_frequency_mismatch(self):
+        result = {
+            "sport": "CBA",
+            "probabilities": {"home_win": 0.55, "away_win": 0.45},
+            "simulation": {
+                "iterations": 1000, "seed": 7,
+                "counts": {"home_win": 550, "away_win": 450},
+                "monte_carlo_empirical": {"home_win": 0.54, "away_win": 0.46},
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "MC_COUNT_FREQUENCY_MISMATCH"):
+            validate_basketball_probability_consistency(result)
+
+    def test_basketball_rejects_final_probability_not_matching_empirical_mc(self):
+        result = {
+            "sport": "CBA",
+            "probabilities": {"home_win": 0.56, "away_win": 0.44},
+            "markets": {"home_handicap": {"home_cover": 0.6, "away_cover": 0.4}},
+            "simulation": {
+                "iterations": 1000, "seed": 7, "probability_source": "monte_carlo_empirical",
+                "counts": {"home_win": 550, "away_win": 450,
+                           "home_cover": 600, "away_cover": 400},
+                "monte_carlo_empirical": {"home_win": 0.55, "away_win": 0.45,
+                                          "home_cover": 0.6, "away_cover": 0.4},
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "FINAL_PROBABILITY_NOT_MONTE_CARLO"):
+            validate_basketball_probability_consistency(result)
+
+    def test_basketball_accepts_consistent_empirical_counts_and_probabilities(self):
+        result = {
+            "sport": "CBA",
+            "probabilities": {"home_win": 0.55, "away_win": 0.45},
+            "markets": {
+                "home_handicap": {"home_cover": 0.6, "away_cover": 0.4},
+                "total": {"over": 0.52, "under": 0.48},
+            },
+            "simulation": {
+                "iterations": 1000, "seed": 7, "probability_source": "monte_carlo_empirical",
+                "counts": {"home_win": 550, "away_win": 450,
+                           "home_cover": 600, "away_cover": 400,
+                           "over": 520, "under": 480},
+                "monte_carlo_empirical": {"home_win": 0.55, "away_win": 0.45,
+                                          "home_cover": 0.6, "away_cover": 0.4,
+                                          "over": 0.52, "under": 0.48},
+            },
+        }
+        report = validate_basketball_probability_consistency(result)
+        self.assertEqual(report["status"], "VALID")
+        self.assertEqual(set(report["monte_carlo_pairs_checked"]), {"winner", "handicap", "total"})
+
     def test_legacy_cba_archive_rejects_non_complementary_half_point_cover_frequencies(self):
         record = {
             "decision": {"handicap": "HOME_PLUS_6_5", "handicap_line": 6.5},
