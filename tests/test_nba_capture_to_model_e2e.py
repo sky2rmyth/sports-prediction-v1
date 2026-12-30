@@ -22,7 +22,7 @@ class NBACaptureToModelEndToEndTests(unittest.TestCase):
             "source_url": capture["source_url"],
             "kickoff": capture["event_time"],
             "source_captured_at": capture["captured_at"],
-            "simulations": 1000,
+            "simulations": 20000,
             "seed": 20261229,
             "page_capture": capture,
         }
@@ -47,11 +47,11 @@ class NBACaptureToModelEndToEndTests(unittest.TestCase):
             self.assertEqual(result["model_input_lines"]["total"], 225.0)
             self.assertEqual(result["model_input_lines"]["source"],
                              "verified_page_capture_selection")
-            self.assertEqual(result["simulation"]["iterations"], 1000)
+            self.assertEqual(result["simulation"]["iterations"], 20000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
             counts = result["simulation"]["counts"]
             for first, second in (("home_win", "away_win"), ("home_cover", "away_cover"), ("over", "under")):
-                self.assertEqual(counts[first] + counts[second], 1000)
+                self.assertEqual(counts[first] + counts[second], 20000)
             self.assertEqual(result["market_integrity"]["status"], "VALID")
             archived = json.loads((temp_root / "historical_archive" / "predictions" / "NBA" / "records" / f'{result["archive"]["canonical_id"]}.json').read_text(encoding="utf-8"))
             self.assertEqual(archived["simulation"]["counts"], counts)
