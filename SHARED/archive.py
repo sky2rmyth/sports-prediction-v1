@@ -127,7 +127,10 @@ def write_match_record(root: str | Path, record: dict[str, Any]) -> tuple[Path, 
 
 
 def append_match_revision(root: str | Path, sport: str, canonical_id: str,
-                          revision: dict[str, Any], *, activate: bool = False) -> tuple[Path, str]:
+                          revision: dict[str, Any], *, activate: bool = False,
+                          _activate_existing_id: str | None = None,
+                          _activation_reason: str | None = None,
+                          _activated_at: str | None = None) -> tuple[Path, str]:
     """Append a revision; optionally make its forecast the explicit active decision."""
     if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
         raise ValueError("sport and canonical_id do not match")
@@ -142,9 +145,16 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         raise ValueError(f"revision requires {required_revision}")
     parse_timestamp(revision["created_at"], "revision.created_at")
     revisions = record.setdefault("revisions", [])
-    if any(item.get("revision_id") == revision["revision_id"] for item in revisions):
-        raise ValueError("revision_id already exists")
-    revisions.append(revision)
+    existing = next((item for item in revisions
+                     if item.get("revision_id") == revision["revision_id"]), None)
+    if existing is not None:
+        if not activate or _activate_existing_id != revision["revision_id"]:
+            raise ValueError("revision_id already exists")
+        revision = existing
+    else:
+        if _activate_existing_id is not None:
+            raise ValueError("cannot activate a revision that is not already archived")
+        revisions.append(revision)
 
     if activate:
         forecast = revision.get("forecast")
@@ -173,6 +183,13 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
             }
         record["current_revision_id"] = revision["revision_id"]
         record["active_decision_at"] = revision["created_at"]
+        activation_time = _activated_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
+        parse_timestamp(activation_time, "activation.activated_at")
+        record.setdefault("revision_activation_audit", []).append({
+            "revision_id": revision["revision_id"],
+            "activated_at": activation_time,
+            "reason": _activation_reason or ("activate_existing_revision" if _activate_existing_id else "new_revision"),
+        })
         record["decision_at"] = revision["created_at"]
         record["decision"] = recommendations
         if isinstance(record.get("analysis"), dict):
@@ -253,6 +270,36 @@ def append_match_revision(root: str | Path, sport: str, canonical_id: str,
         os.fsync(stream.fileno())
     os.replace(temporary, path)
     return path, hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+
+
+def activate_existing_match_revision(
+    root: str | Path, sport: str, canonical_id: str, revision_id: str, *,
+    reason: str, activated_at: str | None = None,
+) -> tuple[Path, str]:
+    """Activate a previously archived forecast revision without duplicating it."""
+    if not reason or not reason.strip():
+        raise ValueError("activation reason must be a non-empty string")
+    if sport not in ALLOWED_SPORTS or not canonical_id.startswith(f"{sport}-"):
+        raise ValueError("sport and canonical_id do not match")
+    path = Path(root) / sport / "records" / f"{canonical_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("sport") != sport or record.get("canonical_id") != canonical_id:
+        raise ValueError("canonical match record identity mismatch")
+    revision = next((item for item in record.get("revisions", [])
+                     if item.get("revision_id") == revision_id), None)
+    if revision is None:
+        raise ValueError(f"archived revision not found: {revision_id}")
+    if not isinstance(revision.get("forecast"), dict):
+        raise ValueError("an active revision requires a forecast object")
+    if not isinstance(revision["forecast"].get("recommendations"), dict):
+        raise ValueError("an active revision requires forecast.recommendations")
+    return append_match_revision(
+        root, sport, canonical_id, revision, activate=True,
+        _activate_existing_id=revision_id, _activation_reason=reason,
+        _activated_at=activated_at,
+    )
 
 
 def read_records(path: str | Path) -> list[dict[str, Any]]:
