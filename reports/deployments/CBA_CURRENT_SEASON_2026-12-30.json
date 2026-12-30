@@ -1,0 +1,47 @@
+{
+  "deployment_id": "CBA-CURRENT-SEASON-2026-12-30",
+  "status": "DEPLOYED_PRODUCTION_SMOKE_TEST_PASSED",
+  "sport": "CBA",
+  "production_artifact": "artifacts/CBA/model.json",
+  "source_candidate": "artifacts/CBA/candidates/season_2026_27/production_mean_residual_candidate.json",
+  "training_games": 4539,
+  "parameters": {
+    "league_points": 101.0,
+    "home_advantage": 2.8,
+    "ewma_alpha": 0.22,
+    "elo_k": 20.0,
+    "residual_alpha": 0.02,
+    "score_bias_alpha": 0.1,
+    "total_probability_shrinkage": 0.5,
+    "elo_margin_factor": 0.023
+  },
+  "dataset": {
+    "manifest": "reports/backtest/CBA_2026_27_INGEST_MANIFEST.json",
+    "base_games": 4347,
+    "current_season_games": 192,
+    "combined_games": 4539,
+    "cutoff_date": "2026-12-29"
+  },
+  "validation": {
+    "report": "reports/backtest/CBA_2026_27_REFRESH.json",
+    "promotion_gate": "reports/backtest/CBA_2026_27_PROMOTION_GATE.json",
+    "status": "PROMOTED",
+    "joint_distribution_nll_delta": -0.03498236510958819,
+    "joint_distribution_nll_paired_bootstrap_ci95": [
+      -0.04994940031481333,
+      -0.02053559881904499
+    ],
+    "winner_log_loss_delta": -0.004275374553147415,
+    "total_mae_delta": 0.0,
+    "per_team_mae_delta": 0.0,
+    "monte_carlo_iterations_per_game": 1000
+  },
+  "production_commit_sha": "280d35099ac73d57be56fae2c11554308927a0f8",
+  "workflow_run_id": 52696177936,
+  "post_merge_smoke_test": {
+    "workflow_run_id": 52696177936,
+    "conclusion": "success",
+    "scope": "current-season CBA production artifact, simulations, and model smoke tests"
+  },
+  "deployment_policy": "Production artifact was promoted only after the independent chronological holdout gates passed. This record supersedes the older 2026-12-26 deployment training count."
+}
