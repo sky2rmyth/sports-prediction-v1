@@ -1,0 +1,180 @@
+name: cba-current-season-refresh
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "requests/run-cba-current-season-refresh.trigger"
+      - "CBA/ingest_current_season.py"
+      - "CBA/team_aliases.py"
+      - ".github/workflows/cba-current-season-refresh.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: cba-current-season-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore frozen verified CBA 2015-2025 corpus
+        uses: actions/download-artifact@v4
+        with:
+          name: cba-no-api-historical-bootstrap-validation
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 50609544919
+          path: /tmp/cba-bootstrap
+
+      - name: Verify frozen base checksum
+        run: |
+          set -euo pipefail
+          src=/tmp/cba-bootstrap/historical_archive/CBA
+          test -s "$src/normalized/completed_games.csv.gz"
+          test -s "$src/bootstrap_manifest.json"
+          mkdir -p historical_archive/CBA/normalized
+          cp "$src/normalized/completed_games.csv.gz" historical_archive/CBA/normalized/
+          cp "$src/bootstrap_manifest.json" historical_archive/CBA/
+          python - <<'PY'
+          import csv, gzip, hashlib, json
+          root="historical_archive/CBA"
+          manifest=json.load(open(root+"/bootstrap_manifest.json",encoding="utf-8"))
+          path=root+"/normalized/completed_games.csv.gz"
+          digest=hashlib.sha256(open(path,"rb").read()).hexdigest()
+          if digest != manifest["normalized_file"]["sha256"]:
+              raise SystemExit("frozen CBA base checksum mismatch")
+          with gzip.open(path,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          if len(rows) < 4000:
+              raise SystemExit(f"frozen CBA base too small: {len(rows)}")
+          print(f"Frozen CBA base verified: {len(rows)} games")
+          PY
+
+      - name: Download and normalize CBA 2026-27 monthly results
+        run: |
+          python -m CBA.ingest_current_season \
+            --min-season-games 150 \
+            --max-date 2026-12-29
+
+      - name: Verify season coverage and reviewed match scores
+        run: |
+          python - <<'PY'
+          import csv,gzip,json
+          manifest=json.load(open("reports/backtest/CBA_2026_27_INGEST_MANIFEST.json",encoding="utf-8"))
+          path="historical_archive/CBA/normalized/season_2026_27_completed_games.csv.gz"
+          with gzip.open(path,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          if len(rows) != manifest["current_season_games"]:
+              raise SystemExit("CBA current-season manifest count mismatch")
+          if len(rows) < 150 or len({r["home_team"] for r in rows}|{r["away_team"] for r in rows}) != 20:
+              raise SystemExit("CBA current-season coverage gate failed")
+          for key, expected in (
+              (("2026-12-29","Shenzhen Leopards","Ningbo Rockets"),(93,84)),
+              (("2026-12-29","Jiangsu Dragons","Xinjiang Flying Tigers"),(98,74)),
+          ):
+              match=next((r for r in rows if (r["date"],r["home_team"],r["away_team"])==key),None)
+              if match is None or (int(match["home_score"]),int(match["away_score"])) != expected:
+                  raise SystemExit(f"verified review cross-check failed: {key}")
+          print(json.dumps({"current_season_games":len(rows),"date_range":manifest["date_range"],
+                            "teams":manifest["team_count"],"month_pages":manifest["source_pages"]},
+                           ensure_ascii=False,indent=2))
+          PY
+
+      - name: Run CBA chronological walk-forward and 1000-iteration Monte Carlo
+        run: |
+          python -m CBA.backtest \
+            --input historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz \
+            --report reports/backtest/CBA_2026_27_REFRESH.json \
+            --model artifacts/CBA/candidates/season_2026_27/season_refresh_model.json \
+            --simulations 1000
+
+      - name: Promote only if paired out-of-sample validation passes
+        run: |
+          python - <<'PY'
+          import json,shutil
+          from pathlib import Path
+          report=json.load(open("reports/backtest/CBA_2026_27_REFRESH.json",encoding="utf-8"))
+          comp=report["out_of_sample_production_residual_candidate_comparison"]
+          delta=comp["candidate_minus_production_baseline"]
+          paired=report["paired_bootstrap_3000"]
+          ci=paired["joint_distribution_nll_delta"]["ci_95"]
+          gates={
+              "paired_joint_distribution_nll_ci_upper_below_zero": ci[1] < 0,
+              "winner_log_loss_not_worse": delta["winner_log_loss"] <= 0,
+              "total_score_mae_not_worse": delta["total_mae"] <= 0,
+              "per_team_score_mae_not_worse": delta["per_team_mae"] <= 0,
+          }
+          promoted=all(gates.values())
+          out={
+              "status":"PROMOTED" if promoted else "CANDIDATE_ONLY_NOT_PROMOTED",
+              "gates":gates,
+              "joint_distribution_nll_delta":delta["joint_distribution_nll"],
+              "joint_distribution_nll_paired_bootstrap_ci95":ci,
+              "winner_log_loss_delta":delta["winner_log_loss"],
+              "total_mae_delta":delta["total_mae"],
+              "per_team_mae_delta":delta["per_team_mae"],
+              "reason":"All independent holdout gates passed." if promoted else
+                       "At least one independent holdout gate failed; production remains unchanged."
+          }
+          Path("reports/backtest/CBA_2026_27_PROMOTION_GATE.json").write_text(
+              json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if promoted:
+              source=Path("artifacts/CBA/candidates/season_2026_27/production_mean_residual_candidate.json")
+              if not source.exists():
+                  raise SystemExit("validated residual candidate artifact is missing")
+              shutil.copyfile(source,"artifacts/CBA/model.json")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Verify production artifacts and simulation outputs
+        run: python -m SHARED.production_smoke_test
+
+      - name: Persist candidate, reports and production model only when promoted
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/CBA_2026_27_INGEST_MANIFEST.json
+          git add reports/backtest/CBA_2026_27_REFRESH.json
+          git add reports/backtest/CBA_2026_27_PROMOTION_GATE.json
+          git add artifacts/CBA/candidates/season_2026_27/
+          if git diff --cached --quiet; then
+            echo "No candidate/report changes to persist"
+          else
+            git commit -m "Refresh CBA candidate with verified 2026-27 season results"
+            pushed=false
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push; then pushed=true; break; fi
+              sleep 3
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Could not persist CBA candidate validation outputs"
+              exit 1
+            fi
+          fi
+
+      - name: Upload CBA season dataset and candidate validation bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: cba-2026-27-season-refresh
+          path: |
+            historical_archive/CBA/normalized/season_2026_27_completed_games.csv.gz
+            historical_archive/CBA/normalized/completed_games_with_2026_27.csv.gz
+            reports/backtest/CBA_2026_27_INGEST_MANIFEST.json
+            reports/backtest/CBA_2026_27_REFRESH.json
+            reports/backtest/CBA_2026_27_PROMOTION_GATE.json
+            artifacts/CBA/candidates/season_2026_27/
+            artifacts/CBA/model.json
+          if-no-files-found: error
+          retention-days: 30
