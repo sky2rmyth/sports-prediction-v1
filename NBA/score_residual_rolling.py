@@ -135,7 +135,9 @@ def main():
     candidates=[]
     selection_winner_baseline=winner_probability_stats(select_res)
     selection_residual_baseline=residual_stats(select_res)
-    for shrink in (0,.2,.4,.6,.8,1.0):
+    # Finer shrinkage resolution reduces coarse-grid selection error while all
+    # candidates remain calibration-only and are judged again on the untouched holdout.
+    for shrink in (0,.1,.2,.3,.4,.5,.6,.7,.8,.9,1.0):
         asymmetric=(raw_h*shrink,raw_a*shrink)
         common=((raw_h+raw_a)/2.0*shrink,)*2
         for kind,off in (("asymmetric",asymmetric),("common_score_shift",common)):
