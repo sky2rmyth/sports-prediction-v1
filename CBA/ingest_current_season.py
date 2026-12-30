@@ -64,8 +64,15 @@ def fetch_month(month: int) -> tuple[str, str]:
         if response.status != 200:
             raise RuntimeError(f"Sina CBA month {month}: HTTP {response.status}")
         body = response.read().decode("utf-8", errors="replace")
-    if "第" not in body or "轮" not in body or "2026-" not in body:
-        raise RuntimeError(f"Sina CBA month {month}: page schema/season marker missing")
+    if "2026-" not in body:
+        sample = re.sub(r"<[^>]+>", " ", body[:1200])
+        sample = re.sub(r"\\s+", " ", sample).strip()
+        raise RuntimeError(
+            f"Sina CBA month {month}: no 2026 season marker; "
+            f"response sample={sample[:500]!r}"
+        )
+    if "第" not in body or "轮" not in body:
+        raise RuntimeError(f"Sina CBA month {month}: round marker missing; response bytes={len(body)}")
     return url, body
 
 
