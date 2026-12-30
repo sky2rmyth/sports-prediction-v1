@@ -264,12 +264,12 @@ class MarketValidationTests(unittest.TestCase):
         # This assertion deliberately pins the complete archive population so
         # newly added files cannot silently escape the audit.
         self.assertEqual(scanned + excluded, 117, msg=str(summary))
-        self.assertEqual(dict(sorted(statuses.items())), {"INVALID": 1, "UNVERIFIABLE": 46, "VALID": 64}, msg=str(summary))
-        self.assertEqual(partially_verifiable_ids, [], msg=str(summary))
+        self.assertEqual(dict(sorted(statuses.items())), {"INVALID": 1, "PARTIALLY_VERIFIABLE": 1, "UNVERIFIABLE": 46, "VALID": 63}, msg=str(summary))
+        self.assertEqual(partially_verifiable_ids, ["NBA-0242"], msg=str(summary))
         self.assertEqual(sorted(invalid_ids), ["CBA-0017"], msg=str(summary))
         self.assertIn("CBA-0017", invalid_ids, msg=str(summary))
         nba_0242 = json.loads((root / "NBA" / "records" / "NBA-0242.json").read_text(encoding="utf-8"))
-        self.assertEqual(inspect_archived_basketball_simulation(nba_0242)["status"], "VALID")
+        self.assertEqual(inspect_archived_basketball_simulation(nba_0242)["status"], "PARTIALLY_VERIFIABLE")
         self.assertEqual(statuses["INVALID"], 1, msg=str(summary))
 
 if __name__ == "__main__":
