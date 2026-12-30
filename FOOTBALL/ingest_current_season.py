@@ -92,7 +92,7 @@ def norm_team(value: str) -> str:
     value = re.sub(r"[^a-z0-9]+", " ", value)
     tokens = [t for t in value.split() if t not in {
         "fc", "afc", "cf", "sc", "ac", "as", "ss", "ssc", "cfc",
-        "club", "football", "futbol", "futebol", "sco", "gd", "sv", "tsg", "rc", "rcd", "fsv", "aj", "es", "ado", "sbv", "ud", "de", "da", "do", "e",
+        "club", "football", "futbol", "futebol", "calcio", "us", "sco", "gd", "sv", "tsg", "rc", "rcd", "fsv", "aj", "es", "ado", "sbv", "ud", "de", "da", "do", "e",
     } and not t.isdigit()]
     return " ".join(tokens)
 
@@ -325,8 +325,15 @@ def main():
             "status": "finished_score_present",
         })
     if unresolved:
-        raise ValueError("unresolved ESPN teams; add exact aliases before training: " +
-                         json.dumps(unresolved[:20], ensure_ascii=False))
+        unique_unresolved = sorted({
+            (item["league"], item["home"]) for item in unresolved
+        } | {
+            (item["league"], item["away"]) for item in unresolved
+        })
+        raise ValueError("unresolved ESPN team labels; add exact aliases before training: " +
+                         json.dumps([{"league": league, "team": team}
+                                     for league, team in unique_unresolved],
+                                    ensure_ascii=False))
 
     unique = {}
     for row in season:
