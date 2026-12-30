@@ -716,17 +716,18 @@ def build_one(record: dict, result: dict) -> dict:
             else "archived_expected_goals" if sport == "FOOTBALL"
             else "archived_projected_scores"
         )
+        projected_total = float(projected_total) if projected_total is not None else projected_home + projected_away
         score_projection = {
             "home_score": projected_home,
             "away_score": projected_away,
-            "total": projected_home + projected_away,
+            "total": projected_total,
             "margin": projected_home - projected_away,
             "source": score_source
         }
         score_error = {
             "home": hs - projected_home,
             "away": aws - projected_away,
-            "total": total - projected_home - projected_away,
+            "total": total - projected_total,
             "margin": margin - projected_home + projected_away
         }
 
