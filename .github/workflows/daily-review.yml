@@ -147,6 +147,7 @@ jobs:
           git add "reports/review_samples_$REVIEW_DATE.json" "reports/review_training_update_$REVIEW_DATE.json"
           git add reports/cross_date_market_audit.json
           git add historical_archive/predictions/NBA/records/*.json historical_archive/predictions/CBA/records/*.json historical_archive/predictions/FOOTBALL/records/*.json
+          git add -u
           if ! git diff --cached --quiet; then
             git commit -m "Review and incrementally update models for $REVIEW_DATE"
             git pull --rebase origin main
