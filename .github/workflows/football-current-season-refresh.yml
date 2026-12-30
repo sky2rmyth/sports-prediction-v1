@@ -6,9 +6,6 @@ on:
     branches: [main]
     paths:
       - "requests/run-football-current-season-refresh.trigger"
-      - "FOOTBALL/ingest_current_season.py"
-      - "FOOTBALL/compare_current_season_candidate.py"
-      - ".github/workflows/football-current-season-refresh.yml"
 
 permissions:
   contents: write
@@ -93,7 +90,8 @@ jobs:
           import json,shutil
           from pathlib import Path
           report=json.load(open("reports/backtest/FOOTBALL_2026_27_PROMOTION_GATE.json",encoding="utf-8"))
-          promoted=report["status"]=="PROMOTED_CANDIDATE_ELIGIBLE"
+          market_gate=report.get("market_validation",{}).get("status")=="PASSED"
+          promoted=(report["status"]=="PROMOTED_CANDIDATE_ELIGIBLE" and market_gate)
           if promoted:
               source=Path("artifacts/FOOTBALL/candidates/season_2026_27/season_refresh_model.pkl")
               if not source.exists():
@@ -102,9 +100,10 @@ jobs:
           print(json.dumps({
               "status":"PROMOTED" if promoted else "CANDIDATE_ONLY_NOT_PROMOTED",
               "gates":report["promotion_gates"],
+              "market_validation":report.get("market_validation",{}),
               "candidate_minus_baseline":report["candidate_minus_baseline"],
-              "winner_log_loss_ci95":report["paired_bootstrap_3000"]["winner_log_loss"]["ci_95"],
-              "exact_score_log_loss_ci95":report["paired_bootstrap_3000"]["exact_score_log_loss"]["ci_95"],
+              "winner_log_loss_ci95":report["paired_date_cluster_bootstrap_3000"]["winner_log_loss"]["ci_95"],
+              "exact_score_log_loss_ci95":report["paired_date_cluster_bootstrap_3000"]["exact_score_log_loss"]["ci_95"],
               "reason":"All independent holdout gates passed." if promoted else
                        "At least one independent holdout gate failed; production remains unchanged."
           },ensure_ascii=False,indent=2))
