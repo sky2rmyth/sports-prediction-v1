@@ -953,7 +953,7 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         "note": "Each forecast season is adjusted only with calibration data and completed earlier CBA seasons; probabilities remain unchanged.",
     }
     Path(rolling_team_score_candidate_path).write_text(
-        json.dumps(rolling_team_score_artifact, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(rolling_team_score_artifact, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
