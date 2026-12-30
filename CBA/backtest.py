@@ -860,6 +860,339 @@ def _validate_conditional_spread_calibration(calibration_records, test_records):
     )
     return artifact
 
+
+def _fit_margin_mean_calibration(records, shrinkage=0.50):
+    """Fit a regularized affine correction of predicted home margin on prior games only."""
+    if len(records) < 100:
+        raise ValueError("margin mean calibration requires at least 100 prior games")
+    predicted = [float(row["margin_pred"]) for row in records]
+    actual = [
+        float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        for row in records
+    ]
+    mean_x = sum(predicted) / len(predicted)
+    mean_y = sum(actual) / len(actual)
+    variance_x = sum((value - mean_x) ** 2 for value in predicted) / len(predicted)
+    if variance_x <= 1e-9:
+        raise ValueError("margin mean calibration has insufficient prediction variance")
+    covariance = sum(
+        (x - mean_x) * (y - mean_y) for x, y in zip(predicted, actual)
+    ) / len(predicted)
+    raw_slope = covariance / variance_x
+    raw_intercept = mean_y - raw_slope * mean_x
+    shrinkage = min(1.0, max(0.0, float(shrinkage)))
+    slope = 1.0 + shrinkage * (raw_slope - 1.0)
+    intercept = shrinkage * raw_intercept
+    return {
+        "method": "regularized_affine_margin_mean_calibration",
+        "fit_games": len(records),
+        "shrinkage_toward_identity": shrinkage,
+        "raw_intercept": raw_intercept,
+        "raw_slope": raw_slope,
+        "intercept": intercept,
+        "slope": slope,
+        "fit_date_range": [
+            min(str(row["game"]["date"]) for row in records),
+            max(str(row["game"]["date"]) for row in records),
+        ],
+    }
+
+
+def _apply_margin_mean_calibration(records, calibration):
+    adjusted = []
+    for row in records:
+        item = dict(row)
+        item["margin_pred"] = (
+            float(calibration["intercept"])
+            + float(calibration["slope"]) * float(row["margin_pred"])
+        )
+        adjusted.append(item)
+    return adjusted
+
+
+def _fit_conditional_margin_sigma(records, bins=5, shrinkage=0.50):
+    """Fit margin-SD multipliers by absolute projected margin using prior residuals."""
+    if len(records) < bins * 30:
+        raise ValueError("conditional margin sigma fit requires at least 30 games per bin")
+    cut_points = _quantile_cut_points(
+        [abs(float(row["margin_pred"])) for row in records], bins=bins
+    )
+    standardized_squared = []
+    for row in records:
+        actual = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        z = (actual - float(row["margin_pred"])) / max(1e-9, float(row["margin_sd"]))
+        standardized_squared.append(z * z)
+    global_factor = math.sqrt(sum(standardized_squared) / len(standardized_squared))
+    shrinkage = min(1.0, max(0.0, float(shrinkage)))
+    factors = {}
+    for bucket in range(bins):
+        selected = [
+            row for row in records
+            if _quantile_bucket(abs(float(row["margin_pred"])), cut_points) == bucket
+        ]
+        if len(selected) < 30:
+            raise ValueError(f"conditional margin sigma bin {bucket} has fewer than 30 games")
+        z2 = []
+        for row in selected:
+            actual = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+            z = (actual - float(row["margin_pred"])) / max(1e-9, float(row["margin_sd"]))
+            z2.append(z * z)
+        local_factor = math.sqrt(sum(z2) / len(z2))
+        factor = global_factor + shrinkage * (local_factor - global_factor)
+        factors[str(bucket)] = {
+            "games": len(selected),
+            "local_rms_standardized_residual": local_factor,
+            "sigma_multiplier": min(2.0, max(0.50, factor)),
+        }
+    return {
+        "method": "absolute_projected_margin_quintile_sigma_scaling",
+        "bins": bins,
+        "shrinkage_toward_global_scale": shrinkage,
+        "absolute_margin_cut_points_calibration_only": cut_points,
+        "global_sigma_multiplier": min(2.0, max(0.50, global_factor)),
+        "bin_factors": factors,
+        "fit_games": len(records),
+        "fit_date_range": [
+            min(str(row["game"]["date"]) for row in records),
+            max(str(row["game"]["date"]) for row in records),
+        ],
+    }
+
+
+def _apply_conditional_margin_sigma(records, calibration):
+    adjusted = []
+    cuts = calibration["absolute_margin_cut_points_calibration_only"]
+    for row in records:
+        item = dict(row)
+        bucket = _quantile_bucket(abs(float(row["margin_pred"])), cuts)
+        factor = calibration["bin_factors"][str(bucket)]["sigma_multiplier"]
+        item["margin_sd"] = max(1e-6, float(row["margin_sd"]) * float(factor))
+        adjusted.append(item)
+    return adjusted
+
+
+def _margin_gaussian_nll_losses(records):
+    losses = []
+    for row in records:
+        actual = float(row["game"]["home_score"]) - float(row["game"]["away_score"])
+        error = actual - float(row["margin_pred"])
+        sigma = max(1e-6, float(row["margin_sd"]))
+        losses.append(0.5 * math.log(2.0 * math.pi * sigma * sigma)
+                      + 0.5 * (error / sigma) ** 2)
+    return losses
+
+
+def _margin_sigma_probability_rows(variants, seed=20261231, simulations=10000,
+                                   offsets=(-10.0, -5.0, 0.0, 5.0, 10.0)):
+    """Compare empirical MC ATS probabilities at identical synthetic lines per game."""
+    names = ("baseline", "mean_only", "sigma_only", "joint")
+    rows = {name: [] for name in names}
+    for index, base in enumerate(variants["baseline"]):
+        game = base["game"]
+        actual_margin = float(game["home_score"]) - float(game["away_score"])
+        base_line = float(base["margin_pred"])
+        rng = random.Random(seed + index)
+        standardized_draws = sorted(rng.gauss(0.0, 1.0) for _ in range(simulations))
+        key = (str(game["date"]), str(game["home_team"]), str(game["away_team"]))
+        for name in names:
+            candidate = variants[name][index]
+            mean = float(candidate["margin_pred"])
+            sigma = max(1e-9, float(candidate["margin_sd"]))
+            for offset in offsets:
+                threshold = base_line + float(offset)
+                threshold_z = (threshold - mean) / sigma
+                covers = simulations - bisect.bisect_right(standardized_draws, threshold_z)
+                probability = min(1.0 - 1e-12, max(1e-12, covers / simulations))
+                rows[name].append({
+                    "game_key": key,
+                    "offset": float(offset),
+                    "probability": probability,
+                    "outcome": int(actual_margin > threshold),
+                })
+    return rows
+
+
+def _margin_probability_metrics(rows):
+    return _metrics(
+        [float(row["probability"]) for row in rows],
+        [int(row["outcome"]) for row in rows],
+    )
+
+
+def _margin_probability_game_losses(rows):
+    grouped = {}
+    for row in rows:
+        p = min(1.0 - 1e-15, max(1e-15, float(row["probability"])))
+        y = int(row["outcome"])
+        key = row["game_key"]
+        grouped.setdefault(key, []).append((
+            (p - y) ** 2,
+            -(y * math.log(p) + (1 - y) * math.log(1 - p)),
+        ))
+    keys = sorted(grouped)
+    return (
+        [sum(value[0] for value in grouped[key]) / len(grouped[key]) for key in keys],
+        [sum(value[1] for value in grouped[key]) / len(grouped[key]) for key in keys],
+    )
+
+
+def _rolling_margin_mean_sigma_validation(calibration_records, test_records,
+                                          bins=5, mean_shrinkage=0.50,
+                                          sigma_shrinkage=0.50,
+                                          simulations=10000):
+    """Season walk-forward mean and variance calibration; no season trains on itself."""
+    history = list(calibration_records)
+    seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
+    names = ("baseline", "mean_only", "sigma_only", "joint")
+    all_rows = {name: [] for name in names}
+    season_reports = []
+    for season_start in seasons:
+        current = [
+            row for row in test_records
+            if _cba_season_key(row["game"]["date"]) == season_start
+        ]
+        if len(history) < max(100, bins * 30):
+            raise ValueError("rolling margin calibration history below minimum")
+        mean_fit = _fit_margin_mean_calibration(history, shrinkage=mean_shrinkage)
+        mean_history = _apply_margin_mean_calibration(history, mean_fit)
+        mean_current = _apply_margin_mean_calibration(current, mean_fit)
+        sigma_base_fit = _fit_conditional_margin_sigma(
+            history, bins=bins, shrinkage=sigma_shrinkage
+        )
+        sigma_mean_fit = _fit_conditional_margin_sigma(
+            mean_history, bins=bins, shrinkage=sigma_shrinkage
+        )
+        variants = {
+            "baseline": current,
+            "mean_only": mean_current,
+            "sigma_only": _apply_conditional_margin_sigma(current, sigma_base_fit),
+            "joint": _apply_conditional_margin_sigma(mean_current, sigma_mean_fit),
+        }
+        probability_rows = _margin_sigma_probability_rows(
+            variants, seed=20261231 + season_start, simulations=simulations
+        )
+        for name in names:
+            all_rows[name].extend(probability_rows[name])
+        season_metrics = {}
+        for name, records in variants.items():
+            distribution = _distribution_metrics(records)
+            season_metrics[name] = {
+                "games": len(records),
+                "margin_mae": _margin_mae(records),
+                "margin_gaussian_nll": distribution["margin"]["gaussian_nll"],
+                "joint_total_margin_gaussian_nll": distribution["joint_margin_total_gaussian_nll"],
+                "mean_margin_sd": sum(float(row["margin_sd"]) for row in records) / len(records),
+                "synthetic_spread_probability_metrics": _margin_probability_metrics(
+                    probability_rows[name]
+                ),
+            }
+        season_reports.append({
+            "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
+            "fit_games": len(history),
+            "fit_date_range": [
+                min(str(row["game"]["date"]) for row in history),
+                max(str(row["game"]["date"]) for row in history),
+            ],
+            "forecast_games": len(current),
+            "forecast_date_range": [
+                min(str(row["game"]["date"]) for row in current),
+                max(str(row["game"]["date"]) for row in current),
+            ],
+            "mean_calibration": mean_fit,
+            "baseline_sigma_fit": sigma_base_fit,
+            "mean_adjusted_sigma_fit": sigma_mean_fit,
+            "metrics": season_metrics,
+        })
+        # Append outcomes only after the current season has been evaluated.
+        history.extend(current)
+
+    all_variants = {name: [] for name in names}
+    history = list(calibration_records)
+    adjusted_variants = {name: [] for name in names}
+    # Reconstruct all holdout variant records with the same strictly prior fits
+    # for paired bootstrap and aggregate score-distribution metrics.
+    for season_start in seasons:
+        current = [
+            row for row in test_records
+            if _cba_season_key(row["game"]["date"]) == season_start
+        ]
+        mean_fit = _fit_margin_mean_calibration(history, shrinkage=mean_shrinkage)
+        mean_history = _apply_margin_mean_calibration(history, mean_fit)
+        mean_current = _apply_margin_mean_calibration(current, mean_fit)
+        sigma_base_fit = _fit_conditional_margin_sigma(
+            history, bins=bins, shrinkage=sigma_shrinkage
+        )
+        sigma_mean_fit = _fit_conditional_margin_sigma(
+            mean_history, bins=bins, shrinkage=sigma_shrinkage
+        )
+        all_variants["baseline"].extend(current)
+        all_variants["mean_only"].extend(mean_current)
+        all_variants["sigma_only"].extend(
+            _apply_conditional_margin_sigma(current, sigma_base_fit)
+        )
+        all_variants["joint"].extend(
+            _apply_conditional_margin_sigma(mean_current, sigma_mean_fit)
+        )
+        history.extend(current)
+
+    baseline = all_variants["baseline"]
+    baseline_margin_losses = _margin_gaussian_nll_losses(baseline)
+    baseline_joint_losses = _joint_gaussian_nll_losses(baseline, 0.10)
+    baseline_brier, baseline_logloss = _margin_probability_game_losses(all_rows["baseline"])
+    aggregate = {}
+    paired = {}
+    for name in names:
+        records = all_variants[name]
+        distribution = _distribution_metrics(records)
+        brier, logloss = _margin_probability_game_losses(all_rows[name])
+        aggregate[name] = {
+            "games": len(records),
+            "margin_mae": _margin_mae(records),
+            "margin_gaussian_nll": distribution["margin"]["gaussian_nll"],
+            "joint_total_margin_gaussian_nll": distribution["joint_margin_total_gaussian_nll"],
+            "mean_margin_sd": sum(float(row["margin_sd"]) for row in records) / len(records),
+            "synthetic_spread_probability_metrics": _margin_probability_metrics(all_rows[name]),
+        }
+        if name != "baseline":
+            paired[name] = {
+                "margin_mae_delta": _paired_bootstrap_margin_mae_delta(
+                    records, baseline, seed=20261240 + len(paired)
+                ),
+                "margin_gaussian_nll_delta": _paired_bootstrap_loss_delta(
+                    _margin_gaussian_nll_losses(records), baseline_margin_losses,
+                    seed=20261250 + len(paired)
+                ),
+                "joint_distribution_nll_delta": _paired_bootstrap_loss_delta(
+                    _joint_gaussian_nll_losses(records, 0.10), baseline_joint_losses,
+                    seed=20261260 + len(paired)
+                ),
+                "synthetic_spread_brier_delta": _paired_bootstrap_loss_delta(
+                    brier, baseline_brier, seed=20261270 + len(paired)
+                ),
+                "synthetic_spread_log_loss_delta": _paired_bootstrap_loss_delta(
+                    logloss, baseline_logloss, seed=20261280 + len(paired)
+                ),
+            }
+    return {
+        "method": "CBA_season_walk_forward_margin_mean_and_conditional_sigma_calibration",
+        "season_boundary": "July-June; CBA season start year",
+        "fit_policy": "each forecast season uses calibration block and completed earlier holdout seasons only; current season outcomes are appended after scoring",
+        "mean_shrinkage_toward_identity": mean_shrinkage,
+        "sigma_shrinkage_toward_global_scale": sigma_shrinkage,
+        "sigma_bins": bins,
+        "monte_carlo": {
+            "method": "empirical_normal_margin_draws_with_common_random_numbers",
+            "simulations_per_game": simulations,
+            "synthetic_line_offsets_from_baseline_projected_margin": [-10, -5, 0, 5, 10],
+        },
+        "seasons": season_reports,
+        "aggregate": aggregate,
+        "paired_bootstrap_3000": paired,
+        "line_source": "synthetic lines around baseline projected margin; historical bookmaker ATS lines are not present in the normalized corpus",
+        "market_ats_validation": "not_evaluated",
+        "production_integration": "not_attempted_candidate_only",
+    }
+
 def _rolling_joint_correlation_validation(calibration_records, test_records):
     history = list(calibration_records)
     seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
@@ -1411,6 +1744,28 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
         encoding="utf-8",
     )
 
+    # Walk-forward calibration of projected margin mean and conditional uncertainty.
+    # Every forecast season is fitted only on calibration and completed earlier seasons.
+    margin_mean_sigma_comparison = _rolling_margin_mean_sigma_validation(
+        calibration_predictions, production_test_predictions,
+        bins=5, mean_shrinkage=0.50, sigma_shrinkage=0.50,
+        simulations=10000,
+    )
+    margin_mean_sigma_candidate_path = str(
+        Path(model_path).with_name("margin_mean_sigma_rolling_candidate.json")
+    )
+    margin_mean_sigma_artifact = {
+        "sport": "CBA",
+        "candidate_type": "rolling_margin_mean_and_conditional_sigma_calibration",
+        "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+        "validation": margin_mean_sigma_comparison,
+        "note": "Research-only walk-forward mean/variance calibration; synthetic spread offsets only; no production integration.",
+    }
+    Path(margin_mean_sigma_candidate_path).write_text(
+        json.dumps(margin_mean_sigma_artifact, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+
     # Isolate uncertainty tuning while retaining the prior production score means.
     production_residual_selected, production_residual_grid, production_residual_baseline = (
         _select_residual_alpha(
@@ -1675,6 +2030,8 @@ def run(input_path, report_path, model_path, warmup_fraction=.70,
       "joint_home_away_team_score_residual_candidate_artifact": team_score_joint_candidate_path,
       "rolling_season_home_away_team_score_residual_candidate": rolling_team_score_comparison,
       "rolling_season_home_away_team_score_residual_candidate_artifact": rolling_team_score_candidate_path,
+      "rolling_margin_mean_sigma_candidate": margin_mean_sigma_comparison,
+      "rolling_margin_mean_sigma_candidate_artifact": margin_mean_sigma_candidate_path,
       "rolling_joint_residual_correlation_candidate": rolling_correlation_comparison,
       "conditional_spread_probability_calibration_candidate": conditional_spread_calibration,
       "conditional_spread_probability_calibration_candidate_artifact": conditional_spread_candidate_path,
