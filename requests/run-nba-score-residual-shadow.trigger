@@ -1,1 +1,1 @@
-Verify residual shadow is present in actual NBA.predict output while baseline remains official.
+Verify NBA shadow candidate is persisted separately in immutable prediction archive.
