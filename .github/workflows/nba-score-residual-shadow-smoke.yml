@@ -39,6 +39,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Verify shadow offsets match the latest completed audit
+        run: |
+          python - <<'PY'
+          import json
+          from NBA.score_residual_shadow import CANDIDATE
+          report=json.load(open("reports/backtest/NBA_SCORE_RESIDUAL_ROLLING.json",encoding="utf-8"))
+          selected=report["selected_candidate"]
+          expected={"home":selected["offset_home"],"away":selected["offset_away"]}
+          assert all(abs(CANDIDATE[k]-expected[k])<1e-12 for k in ("home","away")), (
+              f"shadow candidate offsets {CANDIDATE} do not match audited offsets {expected}"
+          )
+          print("Shadow candidate offsets match the latest rolling audit.")
+          PY
       - name: Run isolated baseline-versus-candidate shadow smoke test
         env:
           INPUT_HOME_TEAM: ${{ inputs.home_team }}
