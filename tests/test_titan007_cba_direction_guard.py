@@ -56,6 +56,30 @@ class Titan007CBADirectionTests(unittest.TestCase):
         ]}
         self.assertIs(validate_normalized_cba_capture(capture), capture)
 
+    def test_runner_structured_capture_path_enforces_titan007_sign_convention(self):
+        from SHARED.run_prediction_request import normalize_page_capture_for_sport
+
+        valid = {
+            "source_url": "https://nba.titan007.com/analysis/743816.htm",
+            "markets": [{
+                "market": "asian_handicap", "source_company": "Book A",
+                "timing": "current", "raw_line": 3.5, "line": -3.5,
+                "direction_verified": True,
+            }],
+        }
+        self.assertIs(normalize_page_capture_for_sport("CBA", valid), valid)
+
+        reversed_sign = {
+            "source_url": "https://nba.titan007.com/analysis/743816.htm",
+            "markets": [{
+                "market": "asian_handicap", "source_company": "Book A",
+                "timing": "current", "raw_line": 3.5, "line": 3.5,
+                "direction_verified": True,
+            }],
+        }
+        with self.assertRaisesRegex(ValueError, "SIGN_CONVENTION_MISMATCH"):
+            normalize_page_capture_for_sport("CBA", reversed_sign)
+
     def test_parser_uses_same_company_and_timing_corroboration(self):
         fixture = Path(__file__).parent / "fixtures" / "titan007_cba_743765_movement.html"
         parsed = parse_titan007_cba_page_capture({
