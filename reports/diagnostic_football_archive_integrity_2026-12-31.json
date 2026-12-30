@@ -1,0 +1,121 @@
+{
+  "report_type": "diagnostic_only_football_archive_monte_carlo_integrity",
+  "generated_at": "2026-12-31",
+  "audited_branch": "audit/cba-titan007-sign-guard-20261231",
+  "based_on_commit": "46f1e81233633c7eb1539468a8a7b311b3084327",
+  "scope": {
+    "canonical_records": 39,
+    "first_id": "FOOTBALL-0381",
+    "last_id": "FOOTBALL-0419",
+    "all_records_in_scope_scanned": true
+  },
+  "distribution": {
+    "VALID": 0,
+    "PARTIALLY_VERIFIABLE": 26,
+    "UNVERIFIABLE": 13,
+    "INVALID": 0
+  },
+  "groups": [
+    {
+      "classification": "UNVERIFIABLE",
+      "count": 7,
+      "ids": [
+        "FOOTBALL-0381",
+        "FOOTBALL-0382",
+        "FOOTBALL-0383",
+        "FOOTBALL-0384",
+        "FOOTBALL-0385",
+        "FOOTBALL-0386",
+        "FOOTBALL-0387"
+      ],
+      "reason": "Simulation objects preserve iteration count and seed (50,000) but no market event counts or empirical frequencies. This does not prove the market simulation outputs."
+    },
+    {
+      "classification": "UNVERIFIABLE",
+      "count": 6,
+      "ids": [
+        "FOOTBALL-0392",
+        "FOOTBALL-0393",
+        "FOOTBALL-0394",
+        "FOOTBALL-0395",
+        "FOOTBALL-0396",
+        "FOOTBALL-0407"
+      ],
+      "reason": "No auditable Monte Carlo run is recorded. FOOTBALL-0392 explicitly records executed=false; the remaining records have no simulation payload."
+    },
+    {
+      "classification": "PARTIALLY_VERIFIABLE",
+      "count": 13,
+      "ids": [
+        "FOOTBALL-0388",
+        "FOOTBALL-0389",
+        "FOOTBALL-0390",
+        "FOOTBALL-0397",
+        "FOOTBALL-0399",
+        "FOOTBALL-0400",
+        "FOOTBALL-0401",
+        "FOOTBALL-0402",
+        "FOOTBALL-0403",
+        "FOOTBALL-0404",
+        "FOOTBALL-0405",
+        "FOOTBALL-0406",
+        "FOOTBALL-0408"
+      ],
+      "reason": "Each has 1X2 raw event counts and a seed/iteration count; all three outcome counts sum exactly to iterations. They lack saved count vectors and empirical frequencies for Asian handicap and totals, and most do not store the 1X2 empirical frequency output."
+    },
+    {
+      "classification": "PARTIALLY_VERIFIABLE",
+      "count": 1,
+      "ids": [
+        "FOOTBALL-0391"
+      ],
+      "reason": "1X2 count vector sums to 20,000. Legacy market_settlement_counts include Asian handicap and total settlement counts; both count sets sum to 20,000 and stored market_empirical_probabilities agree with count/iterations. 1X2 empirical frequencies are not separately stored, so the record is partial under the all-market evidence contract."
+    },
+    {
+      "classification": "PARTIALLY_VERIFIABLE",
+      "count": 1,
+      "ids": [
+        "FOOTBALL-0398"
+      ],
+      "reason": "One-million-iteration record stores 1X2 and total settlement empirical probabilities; 1X2 and OVER/UNDER five-bucket distributions sum to 1 and are mirrored, but raw event count vectors are absent and handicap empirical counts/frequencies are absent."
+    },
+    {
+      "classification": "PARTIALLY_VERIFIABLE",
+      "count": 11,
+      "ids": [
+        "FOOTBALL-0409",
+        "FOOTBALL-0410",
+        "FOOTBALL-0411",
+        "FOOTBALL-0412",
+        "FOOTBALL-0413",
+        "FOOTBALL-0414",
+        "FOOTBALL-0415",
+        "FOOTBALL-0416",
+        "FOOTBALL-0417",
+        "FOOTBALL-0418",
+        "FOOTBALL-0419"
+      ],
+      "reason": "All 11 have 1X2 event counts whose totals equal iterations and whose count/iteration values exactly match stored 1X2 empirical frequencies. All stored market empirical probability vectors sum to 1; OVER/UNDER settlement vectors are exact mirrors. However, Asian handicap and total raw event count vectors are missing; three records have no Asian handicap empirical vector because no handicap line was priced. No missing counts were inferred."
+    }
+  ],
+  "observed_integrity": {
+    "no_invalid_probability_or_count_arithmetic_found_in_scanned_stored_fields": true,
+    "football_0409_to_0419_one_x_two_count_frequency_matches": 11,
+    "football_0409_to_0419_all_present_probability_vectors_sum_to_one": true,
+    "football_0409_to_0419_over_under_settlement_vectors_mirror": true,
+    "football_0391_legacy_market_count_sums_valid": true,
+    "football_0398_probability_mass_and_over_under_mirror_valid": true
+  },
+  "decision": {
+    "canonical_archives_modified": false,
+    "predictions_or_recommendations_rewritten": false,
+    "raw_counts_inferred_from_frequencies": false,
+    "training_or_calibration_performed": false,
+    "reason": "Historical records are classified by evidence actually persisted. New production runner now persists all available market count vectors and fails closed on count/frequency or OVER/UNDER mirror inconsistencies before archive write."
+  },
+  "next_steps": [
+    "Retain the 13 unverifiable records as historical evidence gaps; do not fabricate simulation output.",
+    "Keep 26 partial records eligible for directional outcome review, but exclude incomplete markets from count-integrity claims and calibration.",
+    "Require all new football records to pass the new 1X2, Asian handicap and totals count/frequency validator."
+  ]
+}
