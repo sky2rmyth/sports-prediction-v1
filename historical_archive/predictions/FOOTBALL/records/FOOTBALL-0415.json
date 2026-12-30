@@ -1,0 +1,398 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "1X2": "AWAY_WIN",
+      "1X2_probability": 0.4159222904504744,
+      "asian_handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+      "asian_handicap_away_conditional_win_probability": 0.25271848594761714,
+      "asian_handicap_expected_roi": 0.369029771570779,
+      "asian_handicap_home_conditional_win_probability": 0.7472815140523829,
+      "asian_handicap_model_lean": "HOME",
+      "asian_handicap_push_probability": 0.2183966837582138,
+      "market_movement_gate": {
+        "blocked_markets": [
+          "asian_handicap"
+        ],
+        "directional_leans_preserved": true,
+        "status": "PARTIAL_PASS"
+      },
+      "minimum_expected_roi": 0.02,
+      "total_goals": "UNDER",
+      "total_goals_expected_roi": 0.15533688932143613,
+      "total_over_conditional_win_probability": 0.40137985009252014,
+      "total_push_probability": 0.0,
+      "total_under_conditional_win_probability": 0.5986201499074798,
+      "value_checks": {
+        "asian_handicap": {
+          "away_expected_roi": -0.4023541513926457,
+          "away_odds": 0.92,
+          "home_expected_roi": 0.369029771570779,
+          "home_odds": 0.97,
+          "odds_format": "hong_kong"
+        },
+        "total_goals": {
+          "odds_format": "hong_kong",
+          "over_expected_roi": -0.21329549381866048,
+          "over_odds": 0.96,
+          "under_expected_roi": 0.15533688932143613,
+          "under_odds": 0.93
+        }
+      }
+    }
+  },
+  "archive": {
+    "created_at": "2026-12-30T14:44:10+00:00",
+    "record_sha256": null,
+    "source_url": "https://zq.titan007.com/analysis/3004023sb.htm"
+  },
+  "canonical_id": "FOOTBALL-0415",
+  "competition": "英超",
+  "context": {},
+  "decision": {
+    "1X2": "AWAY_WIN",
+    "1X2_probability": 0.4159222904504744,
+    "asian_handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "asian_handicap_away_conditional_win_probability": 0.25271848594761714,
+    "asian_handicap_expected_roi": 0.369029771570779,
+    "asian_handicap_home_conditional_win_probability": 0.7472815140523829,
+    "asian_handicap_model_lean": "HOME",
+    "asian_handicap_push_probability": 0.2183966837582138,
+    "market_movement_gate": {
+      "blocked_markets": [
+        "asian_handicap"
+      ],
+      "directional_leans_preserved": true,
+      "status": "PARTIAL_PASS"
+    },
+    "minimum_expected_roi": 0.02,
+    "total_goals": "UNDER",
+    "total_goals_expected_roi": 0.15533688932143613,
+    "total_over_conditional_win_probability": 0.40137985009252014,
+    "total_push_probability": 0.0,
+    "total_under_conditional_win_probability": 0.5986201499074798,
+    "value_checks": {
+      "asian_handicap": {
+        "away_expected_roi": -0.4023541513926457,
+        "away_odds": 0.92,
+        "home_expected_roi": 0.369029771570779,
+        "home_odds": 0.97,
+        "odds_format": "hong_kong"
+      },
+      "total_goals": {
+        "odds_format": "hong_kong",
+        "over_expected_roi": -0.21329549381866048,
+        "over_odds": 0.96,
+        "under_expected_roi": 0.15533688932143613,
+        "under_odds": 0.93
+      }
+    }
+  },
+  "decision_at": "2026-12-30T14:44:10+00:00",
+  "event_id": "3004023",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "joint_distribution": 0
+    },
+    "candidate_sources": {
+      "joint_distribution": "CALIBRATED_BEFORE_MARKET_MARGINALS"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 82,
+    "status": "APPLIED",
+    "temperatures": {
+      "joint_score_matrix": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "Arsenal",
+    "canonical_id": "FOOTBALL-0415",
+    "competition": "英超",
+    "home_team": "Fulham",
+    "kickoff": "2026-12-31T03:30:00+08:00",
+    "sport": "FOOTBALL"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": true,
+    "handicap": false,
+    "total": true,
+    "winner": false
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 1.0,
+        "line_change": 0.25,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "盘口与赔率信号反向，可能存在诱导或价格阻力；不能仅凭此认定诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": 0.0271,
+          "odds_direction": "HOME",
+          "possible_trap_warning": true,
+          "status": "POSSIBLE_TRAP_OR_PRICE_RESISTANCE"
+        },
+        "opening_home_signed_line": 0.75
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 2.5,
+        "line_change": -0.25,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "UNDER",
+          "no_vig_first_side_probability_shift": 0.0117,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 2.75
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "conflict": true,
+        "current_home_signed_line": 1.0,
+        "line_change": 0.25,
+        "market_movement_direction": "AWAY",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "盘口与赔率信号反向，可能存在诱导或价格阻力；不能仅凭此认定诱盘。",
+          "line_direction": "AWAY",
+          "no_vig_first_side_probability_shift": 0.0271,
+          "odds_direction": "HOME",
+          "possible_trap_warning": true,
+          "status": "POSSIBLE_TRAP_OR_PRICE_RESISTANCE"
+        },
+        "opening_home_signed_line": 0.75
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 2.5,
+        "line_change": -0.25,
+        "market_movement_direction": "UNDER",
+        "model_direction": "UNDER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "UNDER",
+          "no_vig_first_side_probability_shift": 0.0117,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_line": 2.75
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "asian_handicap_home": {
+        "full_loss": 0.19752560669226094,
+        "full_win": 0.5840777095495258,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "home_line": 1,
+        "push": 0.2183966837582138
+      },
+      "total": {
+        "full_loss": 0.5986201499074798,
+        "full_win": 0.40137985009252014,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 2.5,
+        "over": {
+          "full_loss": 0.5986201499074798,
+          "full_win": 0.40137985009252014,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        },
+        "push": 0.0,
+        "under": {
+          "full_loss": 0.40137985009252014,
+          "full_win": 0.5986201499074798,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        }
+      }
+    },
+    "page": {
+      "current": {
+        "asian_handicap_home": 1,
+        "total": 2.5
+      },
+      "odds": {
+        "current_1x2_decimal": {
+          "away": 1.51,
+          "draw": 4.3,
+          "home": 6.8
+        },
+        "current_asian_handicap_hk": {
+          "away": 0.92,
+          "home": 0.97
+        },
+        "current_total_hk": {
+          "over": 0.96,
+          "under": 0.93
+        },
+        "odds_format": "hong_kong",
+        "opening_1x2_decimal": {
+          "away": 1.64,
+          "draw": 4.2,
+          "home": 5.2
+        },
+        "opening_asian_handicap_hk": {
+          "away": 0.81,
+          "home": 1.07
+        },
+        "opening_total_hk": {
+          "over": 0.99,
+          "under": 0.87
+        }
+      },
+      "opening": {
+        "asian_handicap_home": 0.75,
+        "total": 2.75
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "asian_handicap_home": {
+        "full_loss": 0.19752560669226094,
+        "full_win": 0.5840777095495258,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "home_line": 1,
+        "push": 0.2183966837582138
+      },
+      "total": {
+        "full_loss": 0.5986201499074798,
+        "full_win": 0.40137985009252014,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "line": 2.5,
+        "over": {
+          "full_loss": 0.5986201499074798,
+          "full_win": 0.40137985009252014,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        },
+        "push": 0.0,
+        "under": {
+          "full_loss": 0.40137985009252014,
+          "full_win": 0.5986201499074798,
+          "half_loss": 0.0,
+          "half_win": 0.0,
+          "push": 0.0
+        }
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.4159222904504744,
+      "draw": 0.28530752533009196,
+      "home_win": 0.29877018421943347
+    },
+    "expected_away_goals": 1.281,
+    "expected_home_goals": 1.027,
+    "model_name": "football-dixon-coles-ewma-nb2-v2",
+    "probabilities": {
+      "away_win": 0.4159222904504744,
+      "draw": 0.28530752533009196,
+      "home_win": 0.29877018421943347
+    },
+    "projected_away_score": null,
+    "projected_home_margin": null,
+    "projected_home_score": null,
+    "projected_total": null,
+    "trained_games": 90912,
+    "uncertainty": {}
+  },
+  "model_version": "football-dixon-coles-ewma-nb2-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": "Titan007 match 3004023. Fulham (home) vs Arsenal (away), Premier League round 18, kickoff displayed 2026-12-31 03:30. Current Crow 1X2: home 6.80 draw 4.30 away 1.51. Opening Crow 1X2: 5.20/4.20/1.64. Current actual Asian handicap: raw *一球; Titan007 convention verified by page parser: asterisk means away team gives handicap, hence home-signed Fulham line +1.0 and Arsenal -1.0. Opening handicap around *半/一 to *一球 (home +0.75 to +1.0). Current Crow HK handicap odds home 0.97, away 0.92. Opening Crow HK handicap odds home 1.07, away 0.81. Current total 2.5, over HK 0.96 under HK 0.93; opening total 2.5/3, over HK 0.99 under HK 0.87. Team data shown: Fulham overall 17 matches, 15 goals for, 27 against, home 8 for and 16 against in 8 home matches; recent six 4 for and 14 against. Arsenal overall 17 matches, 29 goals for, 15 against, away 10 for and 8 against in 9 away matches; recent six 12 for and 8 against. Page notes Fulham have several listed absences; Arsenal one winger out and one holding midfielder doubtful. Exact injury names and lineup not independently confirmed in extracted page text. Source page update shown 2026/12/30 11:21:27.",
+    "source_url": "https://zq.titan007.com/analysis/3004023sb.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "score_projection_shadow": null,
+  "score_residual_shadow": null,
+  "simulation": {
+    "iterations": 20000,
+    "method": "monte_carlo_scoreline_sampling",
+    "monte_carlo_empirical": {
+      "asian_handicap_home": {
+        "full_loss": 0.20115,
+        "full_win": 0.58245,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.2164
+      },
+      "one_x_two": {
+        "away_win": 0.41755,
+        "draw": 0.284,
+        "home_win": 0.29845
+      },
+      "total_over": {
+        "full_loss": 0.59995,
+        "full_win": 0.40005,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.0
+      },
+      "total_under": {
+        "full_loss": 0.40005,
+        "full_win": 0.59995,
+        "half_loss": 0.0,
+        "half_win": 0.0,
+        "push": 0.0
+      }
+    },
+    "one_x_two_counts": {
+      "away_win": 8351,
+      "draw": 5680,
+      "home_win": 5969
+    },
+    "seed": 20261230
+  },
+  "source_captured_at": "2026-12-30T22:42:00+08:00",
+  "sport": "FOOTBALL"
+}
