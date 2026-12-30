@@ -105,14 +105,33 @@ def test_league_points_is_redundant_after_team_state_warmup():
 
 
 
-def test_production_baseline_parameters_match_previous_cba_production():
-    params = _production_baseline_parameters(0.021)
+def test_production_baseline_parameters_match_current_cba_artifact(tmp_path):
+    import json
+
+    artifact = tmp_path / "model.json"
+    artifact.write_text(json.dumps({
+        "model_class": "CBAPregameModel",
+        "league_points": 101.0,
+        "home_advantage": 2.8,
+        "ewma_alpha": 0.22,
+        "elo_k": 20.0,
+        "residual_alpha": 0.02,
+        "score_bias_alpha": 0.10,
+        "total_probability_shrinkage": 0.50,
+        "elo_margin_factor": 0.023,
+        "trained_games": 4539,
+        "teams": {},
+    }), encoding="utf-8")
+    params = _production_baseline_parameters(0.021, str(artifact))
     assert params == {
         "league_points": 101.0,
         "home_advantage": 2.8,
         "ewma_alpha": 0.22,
-        "residual_alpha": 0.10,
-        "elo_margin_factor": 0.021,
+        "elo_k": 20.0,
+        "residual_alpha": 0.02,
+        "score_bias_alpha": 0.10,
+        "total_probability_shrinkage": 0.50,
+        "elo_margin_factor": 0.023,
     }
 
 
