@@ -1,0 +1,60 @@
+name: nba-score-residual-rolling-audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'requests/run-nba-score-residual-backtest.trigger'
+      - 'NBA/score_residual_rolling.py'
+      - 'NBA/model.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nba-score-residual-rolling-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify NBA archive
+        run: |
+          test -s historical_archive/NBA/normalized/completed_games.csv.gz
+          python - <<'PY'
+          import gzip,csv
+          p='historical_archive/NBA/normalized/completed_games.csv.gz'
+          with gzip.open(p,'rt',encoding='utf-8-sig',newline='') as f:
+              rows=list(csv.DictReader(f))
+          if len(rows)<10000: raise SystemExit(f'NBA archive too small: {len(rows)}')
+          print(f'NBA archive verified: {len(rows)} completed games')
+          PY
+      - name: Run 1,000-iteration Monte Carlo rolling residual audit
+        run: python -m NBA.score_residual_rolling --simulations 1000
+      - name: Validate report and keep production artifact untouched
+        run: |
+          python - <<'PY'
+          import json
+          p='reports/backtest/NBA_SCORE_RESIDUAL_ROLLING.json'
+          r=json.load(open(p,encoding='utf-8'))
+          assert r['status']=='COMPLETED_ROLLING_SCORE_RESIDUAL_AUDIT'
+          assert r['monte_carlo_iterations_per_game']==1000
+          assert r['monte_carlo_games_verified']==r['fit_games']+r['offset_estimation_games']+r['calibration_selection_games']+r['outer_holdout_games']
+          assert r['outer_holdout_games']>=1000
+          print('Audit integrity gates passed; production model was not modified.')
+          print('Promotion:',r['promotion'])
+          PY
+      - name: Persist audit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest/NBA_SCORE_RESIDUAL_ROLLING.json
+          git commit -m "Add NBA rolling score residual audit report" || echo "No report changes to commit"
+          git push
