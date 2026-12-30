@@ -269,3 +269,33 @@ def validate_basketball_probability_consistency(result: dict) -> dict:
     if simulation.get("seed") is None:
         raise ValueError(f"{sport}_SIMULATION_SEED_REQUIRED")
     return {"status": "VALID", "sport": sport, "simulation_iterations": int(simulation["iterations"])}
+
+def validate_archived_basketball_simulation(record: dict) -> dict:
+    """Validate legacy archived cover frequencies when a half-point line makes push impossible.
+
+    Older one-off CBA records store line-specific frequencies directly on the
+    simulation object rather than under markets.home_handicap. Preserve their
+    original values, but reject internally inconsistent complementary sides.
+    """
+    simulation = record.get("simulation", {})
+    decision = record.get("decision", {})
+    line = decision.get("handicap_line")
+    if line is None:
+        line = record.get("markets", {}).get("model_input", {}).get("handicap_reference")
+    if line is None:
+        return {"status": "UNVERIFIABLE", "reason": "HANDICAP_LINE_MISSING"}
+    line = _finite(line, "archived.handicap_line")
+    if abs(line * 2 - round(line * 2)) > 1e-9 or abs(line - round(line)) < 1e-9:
+        return {"status": "UNVERIFIABLE", "reason": "PUSH_POSSIBLE_OR_NON_HALF_LINE"}
+    empirical = simulation.get("monte_carlo_empirical", {})
+    home = empirical.get("home_cover")
+    away = empirical.get("away_cover")
+    if home is None or away is None:
+        token = str(abs(line)).replace(".", "_")
+        home = simulation.get(f"home_plus_{token}_cover_frequency")
+        away = simulation.get(f"away_minus_{token}_cover_frequency")
+    if home is None or away is None:
+        return {"status": "UNVERIFIABLE", "reason": "COMPLEMENTARY_COVER_FREQUENCIES_MISSING"}
+    validate_probability_pair(home, away, name="archived.handicap_simulation")
+    return {"status": "VALID", "line": line, "home_cover": float(home), "away_cover": float(away)}
+
