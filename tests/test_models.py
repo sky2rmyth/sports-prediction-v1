@@ -249,3 +249,32 @@ def test_football_default_parameters_match_chronological_tuning_selection():
     assert model.dc_rho == -0.03
     assert model.goal_dispersion is None
     assert model.probability_temperature == 0.9
+
+
+def test_cba_winner_platt_calibration_is_monotonic_and_reduces_synthetic_miscalibration():
+    from CBA.backtest import _apply_winner_platt_scaler, _fit_winner_platt_scaler
+
+    probabilities = [0.10 + 0.08 * i for i in range(10)] * 20
+    outcomes = [int(p >= 0.45) for p in probabilities]
+    calibration = _fit_winner_platt_scaler(probabilities, outcomes)
+    adjusted = _apply_winner_platt_scaler(probabilities, calibration)
+
+    assert calibration["method"] == "platt_logit"
+    assert calibration["fit_games"] == len(outcomes)
+    assert calibration["slope"] > 0
+    assert all(0 < p < 1 for p in adjusted)
+    assert adjusted == sorted(adjusted)
+    assert sum((p-y)**2 for p, y in zip(adjusted, outcomes)) < sum(
+        (p-y)**2 for p, y in zip(probabilities, outcomes)
+    )
+
+
+def test_cba_winner_platt_calibration_rejects_invalid_training_data():
+    from CBA.backtest import _fit_winner_platt_scaler
+
+    try:
+        _fit_winner_platt_scaler([0.5] * 99, [0, 1] * 49 + [0])
+    except ValueError as exc:
+        assert "at least 100" in str(exc)
+    else:
+        raise AssertionError("expected minimum sample validation")
