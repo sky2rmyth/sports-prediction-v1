@@ -95,6 +95,8 @@ def tune_parameters(path):
         "ewma_alpha": 0.16,
         "home_advantage_log": 0.08,
         "dc_rho": -0.06,
+        "result_home_bias": 0.0,
+        "result_draw_bias": 0.0,
     }
     print(
         f"FOOTBALL tuning data: total={n}, fit={len(train)}, "
@@ -121,6 +123,8 @@ def tune_parameters(path):
     home_levels = (0.04, 0.08, 0.12)
     rho_levels = (-0.03, -0.06, -0.09)
     dispersion_levels = (None, 10.0, 30.0)
+    result_home_bias_levels = (-0.08, 0.0, 0.08)
+    result_draw_bias_levels = (-0.12, 0.0, 0.12)
     parameter_grid = []
     for i in range(3):
         for j in range(3):
@@ -130,6 +134,8 @@ def tune_parameters(path):
                     "home_advantage_log": home_levels[j],
                     "dc_rho": rho_levels[(i + j + k) % 3],
                     "goal_dispersion": dispersion_levels[(i + 2 * j + k) % 3],
+                    "result_home_bias": result_home_bias_levels[(i + k) % 3],
+                    "result_draw_bias": result_draw_bias_levels[(j + k) % 3],
                 })
 
     candidates = []
@@ -192,7 +198,7 @@ def tune_parameters(path):
             "parameter selection, 7% independent 1X2 temperature calibration, "
             "final 30% reserved for outer walk-forward"
         ),
-        "objective": "equal-weight mean of candidate/baseline relative 1X2 log-loss and exact-score log-loss; includes Poisson vs NB2 goal-dispersion search",
+        "objective": "equal-weight mean of candidate/baseline relative 1X2 log-loss and exact-score log-loss; includes Poisson vs NB2 goal-dispersion search and coherent outcome-region score-matrix calibration",
         "training_games": len(train),
         "parameter_selection_games": len(tune),
         "calibration_games": len(calibration),
