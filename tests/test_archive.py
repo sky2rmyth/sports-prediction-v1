@@ -292,7 +292,7 @@ def test_activate_existing_forecast_revision_without_duplicate_and_preserve_init
     revised["markets"]["home_handicap"]["away_cover"] = 0.4
     record["revisions"] = [{
         "revision_id": "forecast-001",
-        "created_at": "2026-12-30T11:18:50+00:00",
+        "created_at": "2026-12-31T23:00:00+00:00",
         "reason": "previously archived pregame forecast",
         "forecast": revised,
     }]
@@ -301,7 +301,7 @@ def test_activate_existing_forecast_revision_without_duplicate_and_preserve_init
     activate_existing_match_revision(
         tmp_path, "CBA", created["canonical_id"], "forecast-001",
         reason="historical revision activation audit",
-        activated_at="2026-12-31T03:00:00Z",
+        activated_at="2026-12-31T23:01:00Z",
     )
     updated = json.loads(path.read_text(encoding="utf-8"))
     assert len(updated["revisions"]) == 1
@@ -311,7 +311,7 @@ def test_activate_existing_forecast_revision_without_duplicate_and_preserve_init
     assert updated["initial_forecast_snapshot"]["decision"]["handicap"] == "AWAY"
     assert updated["revision_activation_audit"] == [{
         "revision_id": "forecast-001",
-        "activated_at": "2026-12-31T03:00:00Z",
+        "activated_at": "2026-12-31T23:01:00Z",
         "reason": "historical revision activation audit",
     }]
 
@@ -351,7 +351,7 @@ def test_append_match_revision_still_rejects_duplicate_revision_id(tmp_path):
     )
     revision = {
         "revision_id": "forecast-001",
-        "created_at": "2026-12-30T11:18:50+00:00",
+        "created_at": "2026-12-31T23:00:00+00:00",
         "reason": "first append",
         "forecast": _basketball_archive_result(),
     }
