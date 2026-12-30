@@ -104,6 +104,42 @@
     "adjusted": 4.260535129293554,
     "delta_adjusted_minus_baseline": -0.0028390020127728732
   },
+  "outer_holdout_winner_probabilities": {
+    "baseline": {
+      "games": 12155,
+      "log_loss": 0.6441980488697231,
+      "brier": 0.22656613813318977,
+      "accuracy": 0.6262443438914027
+    },
+    "adjusted": {
+      "games": 12155,
+      "log_loss": 0.6446501924476389,
+      "brier": 0.22677580750489598,
+      "accuracy": 0.627807486631016
+    },
+    "paired_date_cluster_bootstrap": {
+      "log_loss": {
+        "repetitions": 3000,
+        "mean_delta_candidate_minus_baseline": 0.0004572753342608126,
+        "ci95": [
+          -8.035439763276475e-05,
+          0.0009699855758336096
+        ]
+      },
+      "brier": {
+        "repetitions": 3000,
+        "mean_delta_candidate_minus_baseline": 0.00020815438686846654,
+        "ci95": [
+          -4.1386770165990905e-05,
+          0.00045147955920940563
+        ]
+      }
+    }
+  },
+  "market_validation": {
+    "status": "NOT_EVALUATED",
+    "reason": "verified historical pregame spread and total lines are not joined to the NBA holdout games"
+  },
   "paired_date_cluster_bootstrap": {
     "repetitions": 3000,
     "mae_delta_candidate_minus_baseline": -0.04037311600892762,
@@ -804,5 +840,5 @@
       }
     }
   ],
-  "promotion": "CANDIDATE_PASSES_SCORE_RESIDUAL_GATES_REQUIRES_PRODUCTION_SMOKE_TEST"
+  "promotion": "NOT_PROMOTED_PENDING_HOLDOUT_GATE"
 }
