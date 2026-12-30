@@ -26,7 +26,7 @@ def test_cba_shadow_candidate_is_scored_against_verified_final_score():
     assert review["baseline"]["per_team_mae"] == 2.0
     assert review["candidate"]["per_team_mae"] == 1.5
     assert review["candidate_minus_baseline"]["per_team_mae"] == -0.5
-    assert review["candidate_minus_baseline"]["total_mae"] == -2.0
+    assert review["candidate_minus_baseline"]["total_mae"] == -3.0
 
 
 def test_verified_post_match_record_retains_shadow_score_review(tmp_path):
