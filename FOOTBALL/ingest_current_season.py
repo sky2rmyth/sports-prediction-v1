@@ -46,6 +46,14 @@ ALIASES = {
     "celta vigo": "RC Celta de Vigo", "alaves": "Deportivo Alavés",
     "espanyol": "RCD Espanyol de Barcelona", "racing santander": "Real Racing Club de Santander",
     "rayo vallecano": "Rayo Vallecano de Madrid", "betis": "Real Betis Balompié",
+    "real betis": "Real Betis Balompié", "brest": "Stade Brestois 29",
+    "auxerre": "AJ Auxerre", "angers": "Angers SCO", "troyes": "ES Troyes AC",
+    "paris sg": "Paris Saint-Germain FC", "psg": "Paris Saint-Germain FC",
+    "vitoria sc": "Vitória Guimarães", "cambuur": "SC Cambuur-Leeuwarden",
+    "excelsior": "SBV Excelsior", "den haag": "ADO Den Haag",
+    "nijmegen": "NEC", "west brom": "West Bromwich Albion FC",
+    "qpr": "Queens Park Rangers FC", "man city": "Manchester City FC",
+    "man united": "Manchester United FC",
     "osasuna": "CA Osasuna", "real sociedad": "Real Sociedad de Fútbol",
     "marseille": "Olympique de Marseille", "lyon": "Olympique Lyonnais",
     "monaco": "AS Monaco FC", "rennes": "Stade Rennais FC 1901",
@@ -77,7 +85,7 @@ def norm_team(value: str) -> str:
     value = re.sub(r"[^a-z0-9]+", " ", value)
     tokens = [t for t in value.split() if t not in {
         "fc", "afc", "cf", "sc", "ac", "as", "ss", "ssc", "cfc",
-        "club", "football", "futbol", "futebol", "de", "da", "do", "e",
+        "club", "football", "futbol", "futebol", "sco", "gd", "sv", "tsg", "rc", "rcd", "fsv", "aj", "es", "ado", "sbv", "de", "da", "do", "e",
     } and not t.isdigit()]
     return " ".join(tokens)
 
@@ -188,7 +196,7 @@ def fetch_league_range(league: str, start: str, end: str) -> tuple[list[dict], d
             "range_date_count": len(dates), "range_url": url}
     # ESPN supports date ranges, but fall back to date-by-date if the response
     # behaves like a single-day scoreboard rather than the requested period.
-    if len(dates) >= 2 or not events:
+    if len(dates) >= 2:
         return payload_to_rows(payload, league), meta
     rows = []
     cursor = date.fromisoformat(start)
