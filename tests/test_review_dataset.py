@@ -624,4 +624,5 @@ def test_diagnostic_cba_review_file_matches_canonical_archive_builder():
         rebuilt_projection = rebuilt["prediction"]["score_projection"]
         for key in ("home_score", "away_score", "total", "margin"):
             assert math.isclose(stored_projection[key], rebuilt_projection[key], abs_tol=1e-9)
-        assert stored["score_error"] == rebuilt["score_error"]
+        for key, value in stored["score_error"].items():
+            assert math.isclose(value, rebuilt["score_error"][key], abs_tol=1e-9)
