@@ -180,7 +180,8 @@ def test_prediction_archive_revision_becomes_active_without_losing_initial_decis
     assert record["model"]["trained_games"] == 2345
     assert record["model"]["model_name"] == "nba-revision-model-v2"
     assert record["model_version"] == "nba-revision-model-v2"
-    assert record["forward_validation"]["status"] == "REVISION_VALIDATED"
+    assert record["market_calibration"]["status"] == "REVISION_VALIDATED"
+    assert record["initial_forecast_snapshot"]["decision"]["handicap"] == "AWAY"
     assert record["market_movement_diagnostics"]["status"] == "CLEAR"
     assert record["page_extraction"]["page_snapshot"]["page_title"] == "Revised page snapshot"
     assert record["markets"]["page"]["current"]["home_spread"] == -4.5
@@ -211,3 +212,60 @@ def test_active_revision_rejects_older_timestamp(tmp_path):
     record = json.loads(record_path.read_text(encoding="utf-8"))
     assert "current_revision_id" not in record
     assert record["decision"]["handicap"] == "AWAY"
+
+
+
+def test_active_revision_normalizes_legacy_model_string_and_preserves_forward_validation(tmp_path):
+    import json
+    from SHARED.archive import append_match_revision
+    from SHARED.prediction_archive import archive_forecast
+
+    first = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=_basketball_archive_result(), event_id="legacy-model-event",
+    )
+    path = tmp_path / "NBA" / "records" / f'{first["canonical_id"]}.json'
+    record = json.loads(path.read_text(encoding="utf-8"))
+    record["model"] = "legacy-model-v1"
+    record["forward_validation"] = {"status": "DO_NOT_OVERWRITE"}
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    revision_forecast = {
+        "model": "nba-revision-model-v2",
+        "trained_games": 2500,
+        "projected_home_score": 112.0,
+        "projected_away_score": 108.0,
+        "projected_total": 220.0,
+        "probabilities": {"home_win": 0.61, "away_win": 0.39, "tie": 0.0},
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.61,
+            "handicap": "HOME", "handicap_probability": 0.60,
+            "total": "UNDER", "total_probability": 0.60,
+        },
+        "markets": {
+            "home_handicap": {"home_line": -4.5, "home_cover": 0.60, "away_cover": 0.40},
+            "total": {"line": 220.5, "over": 0.40, "under": 0.60},
+        },
+        "market_calibration": {"status": "REVISION_CALIBRATION"},
+        "simulation": {"iterations": 20000, "mean_home_score": 112.0, "mean_away_score": 108.0},
+    }
+    append_match_revision(
+        tmp_path, "NBA", first["canonical_id"],
+        {
+            "revision_id": "forecast-001",
+            "created_at": "2026-12-20T08:10:00Z",
+            "reason": "legacy model activation test",
+            "forecast": revision_forecast,
+        },
+        activate=True,
+    )
+
+    updated = json.loads(path.read_text(encoding="utf-8"))
+    assert updated["initial_forecast_snapshot"]["model"] == "legacy-model-v1"
+    assert updated["model"]["model_name"] == "nba-revision-model-v2"
+    assert updated["model"]["trained_games"] == 2500
+    assert updated["model"]["projected_total"] == 220.0
+    assert updated["model_version"] == "nba-revision-model-v2"
+    assert updated["market_calibration"]["status"] == "REVISION_CALIBRATION"
+    assert updated["forward_validation"] == {"status": "DO_NOT_OVERWRITE"}
+    assert updated["decision"]["handicap"] == "HOME"
