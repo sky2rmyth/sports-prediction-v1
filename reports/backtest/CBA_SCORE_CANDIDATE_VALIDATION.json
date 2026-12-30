@@ -236,6 +236,91 @@
       "elo_margin_factor": 0.023
     }
   },
+  "winner_probability_calibration_candidate": {
+    "fit": {
+      "sport": "CBA",
+      "calibration_type": "winner_probability_only",
+      "method": "platt_logit",
+      "intercept": -0.2089854206369734,
+      "slope": 0.9741771831165176,
+      "ridge": 0.01,
+      "fit_games": 641,
+      "fit_date_range": [
+        "2021-10-28",
+        "2023-03-15"
+      ],
+      "base_model_parameters": {
+        "league_points": 101.0,
+        "home_advantage": 2.8,
+        "ewma_alpha": 0.22,
+        "elo_k": 20.0,
+        "residual_alpha": 0.02,
+        "score_bias_alpha": 0.1,
+        "total_probability_shrinkage": 0.5,
+        "elo_margin_factor": 0.023
+      },
+      "monte_carlo_iterations_per_game": 1000,
+      "status": "CANDIDATE_ONLY_NOT_PROMOTED",
+      "note": "Must pass untouched chronological holdout gates before production integration."
+    },
+    "holdout_games": 1362,
+    "raw_production": {
+      "games": 1362,
+      "accuracy": 0.7422907488986784,
+      "brier": 0.1737955690161525,
+      "log_loss": 0.5180064843876502,
+      "ece_10_bins": 0.06862334801762107,
+      "mean_home_probability": 0.5525220264317183
+    },
+    "calibrated_production": {
+      "games": 1362,
+      "accuracy": 0.7224669603524229,
+      "brier": 0.18122331619442347,
+      "log_loss": 0.5362134544009397,
+      "ece_10_bins": 0.10562261933800138,
+      "mean_home_probability": 0.5155227551113358
+    },
+    "raw_market_matched": {
+      "games": 1098,
+      "accuracy": 0.7304189435336976,
+      "brier": 0.18220725683060085,
+      "log_loss": 0.5414503815063494,
+      "ece_10_bins": 0.07334244080145719,
+      "mean_home_probability": 0.5357322404371585
+    },
+    "calibrated_market_matched": {
+      "games": 1098,
+      "accuracy": 0.7058287795992714,
+      "brier": 0.1903332077272029,
+      "log_loss": 0.560579747907895,
+      "ece_10_bins": 0.11121703287916337,
+      "mean_home_probability": 0.49716183779478784
+    },
+    "paired_bootstrap_3000": {
+      "winner_log_loss_delta": {
+        "games": 1362,
+        "iterations": 3000,
+        "mean_delta": 0.018206970013290212,
+        "ci_95": [
+          0.013300344943618954,
+          0.022766083206250957
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      },
+      "brier_delta": {
+        "games": 1362,
+        "iterations": 3000,
+        "mean_delta": 0.007427747178271105,
+        "ci_95": [
+          0.00558740822133283,
+          0.009314479806042266
+        ],
+        "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
+      }
+    },
+    "candidate_artifact_path": "artifacts/CBA/candidates/season_2026_27/winner_probability_calibration.json",
+    "promotion_gate": "candidate must improve holdout log loss and Brier, avoid material accuracy regression, and show no ECE deterioration before integration"
+  },
   "out_of_sample_production_residual_candidate_comparison": {
     "production_mean_parameters_preserved": {
       "league_points": 101.0,
