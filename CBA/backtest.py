@@ -1203,6 +1203,10 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
     all_rows = {"baseline": [], **{name: [] for name in names}}
     baseline_all = []
     season_reports = []
+    adaptive_selected_records = []
+    adaptive_selected_probability_rows = []
+    adaptive_policy_seasons = []
+    previous_season_metrics = None
     seasons = sorted({_cba_season_key(row["game"]["date"]) for row in test_records})
     for season_start in seasons:
         current = [
@@ -1267,12 +1271,51 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
                     probability_rows[name]
                 ),
             }
+        if previous_season_metrics is None:
+            selected_window = "baseline"
+            selection_basis = "no earlier holdout season; use unadjusted production baseline"
+        else:
+            selected_window = min(
+                ("baseline",) + names,
+                key=lambda name: previous_season_metrics[name]["margin_gaussian_nll"],
+            )
+            selection_basis = "lowest prior-season margin Gaussian NLL among baseline and the three frozen window candidates"
+            if selected_window == "last_one_season" and window_info["last_one_season"]["fallback_to_all_history"]:
+                selected_window = (
+                    "last_two_seasons"
+                    if not window_info["last_two_seasons"]["fallback_to_all_history"]
+                    else "all_history"
+                )
+            if selected_window == "last_two_seasons" and window_info["last_two_seasons"]["fallback_to_all_history"]:
+                selected_window = "all_history"
+        adaptive_records = (
+            current if selected_window == "baseline" else variants[selected_window]
+        )
+        adaptive_selected_records.extend(adaptive_records)
+        adaptive_selected_probability_rows.extend(probability_rows[selected_window])
+        adaptive_policy_seasons.append({
+            "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
+            "forecast_games": len(current),
+            "selected_window": selected_window,
+            "selection_basis": selection_basis,
+            "selection_based_on_previous_season": (
+                f"{season_start - 1}-{str(season_start)[-2:]}"
+                if previous_season_metrics is not None else None
+            ),
+            "selected_margin_mae": _margin_mae(adaptive_records),
+            "selected_margin_gaussian_nll": _distribution_metrics(adaptive_records)["margin"]["gaussian_nll"],
+            "selected_synthetic_spread_metrics": _margin_probability_metrics(
+                probability_rows[selected_window]
+            ),
+        })
         season_reports.append({
             "forecast_season": f"{season_start}-{str(season_start + 1)[-2:]}",
             "forecast_games": len(current),
             "fit_windows": window_info,
             "metrics": season_metrics,
+            "adaptive_policy_selected_window": selected_window,
         })
+        previous_season_metrics = season_metrics
         # Current-season outcomes become eligible only for the next season.
         history.extend(current)
 
@@ -1312,6 +1355,39 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
                 logloss, baseline_logloss, seed=20261251 + len(paired)
             ),
         }
+    selected_brier, selected_logloss = _margin_probability_game_losses(
+        adaptive_selected_probability_rows
+    )
+    baseline_brier, baseline_logloss = _margin_probability_game_losses(
+        all_rows["baseline"]
+    )
+    adaptive_policy = {
+        "selection_rule": "for each season after the first, select the prior season's lowest margin Gaussian NLL among baseline/all-history/last-two/last-one; if selected window is too small, fall back to the longest valid trailing window",
+        "seasons": adaptive_policy_seasons,
+        "aggregate": {
+            "games": len(adaptive_selected_records),
+            "margin_mae": _margin_mae(adaptive_selected_records),
+            "margin_gaussian_nll": _distribution_metrics(adaptive_selected_records)["margin"]["gaussian_nll"],
+            "synthetic_spread_probability_metrics": _margin_probability_metrics(
+                adaptive_selected_probability_rows
+            ),
+        },
+        "paired_bootstrap_3000": {
+            "margin_mae_delta": _paired_bootstrap_margin_mae_delta(
+                adaptive_selected_records, baseline_all, seed=20261261
+            ),
+            "margin_gaussian_nll_delta": _paired_bootstrap_loss_delta(
+                _margin_gaussian_nll_losses(adaptive_selected_records),
+                _margin_gaussian_nll_losses(baseline_all), seed=20261262
+            ),
+            "synthetic_spread_brier_delta": _paired_bootstrap_loss_delta(
+                selected_brier, baseline_brier, seed=20261263
+            ),
+            "synthetic_spread_log_loss_delta": _paired_bootstrap_loss_delta(
+                selected_logloss, baseline_logloss, seed=20261264
+            ),
+        },
+    }
     return {
         "method": "CBA_walk_forward_affine_margin_calibration_by_history_window",
         "fit_policy": "all fit records precede forecast season; completed holdout seasons are appended only after scoring",
@@ -1326,6 +1402,7 @@ def _rolling_margin_mean_recency_validation(calibration_records, test_records,
         "seasons": season_reports,
         "aggregate": aggregate,
         "paired_bootstrap_3000": paired,
+        "adaptive_prior_season_selection_policy": adaptive_policy,
         "market_ats_validation": "not_evaluated",
         "line_source": "synthetic lines around the baseline projected margin; no historical bookmaker ATS line corpus",
         "production_integration": "not_attempted_candidate_only",
