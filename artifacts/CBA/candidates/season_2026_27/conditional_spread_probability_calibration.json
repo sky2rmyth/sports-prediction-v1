@@ -2,11 +2,11 @@
   "method": "walk_forward_margin_quintile_platt_on_synthetic_spread_offsets",
   "bins": 5,
   "offsets_from_projected_margin": [
-    -10,
-    -5,
-    0,
-    5,
-    10
+    -10.0,
+    -5.0,
+    0.0,
+    5.0,
+    10.0
   ],
   "margin_cut_points_calibration_only": [
     -8.71,
@@ -321,6 +321,6 @@
   "market_ats_validation": "not_evaluated",
   "production_integration": "not_attempted_candidate_only",
   "candidate_status": "NOT_PROMOTED",
-  "promotion_reason": "Conditional Platt calibration worsened holdout Brier, LogLoss, accuracy and ECE; only one of five predicted-margin bins improved Brier. Historical bookmaker spread lines are unavailable, so market ATS performance remains unvalidated.",
+  "promotion_reason": "Brier improvement is not statistically supported; LogLoss improvement is not statistically supported; holdout accuracy regressed; holdout ECE deteriorated; historical bookmaker spread lines are unavailable; ATS market validation is not evaluated",
   "candidate_scope": "Research-only calibration on five synthetic line offsets relative to projected margin; not an official ATS model."
 }

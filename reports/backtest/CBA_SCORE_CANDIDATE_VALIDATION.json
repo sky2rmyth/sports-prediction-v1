@@ -31,10 +31,10 @@
   "elo_parameter_grid_size": 51,
   "selected_score_parameters": {
     "parameters": {
-      "league_points": 101,
-      "home_advantage": 1,
+      "league_points": 101.0,
+      "home_advantage": 1.0,
       "ewma_alpha": 0.22,
-      "elo_k": 20,
+      "elo_k": 20.0,
       "residual_alpha": 0.02,
       "score_bias_alpha": 0.03,
       "total_probability_shrinkage": 0.5,
@@ -83,8 +83,8 @@
       "total_bias_predicted_minus_actual": 1.3755139500734221,
       "per_team_mae": 9.355671806167397
     },
-    "selected_minus_baseline_total_mae": 0,
-    "selected_minus_baseline_per_team_mae": 0
+    "selected_minus_baseline_total_mae": 0.0,
+    "selected_minus_baseline_per_team_mae": 0.0
   },
   "residual_uncertainty_selection": {
     "objective": "chronological calibration joint Gaussian NLL of total and margin residuals; does not claim ATS/O-U market validation",
@@ -130,10 +130,10 @@
       "joint_margin_total_gaussian_nll": 8.508247178603975
     },
     "selected_parameters": {
-      "league_points": 101,
-      "home_advantage": 1,
+      "league_points": 101.0,
+      "home_advantage": 1.0,
       "ewma_alpha": 0.22,
-      "elo_k": 20,
+      "elo_k": 20.0,
       "residual_alpha": 0.02,
       "score_bias_alpha": 0.03,
       "total_probability_shrinkage": 0.5,
@@ -226,10 +226,10 @@
       "joint_margin_total_gaussian_nll": 8.537447130938293
     },
     "selected_parameters": {
-      "league_points": 101,
+      "league_points": 101.0,
       "home_advantage": 2.8,
       "ewma_alpha": 0.22,
-      "elo_k": 20,
+      "elo_k": 20.0,
       "residual_alpha": 0.02,
       "score_bias_alpha": 0.1,
       "total_probability_shrinkage": 0.5,
@@ -648,7 +648,7 @@
             {
               "games": 129,
               "center_predicted_score": 109.55116279069763,
-              "prediction_min": 106,
+              "prediction_min": 106.0,
               "prediction_max": 119.95,
               "mean_residual": 0.8751937984496125,
               "correction": 0.2664970552310468
@@ -664,7 +664,7 @@
     "calibration_blend_selection": {
       "objective": "minimum joint Gaussian NLL of total and margin on prior calibration block",
       "selected": {
-        "blend": 1,
+        "blend": 1.0,
         "joint_distribution_nll": 8.50556798979322,
         "total_mae": 15.647308862275024,
         "per_team_mae": 9.707127454853236,
@@ -672,7 +672,7 @@
       },
       "trials": [
         {
-          "blend": 0,
+          "blend": 0.0,
           "joint_distribution_nll": 8.537416003954599,
           "total_mae": 15.792371294851797,
           "per_team_mae": 9.8611310452418,
@@ -700,7 +700,7 @@
           "margin_mae": 11.882678302254696
         },
         {
-          "blend": 1,
+          "blend": 1.0,
           "joint_distribution_nll": 8.50556798979322,
           "total_mae": 15.647308862275024,
           "per_team_mae": 9.707127454853236,
@@ -1425,21 +1425,21 @@
     },
     "spread_probability_invariance": {
       "rho_grid": [
-        0,
+        0.0,
         0.1,
         0.25,
         0.5
       ],
       "records": 1362,
       "spread_offsets_from_predicted_margin": [
-        -10,
-        -5,
-        0,
-        5,
-        10
+        -10.0,
+        -5.0,
+        0.0,
+        5.0,
+        10.0
       ],
       "simulations_per_fixture_threshold": 10000,
-      "max_absolute_home_cover_probability_delta_across_rho": 0,
+      "max_absolute_home_cover_probability_delta_across_rho": 0.0,
       "all_spread_probabilities_identical": true,
       "reason": "margin is generated solely from z1; rho changes only the total conditional draw, not the margin marginal"
     },
@@ -1450,11 +1450,11 @@
     "method": "walk_forward_margin_quintile_platt_on_synthetic_spread_offsets",
     "bins": 5,
     "offsets_from_projected_margin": [
-      -10,
-      -5,
-      0,
-      5,
-      10
+      -10.0,
+      -5.0,
+      0.0,
+      5.0,
+      10.0
     ],
     "margin_cut_points_calibration_only": [
       -8.71,
@@ -1769,7 +1769,7 @@
     "market_ats_validation": "not_evaluated",
     "production_integration": "not_attempted_candidate_only",
     "candidate_status": "NOT_PROMOTED",
-    "promotion_reason": "Conditional Platt calibration worsened holdout Brier, LogLoss, accuracy and ECE; only one of five predicted-margin bins improved Brier. Historical bookmaker spread lines are unavailable, so market ATS performance remains unvalidated.",
+    "promotion_reason": "Brier improvement is not statistically supported; LogLoss improvement is not statistically supported; holdout accuracy regressed; holdout ECE deteriorated; historical bookmaker spread lines are unavailable; ATS market validation is not evaluated",
     "candidate_scope": "Research-only calibration on five synthetic line offsets relative to projected margin; not an official ATS model."
   },
   "conditional_spread_probability_calibration_candidate_artifact": "artifacts/CBA/candidates/season_2026_27/conditional_spread_probability_calibration.json",
@@ -1867,10 +1867,10 @@
         "2023-03-15"
       ],
       "base_model_parameters": {
-        "league_points": 101,
+        "league_points": 101.0,
         "home_advantage": 2.8,
         "ewma_alpha": 0.22,
-        "elo_k": 20,
+        "elo_k": 20.0,
         "residual_alpha": 0.02,
         "score_bias_alpha": 0.1,
         "total_probability_shrinkage": 0.5,
@@ -1940,7 +1940,7 @@
   },
   "out_of_sample_production_residual_candidate_comparison": {
     "production_mean_parameters_preserved": {
-      "league_points": 101,
+      "league_points": 101.0,
       "home_advantage": 2.8,
       "ewma_alpha": 0.22,
       "elo_margin_factor": 0.023
@@ -2035,41 +2035,41 @@
       }
     },
     "candidate_minus_production_baseline": {
-      "total_mae": 0,
-      "per_team_mae": 0,
-      "joint_distribution_nll": 0,
-      "winner_log_loss": 0,
-      "market_matched_winner_log_loss": 0,
+      "total_mae": 0.0,
+      "per_team_mae": 0.0,
+      "joint_distribution_nll": 0.0,
+      "winner_log_loss": 0.0,
+      "market_matched_winner_log_loss": 0.0,
       "interpretation": "negative favors residual-only candidate; score mean parameters are held at prior production values"
     },
     "paired_bootstrap_3000": {
       "joint_distribution_nll_delta": {
         "games": 1362,
         "iterations": 3000,
-        "mean_delta": 0,
+        "mean_delta": 0.0,
         "ci_95": [
-          0,
-          0
+          0.0,
+          0.0
         ],
         "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
       },
       "winner_log_loss_delta": {
         "games": 1362,
         "iterations": 3000,
-        "mean_delta": 0,
+        "mean_delta": 0.0,
         "ci_95": [
-          0,
-          0
+          0.0,
+          0.0
         ],
         "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
       },
       "market_matched_winner_log_loss_delta": {
         "games": 1098,
         "iterations": 3000,
-        "mean_delta": 0,
+        "mean_delta": 0.0,
         "ci_95": [
-          0,
-          0
+          0.0,
+          0.0
         ],
         "interpretation": "negative favors the candidate; interval excluding zero indicates paired evidence"
       }
@@ -2079,10 +2079,10 @@
   },
   "out_of_sample_production_baseline_comparison": {
     "production_baseline_parameters": {
-      "league_points": 101,
+      "league_points": 101.0,
       "home_advantage": 2.8,
       "ewma_alpha": 0.22,
-      "elo_k": 20,
+      "elo_k": 20.0,
       "residual_alpha": 0.02,
       "score_bias_alpha": 0.1,
       "total_probability_shrinkage": 0.5,
@@ -2275,20 +2275,20 @@
   "final_model_games": 4539,
   "final_model_elo_margin_factor": 0.023,
   "final_model_score_parameters": {
-    "league_points": 101,
-    "home_advantage": 1,
+    "league_points": 101.0,
+    "home_advantage": 1.0,
     "ewma_alpha": 0.22,
-    "elo_k": 20,
+    "elo_k": 20.0,
     "residual_alpha": 0.02,
     "score_bias_alpha": 0.03,
     "total_probability_shrinkage": 0.5,
     "elo_margin_factor": 0.023
   },
   "production_mean_residual_candidate_parameters": {
-    "league_points": 101,
+    "league_points": 101.0,
     "home_advantage": 2.8,
     "ewma_alpha": 0.22,
-    "elo_k": 20,
+    "elo_k": 20.0,
     "residual_alpha": 0.02,
     "score_bias_alpha": 0.1,
     "total_probability_shrinkage": 0.5,
