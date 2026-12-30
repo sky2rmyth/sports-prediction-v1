@@ -487,6 +487,49 @@ def test_legacy_cba_record_without_top_level_sport_is_reviewable(tmp_path):
 
 
 
+def test_legacy_cba_invalid_mc_cover_frequency_is_flagged_and_probability_suppressed():
+    record = {
+        "canonical_id": "CBA-0017",
+        "sport": "CBA",
+        "decision_at": "2026-12-22T16:28:00+08:00",
+        "identity": {
+            "home_team": "吉林长白山恩都里",
+            "away_team": "山东高速",
+            "kickoff": "2026-12-22T19:35:00+08:00",
+        },
+        "archive": {
+            "production_model_status": "NOT_VERIFIED",
+            "production_calibration_eligible": False,
+        },
+        "markets": {
+            "model_input": {"handicap_reference": -6.5, "total_reference": 185.5},
+        },
+        "decision": {
+            "winner": "AWAY",
+            "winner_probability": 0.549,
+            "handicap": "HOME_PLUS_6_5",
+            "handicap_line": -6.5,
+            "handicap_probability": 0.62074,
+            "total": "UNDER",
+            "total_line": 185.5,
+            "total_probability": 0.525835,
+        },
+        "simulation": {
+            "iterations": 200000,
+            "home_plus_6_5_cover_frequency": 0.62074,
+            "away_minus_6_5_cover_frequency": 0.292475,
+        },
+    }
+    sample = build_one(record, {"home_score": 90, "away_score": 95})
+    assert sample["archived_simulation_integrity"]["status"] == "INVALID"
+    assert "must sum to 1" in sample["archived_simulation_integrity"]["reason"]
+    assert sample["prediction"]["handicap_probability"] is None
+    assert sample["market_calibration_eligibility"]["handicap"] is False
+    # Keep the historical directional lean and settlement sample for review.
+    assert sample["prediction"]["handicap"] == "HOME"
+    assert sample["settlement"]["handicap_result"] is not None
+
+
 def test_cba_pass_total_is_scored_from_projection_against_blocked_market_median():
     record = {
         "canonical_id": "CBA-0058",
