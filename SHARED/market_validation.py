@@ -407,6 +407,7 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
         candidates = [
             ("home_cover_minus_", "away_cover_plus_", "handicap"),
             ("home_cover_minus", "away_cover_plus", "handicap"),
+            ("home_cover_plus", "away_cover_minus", "handicap"),
             ("home_plus_", "away_minus_", "handicap"),
             ("home_cover_at_", "away_cover_at_", "handicap"),
             ("over_", "under_", "total"),
@@ -534,6 +535,12 @@ def inspect_archived_basketball_simulation(record: dict, *, tolerance: float = 1
                 expected_fields.append(("away_win", decision.get("winner_probability")))
             for field, final_value in expected_fields:
                 empirical_value = empirical.get(field)
+                # Legacy CBA records qualify empirical keys with the exact
+                # market line (e.g. home_cover_minus_18_5, over_175_5).
+                if empirical_value is None and field == "home_cover" and "handicap" in frequency_pair_values:
+                    empirical_value = frequency_pair_values["handicap"][0]
+                if empirical_value is None and field == "over" and "total" in frequency_pair_values:
+                    empirical_value = frequency_pair_values["total"][0]
                 if empirical_value is None or abs(_finite(final_value, f"decision.{field}") - _finite(empirical_value, f"simulation.{field}")) > tolerance:
                     raise ValueError(f"FINAL_PROBABILITY_NOT_MONTE_CARLO:{field}")
                 output_checks.append(field)
