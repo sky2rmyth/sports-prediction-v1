@@ -69,6 +69,47 @@ def grouped_bootstrap(rows, offsets, reps=3000, seed=20261230):
     return {"repetitions":reps,"mae_delta_candidate_minus_baseline":sum(deltas)/len(deltas),
             "ci95":[deltas[int(.025*len(deltas))],deltas[min(len(deltas)-1,int(.975*len(deltas)))]]}
 
+
+def winner_probability_stats(rows, offsets=(0.0, 0.0)):
+    losses, briers = [], []
+    correct = 0
+    for row in rows:
+        margin_mean = (row["pred_home"] + offsets[0]) - (row["pred_away"] + offsets[1])
+        p_home = 1.0 - (0.5 * (1.0 + math.erf(
+            (0.0 - margin_mean) / (max(1e-6, row["margin_sd"]) * math.sqrt(2.0)))))
+        actual = 1.0 if row["actual_home"] > row["actual_away"] else 0.0
+        p = min(1.0 - 1e-12, max(1e-12, p_home))
+        losses.append(-math.log(p if actual else 1.0-p))
+        briers.append((p-actual)**2)
+        correct += int((p >= 0.5) == bool(actual))
+    n=len(rows)
+    return {
+        "games":n,
+        "log_loss":sum(losses)/n,
+        "brier":sum(briers)/n,
+        "accuracy":correct/n,
+    }
+
+
+def grouped_metric_bootstrap(rows, offsets, metric, reps=3000, seed=20261231):
+    by=defaultdict(list)
+    for row in rows:
+        by[row["date"]].append(row)
+    dates=sorted(by)
+    rng=random.Random(seed)
+    deltas=[]
+    for _ in range(reps):
+        sample=[r for _ in dates for r in by[rng.choice(dates)]]
+        base=winner_probability_stats(sample)[metric]
+        adjusted=winner_probability_stats(sample,offsets)[metric]
+        deltas.append(adjusted-base)
+    deltas.sort()
+    return {
+        "repetitions":reps,
+        "mean_delta_candidate_minus_baseline":sum(deltas)/len(deltas),
+        "ci95":[deltas[int(.025*len(deltas))],deltas[min(len(deltas)-1,int(.975*len(deltas)))]],
+    }
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--input",default="historical_archive/NBA/normalized/completed_games.csv.gz")
@@ -116,6 +157,18 @@ def main():
       "outer_holdout_baseline":baseline,"outer_holdout_adjusted":adjusted,
       "outer_holdout_joint_margin_total_nll":{"baseline":nll(test_res),"adjusted":nll(test_res,offsets),
         "delta_adjusted_minus_baseline":nll(test_res,offsets)-nll(test_res)},
+      "outer_holdout_winner_probabilities":{
+        "baseline":winner_probability_stats(test_res),
+        "adjusted":winner_probability_stats(test_res,offsets),
+        "paired_date_cluster_bootstrap":{
+          "log_loss":grouped_metric_bootstrap(test_res,offsets,"log_loss",seed=20261231),
+          "brier":grouped_metric_bootstrap(test_res,offsets,"brier",seed=20261232)
+        }
+      },
+      "market_validation":{
+        "status":"NOT_EVALUATED",
+        "reason":"verified historical pregame spread and total lines are not joined to the NBA holdout games"
+      },
       "paired_date_cluster_bootstrap":grouped_bootstrap(test_res,offsets),
       "rolling_90_day_windows":[],"promotion":"NOT_PROMOTED_PENDING_HOLDOUT_GATE"}
     # Chronological 90-day blocks expose drift instead of hiding it in an aggregate.
@@ -127,8 +180,13 @@ def main():
         report["rolling_90_day_windows"].append({"date_range":[days[start],days[min(start+89,len(days)-1)]],
           "baseline":residual_stats(block),"adjusted":residual_stats(block,offsets)})
     ci=report["paired_date_cluster_bootstrap"]["ci95"]
-    if ci[1]<0 and adjusted["per_team_score_mae"]<baseline["per_team_score_mae"] and report["outer_holdout_joint_margin_total_nll"]["delta_adjusted_minus_baseline"]<0:
-        report["promotion"]="CANDIDATE_PASSES_SCORE_RESIDUAL_GATES_REQUIRES_PRODUCTION_SMOKE_TEST"
+    winner=report["outer_holdout_winner_probabilities"]
+    winner_logloss_ok=winner["adjusted"]["log_loss"]<=winner["baseline"]["log_loss"]
+    winner_brier_ok=winner["adjusted"]["brier"]<=winner["baseline"]["brier"]
+    if (ci[1]<0 and adjusted["per_team_score_mae"]<baseline["per_team_score_mae"]
+        and report["outer_holdout_joint_margin_total_nll"]["delta_adjusted_minus_baseline"]<0
+        and winner_logloss_ok and winner_brier_ok):
+        report["promotion"]="CANDIDATE_PASSES_SCORE_AND_WINNER_GATES_REQUIRES_MARKET_VALIDATION"
     Path(a.report).parent.mkdir(parents=True,exist_ok=True)
     Path(a.report).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
