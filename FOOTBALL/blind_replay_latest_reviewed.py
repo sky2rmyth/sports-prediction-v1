@@ -18,6 +18,11 @@ def main():
     parser.add_argument("--simulations", type=int, default=20000)
     args = parser.parse_args()
     production = load_model(DEFAULT_MODEL)
+    temperature_candidate_model = copy.deepcopy(production)
+    temperature_candidate_model.probability_temperature = 0.95
+    goal_scale_candidate_model = copy.deepcopy(production)
+    goal_scale_candidate_model.league_home_goals *= 1.00
+    goal_scale_candidate_model.league_away_goals *= 1.15
     rows = []
     for match_id in IDS:
         path = ROOT / "historical_archive/predictions/FOOTBALL/records" / f"{match_id}.json"
@@ -47,11 +52,13 @@ def main():
         base = production.predict(home, away, asian_handicap_home=ah_line,
                                   total_line=total_line, simulations=args.simulations, seed=seed)
         base = add_recommendations(base, page_markets=page)
-        candidate_model = copy.deepcopy(production)
-        candidate_model.probability_temperature = 0.95
-        cand = candidate_model.predict(home, away, asian_handicap_home=ah_line,
-                                       total_line=total_line, simulations=args.simulations, seed=seed+1)
+        cand = temperature_candidate_model.predict(home, away, asian_handicap_home=ah_line,
+                                                    total_line=total_line, simulations=args.simulations, seed=seed+1)
         cand = add_recommendations(cand, page_markets=page)
+        goal_cand = goal_scale_candidate_model.predict(
+            home, away, asian_handicap_home=ah_line, total_line=total_line,
+            simulations=args.simulations, seed=seed+2)
+        goal_cand = add_recommendations(goal_cand, page_markets=page)
         def compact(result):
             keep = ("expected_home_goals", "expected_away_goals", "expected_total_goals",
                     "probabilities", "markets", "recommendations", "simulation",
@@ -66,6 +73,7 @@ def main():
             "input_lines": {"asian_handicap_home_signed": ah_line, "total": total_line},
             "production": compact(base),
             "candidate_temperature_095": compact(cand),
+            "candidate_goal_mean_scale_home_1_00_away_1_15": compact(goal_cand),
         })
     report = {
         "status": "BLIND_PREDICTIONS_FROZEN",
@@ -74,6 +82,8 @@ def main():
         "production_artifact": "artifacts/FOOTBALL/model.pkl",
         "simulations_per_model_per_match": args.simulations,
         "candidate_temperature": 0.95,
+        "candidate_goal_mean_scales": {"home": 1.00, "away": 1.15},
+        "models_per_match": 3,
         "result_data_accessed": False,
         "matches": rows,
     }
