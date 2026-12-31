@@ -176,7 +176,7 @@ def test_hong_kong_bookmaker_snapshots_are_valid_paired_evidence(tmp_path: Path)
                                   "odds_format": "hong_kong"}},
              "current": {"total_line": 221.5,
                          "odds": {"over_odds": 0.93, "under_odds": 0.91,
-                                  "odds_format": "hong_kong"}},
+                                  "odds_format": "hong_kong"}}},
         ])
     result = {
         "page_snapshot": {"title": "captured page"},
