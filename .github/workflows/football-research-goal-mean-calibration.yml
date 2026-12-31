@@ -6,7 +6,10 @@ on:
       - research/football-targeted-diagnostics-20261231
     paths:
       - "FOOTBALL/research_goal_mean_calibration.py"
+      - "FOOTBALL/research_market_odds.py"
+      - "FOOTBALL/predict.py"
       - "tests/test_football_research_goal_mean_calibration.py"
+      - "tests/test_football_research_market_odds.py"
       - ".github/workflows/football-research-goal-mean-calibration.yml"
 
 permissions:
@@ -24,7 +27,7 @@ jobs:
       - name: Install test dependency
         run: python -m pip install --upgrade pip pytest
       - name: Run research candidate regression tests
-        run: python -m pytest -q tests/test_football_research_goal_mean_calibration.py
+        run: python -m pytest -q tests/test_football_research_goal_mean_calibration.py tests/test_football_research_market_odds.py
       - name: Verify historical football dataset
         run: |
           test -s historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
