@@ -12,6 +12,7 @@ from SHARED.market_validation import forecast_quality_gate, validate_football_sc
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
 from FOOTBALL.research_market_odds import filter_line_matched_bookmaker_odds
+from FOOTBALL.research_page_market_adapter import normalize_observations
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "FOOTBALL" / "model.pkl"
 
@@ -590,6 +591,10 @@ def main() -> None:
                    help="Minimum expected net return per unit stake required to recommend a market side")
     p.add_argument("--market-odds-json", type=Path, default=None,
                    help="JSON file with paired current odds and optional odds_format")
+    p.add_argument("--page-observations-jsonl", type=Path, default=None,
+                   help="Archived Titan007 opening/live observation JSONL")
+    p.add_argument("--page-snapshots-jsonl", type=Path, default=None,
+                   help="Archived page snapshot metadata JSONL; required with observations")
     p.add_argument("--seed", type=int, default=20261220)
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--competition", default="UNSPECIFIED")
@@ -606,15 +611,48 @@ def main() -> None:
             source_raw_line=a.source_raw_home_line,
             source_convention=a.source_line_convention,
         )
+    page_markets = json.loads(a.market_odds_json.read_text(encoding="utf-8")) if a.market_odds_json else {}
+    page_markets = page_markets if isinstance(page_markets, dict) else {}
+    page_audit = None
+    if a.page_observations_jsonl or a.page_snapshots_jsonl:
+        if not (a.page_observations_jsonl and a.page_snapshots_jsonl and a.event_id):
+            p.error("--page-observations-jsonl, --page-snapshots-jsonl and --event-id must be supplied together")
+        def read_jsonl(path):
+            return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        normalized = normalize_observations(
+            read_jsonl(a.page_observations_jsonl),
+            read_jsonl(a.page_snapshots_jsonl), event_id=a.event_id)
+        page_markets["bookmakers"] = normalized["bookmakers"]
+        page_audit = normalized["audit"]
+        # Use page-derived lines only when the source adapter has verified
+        # home-signed AH direction. Never infer it from a favorite marker.
+        def median_line(market, key):
+            values = [b.get("current", {}).get(key) for b in normalized["bookmakers"]
+                      if b.get("market") == market
+                      and (market != "asian_handicap" or b.get("direction_verified") is True)]
+            values = [float(v) for v in values if isinstance(v, (int, float))]
+            return median(values) if values else None
+        if a.asian_handicap_home is None:
+            a.asian_handicap_home = median_line("asian_handicap", "home_signed_line")
+        if a.total_line is None:
+            a.total_line = median_line("total", "total_line")
+        page_markets["automatic_line_selection"] = {
+            "asian_handicap": {"line": a.asian_handicap_home} if a.asian_handicap_home is not None else {},
+            "total": {"line": a.total_line} if a.total_line is not None else {},
+        }
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
     away_team = resolve_team(model, a.away_team)
     result = model.predict(
         home_team, away_team, asian_handicap_home=a.asian_handicap_home,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
-    page_markets = json.loads(a.market_odds_json.read_text(encoding="utf-8")) if a.market_odds_json else None
     result = add_recommendations(result, page_markets=page_markets,
                                   min_expected_roi=a.min_expected_roi)
+    if page_audit is not None:
+        result["page_data_ingestion_audit"] = page_audit
+        result["page_data_ingestion_audit"]["model_probability_inputs"] = (
+            "team strength from trained historical results; page odds/line movement used for market diagnostics and line selection, not silently treated as validated team-strength features"
+        )
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:
