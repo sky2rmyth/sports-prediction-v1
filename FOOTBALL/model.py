@@ -124,7 +124,8 @@ class FootballPregameModel:
 
     def predict(self, home_team: str, away_team: str, *, asian_handicap_home: float | None = None,
                 total_line: float | None = None, simulations: int = 20000,
-                seed: int = 20261220, exact_only: bool = False) -> dict:
+                seed: int = 20261220, exact_only: bool = False,
+                match_context: dict | None = None) -> dict:
         if home_team == away_team:
             raise ValueError("home_team and away_team must differ")
         if simulations < 1000:
@@ -252,6 +253,9 @@ class FootballPregameModel:
             "sport": "FOOTBALL", "model": "football-dixon-coles-ewma-nb2-v2" if self.goal_dispersion is not None else "football-dixon-coles-ewma-v1",
             "trained_games": self.trained_games,
             "home_team": home_team, "away_team": away_team,
+            "match_context_input": (match_context.get("feature_vector", {}) if isinstance(match_context, dict) else None),
+            "match_context_availability": (match_context.get("availability", {}) if isinstance(match_context, dict) else None),
+            "match_context_probability_effect": "NOT_APPLIED_PENDING_TEMPORAL_VALIDATION" if isinstance(match_context, dict) else "NO_PAGE_CONTEXT",
             "expected_home_goals": round(lh, 3), "expected_away_goals": round(la, 3),
             "expected_total_goals": round(lh+la, 3),
             "probabilities": {"home_win": home_prob, "draw": draw_prob,
