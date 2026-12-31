@@ -93,5 +93,7 @@ def test_real_page_context_extracts_standings_comparison_h2h_and_absences():
     assert context["availability"]["season_goal_stats"] is True
     assert context["feature_vector"]["home_season_avg_goals_for"] is not None
     assert context["feature_vector"]["away_venue_avg_goals_against"] is not None
+    assert context["availability"]["confirmed_starting_lineups"] is False
+    assert context["availability"]["rest_days"] is True
     assert len(context["head_to_head"]) >= 3
     assert len(context["absences"]) >= 3
