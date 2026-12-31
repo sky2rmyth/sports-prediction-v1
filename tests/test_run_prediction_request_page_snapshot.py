@@ -1,0 +1,55 @@
+from SHARED.run_prediction_request import extract_embedded_football_page_capture
+from SHARED.titan007_page_parser import parse_titan007_page_capture
+from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+
+
+HTML = """
+即时走势比较
+<table>
+<tr><td>公司</td><td></td><td>欧洲指数</td><td>欧转亚盘</td><td>实际最新亚盘</td><td>进球数</td></tr>
+<tr><td>主胜</td><td>和局</td><td>客胜</td><td>主队</td><td>亚让</td><td>客队</td><td>主队</td><td>亚让</td><td>客队</td><td>大球</td><td>盘口</td><td>小球</td></tr>
+<tr><td>Crow*</td><td>初</td><td>2.10</td><td>3.20</td><td>3.50</td><td>0.90</td><td>平/半</td><td>0.95</td><td>0.90</td><td>平/半</td><td>0.88</td><td>0.92</td><td>2.5</td><td>0.90</td></tr>
+<tr><td>即时</td><td>2.00</td><td>3.30</td><td>3.80</td><td>0.92</td><td>平/半</td><td>0.93</td><td>0.91</td><td>平/半</td><td>0.89</td><td>0.91</td><td>2.5/3</td><td>0.91</td></tr>
+</table>
+"""
+
+
+def test_embedded_page_snapshot_is_promoted_to_live_capture_and_parsed():
+    request = {
+        "sport": "FOOTBALL",
+        "event_id": "test-1",
+        "home_team": "Home FC",
+        "away_team": "Away FC",
+        "source_url": "https://zq.titan007.com/analysis/test-1sb.htm",
+        "source_captured_at": "2026-12-31T10:00:00+08:00",
+        "kickoff": "2026-12-31T12:00:00+08:00",
+        "page_snapshot": {
+            "provider": "Titan007",
+            "event_id": "test-1",
+            "home_team": "Home FC",
+            "away_team": "Away FC",
+            "source_url": "https://zq.titan007.com/analysis/test-1sb.htm",
+            "page_capture_at": "2026-12-31T10:00:00+08:00",
+            "kickoff": "2026-12-31T12:00:00+08:00",
+            "full_page_capture": HTML,
+        },
+    }
+    capture = extract_embedded_football_page_capture(request)
+    assert capture is not None
+    assert capture["raw_excerpt"] == HTML
+    parsed = parse_titan007_page_capture(capture)
+    adapted = build_bookmaker_market_snapshots(parsed)
+    assert adapted["paired_company_counts"]["1x2"] == 1
+    assert adapted["paired_company_counts"]["asian_handicap"] == 1
+    assert adapted["paired_company_counts"]["total"] == 1
+    assert adapted["company_count"] == 1
+    ah = next(x for x in adapted["bookmakers"] if x["market"] == "asian_handicap")
+    assert ah["opening"]["direction_verified"] is True
+    assert ah["opening"]["home_signed_line"] == -0.25
+    total = next(x for x in adapted["bookmakers"] if x["market"] == "total")
+    assert total["opening"]["odds"]["odds_format"] == "hong_kong"
+
+
+def test_embedded_capture_is_not_guessed_for_other_sports_or_missing_html():
+    assert extract_embedded_football_page_capture({"sport": "NBA", "page_snapshot": {}}) is None
+    assert extract_embedded_football_page_capture({"sport": "FOOTBALL", "page_snapshot": {}}) is None
