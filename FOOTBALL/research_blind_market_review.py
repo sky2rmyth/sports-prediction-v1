@@ -49,6 +49,8 @@ def run(prediction_path, comparison_path, records_root):
         home,away=actual[mid]
         pred=match["production"]
         rec=pred.get("recommendations",{})
+        goal_pred=match.get("candidate_goal_mean_scale_home_1_00_away_1_15",{})
+        goal_rec=goal_pred.get("recommendations",{})
         oldrow=old[mid]
         line_ah=match["input_lines"].get("asian_handicap_home_signed")
         line_total=match["input_lines"].get("total")
@@ -59,18 +61,26 @@ def run(prediction_path, comparison_path, records_root):
           "match_id":mid,"fixture":f'{match["home_team"]} vs {match["away_team"]}',
           "actual_score":f"{home}-{away}","actual_total":home+away,
           "one_x_two":{"old_pick":old_1x2,"new_pick":new_1x2,
+                       "goal_candidate_pick":goal_rec.get("1X2"),
                        "actual":actual_result,"old_correct":old_1x2==actual_result,
-                       "new_correct":new_1x2==actual_result},
+                       "new_correct":new_1x2==actual_result,
+                       "goal_candidate_correct":goal_rec.get("1X2")==actual_result},
           "asian_handicap":{"home_signed_line":line_ah,
              "old_pick":oldrow.get("asian_handicap_pick"),"new_pick":rec.get("asian_handicap"),
              "old_settlement":settle_pick("asian_handicap",oldrow.get("asian_handicap_pick"),home,away,line_ah),
              "new_settlement":settle_pick("asian_handicap",rec.get("asian_handicap"),home,away,line_ah),
+             "goal_candidate_pick":goal_rec.get("asian_handicap"),
+             "goal_candidate_settlement":settle_pick("asian_handicap",goal_rec.get("asian_handicap"),home,away,line_ah),
+             "goal_candidate_expected_roi":goal_rec.get("asian_handicap_expected_roi"),
              "new_expected_roi":rec.get("asian_handicap_expected_roi"),
              "odds_validation":{k:v for k,v in pred.get("market_odds_validation",{}).items() if k.startswith("asian_handicap")}},
           "total_goals":{"line":line_total,
              "old_pick":oldrow.get("total_pick"),"new_pick":rec.get("total_goals"),
              "old_settlement":settle_pick("total",oldrow.get("total_pick"),home,away,line_total),
              "new_settlement":settle_pick("total",rec.get("total_goals"),home,away,line_total),
+             "goal_candidate_pick":goal_rec.get("total_goals"),
+             "goal_candidate_settlement":settle_pick("total",goal_rec.get("total_goals"),home,away,line_total),
+             "goal_candidate_expected_roi":goal_rec.get("total_goals_expected_roi"),
              "new_expected_roi":rec.get("total_goals_expected_roi"),
              "odds_validation":{k:v for k,v in pred.get("market_odds_validation",{}).items() if k.startswith("total")}},
         })
@@ -78,16 +88,22 @@ def run(prediction_path, comparison_path, records_root):
     new_ah=[{"new":r["asian_handicap"]["new_settlement"]} for r in rows]
     old_total=[{"old":r["total_goals"]["old_settlement"]} for r in rows]
     new_total=[{"new":r["total_goals"]["new_settlement"]} for r in rows]
+    goal_ah=[{"goal":r["asian_handicap"]["goal_candidate_settlement"]} for r in rows]
+    goal_total=[{"goal":r["total_goals"]["goal_candidate_settlement"]} for r in rows]
     return {
       "status":"RESEARCH_BLIND_REPLAY_COMPARED_AFTER_FREEZE",
       "prediction_status":predictions["status"],
       "prediction_result_data_accessed":predictions["result_data_accessed"],
       "matches":len(rows),
+      "goal_candidate_scales":{"home":1.00,"away":1.15},
       "one_x_two":{"old_correct":sum(r["one_x_two"]["old_correct"] for r in rows),
                    "new_correct":sum(r["one_x_two"]["new_correct"] for r in rows),
+                   "goal_candidate_correct":sum(r["one_x_two"]["goal_candidate_correct"] for r in rows),
                    "accuracy_unchanged_by_odds_filter":all(r["one_x_two"]["old_pick"]==r["one_x_two"]["new_pick"] for r in rows)},
-      "asian_handicap":{"old":summarize(old_ah,"old"),"new":summarize(new_ah,"new")},
-      "total_goals":{"old":summarize(old_total,"old"),"new":summarize(new_total,"new")},
+      "asian_handicap":{"old":summarize(old_ah,"old"),"line_filtered_production":summarize(new_ah,"new"),
+                        "goal_scale_candidate":summarize(goal_ah,"goal")},
+      "total_goals":{"old":summarize(old_total,"old"),"line_filtered_production":summarize(new_total,"new"),
+                     "goal_scale_candidate":summarize(goal_total,"goal")},
       "per_match":rows,
       "limitations":["11 fixtures are a targeted diagnostic batch, not a promotion-grade holdout.",
                      "Odds-line filtering corrects price comparability; it does not itself improve goal or 1X2 forecasts.",
@@ -105,7 +121,7 @@ def main():
     result=run(a.predictions,a.comparison,a.records_root)
     out=Path(a.report);out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({k:result[k] for k in ("status","matches","one_x_two","asian_handicap","total_goals")},ensure_ascii=False,indent=2))
+    print(json.dumps({k:result[k] for k in ("status","matches","goal_candidate_scales","one_x_two","asian_handicap","total_goals")},ensure_ascii=False,indent=2))
 
 
 if __name__=="__main__": main()
