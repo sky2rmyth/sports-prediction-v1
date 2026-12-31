@@ -197,7 +197,29 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
             h2h_home_wins += int(match['away_goals'] > match['home_goals'])
             h2h_away_wins += int(match['away_goals'] < match['home_goals'])
             h2h_draws += int(match['away_goals'] == match['home_goals'])
+    home_goal_total = goal_distribution.get(home, {}).get('总', {})
+    away_goal_total = goal_distribution.get(away, {}).get('总', {})
+    home_goal_time = timing.get(home, {}).get('总', {})
+    away_goal_time = timing.get(away, {}).get('总', {})
     result['feature_vector'] = {
+        'home_goals_0_count': num(home_goal_total, '0'),
+        'home_goals_1_count': num(home_goal_total, '1'),
+        'home_goals_2_count': num(home_goal_total, '2'),
+        'home_goals_3_count': num(home_goal_total, '3'),
+        'home_goals_4plus_count': num(home_goal_total, '4+'),
+        'home_first_half_goals': num(home_goal_total, '上半场'),
+        'home_second_half_goals': num(home_goal_total, '下半场'),
+        'away_goals_0_count': num(away_goal_total, '0'),
+        'away_goals_1_count': num(away_goal_total, '1'),
+        'away_goals_2_count': num(away_goal_total, '2'),
+        'away_goals_3_count': num(away_goal_total, '3'),
+        'away_goals_4plus_count': num(away_goal_total, '4+'),
+        'away_first_half_goals': num(away_goal_total, '上半场'),
+        'away_second_half_goals': num(away_goal_total, '下半场'),
+        'home_goal_time_1_10': num(home_goal_time, '1-10'),
+        'home_goal_time_81_90': num(home_goal_time, '81-90+'),
+        'away_goal_time_1_10': num(away_goal_time, '1-10'),
+        'away_goal_time_81_90': num(away_goal_time, '81-90+'),
         'home_league_points': num(home_full, 'points'),
         'away_league_points': num(away_full, 'points'),
         'league_points_gap': (num(home_full, 'points') - num(away_full, 'points')) if num(home_full, 'points') is not None and num(away_full, 'points') is not None else None,
