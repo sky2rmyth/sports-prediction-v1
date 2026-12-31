@@ -80,14 +80,14 @@ def test_partial_legacy_summary_is_recovered_from_complete_paired_bookmaker_snap
         bookmakers.extend([
             {"company": company, "market": "asian_handicap",
              "opening": {"home_signed_line": -3.5, "direction_verified": True,
-                         "odds": {"home_handicap_odds": 1.91, "away_handicap_odds": 1.91}},
+                         "odds": {"home_handicap_odds": 1.91, "away_handicap_odds": 1.91, "odds_format": "decimal"}},
              "current": {"home_signed_line": -4.5, "direction_verified": True,
-                         "odds": {"home_handicap_odds": 1.90, "away_handicap_odds": 1.92}}},
+                         "odds": {"home_handicap_odds": 1.90, "away_handicap_odds": 1.92, "odds_format": "decimal"}}},
             {"company": company, "market": "total",
              "opening": {"total_line": 223.5,
-                         "odds": {"over_odds": 1.90, "under_odds": 1.92}},
+                         "odds": {"over_odds": 1.90, "under_odds": 1.92, "odds_format": "decimal"}},
              "current": {"total_line": 224.5,
-                         "odds": {"over_odds": 1.91, "under_odds": 1.91}}},
+                         "odds": {"over_odds": 1.91, "under_odds": 1.91, "odds_format": "decimal"}}},
         ])
     record["markets"]["page"] = {"bookmakers": bookmakers}
 

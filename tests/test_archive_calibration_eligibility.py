@@ -156,3 +156,51 @@ def test_paired_bookmaker_snapshots_qualify_even_without_legacy_summary_fields(t
     assert record["market_calibration_eligibility"] == {
         "winner": True, "football_1x2": False, "handicap": True, "total": True,
     }
+
+
+
+def test_hong_kong_bookmaker_snapshots_are_valid_paired_evidence(tmp_path: Path):
+    bookmakers = []
+    for company in ("hk-a", "hk-b", "hk-c"):
+        bookmakers.extend([
+            {"company": company, "market": "asian_handicap",
+             "opening": {"home_signed_line": 2.5, "direction_verified": True,
+                         "odds": {"home_handicap_odds": 0.91, "away_handicap_odds": 0.93,
+                                  "odds_format": "hong_kong"}},
+             "current": {"home_signed_line": 3.5, "direction_verified": True,
+                         "odds": {"home_handicap_odds": 0.92, "away_handicap_odds": 0.92,
+                                  "odds_format": "hong_kong"}}},
+            {"company": company, "market": "total",
+             "opening": {"total_line": 220.5,
+                         "odds": {"over_odds": 0.90, "under_odds": 0.94,
+                                  "odds_format": "hong_kong"}},
+             "current": {"total_line": 221.5,
+                         "odds": {"over_odds": 0.93, "under_odds": 0.91,
+                                  "odds_format": "hong_kong"}},
+        ])
+    result = {
+        "page_snapshot": {"title": "captured page"},
+        "page_markets": {"bookmakers": bookmakers},
+        "sport": "NBA",
+        "probabilities": {"home_win": 0.55, "away_win": 0.45},
+        "markets": {
+            "home_handicap": {"home_line": 3.5, "home_cover": 0.54, "away_cover": 0.46},
+            "total": {"line": 221.5, "over": 0.53, "under": 0.47},
+        },
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.55,
+            "handicap_lean": "HOME", "handicap_lean_probability": 0.54,
+            "total_lean": "OVER", "total_lean_probability": 0.53,
+        },
+    }
+    archive = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=result, event_id="nba-hk-bookmaker-only-test",
+        source_url="https://example.test/match",
+        kickoff="2030-01-01T00:00:00+00:00",
+        source_captured_at="2026-12-24T10:00:00+00:00",
+    )
+    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
+    assert record["page_extraction"]["extraction_status"] == "VERIFIED_PAGE_INPUT"
+    assert record["market_calibration_eligibility"]["handicap"] is True
+    assert record["market_calibration_eligibility"]["total"] is True
