@@ -55,7 +55,7 @@ def main():
         def compact(result):
             keep = ("expected_home_goals", "expected_away_goals", "expected_total_goals",
                     "probabilities", "markets", "recommendations", "simulation",
-                    "probability_diagnostics")
+                    "probability_diagnostics", "market_odds_validation")
             return {k: result[k] for k in keep if k in result}
         rows.append({
             "match_id": match_id,
