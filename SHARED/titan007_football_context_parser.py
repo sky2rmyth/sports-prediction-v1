@@ -81,7 +81,7 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
             for td in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', tr, flags=re.I|re.S):
                 value = re.sub(r'<[^>]+>', ' ', td)
                 cells.append(_clean(unescape(value)))
-            if len(cells)>=6 and re.fullmatch(r'\d{2}-\d{2}',cells[1] or '') and _score(cells[3]):
+            if len(cells)>=6 and re.fullmatch(r'\d{2}-\d{2}(?:-\d{2})?',cells[1] or '') and _score(cells[3]):
                 score=_score(cells[3])
                 matches.append({'competition':cells[0],'date':cells[1],'home_team':cells[2],'home_goals':score[0],'away_goals':score[1],'away_team':cells[5],'half_time':cells[3].split('(')[1].rstrip(')') if '(' in cells[3] else None})
         return matches
