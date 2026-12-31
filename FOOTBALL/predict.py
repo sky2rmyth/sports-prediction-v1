@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+from statistics import median
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_calibration import (apply_market_calibration, load_calibration,
@@ -269,15 +270,15 @@ def _market_movement_diagnostics(page_markets: dict | None) -> dict:
         row = {
             "status": "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE",
             "paired_book_count": len(paired),
-            "opening_odds_median": [float(sorted(x["opening_odds"][i] for x in paired)[len(paired)//2])
+            "opening_odds_median": [float(median(x["opening_odds"][i] for x in paired))
                                     for i in range(len(price_keys))],
-            "current_odds_median": [float(sorted(x["current_odds"][i] for x in paired)[len(paired)//2])
+            "current_odds_median": [float(median(x["current_odds"][i] for x in paired))
                                     for i in range(len(price_keys))],
             "odds_format": sorted(set(x["odds_format"] for x in paired)),
         }
         if line_key:
-            row["opening_line_median"] = float(sorted(x["opening_line"] for x in paired)[len(paired)//2])
-            row["current_line_median"] = float(sorted(x["current_line"] for x in paired)[len(paired)//2])
+            row["opening_line_median"] = float(median(x["opening_line"] for x in paired))
+            row["current_line_median"] = float(median(x["current_line"] for x in paired))
             row["line_change_median"] = row["current_line_median"]-row["opening_line_median"]
             row["same_book_line_changes"] = [
                 {"opening":x["opening_line"],"current":x["current_line"],"change":x["line_change"]}
@@ -551,7 +552,7 @@ def add_recommendations(
     # adjudicate the model lean. Movement alone is not proof of manipulation.
     for market_key, market_judgement in judgement.items():
         move_key = {"1X2": "1x2", "asian_handicap": "asian_handicap",
-                    "total_goals": "total_goals"}.get(market_key)
+                    "total_goals": "total"}.get(market_key)
         if move_key:
             market_judgement["opening_current_market_evidence"] = movement.get(
                 "markets", {}).get(move_key, {"status": "UNAVAILABLE"})
