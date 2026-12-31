@@ -114,10 +114,67 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         if len(cells)>=3 and re.fullmatch(r'\d{2}-\d{2}',cells[0] or ''):
             upcoming.append({'date':cells[0],'competition':cells[1],'fixture':cells[2],'days_away':int(re.search(r'\d+',cells[5]).group()) if len(cells)>5 and re.search(r'\d+',cells[5]) else None})
     if upcoming: result['upcoming_fixtures'] = upcoming
+    # Goal-count and half split distributions are two adjacent tables ordered home then away.
+    goal_distribution = {}
+    distribution_rows = _rows(raw, '入球数/上下半场入球分布', '半全场')
+    dist_headers = [i for i,row in enumerate(distribution_rows)
+                    if len(row) >= 8 and _clean(row[1]) == '0'
+                    and [_clean(x) for x in row[2:7]] == ['1','2','3','4+','上半场']]
+    # The final column is 下半场; preserve the source header exactly.
+    for index, header_i in enumerate(dist_headers[:2]):
+        team = home if index == 0 else away
+        header = [_clean(x) for x in distribution_rows[header_i]]
+        values = {}
+        for row in distribution_rows[header_i+1:]:
+            cells = [_clean(x) for x in row]
+            if cells and cells[0] in {'总','主','客'} and len(cells) >= len(header):
+                values[cells[0]] = {key: int(value) if value.isdigit() else None
+                                    for key,value in zip(header[1:], cells[1:])}
+        if values: goal_distribution[team] = values
+    if goal_distribution: result['goal_count_and_half_distribution'] = goal_distribution
+
+    half_full = {}
+    half_rows = _rows(raw, '半全场', '进球数/单双')
+    group_index = 0
+    current_group = None
+    for row in half_rows:
+        cells = [_clean(x) for x in row]
+        if cells and cells[0] == '半场' and len(cells) >= 9:
+            current_group = {'half_header': cells[1:]}
+        elif cells and cells[0] == '全场' and current_group is not None:
+            current_group['full_header'] = cells[1:]
+        elif cells and cells[0] in {'总','主','客'} and current_group is not None:
+            current_group.setdefault('records', {})[cells[0]] = cells[1:]
+            if cells[0] == '客':
+                half_full[home if group_index == 0 else away] = current_group
+                group_index += 1
+                current_group = None
+    if half_full: result['half_full_result_distribution'] = half_full
+
+    # Goal timing tables are paired in home/away order; keep bins and raw counts.
+    timing = {}
+    timing_rows = _rows(raw, '进球时间', '本赛季数据统计比较')
+    timing_headers = [i for i,row in enumerate(timing_rows)
+                      if len(row) >= 10 and _clean(row[1]) == '1-10']
+    for index, header_i in enumerate(timing_headers[:2]):
+        team = home if index == 0 else away
+        header = [_clean(x) for x in timing_rows[header_i]]
+        records = {}
+        for row in timing_rows[header_i+1:]:
+            cells = [_clean(x) for x in row]
+            if cells and cells[0] in {'总','主','客'} and len(cells) >= len(header):
+                records[cells[0]] = {key: int(value) if value.isdigit() else None
+                                     for key,value in zip(header[1:], cells[1:])}
+        if records: timing[team] = records
+    if timing: result['goal_timing_distribution'] = timing
+
     result['availability'] = {
         'standings': bool(standings), 'team_comparison': bool(comparison),
         'absences': bool(absences), 'head_to_head': bool(h2h),
         'recent_results': bool(recent), 'upcoming_fixtures': bool(upcoming),
+        'goal_count_and_half_distribution': bool(goal_distribution),
+        'half_full_result_distribution': bool(half_full),
+        'goal_timing_distribution': bool(timing),
     }
     home_table = standings.get(home, {})
     away_table = standings.get(away, {})
