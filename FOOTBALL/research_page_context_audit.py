@@ -4,7 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
-from SHARED.run_prediction_request import extract_embedded_football_page_capture
+from SHARED.run_prediction_request import resolve_page_context_capture
 from SHARED.titan007_football_context_parser import parse_titan007_football_context
 
 def build_audit(root: Path) -> dict:
@@ -14,11 +14,8 @@ def build_audit(root: Path) -> dict:
     for path in files:
         try:
             request = json.loads(path.read_text(encoding='utf-8'))
-            # Prefer the full-page snapshot because it carries page-native
-            # home/away labels; page_capture may only contain the odds HTML.
-            capture = extract_embedded_football_page_capture(request)
-            if not isinstance(capture, dict):
-                capture = request.get('page_capture')
+            # Same resolution rule as the live prediction runner.
+            capture = resolve_page_context_capture('FOOTBALL', request, request.get('page_capture'))
             if not isinstance(capture, dict) or not isinstance(capture.get('raw_excerpt'), str):
                 rejected.append({'file': str(path.relative_to(root)), 'reason': 'NO_RAW_PAGE_CAPTURE'})
                 continue
