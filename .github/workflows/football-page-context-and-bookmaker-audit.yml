@@ -1,0 +1,53 @@
+name: football-page-context-and-bookmaker-audit
+
+on:
+  push:
+    branches:
+      - research/football-targeted-diagnostics-20261231
+    paths:
+      - "SHARED/titan007_football_context_parser.py"
+      - "SHARED/titan007_page_parser.py"
+      - "SHARED/market_movement.py"
+      - "SHARED/page_capture_adapter.py"
+      - "SHARED/run_prediction_request.py"
+      - "FOOTBALL/research_page_context_audit.py"
+      - "FOOTBALL/research_market_odds.py"
+      - "FOOTBALL/predict.py"
+      - "FOOTBALL/model.py"
+      - "tests/test_run_prediction_request_page_snapshot.py"
+      - "tests/test_football_page_context_model_input.py"
+      - "tests/test_market_movement_per_book.py"
+      - "tests/test_football_bookmaker_consensus.py"
+      - "tests/test_football_research_market_odds.py"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependency
+        run: python -m pip install --upgrade pip pytest
+      - name: Run page context and bookmaker regression tests
+        run: >-
+          python -m pytest -q
+          tests/test_run_prediction_request_page_snapshot.py
+          tests/test_football_page_context_model_input.py
+          tests/test_market_movement_per_book.py
+          tests/test_football_bookmaker_consensus.py
+          tests/test_football_research_market_odds.py
+      - name: Audit archived real-page context coverage
+        run: python -m FOOTBALL.research_page_context_audit --report reports/research/FOOTBALL_PAGE_CONTEXT_AUDIT.json
+      - name: Upload page context audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-page-context-and-bookmaker-audit
+          path: reports/research/FOOTBALL_PAGE_CONTEXT_AUDIT.json
+          if-no-files-found: error
+          retention-days: 30
