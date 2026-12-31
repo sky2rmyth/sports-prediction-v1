@@ -33,16 +33,16 @@
       "away_win": 13750,
       "home_cover": 11073,
       "away_cover": 8927,
-      "over": null,
-      "under": null
+      "over": 14938,
+      "under": 5062
     },
     "monte_carlo_empirical": {
       "home_win": 0.3125,
       "away_win": 0.6875,
       "home_cover": 0.55365,
       "away_cover": 0.44635,
-      "over": null,
-      "under": null
+      "over": 0.7469,
+      "under": 0.2531
     }
   },
   "probability_diagnostics": {
@@ -52,17 +52,18 @@
       "away_win": 0.6875,
       "home_cover": 0.55365,
       "away_cover": 0.44635,
-      "over": null,
-      "under": null
+      "over": 0.7469,
+      "under": 0.2531
     },
     "analytic_reference": {
       "home_win": 0.3107914983399296,
       "home_cover": 0.5533205722112181,
-      "over": null
+      "over": 0.7456179509882568
     },
     "absolute_delta": {
       "home_win": 0.0017085016600704162,
-      "home_cover": 0.0003294277887818664
+      "home_cover": 0.0003294277887818664,
+      "over": 0.0012820490117432248
     }
   },
   "markets": {
@@ -71,6 +72,12 @@
       "home_cover": 0.5533205722112181,
       "away_cover": 0.4466794277887819,
       "raw_home_cover": 0.55365
+    },
+    "total": {
+      "line": 207.5,
+      "over": 0.7456179509882568,
+      "under": 0.2543820490117432,
+      "raw_over": 0.7469
     }
   },
   "score_residual_shadow": {
@@ -99,6 +106,11 @@
             "home_line": 8.5,
             "home_cover": 0.54,
             "away_cover": 0.45999999999999996
+          },
+          "total": {
+            "line": 207.5,
+            "over": 0.745,
+            "under": 0.255
           }
         },
         "simulation": {
@@ -111,7 +123,7 @@
           "empirical": {
             "home_win": 0.306,
             "home_cover": 0.54,
-            "over": null
+            "over": 0.745
           }
         }
       },
@@ -130,6 +142,11 @@
             "home_line": 8.5,
             "home_cover": 0.554,
             "away_cover": 0.44599999999999995
+          },
+          "total": {
+            "line": 207.5,
+            "over": 0.713,
+            "under": 0.28700000000000003
           }
         },
         "simulation": {
@@ -142,7 +159,7 @@
           "empirical": {
             "home_win": 0.315,
             "home_cover": 0.554,
-            "over": null
+            "over": 0.713
           }
         }
       }
@@ -158,6 +175,11 @@
       "home_line": 8.5,
       "home_cover": 0.55365,
       "away_cover": 0.44635
+    },
+    "total": {
+      "line": 207.5,
+      "over": 0.7469,
+      "under": 0.2531
     }
   },
   "probabilities_raw_market_calibration": {
@@ -170,7 +192,8 @@
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
       "winner": 0.99,
-      "handicap": 1.006226
+      "handicap": 1.006226,
+      "total": 1.006296
     },
     "sample_count": 88,
     "minimum_samples_per_market": 30,
@@ -179,11 +202,13 @@
     "forward_validation": true,
     "candidate_sources": {
       "winner": "PRODUCTION_OR_IDENTITY_FALLBACK",
-      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
     },
     "candidate_fit_samples": {
       "winner": 34,
-      "handicap": 33
+      "handicap": 33,
+      "total": 34
     },
     "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
     "baseline_preserved": true
@@ -199,7 +224,9 @@
     "handicap_lean": "HOME",
     "handicap_lean_probability": 0.5533205722112181,
     "handicap": "NO_PRICE_EVALUATION",
-    "total": "PASS_BOOKMAKER_DIVERGENCE",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.7456179509882568,
+    "total": "NO_PRICE_EVALUATION",
     "market_movement_gate": {
       "status": "CLEAR",
       "blocked_markets": [],
@@ -388,8 +415,187 @@
   },
   "model_input_lines": {
     "home_handicap": 8.5,
-    "total": null,
+    "total": 207.5,
     "source": "verified_page_capture_selection"
+  },
+  "market_data_quality": {
+    "handicap": {
+      "status": "SELECTED_MEDIAN",
+      "line": 8.5,
+      "company_count": 11,
+      "median_line": 8.5,
+      "max_gap_from_median": 1.0,
+      "publish_blocked": false,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "12*",
+          "opening_line": 5.5,
+          "current_line": 9.0,
+          "opening_raw_line": -5.5,
+          "current_raw_line": -9
+        },
+        {
+          "company": "36*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "BWi*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "Crow*",
+          "opening_line": 9.5,
+          "current_line": 9.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "Interwet*",
+          "opening_line": 8.5,
+          "current_line": 9.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "伟*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "利*",
+          "opening_line": 9.0,
+          "current_line": 8.5,
+          "opening_raw_line": -9,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "威*",
+          "opening_line": 8.5,
+          "current_line": 9.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "易*",
+          "opening_line": 9.5,
+          "current_line": 9.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "澳*",
+          "opening_line": 9.5,
+          "current_line": 8.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "立*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        }
+      ]
+    },
+    "total": {
+      "status": "PASS_BOOKMAKER_DIVERGENCE",
+      "line": null,
+      "company_count": 11,
+      "median_line": 207.5,
+      "max_gap_from_median": 2.0,
+      "publish_blocked": true,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "12*",
+          "opening_line": 216.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "36*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "BWi*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "Crow*",
+          "opening_line": 208.0,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "Interwet*",
+          "opening_line": 211.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "伟*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "利*",
+          "opening_line": 208.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "威*",
+          "opening_line": 210.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "易*",
+          "opening_line": 208.0,
+          "current_line": 208.0,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "澳*",
+          "opening_line": 209.5,
+          "current_line": 205.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "立*",
+          "opening_line": 209.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        }
+      ]
+    },
+    "total_simulation_line_source": "observed_bookmaker_median_diagnostic"
   },
   "handicap_line_provenance": null,
   "page_snapshot": "Titan007 NBA 728482 full-page extraction. Home: Charlotte Hornets; away: San Antonio Spurs. Standings: Hornets 14-18, 105.7 scored/108.1 allowed; home 9-9, away 5-9; last 6: 5-1, 114.3 scored/106.3 allowed. Spurs 29-6, 115.6 scored/104.9 allowed; away 16-2; last 6: 6-0, 111.5 scored/96.7 allowed. H2H last 10 Hornets 6 wins. Recent: Hornets Dec 30 beat Magic 102-79; Dec 28 lost Heat 123-129; Dec 27 beat Hawks 111-107. Spurs Dec 30 beat Grizzlies 123-104; Dec 28 beat Hawks 132-96; Dec 26 beat Knicks 93-91. Team recent 10 shooting: Hornets FG 48.3%, 3P 42.0%, rebounds 44.4, assists 25, turnovers 13.5; Spurs FG 44.4%, 3P 34.1%, rebounds 47.5, assists 26.7, turnovers 12.2. Schedule/rest: both last played Dec 30 (2 days before kickoff). Injury list: Hornets Kylan Boswell injured, Kobe White groin, Kon Knueppel hamstring; Spurs De'Aaron Fox hamstring, Keldon Johnson hamstring, Jaden Quintans knee surgery. Starting lineup listing is page-provided, not final confirmation. Page updated 2026-12-31 20:00.",
@@ -4350,7 +4556,7 @@
           }
         ],
         "aggregation_rule": "same bookmaker opening vs current; no-vig per company; consensus separate",
-        "model_direction": "PASS_BOOKMAKER_DIVERGENCE",
+        "model_direction": "NO_PRICE_EVALUATION",
         "model_vs_company_price_consensus": "INSUFFICIENT_COMPANY_EVIDENCE"
       }
     },
@@ -4680,9 +4886,10 @@
   },
   "archive": {
     "canonical_id": "NBA-0262",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0262.json",
-    "sha256": "cfd092af7139da42fa1a49ce459a34408b0dec3c0debd36aa9de447e0c056ddf"
+    "sha256": "c2be2aed1326133e7f4593e1e0fcf515c26ec25e6dc08350257c56f7f3a20a37"
   },
-  "request_file": "requests/predictions/NBA-728482-20261231.json",
-  "prediction_generated_at": "2026-12-31T13:54:24+00:00"
+  "request_file": "requests/predictions/NBA-728482-20261231-full-markets.json",
+  "prediction_generated_at": "2026-12-31T13:58:06+00:00"
 }
