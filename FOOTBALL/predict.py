@@ -224,6 +224,82 @@ def _direction_conflict(model_probs: list[float], market_probs: list[float],
     }
 
 
+def _market_movement_diagnostics(page_markets: dict | None) -> dict:
+    """Use captured opening/current bookmaker rows; compare only same-book snapshots."""
+    page = page_markets if isinstance(page_markets, dict) else {}
+    if isinstance(page.get("page"), dict):
+        page = page["page"]
+    books = page.get("bookmakers")
+    if not isinstance(books, list):
+        return {"status": "OPENING_CURRENT_BOOKMAKER_ROWS_UNAVAILABLE"}
+    specs = {
+        "1x2": ("1x2", None, ("home", "draw", "away")),
+        "asian_handicap": ("asian_handicap", "home_signed_line",
+                           ("home_handicap_odds", "away_handicap_odds")),
+        "total": ("total", "total_line", ("over_odds", "under_odds")),
+    }
+    output = {}
+    for key, (market_name, line_key, price_keys) in specs.items():
+        paired = []
+        for book in books:
+            if not isinstance(book, dict) or str(book.get("market", "")).lower() != market_name:
+                continue
+            opening = book.get("opening") if isinstance(book.get("opening"), dict) else book.get("initial")
+            current = book.get("current") if isinstance(book.get("current"), dict) else {}
+            if not isinstance(opening, dict) or not current:
+                continue
+            op = opening.get("odds") if isinstance(opening.get("odds"), dict) else opening
+            cp = current.get("odds") if isinstance(current.get("odds"), dict) else current
+            ov, cv = [op.get(k) for k in price_keys], [cp.get(k) for k in price_keys]
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in ov+cv):
+                continue
+            row = {"opening_odds": [float(v) for v in ov],
+                   "current_odds": [float(v) for v in cv],
+                   "odds_format": str(cp.get("odds_format", op.get("odds_format", "auto"))).lower()}
+            if line_key:
+                ol, cl = opening.get(line_key), current.get(line_key)
+                if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (ol, cl)):
+                    continue
+                row["opening_line"], row["current_line"] = float(ol), float(cl)
+                row["line_change"] = float(cl)-float(ol)
+            paired.append(row)
+        if not paired:
+            output[key] = {"status": "NO_VERIFIABLE_PAIRED_OPENING_CURRENT_ROWS"}
+            continue
+        row = {
+            "status": "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE",
+            "paired_book_count": len(paired),
+            "opening_odds_median": [float(sorted(x["opening_odds"][i] for x in paired)[len(paired)//2])
+                                    for i in range(len(price_keys))],
+            "current_odds_median": [float(sorted(x["current_odds"][i] for x in paired)[len(paired)//2])
+                                    for i in range(len(price_keys))],
+            "odds_format": sorted(set(x["odds_format"] for x in paired)),
+        }
+        if line_key:
+            row["opening_line_median"] = float(sorted(x["opening_line"] for x in paired)[len(paired)//2])
+            row["current_line_median"] = float(sorted(x["current_line"] for x in paired)[len(paired)//2])
+            row["line_change_median"] = row["current_line_median"]-row["opening_line_median"]
+            row["same_book_line_changes"] = [
+                {"opening":x["opening_line"],"current":x["current_line"],"change":x["line_change"]}
+                for x in paired
+            ]
+        row["same_book_odds_changes"] = [
+            {"opening":x["opening_odds"],"current":x["current_odds"]}
+            for x in paired
+        ]
+        output[key] = row
+    return {
+        "status": "OPENING_CURRENT_DATA_USED" if any(
+            v.get("status") == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE" for v in output.values()
+        ) else "NO_PAIRED_MOVEMENT_DATA",
+        "markets": output,
+        "interpretation_rule": (
+            "line_and_price_movements_are_evidence_only; never label_bait_without "
+            "corroborating team_news_timing_and_market_context"
+        ),
+    }
+
+
 def _independent_market_judgement(model_probs: list[float], market_probs: list[float] | None,
                                       labels: list[str]) -> dict:
     """Explain model/market disagreement without letting either side erase the other."""
@@ -469,6 +545,16 @@ def add_recommendations(
             for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
         }
     result["independent_judgement"] = judgement
+    movement = _market_movement_diagnostics(page_markets)
+    result["market_movement_diagnostics"] = movement
+    # Explain whether the captured movement supports, opposes, or cannot yet
+    # adjudicate the model lean. Movement alone is not proof of manipulation.
+    for market_key, market_judgement in judgement.items():
+        move_key = {"1X2": "1x2", "asian_handicap": "asian_handicap",
+                    "total_goals": "total_goals"}.get(market_key)
+        if move_key:
+            market_judgement["opening_current_market_evidence"] = movement.get(
+                "markets", {}).get(move_key, {"status": "UNAVAILABLE"})
     result["market_divergence_diagnostics"] = {
         "status": "REVIEW_REQUIRED" if any(x.get("conflict") for x in divergence.values())
                   else "NO_EXTREME_DIRECTION_CONFLICT",
