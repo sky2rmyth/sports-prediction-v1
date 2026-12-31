@@ -79,6 +79,61 @@ def _valid_probability(value: Any) -> bool:
     return math.isfinite(number) and 0.0 <= number <= 1.0
 
 
+def complete_bookmaker_market_counts(page_markets: dict, sport: str) -> dict[str, int]:
+    """Count distinct books with paired, direction-verified opening/current market quotes."""
+    counts = {"asian_handicap": set(), "total": set()}
+    if not isinstance(page_markets, dict):
+        return {key: 0 for key in counts}
+    books = page_markets.get("bookmakers")
+    if not isinstance(books, list):
+        return {key: 0 for key in counts}
+
+    def finite(value):
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return False
+        return math.isfinite(number)
+
+    def valid_prices(snapshot, keys):
+        odds = snapshot.get("odds") if isinstance(snapshot.get("odds"), dict) else snapshot
+        return all(finite(odds.get(key)) and float(odds[key]) > 1.0 for key in keys)
+
+    for book in books:
+        if not isinstance(book, dict):
+            continue
+        market = str(book.get("market") or "").lower()
+        if market in ("spread", "asian_handicap"):
+            market = "asian_handicap"
+        elif market in ("total_goals",):
+            market = "total"
+        if market not in counts:
+            continue
+        company = str(book.get("company") or book.get("source_company") or "").strip()
+        opening, current = book.get("opening"), book.get("current")
+        if not company or not isinstance(opening, dict) or not isinstance(current, dict):
+            continue
+        if market == "asian_handicap":
+            valid = (
+                opening.get("direction_verified") is True
+                and current.get("direction_verified") is True
+                and finite(opening.get("home_signed_line"))
+                and finite(current.get("home_signed_line"))
+                and valid_prices(opening, ("home_handicap_odds", "away_handicap_odds"))
+                and valid_prices(current, ("home_handicap_odds", "away_handicap_odds"))
+            )
+        else:
+            valid = (
+                finite(opening.get("total_line"))
+                and finite(current.get("total_line"))
+                and valid_prices(opening, ("over_odds", "under_odds"))
+                and valid_prices(current, ("over_odds", "under_odds"))
+            )
+        if valid:
+            counts[market].add(company)
+    return {key: len(value) for key, value in counts.items()}
+
+
 def _production_eligibility(sport: str, result: dict, source_url: str | None,
                             kickoff: str | None, source_captured_at: str | None,
                             decision_at: str) -> tuple[bool, dict[str, bool]]:
@@ -86,8 +141,11 @@ def _production_eligibility(sport: str, result: dict, source_url: str | None,
     flags = {"winner": False, "football_1x2": False, "handicap": False, "total": False}
     page = result.get("page_markets", {})
     snapshot = result.get("page_snapshot")
-    if not (source_url and isinstance(snapshot, str) and snapshot.strip()
-            and page.get("opening") and page.get("current") and page.get("odds")
+    summary_evidence = bool(page.get("opening") and page.get("current") and page.get("odds"))
+    bookmaker_counts = complete_bookmaker_market_counts(page, sport)
+    bookmaker_evidence = any(count >= 3 for count in bookmaker_counts.values())
+    snapshot_valid = bool(snapshot) and (not isinstance(snapshot, str) or bool(snapshot.strip()))
+    if not (source_url and snapshot_valid and (summary_evidence or bookmaker_evidence)
             and kickoff and source_captured_at):
         return False, flags
     try:
@@ -111,18 +169,24 @@ def _production_eligibility(sport: str, result: dict, source_url: str | None,
             and abs(float(probabilities["home_win"]) + float(probabilities["away_win"]) - 1.0) <= 1e-6
         )
         handicap = markets.get("home_handicap", {})
+        handicap_pick = rec.get("handicap_lean") if rec.get("handicap_lean") in ("HOME", "AWAY") else rec.get("handicap")
+        handicap_probability = rec.get("handicap_lean_probability", rec.get("handicap_probability"))
         flags["handicap"] = (
-            rec.get("handicap") in ("HOME", "AWAY")
+            (summary_evidence or bookmaker_counts["asian_handicap"] >= 3)
+            and handicap_pick in ("HOME", "AWAY")
             and _valid_probability(handicap.get("home_cover"))
             and _valid_probability(handicap.get("away_cover"))
-            and _valid_probability(rec.get("handicap_probability"))
+            and _valid_probability(handicap_probability)
         )
         total = markets.get("total", {})
+        total_pick = rec.get("total_lean") if rec.get("total_lean") in ("OVER", "UNDER") else rec.get("total")
+        total_probability = rec.get("total_lean_probability", rec.get("total_probability"))
         flags["total"] = (
-            rec.get("total") in ("OVER", "UNDER")
+            (summary_evidence or bookmaker_counts["total"] >= 3)
+            and total_pick in ("OVER", "UNDER")
             and _valid_probability(total.get("over"))
             and _valid_probability(total.get("under"))
-            and _valid_probability(rec.get("total_probability"))
+            and _valid_probability(total_probability)
         )
     elif sport == "FOOTBALL":
         vector = [probabilities.get(key) for key in ("home_win", "draw", "away_win")]
@@ -282,11 +346,15 @@ def archive_forecast(
     if not markets:
         missing.append("exact_market_lines")
     page_markets = result.get("page_markets", {})
-    if not page_markets.get("opening"):
+    bookmaker_counts = complete_bookmaker_market_counts(page_markets, sport)
+    complete_bookmaker_evidence = (
+        bookmaker_counts["asian_handicap"] >= 3 and bookmaker_counts["total"] >= 3
+    )
+    if not page_markets.get("opening") and not complete_bookmaker_evidence:
         missing.append("opening_lines")
-    if not page_markets.get("current"):
+    if not page_markets.get("current") and not complete_bookmaker_evidence:
         missing.append("current_lines")
-    if not page_markets.get("odds"):
+    if not page_markets.get("odds") and not complete_bookmaker_evidence:
         missing.append("market_odds")
     if not source_captured_at:
         missing.append("original_page_capture_timestamp")

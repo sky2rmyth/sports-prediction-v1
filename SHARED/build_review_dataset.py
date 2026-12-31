@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 from SHARED.market_movement import build_market_movement_diagnostics
+from SHARED.prediction_archive import complete_bookmaker_market_counts
 
 SPORTS = ("NBA", "CBA", "FOOTBALL")
 
@@ -355,10 +356,13 @@ def _historical_market_evidence(record: dict, sport: str, decision: dict,
         return flags, "CAPTURE_DECISION_KICKOFF_ORDER_INVALID"
     if not source_url or not snapshot:
         return flags, "SOURCE_URL_OR_IMMUTABLE_SNAPSHOT_MISSING"
-    if extraction.get("extraction_status") not in ("VERIFIED_PAGE_INPUT", "VERIFIED_SELECTED_BROWSER_TAB"):
+    bookmaker_counts = complete_bookmaker_market_counts(page, sport)
+    summary_evidence = bool(page.get("opening") and page.get("current")
+                            and (page.get("odds") or page.get("odds_by_bookmaker")))
+    bookmaker_evidence = any(count >= 3 for count in bookmaker_counts.values())
+    if extraction.get("extraction_status") not in ("VERIFIED_PAGE_INPUT", "VERIFIED_SELECTED_BROWSER_TAB") and not bookmaker_evidence:
         return flags, "PAGE_EXTRACTION_NOT_VERIFIED"
-    if not (page.get("opening") and page.get("current")
-            and (page.get("odds") or page.get("odds_by_bookmaker"))):
+    if not (summary_evidence or bookmaker_evidence):
         return flags, "OPENING_CURRENT_OR_ODDS_EVIDENCE_MISSING"
 
     model_markets = record.get("markets", {}).get("model", {}) or {}
@@ -370,13 +374,15 @@ def _historical_market_evidence(record: dict, sport: str, decision: dict,
         handicap_market = model_markets.get("home_handicap") or model_markets.get("spread") or {}
         total_market = model_markets.get("total", {}) or {}
         flags["handicap"] = (
-            handicap_pred in ("HOME", "AWAY")
+            (summary_evidence or bookmaker_counts["asian_handicap"] >= 3)
+            and handicap_pred in ("HOME", "AWAY")
             and handicap_market.get("home_line", handicap_market.get("line_home")) is not None
             and handicap_prob is not None and math.isfinite(float(handicap_prob))
             and 0.0 < float(handicap_prob) < 1.0
         )
         flags["total"] = (
-            total_pred in ("OVER", "UNDER") and total_market.get("line") is not None
+            (summary_evidence or bookmaker_counts["total"] >= 3)
+            and total_pred in ("OVER", "UNDER") and total_market.get("line") is not None
             and total_prob is not None and math.isfinite(float(total_prob))
             and 0.0 < float(total_prob) < 1.0
         )

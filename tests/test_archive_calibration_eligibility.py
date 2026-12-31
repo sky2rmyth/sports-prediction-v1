@@ -106,3 +106,53 @@ def test_incomplete_or_timezone_unverified_source_cannot_enter_calibration(tmp_p
             result=result, event_id="nba-naive-time-test", source_url="https://example.test/match",
             kickoff="2030-01-01T00:00:00", source_captured_at="2026-12-24T10:00:00",
         )
+
+
+
+def test_paired_bookmaker_snapshots_qualify_even_without_legacy_summary_fields(tmp_path: Path):
+    bookmakers = []
+    for company in ("book-a", "book-b", "book-c"):
+        for market, opening, current, odds in (
+            ("asian_handicap",
+             {"home_signed_line": -3.5, "direction_verified": True,
+              "odds": {"home_handicap_odds": 1.91, "away_handicap_odds": 1.91, "odds_format": "decimal"}},
+             {"home_signed_line": -4.5, "direction_verified": True,
+              "odds": {"home_handicap_odds": 1.90, "away_handicap_odds": 1.92, "odds_format": "decimal"}},
+             None),
+            ("total",
+             {"total_line": 220.5, "odds": {"over_odds": 1.90, "under_odds": 1.92, "odds_format": "decimal"}},
+             {"total_line": 221.5, "odds": {"over_odds": 1.91, "under_odds": 1.91, "odds_format": "decimal"}},
+             None),
+        ):
+            bookmakers.append({"company": company, "market": market,
+                                "opening": opening, "current": current})
+    result = {
+        "page_snapshot": {"title": "structured page capture"},
+        "page_markets": {"bookmakers": bookmakers},
+        "sport": "NBA",
+        "probabilities": {"home_win": 0.56, "away_win": 0.44},
+        "markets": {
+            "home_handicap": {"home_line": -4.5, "home_cover": 0.53, "away_cover": 0.47},
+            "total": {"line": 221.5, "over": 0.52, "under": 0.48},
+        },
+        "recommendations": {
+            "winner": "HOME", "winner_probability": 0.56,
+            "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+            "handicap_lean": "HOME", "handicap_lean_probability": 0.53,
+            "total": "NO_PRICE_EVALUATION", "total_lean": "OVER",
+            "total_lean_probability": 0.52,
+        },
+    }
+    archive = archive_forecast(
+        tmp_path, sport="NBA", competition="NBA", home_team="Home", away_team="Away",
+        result=result, event_id="nba-bookmaker-only-test", source_url="https://example.test/match",
+        kickoff="2030-01-01T00:00:00+00:00", source_captured_at="2026-12-24T10:00:00+00:00",
+    )
+    record = json.loads((tmp_path / archive["path"]).read_text(encoding="utf-8"))
+
+    assert record["page_extraction"]["extraction_status"] == "VERIFIED_PAGE_INPUT"
+    assert record["page_extraction"]["missing_fields"] == []
+    assert record["production_calibration_eligible"] is True
+    assert record["market_calibration_eligibility"] == {
+        "winner": True, "football_1x2": False, "handicap": True, "total": True,
+    }
