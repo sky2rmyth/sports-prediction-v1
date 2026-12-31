@@ -8,6 +8,7 @@ import argparse, copy, json
 from pathlib import Path
 from FOOTBALL.predict import DEFAULT_MODEL, load_model, add_recommendations
 from FOOTBALL.team_aliases import resolve_team
+from FOOTBALL.research_accuracy_first import accuracy_first_directions
 
 ROOT = Path(__file__).resolve().parents[1]
 IDS = [f"FOOTBALL-{n:04d}" for n in range(409, 420)]
@@ -52,6 +53,7 @@ def main():
         base = production.predict(home, away, asian_handicap_home=ah_line,
                                   total_line=total_line, simulations=args.simulations, seed=seed)
         base = add_recommendations(base, page_markets=page)
+        accuracy_directions = accuracy_first_directions(base)
         cand = temperature_candidate_model.predict(home, away, asian_handicap_home=ah_line,
                                                     total_line=total_line, simulations=args.simulations, seed=seed+1)
         cand = add_recommendations(cand, page_markets=page)
@@ -71,6 +73,22 @@ def main():
             "home_team": home_label,
             "away_team": away_label,
             "input_lines": {"asian_handicap_home_signed": ah_line, "total": total_line},
+            "pre_match_data_audit": {
+                "page_extraction_status": raw.get("page_extraction", {}).get("extraction_status"),
+                "page_extraction_missing_fields": raw.get("page_extraction", {}).get("missing_fields", []),
+                "page_snapshot_present": bool(raw.get("page_extraction", {}).get("page_snapshot")),
+                "context_keys_archived": sorted((raw.get("context") or {}).keys()),
+                "forecast_feature_provenance_archived": bool(
+                    raw.get("model", {}).get("feature_provenance")
+                    or raw.get("model", {}).get("input_features")
+                ),
+                "model_input_contract": [
+                    "home_team", "away_team", "asian_handicap_home", "total_line",
+                    "simulations", "seed"
+                ],
+                "model_accepts_match_specific_stats": False,
+            },
+            "accuracy_first_directions": accuracy_directions,
             "production": compact(base),
             "candidate_temperature_095": compact(cand),
             "candidate_goal_mean_scale_home_1_00_away_1_15": compact(goal_cand),
