@@ -118,6 +118,33 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         if len(cells)>=3 and re.fullmatch(r'\d{2}-\d{2}',cells[0] or ''):
             upcoming.append({'date':cells[0],'competition':cells[1],'fixture':cells[2],'days_away':int(re.search(r'\d+',cells[5]).group()) if len(cells)>5 and re.search(r'\d+',cells[5]) else None})
     if upcoming: result['upcoming_fixtures'] = upcoming
+    season_goal_stats = {}
+    for team_key, section_start, section_end in (
+        (home, '主队得失球统计', '主队净胜球统计'),
+        (away, '客队得失球统计', '客队净胜球统计'),
+    ):
+        pos = raw.find(section_start)
+        stop = raw.find(section_end, pos + len(section_start)) if pos >= 0 else -1
+        if pos < 0: continue
+        fragment = raw[pos + len(section_start):stop if stop >= 0 else None]
+        scopes = {'总': {}, '主场' if team_key == home else '客场': {}, '近六场': {}}
+        scope = '总'
+        for tr in re.findall(r'<tr\b[^>]*>(.*?)</tr>', fragment, flags=re.I|re.S):
+            cells = [_clean(unescape(re.sub(r'<[^>]+>', ' ', td)))
+                     for td in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', tr, flags=re.I|re.S)]
+            row_text = ' '.join(cells)
+            if '主场' in row_text or '主\n场' in row_text: scope = '主场'
+            elif '客场' in row_text or '客\n场' in row_text: scope = '客场'
+            elif '近六场' in row_text or '近 六 场' in row_text: scope = '近六场'
+            for label, key in (('进球总数','goals_for'), ('失球总数','goals_against'),
+                               ('平均进球','avg_goals_for'), ('平均失球','avg_goals_against')):
+                if label in row_text:
+                    nums = re.findall(r'\[([0-9]+(?:\.[0-9]+)?)\]', row_text)
+                    if nums:
+                        scopes.setdefault(scope,{})[key] = float(nums[0])
+        if any(scopes.values()): season_goal_stats[team_key] = scopes
+    if season_goal_stats: result['season_goal_stats'] = season_goal_stats
+
     # Goal-count and half split distributions are two adjacent tables ordered home then away.
     goal_distribution = {}
     distribution_rows = _rows(raw, '入球数/上下半场入球分布', '半全场')
@@ -181,6 +208,7 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         'goal_count_and_half_distribution': bool(goal_distribution),
         'half_full_result_distribution': bool(half_full),
         'goal_timing_distribution': bool(timing),
+        'season_goal_stats': bool(season_goal_stats),
     }
     home_table = standings.get(home, {})
     away_table = standings.get(away, {})
