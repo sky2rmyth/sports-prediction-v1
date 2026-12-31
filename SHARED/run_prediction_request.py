@@ -14,6 +14,7 @@ from SHARED.market_validation import forecast_quality_gate
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
 from SHARED.market_line_selection import select_market_lines
 from SHARED.titan007_page_parser import parse_titan007_page_capture
+from SHARED.titan007_football_context_parser import parse_titan007_football_context
 from SHARED.titan007_cba_page_parser import parse_titan007_cba_page_capture
 from SHARED.titan007_nba_capture_parser import parse_titan007_nba_page_capture
 
@@ -160,9 +161,12 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         capture = extract_embedded_football_page_capture(request)
     market_selection = None
     normalized_capture = None
+    page_context = None
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
+        if sport == "FOOTBALL":
+            page_context = parse_titan007_football_context(capture)
         normalized_capture = normalize_page_capture_for_sport(sport, capture)
         capture_markets = build_bookmaker_market_snapshots(normalized_capture)
         page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
@@ -279,7 +283,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             home, away,
             asian_handicap_home=model_handicap_line,
             total_line=model_total_line,
-            simulations=simulations, seed=seed,
+            simulations=simulations, seed=seed, match_context=page_context,
         )
         result = add_recommendations(
             result, page_markets=page_markets,
@@ -348,6 +352,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     # before later, league-specific feature engineering and audit.
     result["page_capture_raw"] = capture
     result["page_capture"] = normalized_capture
+    result["page_context"] = page_context
     result["page_markets"] = page_markets
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
         sport, page_markets, result.get("recommendations")
