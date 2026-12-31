@@ -8,11 +8,11 @@ def test_only_prices_at_selected_ah_and_total_lines_are_aggregated():
             "total": {"line": 2.25},
         },
         "bookmakers": [
-            {"market":"asian_handicap","current":{"home_signed_line":-0.5,"odds":{"home_handicap_odds":1.0,"away_handicap_odds":0.9,"odds_format":"hong_kong"}}},
-            {"market":"asian_handicap","current":{"home_signed_line":-0.5,"odds":{"home_handicap_odds":1.2,"away_handicap_odds":0.8,"odds_format":"hong_kong"}}},
+            {"market":"asian_handicap","company":"Book A","current":{"home_signed_line":-0.5,"odds":{"home_handicap_odds":1.0,"away_handicap_odds":0.9,"odds_format":"hong_kong"}}},
+            {"market":"asian_handicap","company":"Book B","current":{"home_signed_line":-0.5,"odds":{"home_handicap_odds":1.2,"away_handicap_odds":0.8,"odds_format":"hong_kong"}}},
             {"market":"asian_handicap","current":{"home_signed_line":-0.75,"odds":{"home_handicap_odds":9.0,"away_handicap_odds":9.0,"odds_format":"hong_kong"}}},
-            {"market":"total","current":{"total_line":2.25,"odds":{"over_odds":0.8,"under_odds":1.0,"odds_format":"hong_kong"}}},
-            {"market":"total","current":{"total_line":2.25,"odds":{"over_odds":1.0,"under_odds":0.8,"odds_format":"hong_kong"}}},
+            {"market":"total","company":"Book A","current":{"total_line":2.25,"odds":{"over_odds":0.8,"under_odds":1.0,"odds_format":"hong_kong"}}},
+            {"market":"total","company":"Book B","current":{"total_line":2.25,"odds":{"over_odds":1.0,"under_odds":0.8,"odds_format":"hong_kong"}}},
             {"market":"total","current":{"total_line":2.5,"odds":{"over_odds":9.0,"under_odds":9.0,"odds_format":"hong_kong"}}},
         ],
     }
@@ -26,6 +26,10 @@ def test_only_prices_at_selected_ah_and_total_lines_are_aggregated():
     assert abs(out["under"] - 0.9) < 1e-12
     assert out["asian_handicap_odds_book_count"] == 2
     assert out["total_odds_book_count"] == 2
+    assert out["asian_handicap_best_home_handicap"] == 1.2
+    assert out["asian_handicap_best_home_handicap_company"] == "Book B"
+    assert out["total_best_over"] == 1.0
+    assert out["total_best_over_company"] == "Book B"
     assert out["asian_handicap_odds_status"] == "LINE_MATCHED"
     assert out["total_odds_status"] == "LINE_MATCHED"
 
