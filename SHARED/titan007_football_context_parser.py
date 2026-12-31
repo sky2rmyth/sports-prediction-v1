@@ -92,5 +92,40 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         'absences': bool(absences), 'head_to_head': bool(h2h),
         'recent_results': bool(recent), 'upcoming_fixtures': bool(upcoming),
     }
+    home_table = standings.get(home, {})
+    away_table = standings.get(away, {})
+    home_full = home_table.get('全场', {}).get('总', {})
+    away_full = away_table.get('全场', {}).get('总', {})
+    home_home = home_table.get('全场', {}).get('主', {})
+    away_away = away_table.get('全场', {}).get('客', {})
+    def num(mapping, key):
+        value = mapping.get(key) if isinstance(mapping, dict) else None
+        return float(value) if isinstance(value, (int, float)) else None
+    h2h_home_wins = h2h_draws = h2h_away_wins = 0
+    for match in h2h:
+        if match['home_team'] == home:
+            h2h_home_wins += int(match['home_goals'] > match['away_goals'])
+            h2h_away_wins += int(match['home_goals'] < match['away_goals'])
+            h2h_draws += int(match['home_goals'] == match['away_goals'])
+        elif match['away_team'] == home:
+            h2h_home_wins += int(match['away_goals'] > match['home_goals'])
+            h2h_away_wins += int(match['away_goals'] < match['home_goals'])
+            h2h_draws += int(match['away_goals'] == match['home_goals'])
+    result['feature_vector'] = {
+        'home_league_points': num(home_full, 'points'),
+        'away_league_points': num(away_full, 'points'),
+        'league_points_gap': (num(home_full, 'points') - num(away_full, 'points')) if num(home_full, 'points') is not None and num(away_full, 'points') is not None else None,
+        'home_league_rank': num(home_full, 'rank'),
+        'away_league_rank': num(away_full, 'rank'),
+        'home_home_goals_for': num(home_home, 'goals_for'),
+        'home_home_goals_against': num(home_home, 'goals_against'),
+        'away_away_goals_for': num(away_away, 'goals_for'),
+        'away_away_goals_against': num(away_away, 'goals_against'),
+        'h2h_home_wins': h2h_home_wins if h2h else None,
+        'h2h_draws': h2h_draws if h2h else None,
+        'h2h_away_wins': h2h_away_wins if h2h else None,
+        'home_absence_count': sum(1 for x in absences if x['team'] == home) if absences else None,
+        'away_absence_count': sum(1 for x in absences if x['team'] == away) if absences else None,
+    }
     result['feature_policy'] = 'extracted_with_source_provenance; no narrative-generated values; missing fields remain missing'
     return result
