@@ -10,6 +10,7 @@ from SHARED.market_calibration import (apply_market_calibration, load_calibratio
 from SHARED.market_validation import forecast_quality_gate, validate_football_score_matrix_consistency
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
+from FOOTBALL.research_market_odds import filter_line_matched_bookmaker_odds
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "FOOTBALL" / "model.pkl"
 
@@ -240,7 +241,7 @@ def add_recommendations(
         "1X2": max(probs, key=probs.get).upper(),
         "1X2_probability": max(probs.values()),
     }
-    odds = _current_market_odds(page_markets)
+    odds = filter_line_matched_bookmaker_odds(page_markets, _current_market_odds(page_markets))
     odds_format = odds.get("odds_format", "auto")
     value_checks = {}
 
