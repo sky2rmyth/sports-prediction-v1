@@ -51,6 +51,16 @@ def fit_binary(train, validation):
             "temperature": 1.0, "status": "INSUFFICIENT_FIT_SAMPLES",
             "validation_status": "NOT_VALIDATED",
         }
+    if len(validation) < MIN_VALIDATION_SAMPLES:
+        return {
+            "samples": len(train), "validation_samples": len(validation),
+            "temperature": 1.0, "status": "IDENTITY_FALLBACK",
+            "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
+            "baseline_brier": None, "candidate_brier": None,
+            "baseline_log_loss": None, "candidate_log_loss": None,
+            "fit_canonical_ids": [x[2] for x in train],
+            "validation_canonical_ids": [x[2] for x in validation],
+        }
     best_t, best_loss = 1.0, float("inf")
     for t in CANDIDATES:
         objective = logloss(train, t) + 0.08 * (math.log(t) ** 2) / (0.20 ** 2)
@@ -113,6 +123,16 @@ def fit_multiclass(train, validation):
             "samples": len(train), "validation_samples": len(validation),
             "temperature": 1.0, "status": "INSUFFICIENT_FIT_SAMPLES",
             "validation_status": "NOT_VALIDATED",
+        }
+    if len(validation) < MIN_VALIDATION_SAMPLES:
+        return {
+            "samples": len(train), "validation_samples": len(validation),
+            "temperature": 1.0, "status": "IDENTITY_FALLBACK",
+            "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
+            "baseline_brier": None, "candidate_brier": None,
+            "baseline_log_loss": None, "candidate_log_loss": None,
+            "fit_canonical_ids": [x[2] for x in train],
+            "validation_canonical_ids": [x[2] for x in validation],
         }
     def objective(t):
         _, ll = multiclass_metrics(train, t)
