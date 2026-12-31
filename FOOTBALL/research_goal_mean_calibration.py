@@ -21,11 +21,17 @@ SCALE_GRID = tuple(round(0.80 + 0.05 * i, 2) for i in range(11))
 
 def scaled_forecast(model, home, away, scale, simulations=1000, run_monte_carlo=False):
     """Use an isolated copy so candidate scaling never mutates walk-forward state."""
-    candidate = copy.deepcopy(model)
-    candidate.league_home_goals *= scale
-    candidate.league_away_goals *= scale
-    return candidate.predict(home, away, simulations=simulations, seed=20261231,
+    base_home = model.league_home_goals
+    base_away = model.league_away_goals
+    try:
+        model.league_home_goals = base_home * scale
+        model.league_away_goals = base_away * scale
+        return model.predict(home, away, simulations=simulations, seed=20261231,
                              exact_only=not run_monte_carlo)
+    finally:
+        # Restore before the next fixture and before any actual-result update.
+        model.league_home_goals = base_home
+        model.league_away_goals = base_away
 
 
 def actual_class(game):
