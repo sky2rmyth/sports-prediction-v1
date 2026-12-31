@@ -206,6 +206,53 @@ def _no_vig_probabilities(prices: list[float], odds_format: str) -> list[float]:
     return [value / total for value in implied] if total > 0 else []
 
 
+def _bookmaker_no_vig_consensus(page_markets: dict | None) -> dict:
+    """Average each company's own no-vig current probabilities, line-matched for AH/OU."""
+    page = page_markets if isinstance(page_markets, dict) else {}
+    if isinstance(page.get("page"), dict): page = page["page"]
+    books = page.get("bookmakers")
+    if not isinstance(books, list): return {"status": "NO_BOOKMAKER_ROWS", "markets": {}}
+    selection = page.get("automatic_line_selection") if isinstance(page.get("automatic_line_selection"), dict) else {}
+    specs = {
+        "1X2": ("1x2", ("home", "draw", "away"), None, ("HOME_WIN", "DRAW", "AWAY_WIN")),
+        "asian_handicap": ("asian_handicap", ("home_handicap_odds", "away_handicap_odds"), "home_signed_line", ("HOME", "AWAY")),
+        "total_goals": ("total", ("over_odds", "under_odds"), "total_line", ("OVER", "UNDER")),
+    }
+    output = {}
+    for label, (market, keys, line_key, sides) in specs.items():
+        selected_line = None
+        if label == "asian_handicap": selected_line = (selection.get("asian_handicap") or {}).get("line")
+        elif label == "total_goals": selected_line = (selection.get("total") or {}).get("line")
+        rows = []
+        for book in books:
+            if not isinstance(book, dict) or str(book.get("market", "")).lower() != market: continue
+            current = book.get("current") if isinstance(book.get("current"), dict) else {}
+            if line_key:
+                line = current.get(line_key)
+                if not isinstance(selected_line, (int, float)) or isinstance(selected_line, bool): continue
+                if not isinstance(line, (int, float)) or isinstance(line, bool) or abs(float(line)-float(selected_line)) > 1e-6: continue
+            prices = current.get("odds") if isinstance(current.get("odds"), dict) else current
+            values = [prices.get(k) for k in keys]
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) > 0 for v in values): continue
+            fmt = str(prices.get("odds_format", current.get("odds_format", ""))).lower()
+            if fmt not in {"decimal", "hong_kong"}: continue
+            if fmt == "decimal":
+                if any(float(v) <= 1 for v in values): continue
+                implied = [1.0/float(v) for v in values]
+            else: implied = [1.0/(1.0+float(v)) for v in values]
+            total = sum(implied)
+            if total <= 0: continue
+            probs = [x/total for x in implied]
+            rows.append({"company": str(book.get("company") or book.get("source_company") or "UNKNOWN"),
+                         "probabilities": dict(zip(sides, [round(x, 6) for x in probs])),
+                         "odds_format": fmt, "selected_line": selected_line})
+        if rows:
+            means = {side: sum(row["probabilities"][side] for row in rows)/len(rows) for side in sides}
+            output[label] = {"book_count": len(rows), "selected_line": selected_line,
+                             "mean_no_vig_probabilities": means, "companies": rows,
+                             "aggregation": "arithmetic_mean_of_company_level_no_vig_probabilities"}
+        else: output[label] = {"book_count": 0, "selected_line": selected_line, "status": "NO_CURRENT_LINE_MATCHED_COMPANY_PROBABILITIES"}
+    return {"status": "COMPANY_LEVEL_NO_VIG_CONSENSUS" if output.get("1X2", {}).get("book_count", 0) else "PARTIAL_OR_UNAVAILABLE", "markets": output}
 def _direction_conflict(model_probs: list[float], market_probs: list[float],
                         threshold: float = 0.25) -> dict:
     """Flag only extreme cases where model and no-vig market choose different sides."""
@@ -373,6 +420,8 @@ def add_recommendations(
         "1X2_probability": max(probs.values()),
     }
     odds = filter_line_matched_bookmaker_odds(page_markets, _current_market_odds(page_markets))
+    bookmaker_consensus = _bookmaker_no_vig_consensus(page_markets)
+    result["bookmaker_consensus"] = bookmaker_consensus
     result["market_odds_validation"] = {
         key: value for key, value in odds.items()
         if key.endswith("_odds_status") or key.endswith("_odds_book_count")
@@ -481,7 +530,10 @@ def add_recommendations(
     one_x_two_prices = [odds.get("1x2_home_decimal"),
                         odds.get("1x2_draw_decimal"),
                         odds.get("1x2_away_decimal")]
-    if all(value is not None and value > 1.0 for value in one_x_two_prices):
+    one_company_probs = bookmaker_consensus.get("markets", {}).get("1X2", {}).get("mean_no_vig_probabilities")
+    if one_company_probs:
+        market_probs = [one_company_probs["HOME_WIN"], one_company_probs["DRAW"], one_company_probs["AWAY_WIN"]]
+    elif all(value is not None and value > 1.0 for value in one_x_two_prices):
         market_probs = _no_vig_probabilities(one_x_two_prices, "decimal")
         model_probs = [float(probs["home_win"]), float(probs["draw"]),
                        float(probs["away_win"])]
@@ -512,16 +564,22 @@ def add_recommendations(
     # no-vig market direction separately, and explain disagreement. No "bait"
     # label is allowed without opening/current line movement and supporting evidence.
     one_market = (
+        [one_company_probs["HOME_WIN"], one_company_probs["DRAW"], one_company_probs["AWAY_WIN"]]
+        if one_company_probs else
         _no_vig_probabilities(one_x_two_prices, "decimal")
         if all(value is not None and value > 1.0 for value in one_x_two_prices) else None
     )
+    ah_company_probs = bookmaker_consensus.get("markets", {}).get("asian_handicap", {}).get("mean_no_vig_probabilities")
     ah_market = (
+        [ah_company_probs["HOME"], ah_company_probs["AWAY"]] if ah_company_probs else
         _no_vig_probabilities([float(odds["home_handicap"]), float(odds["away_handicap"])],
                               odds.get("asian_handicap_odds_format", odds_format))
         if ah is not None and odds.get("home_handicap") is not None
         and odds.get("away_handicap") is not None else None
     )
+    total_company_probs = bookmaker_consensus.get("markets", {}).get("total_goals", {}).get("mean_no_vig_probabilities")
     total_market = (
+        [total_company_probs["OVER"], total_company_probs["UNDER"]] if total_company_probs else
         _no_vig_probabilities([float(odds["over"]), float(odds["under"])],
                               odds.get("total_odds_format", odds_format))
         if total is not None and odds.get("over") is not None
