@@ -20,10 +20,10 @@ def test_only_prices_at_selected_ah_and_total_lines_are_aggregated():
         "home_handicap": 5.0, "away_handicap": 5.0,
         "over": 5.0, "under": 5.0, "odds_format": "auto",
     })
-    assert out["home_handicap"] == 1.1
-    assert out["away_handicap"] == 0.85
-    assert out["over"] == 0.9
-    assert out["under"] == 0.9
+    assert abs(out["home_handicap"] - 1.1) < 1e-12
+    assert abs(out["away_handicap"] - 0.85) < 1e-12
+    assert abs(out["over"] - 0.9) < 1e-12
+    assert abs(out["under"] - 0.9) < 1e-12
     assert out["asian_handicap_odds_book_count"] == 2
     assert out["total_odds_book_count"] == 2
     assert out["asian_handicap_odds_status"] == "LINE_MATCHED"
