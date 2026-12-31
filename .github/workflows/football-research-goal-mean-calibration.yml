@@ -10,9 +10,11 @@ on:
       - "FOOTBALL/research_page_market_adapter.py"
       - "FOOTBALL/predict.py"
       - "SHARED/run_prediction_request.py"
+      - "FOOTBALL/model.py"
       - "SHARED/titan007_page_parser.py"
       - "SHARED/page_capture_adapter.py"
       - "SHARED/market_movement.py"
+      - "SHARED/titan007_football_context_parser.py"
       - "tests/test_market_movement_per_book.py"
       - "tests/test_run_prediction_request_page_snapshot.py"
       - "FOOTBALL/blind_replay_latest_reviewed.py"
@@ -40,7 +42,7 @@ jobs:
       - name: Install test dependency
         run: python -m pip install --upgrade pip pytest
       - name: Run research candidate regression tests
-        run: python -m pytest -q tests/test_football_research_accuracy_first.py tests/test_football_research_goal_mean_calibration.py tests/test_football_research_market_odds.py tests/test_football_research_page_market_adapter.py tests/test_football_research_blind_market_review.py tests/test_run_prediction_request_page_snapshot.py tests/test_market_movement_per_book.py
+        run: python -m pytest -q tests/test_football_research_accuracy_first.py tests/test_football_research_goal_mean_calibration.py tests/test_football_research_market_odds.py tests/test_football_research_page_market_adapter.py tests/test_football_research_blind_market_review.py tests/test_run_prediction_request_page_snapshot.py tests/test_market_movement_per_book.py tests/test_run_prediction_request_page_snapshot.py
       - name: Verify historical football dataset
         run: |
           test -s historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
