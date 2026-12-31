@@ -16,16 +16,18 @@ PRODUCTION_PARAMS = {
     "home_advantage_log": 0.08, "ewma_alpha": 0.08, "dc_rho": -0.03,
     "probability_temperature": 1.0, "max_goals": 12, "goal_dispersion": 10.0,
 }
-SCALE_GRID = tuple(round(0.80 + 0.05 * i, 2) for i in range(11))
+HOME_SCALE_GRID = (0.75, 0.85, 0.925, 1.0, 1.075, 1.15)
+AWAY_SCALE_GRID = (0.85, 0.925, 1.0, 1.075, 1.15, 1.225, 1.30)
+SCALE_PAIRS = tuple((h, a) for h in HOME_SCALE_GRID for a in AWAY_SCALE_GRID)
 
 
-def scaled_forecast(model, home, away, scale, simulations=1000, run_monte_carlo=False):
+def scaled_forecast(model, home, away, home_scale, away_scale, simulations=1000, run_monte_carlo=False):
     """Use an isolated copy so candidate scaling never mutates walk-forward state."""
     base_home = model.league_home_goals
     base_away = model.league_away_goals
     try:
-        model.league_home_goals = base_home * scale
-        model.league_away_goals = base_away * scale
+        model.league_home_goals = base_home * home_scale
+        model.league_away_goals = base_away * away_scale
         return model.predict(home, away, simulations=simulations, seed=20261231,
                              exact_only=not run_monte_carlo)
     finally:
@@ -85,27 +87,27 @@ def _row(game,pred,date):
             "expected_away":float(pred["expected_away_goals"])}
 
 
-def forecast_rows(model, rows, scale, simulations, run_monte_carlo=False):
+def forecast_rows(model, rows, home_scale, away_scale, simulations, run_monte_carlo=False):
     outputs=[]
     for date, it in groupby(rows,key=lambda x:x["date"]):
         day=list(it)
         for g in day:
-            p=scaled_forecast(model,str(g["home_team"]),str(g["away_team"]),scale,
+            p=scaled_forecast(model,str(g["home_team"]),str(g["away_team"]),home_scale,away_scale,
                               simulations,run_monte_carlo)
             outputs.append(_row(g,p,date))
         model.fit(day)  # no same-date result updates an earlier same-date forecast
     return outputs,model
 
 
-def calibration_rows(model, rows, scales, simulations):
-    collected={s:[] for s in scales}
+def calibration_rows(model, rows, scale_pairs, simulations):
+    collected={pair:[] for pair in scale_pairs}
     for date,it in groupby(rows,key=lambda x:x["date"]):
         day=list(it)
         for g in day:
-            for scale in scales:
+            for home_scale,away_scale in scale_pairs:
                 p=scaled_forecast(model,str(g["home_team"]),str(g["away_team"]),
-                                  scale,simulations,False)
-                collected[scale].append(_row(g,p,date))
+                                  home_scale,away_scale,simulations,False)
+                collected[(home_scale,away_scale)].append(_row(g,p,date))
         model.fit(day)
     return collected,model
 
@@ -121,13 +123,19 @@ def run(input_path, simulations=1000):
     if len(train)<1000 or len(calibration)<500 or len(outer)<500:
         raise ValueError("insufficient chronological train/calibration/outer-holdout data")
     model=FootballPregameModel(**PRODUCTION_PARAMS).fit(train)
-    cal_rows,model=calibration_rows(model,calibration,SCALE_GRID,simulations)
-    cal_metrics={str(s):metrics(v) for s,v in cal_rows.items()}
-    # Select only on total-goals proper log loss; other metrics remain hard guardrails.
-    selected=min(SCALE_GRID,key=lambda s:cal_metrics[str(s)]["total_goals_log_loss"])
+    cal_rows,model=calibration_rows(model,calibration,SCALE_PAIRS,simulations)
+    cal_metrics={f"{h:.3f}/{a:.3f}":metrics(v) for (h,a),v in cal_rows.items()}
+    baseline_cal=metrics(cal_rows[(1.0,1.0)])
+    def objective(pair):
+        values=metrics(cal_rows[pair])
+        return (values["one_x_two_log_loss"]/baseline_cal["one_x_two_log_loss"]
+                + values["exact_score_log_loss"]/baseline_cal["exact_score_log_loss"]
+                + values["total_goals_log_loss"]/baseline_cal["total_goals_log_loss"])/3.0
+    selected=min(SCALE_PAIRS,key=objective)
+    selected_calibration=metrics(cal_rows[selected])
     baseline_model=copy.deepcopy(model); candidate_model=copy.deepcopy(model)
-    base_rows,baseline_model=forecast_rows(baseline_model,outer,1.0,simulations,True)
-    cand_rows,candidate_model=forecast_rows(candidate_model,outer,selected,simulations,True)
+    base_rows,baseline_model=forecast_rows(baseline_model,outer,1.0,1.0,simulations,True)
+    cand_rows,candidate_model=forecast_rows(candidate_model,outer,selected[0],selected[1],simulations,True)
     base=metrics(base_rows); cand=metrics(cand_rows)
     keys=("one_x_two_log_loss","one_x_two_brier","total_goals_log_loss",
           "exact_score_log_loss","score_mae_per_team")
@@ -147,11 +155,11 @@ def run(input_path, simulations=1000):
       "outer_holdout":[outer[0]["date"],outer[-1]["date"]]},
       "monte_carlo_iterations_per_outer_holdout_fixture_per_model":simulations,
       "calibration_probability_method":"exact score matrix; no Monte Carlo noise in parameter selection",
-      "candidate_search":{"parameter":"multiplicative_scale_on_home_and_away_goal_priors",
-      "grid":list(SCALE_GRID),"selected_scale":selected,
-      "selection_objective":"minimum calibration-window total-goals log loss",
-      "calibration_baseline":cal_metrics["1.0"],
-      "calibration_selected":cal_metrics[str(selected)],
+      "candidate_search":{"parameters":["home_goal_prior_scale","away_goal_prior_scale"],
+      "home_scale_grid":list(HOME_SCALE_GRID),"away_scale_grid":list(AWAY_SCALE_GRID),
+      "selected_home_scale":selected[0],"selected_away_scale":selected[1],
+      "selection_objective":"equal-weight mean of relative 1X2, exact-score and total-goals log loss on calibration window",
+      "calibration_baseline":baseline_cal,"calibration_selected":selected_calibration,
       "all_scale_metrics":cal_metrics},
       "outer_holdout":{"production_baseline":base,"research_candidate":cand,
       "candidate_minus_baseline":delta,"guardrails":guardrails,
@@ -174,7 +182,8 @@ def main():
     out=Path(a.report); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"status":result["status"],
-      "selected_scale":result["candidate_search"]["selected_scale"],
+      "selected_home_scale":result["candidate_search"]["selected_home_scale"],
+      "selected_away_scale":result["candidate_search"]["selected_away_scale"],
       "games":result["games"],"candidate_minus_baseline":result["outer_holdout"]["candidate_minus_baseline"],
       "research_candidate_promising":result["outer_holdout"]["research_candidate_promising"]},
       ensure_ascii=False,indent=2))
