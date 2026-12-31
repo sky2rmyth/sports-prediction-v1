@@ -229,6 +229,8 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
             h2h_home_wins += int(match['away_goals'] > match['home_goals'])
             h2h_away_wins += int(match['away_goals'] < match['home_goals'])
             h2h_draws += int(match['away_goals'] == match['home_goals'])
+    home_season_goals = season_goal_stats.get(home, {})
+    away_season_goals = season_goal_stats.get(away, {})
     home_goal_total = goal_distribution.get(home, {}).get('总', {})
     away_goal_total = goal_distribution.get(away, {}).get('总', {})
     home_goal_time = timing.get(home, {}).get('总', {})
@@ -254,6 +256,14 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     home_cmp = comparison.get(home, {})
     away_cmp = comparison.get(away, {})
     result['feature_vector'] = {
+        'home_season_avg_goals_for': num(home_season_goals.get('总', {}), 'avg_goals_for'),
+        'home_season_avg_goals_against': num(home_season_goals.get('总', {}), 'avg_goals_against'),
+        'away_season_avg_goals_for': num(away_season_goals.get('总', {}), 'avg_goals_for'),
+        'away_season_avg_goals_against': num(away_season_goals.get('总', {}), 'avg_goals_against'),
+        'home_venue_avg_goals_for': num(home_season_goals.get('主场', {}), 'avg_goals_for'),
+        'home_venue_avg_goals_against': num(home_season_goals.get('主场', {}), 'avg_goals_against'),
+        'away_venue_avg_goals_for': num(away_season_goals.get('客场', {}), 'avg_goals_for'),
+        'away_venue_avg_goals_against': num(away_season_goals.get('客场', {}), 'avg_goals_against'),
         'home_overall_wins_pct': num(home_cmp, 'overall_wins_pct'),
         'home_overall_draws_pct': num(home_cmp, 'overall_draws_pct'),
         'home_overall_losses_pct': num(home_cmp, 'overall_losses_pct'),
