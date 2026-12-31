@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 
-from SHARED.run_prediction_request import extract_embedded_football_page_capture
+from SHARED.run_prediction_request import extract_embedded_football_page_capture, resolve_page_context_capture
 from SHARED.titan007_page_parser import parse_titan007_page_capture
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
 from SHARED.titan007_football_context_parser import parse_titan007_football_context
@@ -76,7 +76,11 @@ def test_real_page_context_extracts_standings_comparison_h2h_and_absences():
     root = Path(__file__).resolve().parents[1]
     request = json.loads((root / "requests/predictions/FOOTBALL-3004027-20261230-currentpage.json").read_text(encoding="utf-8"))
     capture = extract_embedded_football_page_capture(request)
-    context = parse_titan007_football_context(capture)
+    request_market_capture = request.get('page_capture')
+    resolved_context_capture = resolve_page_context_capture('FOOTBALL', request, request_market_capture)
+    assert resolved_context_capture['home_team'] == capture['home_team']
+    assert resolved_context_capture['away_team'] == capture['away_team']
+    context = parse_titan007_football_context(resolved_context_capture)
     assert context["availability"]["standings"] is True
     assert context["availability"]["team_comparison"] is True
     assert context["availability"]["absences"] is True
