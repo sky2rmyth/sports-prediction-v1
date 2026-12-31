@@ -51,15 +51,18 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     rows = _rows(raw, '数据对比', '阵容情况')
     header_index = next((i for i,r in enumerate(rows) if len(r)>=3 and _clean(r[0])=='球队' and _clean(r[1])=='全部'), None)
     if header_index is not None and header_index+2 < len(rows):
-        headers = [_clean(x) for x in rows[header_index+1]]
+        comparison_keys = ['overall_wins_pct','overall_draws_pct','overall_losses_pct',
+                           'overall_goals_for','overall_goals_against','overall_goal_difference',
+                           'overall_avg_goals','overall_avg_corners','overall_avg_yellow_cards',
+                           'same_venue_goals_for','same_venue_goals_against','same_venue_goal_difference',
+                           'same_venue_avg_goals','same_venue_wins_pct','same_venue_draws_pct','same_venue_losses_pct']
         for row in rows[header_index+2:]:
             cells = [_clean(x) for x in row]
-            if cells and cells[0] in {home, away} and len(cells) >= len(headers):
+            if cells and cells[0] in {home, away} and len(cells) >= len(comparison_keys)+1:
                 values = {}
-                for key,value in zip(headers,cells):
-                    if key and value:
-                        try: values[key] = float(value.rstrip('%')) if '%' in value or re.fullmatch(r'-?\d+(?:\.\d+)?',value) else value
-                        except ValueError: values[key] = value
+                for key,value in zip(comparison_keys,cells[1:]):
+                    try: values[key] = float(value.rstrip('%')) if value else None
+                    except ValueError: values[key] = value
                 comparison[cells[0]] = values
     if comparison: result['team_comparison'] = comparison
     absences, current_team = [], None
@@ -201,7 +204,21 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     away_goal_total = goal_distribution.get(away, {}).get('总', {})
     home_goal_time = timing.get(home, {}).get('总', {})
     away_goal_time = timing.get(away, {}).get('总', {})
+    home_cmp = comparison.get(home, {})
+    away_cmp = comparison.get(away, {})
     result['feature_vector'] = {
+        'home_overall_wins_pct': num(home_cmp, 'overall_wins_pct'),
+        'home_overall_draws_pct': num(home_cmp, 'overall_draws_pct'),
+        'home_overall_losses_pct': num(home_cmp, 'overall_losses_pct'),
+        'away_overall_wins_pct': num(away_cmp, 'overall_wins_pct'),
+        'away_overall_draws_pct': num(away_cmp, 'overall_draws_pct'),
+        'away_overall_losses_pct': num(away_cmp, 'overall_losses_pct'),
+        'home_same_venue_wins_pct': num(home_cmp, 'same_venue_wins_pct'),
+        'away_same_venue_wins_pct': num(away_cmp, 'same_venue_wins_pct'),
+        'home_avg_corners': num(home_cmp, 'overall_avg_corners'),
+        'away_avg_corners': num(away_cmp, 'overall_avg_corners'),
+        'home_avg_yellow_cards': num(home_cmp, 'overall_avg_yellow_cards'),
+        'away_avg_yellow_cards': num(away_cmp, 'overall_avg_yellow_cards'),
         'home_goals_0_count': num(home_goal_total, '0'),
         'home_goals_1_count': num(home_goal_total, '1'),
         'home_goals_2_count': num(home_goal_total, '2'),
