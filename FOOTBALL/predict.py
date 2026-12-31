@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+from statistics import median
 from pathlib import Path
 from SHARED.prediction_archive import archive_forecast
 from SHARED.market_calibration import (apply_market_calibration, load_calibration,
@@ -10,6 +11,8 @@ from SHARED.market_calibration import (apply_market_calibration, load_calibratio
 from SHARED.market_validation import forecast_quality_gate, validate_football_score_matrix_consistency
 from FOOTBALL.model import FootballPregameModel
 from FOOTBALL.team_aliases import resolve_team
+from FOOTBALL.research_market_odds import filter_line_matched_bookmaker_odds
+from FOOTBALL.research_page_market_adapter import normalize_observations
 
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "artifacts" / "FOOTBALL" / "model.pkl"
 
@@ -203,6 +206,53 @@ def _no_vig_probabilities(prices: list[float], odds_format: str) -> list[float]:
     return [value / total for value in implied] if total > 0 else []
 
 
+def _bookmaker_no_vig_consensus(page_markets: dict | None) -> dict:
+    """Average each company's own no-vig current probabilities, line-matched for AH/OU."""
+    page = page_markets if isinstance(page_markets, dict) else {}
+    if isinstance(page.get("page"), dict): page = page["page"]
+    books = page.get("bookmakers")
+    if not isinstance(books, list): return {"status": "NO_BOOKMAKER_ROWS", "markets": {}}
+    selection = page.get("automatic_line_selection") if isinstance(page.get("automatic_line_selection"), dict) else {}
+    specs = {
+        "1X2": ("1x2", ("home", "draw", "away"), None, ("HOME_WIN", "DRAW", "AWAY_WIN")),
+        "asian_handicap": ("asian_handicap", ("home_handicap_odds", "away_handicap_odds"), "home_signed_line", ("HOME", "AWAY")),
+        "total_goals": ("total", ("over_odds", "under_odds"), "total_line", ("OVER", "UNDER")),
+    }
+    output = {}
+    for label, (market, keys, line_key, sides) in specs.items():
+        selected_line = None
+        if label == "asian_handicap": selected_line = (selection.get("asian_handicap") or {}).get("line")
+        elif label == "total_goals": selected_line = (selection.get("total") or {}).get("line")
+        rows = []
+        for book in books:
+            if not isinstance(book, dict) or str(book.get("market", "")).lower() != market: continue
+            current = book.get("current") if isinstance(book.get("current"), dict) else {}
+            if line_key:
+                line = current.get(line_key)
+                if not isinstance(selected_line, (int, float)) or isinstance(selected_line, bool): continue
+                if not isinstance(line, (int, float)) or isinstance(line, bool) or abs(float(line)-float(selected_line)) > 1e-6: continue
+            prices = current.get("odds") if isinstance(current.get("odds"), dict) else current
+            values = [prices.get(k) for k in keys]
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and float(v) > 0 for v in values): continue
+            fmt = str(prices.get("odds_format", current.get("odds_format", ""))).lower()
+            if fmt not in {"decimal", "hong_kong"}: continue
+            if fmt == "decimal":
+                if any(float(v) <= 1 for v in values): continue
+                implied = [1.0/float(v) for v in values]
+            else: implied = [1.0/(1.0+float(v)) for v in values]
+            total = sum(implied)
+            if total <= 0: continue
+            probs = [x/total for x in implied]
+            rows.append({"company": str(book.get("company") or book.get("source_company") or "UNKNOWN"),
+                         "probabilities": dict(zip(sides, probs)),
+                         "odds_format": fmt, "selected_line": selected_line})
+        if rows:
+            means = {side: sum(row["probabilities"][side] for row in rows)/len(rows) for side in sides}
+            output[label] = {"book_count": len(rows), "selected_line": selected_line,
+                             "mean_no_vig_probabilities": means, "companies": rows,
+                             "aggregation": "arithmetic_mean_of_company_level_no_vig_probabilities"}
+        else: output[label] = {"book_count": 0, "selected_line": selected_line, "status": "NO_CURRENT_LINE_MATCHED_COMPANY_PROBABILITIES"}
+    return {"status": "COMPANY_LEVEL_NO_VIG_CONSENSUS" if output.get("1X2", {}).get("book_count", 0) else "PARTIAL_OR_UNAVAILABLE", "markets": output}
 def _direction_conflict(model_probs: list[float], market_probs: list[float],
                         threshold: float = 0.25) -> dict:
     """Flag only extreme cases where model and no-vig market choose different sides."""
@@ -223,6 +273,135 @@ def _direction_conflict(model_probs: list[float], market_probs: list[float],
     }
 
 
+def _market_movement_diagnostics(page_markets: dict | None) -> dict:
+    """Use captured opening/current bookmaker rows; compare only same-book snapshots."""
+    page = page_markets if isinstance(page_markets, dict) else {}
+    if isinstance(page.get("page"), dict):
+        page = page["page"]
+    books = page.get("bookmakers")
+    if not isinstance(books, list):
+        return {"status": "OPENING_CURRENT_BOOKMAKER_ROWS_UNAVAILABLE"}
+    specs = {
+        "1x2": ("1x2", None, ("home", "draw", "away")),
+        "asian_handicap": ("asian_handicap", "home_signed_line",
+                           ("home_handicap_odds", "away_handicap_odds")),
+        "total": ("total", "total_line", ("over_odds", "under_odds")),
+    }
+    output = {}
+    for key, (market_name, line_key, price_keys) in specs.items():
+        paired = []
+        for book in books:
+            if not isinstance(book, dict) or str(book.get("market", "")).lower() != market_name:
+                continue
+            opening = book.get("opening") if isinstance(book.get("opening"), dict) else book.get("initial")
+            current = book.get("current") if isinstance(book.get("current"), dict) else {}
+            if not isinstance(opening, dict) or not current:
+                continue
+            op = opening.get("odds") if isinstance(opening.get("odds"), dict) else opening
+            cp = current.get("odds") if isinstance(current.get("odds"), dict) else current
+            ov, cv = [op.get(k) for k in price_keys], [cp.get(k) for k in price_keys]
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in ov+cv):
+                continue
+            row = {"opening_odds": [float(v) for v in ov],
+                   "current_odds": [float(v) for v in cv],
+                   "odds_format": str(cp.get("odds_format", op.get("odds_format", "auto"))).lower()}
+            if line_key:
+                ol, cl = opening.get(line_key), current.get(line_key)
+                if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (ol, cl)):
+                    continue
+                row["opening_line"], row["current_line"] = float(ol), float(cl)
+                row["line_change"] = float(cl)-float(ol)
+            paired.append(row)
+        if not paired:
+            output[key] = {"status": "NO_VERIFIABLE_PAIRED_OPENING_CURRENT_ROWS"}
+            continue
+        row = {
+            "status": "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE",
+            "paired_book_count": len(paired),
+            "opening_odds_median": [float(median(x["opening_odds"][i] for x in paired))
+                                    for i in range(len(price_keys))],
+            "current_odds_median": [float(median(x["current_odds"][i] for x in paired))
+                                    for i in range(len(price_keys))],
+            "odds_format": sorted(set(x["odds_format"] for x in paired)),
+        }
+        if line_key:
+            row["opening_line_median"] = float(median(x["opening_line"] for x in paired))
+            row["current_line_median"] = float(median(x["current_line"] for x in paired))
+            row["line_change_median"] = row["current_line_median"]-row["opening_line_median"]
+            row["same_book_line_changes"] = [
+                {"opening":x["opening_line"],"current":x["current_line"],"change":x["line_change"]}
+                for x in paired
+            ]
+        row["same_book_odds_changes"] = [
+            {"opening":x["opening_odds"],"current":x["current_odds"]}
+            for x in paired
+        ]
+        output[key] = row
+    return {
+        "status": "OPENING_CURRENT_DATA_USED" if any(
+            v.get("status") == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE" for v in output.values()
+        ) else "NO_PAIRED_MOVEMENT_DATA",
+        "markets": output,
+        "interpretation_rule": (
+            "line_and_price_movements_are_evidence_only; never label_bait_without "
+            "corroborating team_news_timing_and_market_context"
+        ),
+    }
+
+
+def _independent_market_judgement(model_probs: list[float], market_probs: list[float] | None,
+                                      labels: list[str]) -> dict:
+    """Explain model/market disagreement without letting either side erase the other."""
+    if len(model_probs) != len(labels):
+        return {"status": "INSUFFICIENT_MODEL_PROBABILITIES"}
+    model_idx = max(range(len(model_probs)), key=model_probs.__getitem__)
+    model_margin = float(model_probs[model_idx]) - sorted(
+        (float(x) for x in model_probs), reverse=True
+    )[1] if len(model_probs) > 1 else float(model_probs[model_idx])
+    confidence = "HIGH" if model_margin >= 0.20 else "MEDIUM" if model_margin >= 0.08 else "LOW"
+    report = {
+        "model_direction": labels[model_idx],
+        "model_probabilities": {label: float(p) for label, p in zip(labels, model_probs)},
+        "model_top_probability": float(model_probs[model_idx]),
+        "model_probability_margin": model_margin,
+        "model_confidence_heuristic": confidence,
+        "market_direction": None,
+        "market_probabilities": None,
+        "agreement": "MARKET_ODDS_UNAVAILABLE",
+        "independent_view": "MODEL_LEAN_MARKET_UNVERIFIED",
+        "interpretation": "No paired, line-matched market prices; retain model direction and disclose missing market evidence.",
+    }
+    if market_probs is None or len(market_probs) != len(labels):
+        return report
+    market_idx = max(range(len(market_probs)), key=market_probs.__getitem__)
+    gap = abs(float(model_probs[model_idx]) - float(market_probs[model_idx]))
+    report.update({
+        "market_direction": labels[market_idx],
+        "market_probabilities": {label: float(p) for label, p in zip(labels, market_probs)},
+        "model_market_top_side_gap": gap,
+        "agreement": "ALIGNED" if model_idx == market_idx else (
+            "STRONG_CONFLICT" if gap >= 0.25 else
+            "MODERATE_CONFLICT" if gap >= 0.10 else "WEAK_CONFLICT"
+        ),
+    })
+    if model_idx == market_idx:
+        report["independent_view"] = "MODEL_AND_MARKET_ALIGNED"
+        report["interpretation"] = "Both model and no-vig market favour the same direction."
+    elif gap >= 0.25:
+        report["independent_view"] = "MODEL_LEAN_WITH_STRONG_MARKET_WARNING"
+        report["interpretation"] = (
+            "Large disagreement: check team news, source/line mapping, odds format and timing. "
+            "This alone does NOT prove bait or manipulation."
+        )
+    elif gap >= 0.10:
+        report["independent_view"] = "MODEL_LEAN_WITH_MARKET_CAUTION"
+        report["interpretation"] = "Meaningful disagreement; retain model direction but lower confidence pending evidence."
+    else:
+        report["independent_view"] = "MODEL_LEAN"
+        report["interpretation"] = "Small disagreement; model direction remains the primary lean."
+    return report
+
+
 def add_recommendations(
     result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
 ) -> dict:
@@ -240,7 +419,13 @@ def add_recommendations(
         "1X2": max(probs, key=probs.get).upper(),
         "1X2_probability": max(probs.values()),
     }
-    odds = _current_market_odds(page_markets)
+    odds = filter_line_matched_bookmaker_odds(page_markets, _current_market_odds(page_markets))
+    bookmaker_consensus = _bookmaker_no_vig_consensus(page_markets)
+    result["bookmaker_consensus"] = bookmaker_consensus
+    result["market_odds_validation"] = {
+        key: value for key, value in odds.items()
+        if key.endswith("_odds_status") or key.endswith("_odds_book_count") or "_best_" in key
+    }
     odds_format = odds.get("odds_format", "auto")
     value_checks = {}
 
@@ -257,7 +442,8 @@ def add_recommendations(
         recommendations["asian_handicap_away_conditional_win_probability"] = away_p
         recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
         ah_odds_format = odds.get("asian_handicap_odds_format", odds_format)
-        home_price, away_price = odds.get("home_handicap"), odds.get("away_handicap")
+        home_price = odds.get("asian_handicap_best_home_handicap", odds.get("home_handicap"))
+        away_price = odds.get("asian_handicap_best_away_handicap", odds.get("away_handicap"))
         if home_price is not None and away_price is not None:
             home_ev = _expected_roi(home_win, home_half_win, away_win, away_half_win,
                                     home_price, ah_odds_format)
@@ -267,18 +453,31 @@ def add_recommendations(
                 "home_expected_roi": home_ev, "away_expected_roi": away_ev,
                 "home_odds": home_price, "away_odds": away_price,
                 "odds_format": ah_odds_format,
+                "home_best_price_company": odds.get("asian_handicap_best_home_handicap_company"),
+                "away_best_price_company": odds.get("asian_handicap_best_away_handicap_company"),
             }
-            best_side, best_ev = ("HOME", home_ev) if home_ev >= away_ev else ("AWAY", away_ev)
-            recommendations["asian_handicap"] = (
-                best_side if best_ev >= min_expected_roi else "NO_VALUE"
+            best_side, best_ev = ("HOME", home_p) if home_p >= away_p else ("AWAY", away_p)
+            recommendations["asian_handicap"] = best_side
+            recommendations["asian_handicap_expected_roi"] = (
+                home_ev if best_side == "HOME" else away_ev
             )
-            recommendations["asian_handicap_expected_roi"] = best_ev
+            recommendations["asian_handicap_ev_side"] = (
+                "HOME" if home_ev >= away_ev else "AWAY"
+            )
+            recommendations["asian_handicap_ev_best"] = best_ev
         else:
-            recommendations["asian_handicap"] = "UNAVAILABLE" if home_p is None else "NO_ODDS"
+            recommendations["asian_handicap"] = (
+                "HOME" if home_p is not None and home_p >= away_p else
+                "AWAY" if away_p is not None else "HOME"
+            )
             value_checks["asian_handicap"] = {
                 "status": "NO_DECISIVE_SETTLEMENT_MASS" if home_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
             }
+        recommendations["asian_handicap_settlement_probabilities"] = {
+            key: float(ah.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
 
     total = result.get("markets", {}).get("total")
     if total is not None:
@@ -293,7 +492,8 @@ def add_recommendations(
         recommendations["total_under_conditional_win_probability"] = under_p
         recommendations["total_push_probability"] = float(total.get("push", 0.0))
         total_odds_format = odds.get("total_odds_format", odds_format)
-        over_price, under_price = odds.get("over"), odds.get("under")
+        over_price = odds.get("total_best_over", odds.get("over"))
+        under_price = odds.get("total_best_under", odds.get("under"))
         if over_price is not None and under_price is not None:
             over_ev = _expected_roi(over_win, over_half_win, under_win, under_half_win,
                                     over_price, total_odds_format)
@@ -303,18 +503,31 @@ def add_recommendations(
                 "over_expected_roi": over_ev, "under_expected_roi": under_ev,
                 "over_odds": over_price, "under_odds": under_price,
                 "odds_format": total_odds_format,
+                "over_best_price_company": odds.get("total_best_over_company"),
+                "under_best_price_company": odds.get("total_best_under_company"),
             }
-            best_side, best_ev = ("OVER", over_ev) if over_ev >= under_ev else ("UNDER", under_ev)
-            recommendations["total_goals"] = (
-                best_side if best_ev >= min_expected_roi else "NO_VALUE"
+            best_side, best_ev = ("OVER", over_p) if over_p >= under_p else ("UNDER", under_p)
+            recommendations["total_goals"] = best_side
+            recommendations["total_goals_expected_roi"] = (
+                over_ev if best_side == "OVER" else under_ev
             )
-            recommendations["total_goals_expected_roi"] = best_ev
+            recommendations["total_goals_ev_side"] = (
+                "OVER" if over_ev >= under_ev else "UNDER"
+            )
+            recommendations["total_goals_ev_best"] = best_ev
         else:
-            recommendations["total_goals"] = "UNAVAILABLE" if over_p is None else "NO_ODDS"
+            recommendations["total_goals"] = (
+                "OVER" if over_p is not None and over_p >= under_p else
+                "UNDER" if under_p is not None else "OVER"
+            )
             value_checks["total_goals"] = {
                 "status": "NO_DECISIVE_SETTLEMENT_MASS" if over_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
             }
+        recommendations["total_goals_settlement_probabilities"] = {
+            key: float(total.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
 
     # A very large model/market favourite reversal is treated as a data/model
     # integrity warning, not as an automatic value opportunity. Preserve the
@@ -323,7 +536,10 @@ def add_recommendations(
     one_x_two_prices = [odds.get("1x2_home_decimal"),
                         odds.get("1x2_draw_decimal"),
                         odds.get("1x2_away_decimal")]
-    if all(value is not None and value > 1.0 for value in one_x_two_prices):
+    one_company_probs = bookmaker_consensus.get("markets", {}).get("1X2", {}).get("mean_no_vig_probabilities")
+    if one_company_probs:
+        market_probs = [one_company_probs["HOME_WIN"], one_company_probs["DRAW"], one_company_probs["AWAY_WIN"]]
+    elif all(value is not None and value > 1.0 for value in one_x_two_prices):
         market_probs = _no_vig_probabilities(one_x_two_prices, "decimal")
         model_probs = [float(probs["home_win"]), float(probs["draw"]),
                        float(probs["away_win"])]
@@ -331,9 +547,11 @@ def add_recommendations(
         divergence["1X2"] = {**check, "market_probabilities": {
             "home_win": market_probs[0], "draw": market_probs[1], "away_win": market_probs[2]
         }}
-        if check["conflict"]:
-            recommendations["1X2_model_lean"] = recommendations["1X2"]
-            recommendations["1X2"] = "PASS_MODEL_MARKET_DIVERGENCE"
+        recommendations["1X2_market_direction"] = (
+            "HOME_WIN" if market_probs[0] >= max(market_probs[1:]) else
+            "DRAW" if market_probs[1] >= market_probs[2] else "AWAY_WIN"
+        )
+        recommendations["1X2_model_market_conflict"] = bool(check["conflict"])
 
     if ah is not None and odds.get("home_handicap") is not None and odds.get("away_handicap") is not None:
         paired = [float(odds["home_handicap"]), float(odds["away_handicap"])]
@@ -343,23 +561,80 @@ def add_recommendations(
             divergence["asian_handicap"] = {**check, "market_probabilities": {
                 "home": market_probs[0], "away": market_probs[1]
             }}
-            if check["conflict"]:
-                recommendations["asian_handicap_model_lean"] = recommendations["asian_handicap"]
-                recommendations["asian_handicap"] = "PASS_MODEL_MARKET_DIVERGENCE"
+            recommendations["asian_handicap_market_direction"] = (
+                "HOME" if market_probs[0] >= market_probs[1] else "AWAY"
+            )
+            recommendations["asian_handicap_model_market_conflict"] = bool(check["conflict"])
 
+    # Independent judgement is explicit: keep the model's direction, show the
+    # no-vig market direction separately, and explain disagreement. No "bait"
+    # label is allowed without opening/current line movement and supporting evidence.
+    one_market = (
+        [one_company_probs["HOME_WIN"], one_company_probs["DRAW"], one_company_probs["AWAY_WIN"]]
+        if one_company_probs else
+        _no_vig_probabilities(one_x_two_prices, "decimal")
+        if all(value is not None and value > 1.0 for value in one_x_two_prices) else None
+    )
+    ah_company_probs = bookmaker_consensus.get("markets", {}).get("asian_handicap", {}).get("mean_no_vig_probabilities")
+    ah_market = (
+        [ah_company_probs["HOME"], ah_company_probs["AWAY"]] if ah_company_probs else
+        _no_vig_probabilities([float(odds["home_handicap"]), float(odds["away_handicap"])],
+                              odds.get("asian_handicap_odds_format", odds_format))
+        if ah is not None and odds.get("home_handicap") is not None
+        and odds.get("away_handicap") is not None else None
+    )
+    total_company_probs = bookmaker_consensus.get("markets", {}).get("total_goals", {}).get("mean_no_vig_probabilities")
+    total_market = (
+        [total_company_probs["OVER"], total_company_probs["UNDER"]] if total_company_probs else
+        _no_vig_probabilities([float(odds["over"]), float(odds["under"])],
+                              odds.get("total_odds_format", odds_format))
+        if total is not None and odds.get("over") is not None
+        and odds.get("under") is not None else None
+    )
+    judgement = {
+        "1X2": _independent_market_judgement(
+            [float(probs["home_win"]), float(probs["draw"]), float(probs["away_win"])],
+            one_market, ["HOME_WIN", "DRAW", "AWAY_WIN"]),
+    }
+    if ah is not None and home_p is not None and away_p is not None:
+        judgement["asian_handicap"] = _independent_market_judgement(
+            [home_p, away_p], ah_market, ["HOME", "AWAY"])
+        judgement["asian_handicap"]["settlement_probabilities"] = {
+            key: float(ah.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
+    if total is not None and over_p is not None and under_p is not None:
+        judgement["total_goals"] = _independent_market_judgement(
+            [over_p, under_p], total_market, ["OVER", "UNDER"])
+        judgement["total_goals"]["settlement_probabilities"] = {
+            key: float(total.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
+    result["independent_judgement"] = judgement
+    movement = _market_movement_diagnostics(page_markets)
+    result["market_movement_diagnostics"] = movement
+    # Explain whether the captured movement supports, opposes, or cannot yet
+    # adjudicate the model lean. Movement alone is not proof of manipulation.
+    for market_key, market_judgement in judgement.items():
+        move_key = {"1X2": "1x2", "asian_handicap": "asian_handicap",
+                    "total_goals": "total"}.get(market_key)
+        if move_key:
+            market_judgement["opening_current_market_evidence"] = movement.get(
+                "markets", {}).get(move_key, {"status": "UNAVAILABLE"})
     result["market_divergence_diagnostics"] = {
         "status": "REVIEW_REQUIRED" if any(x.get("conflict") for x in divergence.values())
                   else "NO_EXTREME_DIRECTION_CONFLICT",
-        "threshold": 0.25,
+        "legacy_extreme_conflict_threshold": 0.25,
         "markets": divergence,
-        "policy": "preserve_model_probabilities_and_lean; block_only_extreme_favourite_reversals",
+        "policy": "never_suppress_model_direction; report_market_direction_and_explain_conflict; "
+                  "do_not_call_bait_without_line_movement_evidence",
     }
     recommendations["minimum_expected_roi"] = min_expected_roi
     recommendations["value_checks"] = value_checks
     result["recommendations"] = recommendations
     result["recommendation_policy"] = (
-        "price_adjusted_expected_value; no directional pick without paired current odds; "
-        f"minimum_expected_roi={min_expected_roi:.4f}"
+        "always_report_highest_probability_direction_and_all_settlement_probabilities; "
+        "EV_is_secondary_diagnostic_only; never suppress a market direction"
     )
     return result
 
@@ -380,6 +655,10 @@ def main() -> None:
                    help="Minimum expected net return per unit stake required to recommend a market side")
     p.add_argument("--market-odds-json", type=Path, default=None,
                    help="JSON file with paired current odds and optional odds_format")
+    p.add_argument("--page-observations-jsonl", type=Path, default=None,
+                   help="Archived Titan007 opening/live observation JSONL")
+    p.add_argument("--page-snapshots-jsonl", type=Path, default=None,
+                   help="Archived page snapshot metadata JSONL; required with observations")
     p.add_argument("--seed", type=int, default=20261220)
     p.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     p.add_argument("--competition", default="UNSPECIFIED")
@@ -396,15 +675,48 @@ def main() -> None:
             source_raw_line=a.source_raw_home_line,
             source_convention=a.source_line_convention,
         )
+    page_markets = json.loads(a.market_odds_json.read_text(encoding="utf-8")) if a.market_odds_json else {}
+    page_markets = page_markets if isinstance(page_markets, dict) else {}
+    page_audit = None
+    if a.page_observations_jsonl or a.page_snapshots_jsonl:
+        if not (a.page_observations_jsonl and a.page_snapshots_jsonl and a.event_id):
+            p.error("--page-observations-jsonl, --page-snapshots-jsonl and --event-id must be supplied together")
+        def read_jsonl(path):
+            return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        normalized = normalize_observations(
+            read_jsonl(a.page_observations_jsonl),
+            read_jsonl(a.page_snapshots_jsonl), event_id=a.event_id)
+        page_markets["bookmakers"] = normalized["bookmakers"]
+        page_audit = normalized["audit"]
+        # Use page-derived lines only when the source adapter has verified
+        # home-signed AH direction. Never infer it from a favorite marker.
+        def median_line(market, key):
+            values = [b.get("current", {}).get(key) for b in normalized["bookmakers"]
+                      if b.get("market") == market
+                      and (market != "asian_handicap" or b.get("direction_verified") is True)]
+            values = [float(v) for v in values if isinstance(v, (int, float))]
+            return median(values) if values else None
+        if a.asian_handicap_home is None:
+            a.asian_handicap_home = median_line("asian_handicap", "home_signed_line")
+        if a.total_line is None:
+            a.total_line = median_line("total", "total_line")
+        page_markets["automatic_line_selection"] = {
+            "asian_handicap": {"line": a.asian_handicap_home} if a.asian_handicap_home is not None else {},
+            "total": {"line": a.total_line} if a.total_line is not None else {},
+        }
     model = load_model(a.model)
     home_team = resolve_team(model, a.home_team)
     away_team = resolve_team(model, a.away_team)
     result = model.predict(
         home_team, away_team, asian_handicap_home=a.asian_handicap_home,
         total_line=a.total_line, simulations=a.simulations, seed=a.seed)
-    page_markets = json.loads(a.market_odds_json.read_text(encoding="utf-8")) if a.market_odds_json else None
     result = add_recommendations(result, page_markets=page_markets,
                                   min_expected_roi=a.min_expected_roi)
+    if page_audit is not None:
+        result["page_data_ingestion_audit"] = page_audit
+        result["page_data_ingestion_audit"]["model_probability_inputs"] = (
+            "team strength from trained historical results; page odds/line movement used for market diagnostics and line selection, not silently treated as validated team-strength features"
+        )
     result["model_status"] = "CANDIDATE"
     result["artifact_path"] = str(a.model)
     if not a.no_archive:

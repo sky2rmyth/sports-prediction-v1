@@ -14,6 +14,7 @@ from SHARED.market_validation import forecast_quality_gate
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
 from SHARED.market_line_selection import select_market_lines
 from SHARED.titan007_page_parser import parse_titan007_page_capture
+from SHARED.titan007_football_context_parser import parse_titan007_football_context
 from SHARED.titan007_cba_page_parser import parse_titan007_cba_page_capture
 from SHARED.titan007_nba_capture_parser import parse_titan007_nba_page_capture
 
@@ -95,6 +96,62 @@ def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
     return capture
 
 
+def extract_embedded_football_page_capture(request: dict) -> dict | None:
+    """Recover the raw Titan007 page capture embedded in page_snapshot.
+
+    Newer request records may carry the rendered page as
+    page_snapshot.full_page_capture without a separate page_capture object.
+    Preserve the source timestamp and kickoff; never synthesize either value.
+    """
+    if str(request.get("sport", "")).upper() != "FOOTBALL":
+        return None
+    snapshot = request.get("page_snapshot")
+    if isinstance(snapshot, str):
+        try:
+            snapshot = json.loads(snapshot)
+        except (TypeError, ValueError):
+            return None
+    if not isinstance(snapshot, dict):
+        return None
+    raw_html = snapshot.get("full_page_capture")
+    if not isinstance(raw_html, str) or not raw_html.strip():
+        return None
+    source_url = str(snapshot.get("source_url") or request.get("source_url") or "")
+    if "titan007" not in source_url.lower():
+        raise ValueError("PAGE_SNAPSHOT_PROVIDER_UNSUPPORTED: embedded football capture must be Titan007")
+    event_id = str(snapshot.get("event_id") or request.get("event_id") or "")
+    home = str(snapshot.get("home_team") or request.get("home_team") or "")
+    away = str(snapshot.get("away_team") or request.get("away_team") or "")
+    kickoff = snapshot.get("kickoff") or request.get("kickoff")
+    captured_at = (snapshot.get("page_capture_at") or snapshot.get("captured_at")
+                   or request.get("source_captured_at"))
+    if not all((event_id, home, away, kickoff, captured_at)):
+        raise ValueError("PAGE_SNAPSHOT_METADATA_INCOMPLETE: event_id, teams, kickoff and capture time are required")
+    return {
+        "snapshot_id": f"embedded-titan007-{event_id}-{captured_at}",
+        "event_id": event_id,
+        "sport": "football",
+        "competition": snapshot.get("competition") or request.get("competition"),
+        "home_team": home,
+        "away_team": away,
+        "event_time": kickoff,
+        "captured_at": captured_at,
+        "source_url": source_url,
+        "source_page_title": snapshot.get("page_title"),
+        "raw_excerpt": raw_html,
+        "capture_origin": "page_snapshot.full_page_capture",
+    }
+
+
+def resolve_page_context_capture(sport: str, request: dict, market_capture: dict | None) -> dict | None:
+    """Prefer full-page context with source-native team labels over odds-only capture."""
+    if str(sport).upper() == "FOOTBALL":
+        embedded = extract_embedded_football_page_capture(request)
+        if isinstance(embedded, dict):
+            return embedded
+    return market_capture
+
+
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
     root = Path(root)
@@ -108,12 +165,21 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     seed = int(request.get("seed", 20261220))
     handicap_provenance = None if request.get("page_capture") is not None else _validate_request_handicap_provenance(request)
     page_markets = request.get("markets", {})
+    # Keep the market-table capture and the full-page context capture separate:
+    # the former may omit team labels, while the latter carries page-native
+    # home/away labels needed to align standings, form, H2H and injury rows.
     capture = request.get("page_capture")
+    embedded_context_capture = resolve_page_context_capture(sport, request, capture)
+    if capture is None:
+        capture = embedded_context_capture
     market_selection = None
     normalized_capture = None
+    page_context = None
     if capture is not None:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
+        if sport == "FOOTBALL":
+            page_context = parse_titan007_football_context(embedded_context_capture or capture)
         normalized_capture = normalize_page_capture_for_sport(sport, capture)
         capture_markets = build_bookmaker_market_snapshots(normalized_capture)
         page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
@@ -230,7 +296,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             home, away,
             asian_handicap_home=model_handicap_line,
             total_line=model_total_line,
-            simulations=simulations, seed=seed,
+            simulations=simulations, seed=seed, match_context=page_context,
         )
         result = add_recommendations(
             result, page_markets=page_markets,
@@ -248,7 +314,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             home, away,
             asian_handicap_home=model_handicap_line,
             total_line=model_total_line,
-            simulations=1000, seed=seed + 1,
+            simulations=1000, seed=seed + 1, match_context=page_context,
         )
         result["football_live_shadow"] = {
             "status": "LIVE_EXPERIMENT",
@@ -299,6 +365,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     # before later, league-specific feature engineering and audit.
     result["page_capture_raw"] = capture
     result["page_capture"] = normalized_capture
+    result["page_context"] = page_context
     result["page_markets"] = page_markets
     result["market_movement_diagnostics"] = build_market_movement_diagnostics(
         sport, page_markets, result.get("recommendations")
