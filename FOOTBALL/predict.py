@@ -244,7 +244,7 @@ def _bookmaker_no_vig_consensus(page_markets: dict | None) -> dict:
             if total <= 0: continue
             probs = [x/total for x in implied]
             rows.append({"company": str(book.get("company") or book.get("source_company") or "UNKNOWN"),
-                         "probabilities": dict(zip(sides, [round(x, 6) for x in probs])),
+                         "probabilities": dict(zip(sides, probs)),
                          "odds_format": fmt, "selected_line": selected_line})
         if rows:
             means = {side: sum(row["probabilities"][side] for row in rows)/len(rows) for side in sides}
