@@ -62,8 +62,19 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
     selection = market_selection or {}
     ah = selection.get("asian_handicap") or {}
     total = selection.get("total") or {}
-    return {"handicap": ah.get("line"), "total": total.get("line"),
-            "source": "verified_page_capture_selection"}
+    # A bookmaker-dispersion gate controls whether a market line is suitable
+    # for price-qualified execution; it must not suppress the model's independent
+    # directional forecast. When the median exists but dispersion blocks selection,
+    # use that observed median as the simulation reference and retain the block
+    # separately as market-quality metadata.
+    total_line = total.get("line")
+    total_line_source = "verified_page_capture_selection"
+    if total_line is None and total.get("median_line") is not None:
+        total_line = total.get("median_line")
+        total_line_source = "observed_bookmaker_median_diagnostic"
+    return {"handicap": ah.get("line"), "total": total_line,
+            "source": "verified_page_capture_selection",
+            "total_source": total_line_source}
 
 
 def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
@@ -353,13 +364,14 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         "source": resolved_lines["source"],
     }
     if capture is not None:
-        recommendations = result.setdefault("recommendations", {})
-        ah_decision = (market_selection or {}).get("asian_handicap") or {}
-        total_decision = (market_selection or {}).get("total") or {}
-        if ah_decision.get("line") is None:
-            recommendations["handicap" if sport in {"NBA", "CBA"} else "asian_handicap"] = ah_decision.get("status", "PASS_NO_VERIFIED_LINE")
-        if total_decision.get("line") is None:
-            recommendations["total" if sport in {"NBA", "CBA"} else "total_goals"] = total_decision.get("status", "PASS_NO_VERIFIED_LINE")
+        # Keep model direction/probabilities for every market even when the
+        # bookmaker consensus gate blocks price qualification. Record data quality
+        # independently; never replace an actual model lean with PASS.
+        result["market_data_quality"] = {
+            "handicap": (market_selection or {}).get("asian_handicap"),
+            "total": (market_selection or {}).get("total"),
+            "total_simulation_line_source": resolved_lines.get("total_source", resolved_lines["source"]),
+        }
     result["handicap_line_provenance"] = handicap_provenance
     result["page_snapshot"] = request.get("page_snapshot")
     # Preserve both the exact source capture and its normalized parser output.
