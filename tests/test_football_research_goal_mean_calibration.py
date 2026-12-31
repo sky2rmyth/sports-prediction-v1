@@ -19,7 +19,7 @@ def test_candidate_forecast_does_not_mutate_training_state():
         {"date":"2020-01-02","home_team":"B","away_team":"A","home_score":1,"away_score":1},
     ])
     before = (model.league_home_goals, model.league_away_goals, model.trained_games)
-    baseline = scaled_forecast(model, "A", "B", 1.0)
-    higher = scaled_forecast(model, "A", "B", 1.2)
+    baseline = scaled_forecast(model, "A", "B", 1.0, 1.0)
+    higher = scaled_forecast(model, "A", "B", 1.2, 1.2)
     assert before == (model.league_home_goals, model.league_away_goals, model.trained_games)
     assert higher["expected_total_goals"] > baseline["expected_total_goals"]
