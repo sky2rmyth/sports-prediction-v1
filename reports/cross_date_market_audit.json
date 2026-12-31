@@ -43,13 +43,18 @@
         "sample_count": 13
       },
       {
+        "report": "review_samples_2026-12-31.json",
+        "review_date": "2026-12-31",
+        "sample_count": 6
+      },
+      {
         "report": "review_samples_rebuild_all.json",
         "review_date": "MULTI_DATE_SEPARATE_KICKOFF_DATE_BATCHES",
         "sample_count": 63
       }
     ],
-    "source_report_entries": 181,
-    "unique_canonical_ids": 82
+    "source_report_entries": 187,
+    "unique_canonical_ids": 88
   },
   "guardrails": {
     "production_parameters_modified": false,
@@ -63,15 +68,15 @@
     "NBA": {
       "score_projection": {
         "all_evaluable": {
-          "samples": 29,
-          "pregame_verified_samples": 29,
-          "mean_actual_minus_predicted_total": -3.2583,
-          "mean_predicted_minus_actual_total": 3.2583,
-          "model_total_mae": 12.2344,
-          "model_per_team_mae": 8.8841,
-          "market_line_samples": 29,
-          "market_line_mae": 11.8621,
-          "market_line_bias": 1.1034,
+          "samples": 35,
+          "pregame_verified_samples": 35,
+          "mean_actual_minus_predicted_total": -3.4905,
+          "mean_predicted_minus_actual_total": 3.4905,
+          "model_total_mae": 11.8326,
+          "model_per_team_mae": 8.2453,
+          "market_line_samples": 35,
+          "market_line_mae": 11.4714,
+          "market_line_bias": 1.3857,
           "games": [
             {
               "canonical_id": "NBA-0201",
@@ -275,19 +280,61 @@
               "predicted_total": 226.313445325148,
               "actual_minus_predicted": -13.3134,
               "market_total": 227.5
+            },
+            {
+              "canonical_id": "NBA-0256",
+              "actual_total": 212.0,
+              "predicted_total": 221.5632480142389,
+              "actual_minus_predicted": -9.5632,
+              "market_total": 220.0
+            },
+            {
+              "canonical_id": "NBA-0257",
+              "actual_total": 213.0,
+              "predicted_total": 221.0218272157351,
+              "actual_minus_predicted": -8.0218,
+              "market_total": 219.5
+            },
+            {
+              "canonical_id": "NBA-0258",
+              "actual_total": 215.0,
+              "predicted_total": 225.2504387781109,
+              "actual_minus_predicted": -10.2504,
+              "market_total": 226.5
+            },
+            {
+              "canonical_id": "NBA-0259",
+              "actual_total": 226.0,
+              "predicted_total": 226.02296480661482,
+              "actual_minus_predicted": -0.023,
+              "market_total": 226.5
+            },
+            {
+              "canonical_id": "NBA-0260",
+              "actual_total": 240.0,
+              "predicted_total": 224.16732551644787,
+              "actual_minus_predicted": 15.8327,
+              "market_total": 219.5
+            },
+            {
+              "canonical_id": "NBA-0261",
+              "actual_total": 211.0,
+              "predicted_total": 226.65194491259982,
+              "actual_minus_predicted": -15.6519,
+              "market_total": 221.5
             }
           ]
         },
         "pregame_verified": {
-          "samples": 29,
-          "pregame_verified_samples": 29,
-          "mean_actual_minus_predicted_total": -3.2583,
-          "mean_predicted_minus_actual_total": 3.2583,
-          "model_total_mae": 12.2344,
-          "model_per_team_mae": 8.8841,
-          "market_line_samples": 29,
-          "market_line_mae": 11.8621,
-          "market_line_bias": 1.1034,
+          "samples": 35,
+          "pregame_verified_samples": 35,
+          "mean_actual_minus_predicted_total": -3.4905,
+          "mean_predicted_minus_actual_total": 3.4905,
+          "model_total_mae": 11.8326,
+          "model_per_team_mae": 8.2453,
+          "market_line_samples": 35,
+          "market_line_mae": 11.4714,
+          "market_line_bias": 1.3857,
           "games": [
             {
               "canonical_id": "NBA-0201",
@@ -491,12 +538,54 @@
               "predicted_total": 226.313445325148,
               "actual_minus_predicted": -13.3134,
               "market_total": 227.5
+            },
+            {
+              "canonical_id": "NBA-0256",
+              "actual_total": 212.0,
+              "predicted_total": 221.5632480142389,
+              "actual_minus_predicted": -9.5632,
+              "market_total": 220.0
+            },
+            {
+              "canonical_id": "NBA-0257",
+              "actual_total": 213.0,
+              "predicted_total": 221.0218272157351,
+              "actual_minus_predicted": -8.0218,
+              "market_total": 219.5
+            },
+            {
+              "canonical_id": "NBA-0258",
+              "actual_total": 215.0,
+              "predicted_total": 225.2504387781109,
+              "actual_minus_predicted": -10.2504,
+              "market_total": 226.5
+            },
+            {
+              "canonical_id": "NBA-0259",
+              "actual_total": 226.0,
+              "predicted_total": 226.02296480661482,
+              "actual_minus_predicted": -0.023,
+              "market_total": 226.5
+            },
+            {
+              "canonical_id": "NBA-0260",
+              "actual_total": 240.0,
+              "predicted_total": 224.16732551644787,
+              "actual_minus_predicted": 15.8327,
+              "market_total": 219.5
+            },
+            {
+              "canonical_id": "NBA-0261",
+              "actual_total": 211.0,
+              "predicted_total": 226.65194491259982,
+              "actual_minus_predicted": -15.6519,
+              "market_total": 221.5
             }
           ]
         }
       },
       "handicap": {
-        "settled_forecasts": 33,
+        "settled_forecasts": 39,
         "movement_groups": {
           "ALIGNED": {
             "settled_samples": 3,
@@ -519,14 +608,14 @@
             "observed_win_rate": 0.666667
           },
           "CONFLICT": {
-            "settled_samples": 14,
-            "decisive_samples": 14,
-            "wins_including_half": 8,
-            "losses_including_half": 6,
+            "settled_samples": 16,
+            "decisive_samples": 16,
+            "wins_including_half": 9,
+            "losses_including_half": 7,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5714,
+            "decisive_win_rate": 0.5625,
             "canonical_ids": [
               "NBA-0212",
               "NBA-0213",
@@ -541,13 +630,15 @@
               "NBA-0247",
               "NBA-0248",
               "NBA-0250",
-              "NBA-0254"
+              "NBA-0254",
+              "NBA-0258",
+              "NBA-0261"
             ],
-            "probability_samples": 14,
-            "brier": 0.274896,
-            "log_loss": 0.75585,
-            "mean_predicted_probability": 0.631748,
-            "observed_win_rate": 0.571429
+            "probability_samples": 16,
+            "brier": 0.271035,
+            "log_loss": 0.746492,
+            "mean_predicted_probability": 0.622211,
+            "observed_win_rate": 0.5625
           },
           "NEUTRAL": {
             "settled_samples": 15,
@@ -582,34 +673,38 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
-            "wins_including_half": 0,
-            "losses_including_half": 1,
+            "settled_samples": 5,
+            "decisive_samples": 5,
+            "wins_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.0,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0259",
+              "NBA-0260"
             ],
-            "probability_samples": 1,
-            "brier": 0.280441,
-            "log_loss": 0.754102,
-            "mean_predicted_probability": 0.529567,
-            "observed_win_rate": 0.0
+            "probability_samples": 5,
+            "brier": 0.262626,
+            "log_loss": 0.718517,
+            "mean_predicted_probability": 0.543385,
+            "observed_win_rate": 0.4
           }
         },
         "confidence_bands": {
           "50-60%": {
-            "settled_samples": 14,
-            "decisive_samples": 14,
-            "wins_including_half": 8,
-            "losses_including_half": 6,
+            "settled_samples": 20,
+            "decisive_samples": 20,
+            "wins_including_half": 11,
+            "losses_including_half": 9,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5714,
+            "decisive_win_rate": 0.55,
             "canonical_ids": [
               "NBA-0200",
               "NBA-0202",
@@ -624,13 +719,19 @@
               "NBA-0247",
               "NBA-0248",
               "NBA-0252",
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0258",
+              "NBA-0259",
+              "NBA-0260",
+              "NBA-0261"
             ],
-            "probability_samples": 14,
-            "brier": 0.242104,
-            "log_loss": 0.677192,
-            "mean_predicted_probability": 0.556859,
-            "observed_win_rate": 0.571429
+            "probability_samples": 20,
+            "brier": 0.245508,
+            "log_loss": 0.684057,
+            "mean_predicted_probability": 0.554715,
+            "observed_win_rate": 0.55
           },
           "60-70%": {
             "settled_samples": 14,
@@ -719,16 +820,16 @@
             "observed_win_rate": null
           }
         },
-        "pregame_verified_settled_forecasts": 33,
+        "pregame_verified_settled_forecasts": 39,
         "pregame_verified_scores": {
-          "settled_samples": 33,
-          "decisive_samples": 33,
-          "wins_including_half": 20,
-          "losses_including_half": 13,
+          "settled_samples": 39,
+          "decisive_samples": 39,
+          "wins_including_half": 23,
+          "losses_including_half": 16,
           "half_wins": 0,
           "half_losses": 0,
           "pushes": 0,
-          "decisive_win_rate": 0.6061,
+          "decisive_win_rate": 0.5897,
           "canonical_ids": [
             "NBA-0200",
             "NBA-0201",
@@ -762,13 +863,19 @@
             "NBA-0251",
             "NBA-0252",
             "NBA-0253",
-            "NBA-0254"
+            "NBA-0254",
+            "NBA-0256",
+            "NBA-0257",
+            "NBA-0258",
+            "NBA-0259",
+            "NBA-0260",
+            "NBA-0261"
           ],
-          "probability_samples": 33,
-          "brier": 0.248429,
-          "log_loss": 0.694961,
-          "mean_predicted_probability": 0.621494,
-          "observed_win_rate": 0.606061
+          "probability_samples": 39,
+          "brier": 0.249202,
+          "log_loss": 0.695748,
+          "mean_predicted_probability": 0.610451,
+          "observed_win_rate": 0.589744
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
@@ -792,14 +899,14 @@
             "observed_win_rate": 0.666667
           },
           "CONFLICT": {
-            "settled_samples": 14,
-            "decisive_samples": 14,
-            "wins_including_half": 8,
-            "losses_including_half": 6,
+            "settled_samples": 16,
+            "decisive_samples": 16,
+            "wins_including_half": 9,
+            "losses_including_half": 7,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5714,
+            "decisive_win_rate": 0.5625,
             "canonical_ids": [
               "NBA-0212",
               "NBA-0213",
@@ -814,13 +921,15 @@
               "NBA-0247",
               "NBA-0248",
               "NBA-0250",
-              "NBA-0254"
+              "NBA-0254",
+              "NBA-0258",
+              "NBA-0261"
             ],
-            "probability_samples": 14,
-            "brier": 0.274896,
-            "log_loss": 0.75585,
-            "mean_predicted_probability": 0.631748,
-            "observed_win_rate": 0.571429
+            "probability_samples": 16,
+            "brier": 0.271035,
+            "log_loss": 0.746492,
+            "mean_predicted_probability": 0.622211,
+            "observed_win_rate": 0.5625
           },
           "NEUTRAL": {
             "settled_samples": 15,
@@ -855,34 +964,38 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
-            "wins_including_half": 0,
-            "losses_including_half": 1,
+            "settled_samples": 5,
+            "decisive_samples": 5,
+            "wins_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.0,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0259",
+              "NBA-0260"
             ],
-            "probability_samples": 1,
-            "brier": 0.280441,
-            "log_loss": 0.754102,
-            "mean_predicted_probability": 0.529567,
-            "observed_win_rate": 0.0
+            "probability_samples": 5,
+            "brier": 0.262626,
+            "log_loss": 0.718517,
+            "mean_predicted_probability": 0.543385,
+            "observed_win_rate": 0.4
           }
         },
         "pregame_verified_confidence_bands": {
           "50-60%": {
-            "settled_samples": 14,
-            "decisive_samples": 14,
-            "wins_including_half": 8,
-            "losses_including_half": 6,
+            "settled_samples": 20,
+            "decisive_samples": 20,
+            "wins_including_half": 11,
+            "losses_including_half": 9,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5714,
+            "decisive_win_rate": 0.55,
             "canonical_ids": [
               "NBA-0200",
               "NBA-0202",
@@ -897,13 +1010,19 @@
               "NBA-0247",
               "NBA-0248",
               "NBA-0252",
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0258",
+              "NBA-0259",
+              "NBA-0260",
+              "NBA-0261"
             ],
-            "probability_samples": 14,
-            "brier": 0.242104,
-            "log_loss": 0.677192,
-            "mean_predicted_probability": 0.556859,
-            "observed_win_rate": 0.571429
+            "probability_samples": 20,
+            "brier": 0.245508,
+            "log_loss": 0.684057,
+            "mean_predicted_probability": 0.554715,
+            "observed_win_rate": 0.55
           },
           "60-70%": {
             "settled_samples": 14,
@@ -994,17 +1113,17 @@
         }
       },
       "total": {
-        "settled_forecasts": 34,
+        "settled_forecasts": 40,
         "movement_groups": {
           "ALIGNED": {
-            "settled_samples": 9,
-            "decisive_samples": 9,
+            "settled_samples": 10,
+            "decisive_samples": 10,
             "wins_including_half": 5,
-            "losses_including_half": 4,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5556,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "NBA-0201",
               "NBA-0204",
@@ -1014,23 +1133,24 @@
               "NBA-0237",
               "NBA-0240",
               "NBA-0242",
-              "NBA-0252"
+              "NBA-0252",
+              "NBA-0261"
             ],
-            "probability_samples": 9,
-            "brier": 0.256797,
-            "log_loss": 0.706452,
-            "mean_predicted_probability": 0.557447,
-            "observed_win_rate": 0.555556
+            "probability_samples": 10,
+            "brier": 0.269327,
+            "log_loss": 0.732076,
+            "mean_predicted_probability": 0.563516,
+            "observed_win_rate": 0.5
           },
           "CONFLICT": {
-            "settled_samples": 11,
-            "decisive_samples": 11,
-            "wins_including_half": 5,
+            "settled_samples": 12,
+            "decisive_samples": 12,
+            "wins_including_half": 6,
             "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4545,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "NBA-0202",
               "NBA-0218",
@@ -1042,13 +1162,14 @@
               "NBA-0238",
               "NBA-0247",
               "NBA-0249",
-              "NBA-0251"
+              "NBA-0251",
+              "NBA-0258"
             ],
-            "probability_samples": 11,
-            "brier": 0.301432,
-            "log_loss": 0.809751,
-            "mean_predicted_probability": 0.630728,
-            "observed_win_rate": 0.454545
+            "probability_samples": 12,
+            "brier": 0.294703,
+            "log_loss": 0.795142,
+            "mean_predicted_probability": 0.622353,
+            "observed_win_rate": 0.5
           },
           "NEUTRAL": {
             "settled_samples": 9,
@@ -1077,38 +1198,42 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
-            "wins_including_half": 2,
-            "losses_including_half": 3,
+            "settled_samples": 9,
+            "decisive_samples": 9,
+            "wins_including_half": 4,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4,
+            "decisive_win_rate": 0.4444,
             "canonical_ids": [
               "NBA-0206",
               "NBA-0212",
               "NBA-0213",
               "NBA-0214",
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0259",
+              "NBA-0260"
             ],
-            "probability_samples": 5,
-            "brier": 0.277437,
-            "log_loss": 0.749166,
-            "mean_predicted_probability": 0.576124,
-            "observed_win_rate": 0.4
+            "probability_samples": 9,
+            "brier": 0.261613,
+            "log_loss": 0.716723,
+            "mean_predicted_probability": 0.5636,
+            "observed_win_rate": 0.444444
           }
         },
         "confidence_bands": {
           "50-60%": {
-            "settled_samples": 21,
-            "decisive_samples": 21,
-            "wins_including_half": 11,
-            "losses_including_half": 10,
+            "settled_samples": 25,
+            "decisive_samples": 25,
+            "wins_including_half": 13,
+            "losses_including_half": 12,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5238,
+            "decisive_win_rate": 0.52,
             "canonical_ids": [
               "NBA-0200",
               "NBA-0204",
@@ -1130,23 +1255,27 @@
               "NBA-0251",
               "NBA-0252",
               "NBA-0253",
-              "NBA-0254"
+              "NBA-0254",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0258",
+              "NBA-0259"
             ],
-            "probability_samples": 21,
-            "brier": 0.253406,
-            "log_loss": 0.700023,
-            "mean_predicted_probability": 0.539101,
-            "observed_win_rate": 0.52381
+            "probability_samples": 25,
+            "brier": 0.254211,
+            "log_loss": 0.70163,
+            "mean_predicted_probability": 0.537437,
+            "observed_win_rate": 0.52
           },
           "60-70%": {
-            "settled_samples": 12,
-            "decisive_samples": 12,
-            "wins_including_half": 7,
-            "losses_including_half": 5,
+            "settled_samples": 14,
+            "decisive_samples": 14,
+            "wins_including_half": 8,
+            "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5833,
+            "decisive_win_rate": 0.5714,
             "canonical_ids": [
               "NBA-0201",
               "NBA-0202",
@@ -1159,13 +1288,15 @@
               "NBA-0234",
               "NBA-0235",
               "NBA-0247",
-              "NBA-0250"
+              "NBA-0250",
+              "NBA-0260",
+              "NBA-0261"
             ],
-            "probability_samples": 12,
-            "brier": 0.247917,
-            "log_loss": 0.689846,
-            "mean_predicted_probability": 0.643249,
-            "observed_win_rate": 0.583333
+            "probability_samples": 14,
+            "brier": 0.250812,
+            "log_loss": 0.695693,
+            "mean_predicted_probability": 0.638882,
+            "observed_win_rate": 0.571429
           },
           "70-80%": {
             "settled_samples": 1,
@@ -1218,16 +1349,16 @@
             "observed_win_rate": null
           }
         },
-        "pregame_verified_settled_forecasts": 34,
+        "pregame_verified_settled_forecasts": 40,
         "pregame_verified_scores": {
-          "settled_samples": 34,
-          "decisive_samples": 34,
-          "wins_including_half": 18,
-          "losses_including_half": 16,
+          "settled_samples": 40,
+          "decisive_samples": 40,
+          "wins_including_half": 21,
+          "losses_including_half": 19,
           "half_wins": 0,
           "half_losses": 0,
           "pushes": 0,
-          "decisive_win_rate": 0.5294,
+          "decisive_win_rate": 0.525,
           "canonical_ids": [
             "NBA-0200",
             "NBA-0201",
@@ -1262,24 +1393,30 @@
             "NBA-0251",
             "NBA-0252",
             "NBA-0253",
-            "NBA-0254"
+            "NBA-0254",
+            "NBA-0256",
+            "NBA-0257",
+            "NBA-0258",
+            "NBA-0259",
+            "NBA-0260",
+            "NBA-0261"
           ],
-          "probability_samples": 34,
-          "brier": 0.262726,
-          "log_loss": 0.722828,
-          "mean_predicted_probability": 0.583462,
-          "observed_win_rate": 0.529412
+          "probability_samples": 40,
+          "brier": 0.26257,
+          "log_loss": 0.721949,
+          "mean_predicted_probability": 0.579447,
+          "observed_win_rate": 0.525
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
-            "settled_samples": 9,
-            "decisive_samples": 9,
+            "settled_samples": 10,
+            "decisive_samples": 10,
             "wins_including_half": 5,
-            "losses_including_half": 4,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5556,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "NBA-0201",
               "NBA-0204",
@@ -1289,23 +1426,24 @@
               "NBA-0237",
               "NBA-0240",
               "NBA-0242",
-              "NBA-0252"
+              "NBA-0252",
+              "NBA-0261"
             ],
-            "probability_samples": 9,
-            "brier": 0.256797,
-            "log_loss": 0.706452,
-            "mean_predicted_probability": 0.557447,
-            "observed_win_rate": 0.555556
+            "probability_samples": 10,
+            "brier": 0.269327,
+            "log_loss": 0.732076,
+            "mean_predicted_probability": 0.563516,
+            "observed_win_rate": 0.5
           },
           "CONFLICT": {
-            "settled_samples": 11,
-            "decisive_samples": 11,
-            "wins_including_half": 5,
+            "settled_samples": 12,
+            "decisive_samples": 12,
+            "wins_including_half": 6,
             "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4545,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "NBA-0202",
               "NBA-0218",
@@ -1317,13 +1455,14 @@
               "NBA-0238",
               "NBA-0247",
               "NBA-0249",
-              "NBA-0251"
+              "NBA-0251",
+              "NBA-0258"
             ],
-            "probability_samples": 11,
-            "brier": 0.301432,
-            "log_loss": 0.809751,
-            "mean_predicted_probability": 0.630728,
-            "observed_win_rate": 0.454545
+            "probability_samples": 12,
+            "brier": 0.294703,
+            "log_loss": 0.795142,
+            "mean_predicted_probability": 0.622353,
+            "observed_win_rate": 0.5
           },
           "NEUTRAL": {
             "settled_samples": 9,
@@ -1352,38 +1491,42 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
-            "wins_including_half": 2,
-            "losses_including_half": 3,
+            "settled_samples": 9,
+            "decisive_samples": 9,
+            "wins_including_half": 4,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4,
+            "decisive_win_rate": 0.4444,
             "canonical_ids": [
               "NBA-0206",
               "NBA-0212",
               "NBA-0213",
               "NBA-0214",
-              "NBA-0253"
+              "NBA-0253",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0259",
+              "NBA-0260"
             ],
-            "probability_samples": 5,
-            "brier": 0.277437,
-            "log_loss": 0.749166,
-            "mean_predicted_probability": 0.576124,
-            "observed_win_rate": 0.4
+            "probability_samples": 9,
+            "brier": 0.261613,
+            "log_loss": 0.716723,
+            "mean_predicted_probability": 0.5636,
+            "observed_win_rate": 0.444444
           }
         },
         "pregame_verified_confidence_bands": {
           "50-60%": {
-            "settled_samples": 21,
-            "decisive_samples": 21,
-            "wins_including_half": 11,
-            "losses_including_half": 10,
+            "settled_samples": 25,
+            "decisive_samples": 25,
+            "wins_including_half": 13,
+            "losses_including_half": 12,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5238,
+            "decisive_win_rate": 0.52,
             "canonical_ids": [
               "NBA-0200",
               "NBA-0204",
@@ -1405,23 +1548,27 @@
               "NBA-0251",
               "NBA-0252",
               "NBA-0253",
-              "NBA-0254"
+              "NBA-0254",
+              "NBA-0256",
+              "NBA-0257",
+              "NBA-0258",
+              "NBA-0259"
             ],
-            "probability_samples": 21,
-            "brier": 0.253406,
-            "log_loss": 0.700023,
-            "mean_predicted_probability": 0.539101,
-            "observed_win_rate": 0.52381
+            "probability_samples": 25,
+            "brier": 0.254211,
+            "log_loss": 0.70163,
+            "mean_predicted_probability": 0.537437,
+            "observed_win_rate": 0.52
           },
           "60-70%": {
-            "settled_samples": 12,
-            "decisive_samples": 12,
-            "wins_including_half": 7,
-            "losses_including_half": 5,
+            "settled_samples": 14,
+            "decisive_samples": 14,
+            "wins_including_half": 8,
+            "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5833,
+            "decisive_win_rate": 0.5714,
             "canonical_ids": [
               "NBA-0201",
               "NBA-0202",
@@ -1434,13 +1581,15 @@
               "NBA-0234",
               "NBA-0235",
               "NBA-0247",
-              "NBA-0250"
+              "NBA-0250",
+              "NBA-0260",
+              "NBA-0261"
             ],
-            "probability_samples": 12,
-            "brier": 0.247917,
-            "log_loss": 0.689846,
-            "mean_predicted_probability": 0.643249,
-            "observed_win_rate": 0.583333
+            "probability_samples": 14,
+            "brier": 0.250812,
+            "log_loss": 0.695693,
+            "mean_predicted_probability": 0.638882,
+            "observed_win_rate": 0.571429
           },
           "70-80%": {
             "settled_samples": 1,
