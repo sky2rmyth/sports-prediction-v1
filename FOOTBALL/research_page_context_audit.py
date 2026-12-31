@@ -14,9 +14,14 @@ def build_audit(root: Path) -> dict:
     for path in files:
         try:
             request = json.loads(path.read_text(encoding='utf-8'))
-            capture = request.get('page_capture')
+            # Prefer the full-page snapshot because it carries page-native
+            # home/away labels; page_capture may only contain the odds HTML.
+            capture = extract_embedded_football_page_capture(request)
+            if not isinstance(capture, dict):
+                capture = request.get('page_capture')
             if not isinstance(capture, dict) or not isinstance(capture.get('raw_excerpt'), str):
-                capture = extract_embedded_football_page_capture(request)
+                rejected.append({'file': str(path.relative_to(root)), 'reason': 'NO_RAW_PAGE_CAPTURE'})
+                continue
             if not isinstance(capture, dict):
                 rejected.append({'file': str(path.relative_to(root)), 'reason': 'NO_RAW_PAGE_CAPTURE'})
                 continue
