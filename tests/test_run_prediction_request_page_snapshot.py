@@ -4,6 +4,7 @@ import json
 from SHARED.run_prediction_request import extract_embedded_football_page_capture
 from SHARED.titan007_page_parser import parse_titan007_page_capture
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
+from SHARED.titan007_football_context_parser import parse_titan007_football_context
 
 
 HTML = """
@@ -70,3 +71,18 @@ def test_real_archived_newcastle_forest_request_embeds_parseable_titan007_market
     assert adapted["paired_company_counts"]["1x2"] >= 10
     assert adapted["paired_company_counts"]["asian_handicap"] >= 10
     assert adapted["paired_company_counts"]["total"] >= 10
+
+def test_real_page_context_extracts_standings_comparison_h2h_and_absences():
+    root = Path(__file__).resolve().parents[1]
+    request = json.loads((root / "requests/predictions/FOOTBALL-3004027-20261230-currentpage.json").read_text(encoding="utf-8"))
+    capture = extract_embedded_football_page_capture(request)
+    context = parse_titan007_football_context(capture)
+    assert context["availability"]["standings"] is True
+    assert context["availability"]["team_comparison"] is True
+    assert context["availability"]["absences"] is True
+    assert context["availability"]["head_to_head"] is True
+    assert context["feature_vector"]["home_league_points"] is not None
+    assert context["feature_vector"]["away_league_points"] is not None
+    assert context["feature_vector"]["home_absence_count"] is not None
+    assert len(context["head_to_head"]) >= 3
+    assert len(context["absences"]) >= 3
