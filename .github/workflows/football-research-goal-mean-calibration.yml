@@ -1,0 +1,54 @@
+name: football-research-goal-mean-calibration
+
+on:
+  push:
+    branches:
+      - research/football-targeted-diagnostics-20261231
+    paths:
+      - "FOOTBALL/research_goal_mean_calibration.py"
+      - "tests/test_football_research_goal_mean_calibration.py"
+      - ".github/workflows/football-research-goal-mean-calibration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependency
+        run: python -m pip install --upgrade pip pytest
+      - name: Run research candidate regression tests
+        run: python -m pytest -q tests/test_football_research_goal_mean_calibration.py
+      - name: Verify historical football dataset
+        run: |
+          test -s historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
+          python - <<'PY'
+          import csv,gzip
+          p="historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz"
+          with gzip.open(p,"rt",encoding="utf-8",newline="") as f:
+              rows=list(csv.DictReader(f))
+          print("verified football games:",len(rows))
+          if len(rows)<20000: raise SystemExit("historical dataset too small")
+          PY
+      - name: Run research-only candidate calibration and outer holdout
+        run: |
+          python -m FOOTBALL.research_goal_mean_calibration \
+            --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
+            --report reports/research/FOOTBALL_GOAL_MEAN_CALIBRATION.json \
+            --simulations 1000
+      - name: Assert production files were not touched
+        run: |
+          git diff --exit-code -- artifacts/FOOTBALL/model.pkl FOOTBALL/model.py FOOTBALL/predict.py
+      - name: Upload research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-research-goal-mean-calibration
+          path: reports/research/FOOTBALL_GOAL_MEAN_CALIBRATION.json
+          if-no-files-found: error
+          retention-days: 30
