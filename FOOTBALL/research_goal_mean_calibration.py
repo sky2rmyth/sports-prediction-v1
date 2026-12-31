@@ -131,7 +131,14 @@ def run(input_path, simulations=1000):
         return (values["one_x_two_log_loss"]/baseline_cal["one_x_two_log_loss"]
                 + values["exact_score_log_loss"]/baseline_cal["exact_score_log_loss"]
                 + values["total_goals_log_loss"]/baseline_cal["total_goals_log_loss"])/3.0
-    selected=min(SCALE_PAIRS,key=objective)
+    # Do not choose a goal-scale candidate that already worsens score MAE
+    # on the calibration window; keep the no-change baseline eligible.
+    eligible=[pair for pair in SCALE_PAIRS
+              if metrics(cal_rows[pair])["score_mae_per_team"]
+              <= baseline_cal["score_mae_per_team"] + 1e-12]
+    if not eligible:
+        eligible=[(1.0,1.0)]
+    selected=min(eligible,key=objective)
     selected_calibration=metrics(cal_rows[selected])
     baseline_model=copy.deepcopy(model); candidate_model=copy.deepcopy(model)
     base_rows,baseline_model=forecast_rows(baseline_model,outer,1.0,1.0,simulations,True)
@@ -158,7 +165,9 @@ def run(input_path, simulations=1000):
       "candidate_search":{"parameters":["home_goal_prior_scale","away_goal_prior_scale"],
       "home_scale_grid":list(HOME_SCALE_GRID),"away_scale_grid":list(AWAY_SCALE_GRID),
       "selected_home_scale":selected[0],"selected_away_scale":selected[1],
-      "selection_objective":"equal-weight mean of relative 1X2, exact-score and total-goals log loss on calibration window",
+      "selection_objective":"minimum equal-weight relative 1X2, exact-score and total-goals log loss among candidates with calibration score-MAE no worse than baseline",
+      "calibration_score_mae_guardrail":"candidate <= baseline + 1e-12",
+      "eligible_candidate_count":len(eligible),
       "calibration_baseline":baseline_cal,"calibration_selected":selected_calibration,
       "all_scale_metrics":cal_metrics},
       "outer_holdout":{"production_baseline":base,"research_candidate":cand,
