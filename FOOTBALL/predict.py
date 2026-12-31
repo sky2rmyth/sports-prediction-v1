@@ -424,7 +424,7 @@ def add_recommendations(
     result["bookmaker_consensus"] = bookmaker_consensus
     result["market_odds_validation"] = {
         key: value for key, value in odds.items()
-        if key.endswith("_odds_status") or key.endswith("_odds_book_count")
+        if key.endswith("_odds_status") or key.endswith("_odds_book_count") or "_best_" in key
     }
     odds_format = odds.get("odds_format", "auto")
     value_checks = {}
@@ -442,7 +442,8 @@ def add_recommendations(
         recommendations["asian_handicap_away_conditional_win_probability"] = away_p
         recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
         ah_odds_format = odds.get("asian_handicap_odds_format", odds_format)
-        home_price, away_price = odds.get("home_handicap"), odds.get("away_handicap")
+        home_price = odds.get("asian_handicap_best_home_handicap", odds.get("home_handicap"))
+        away_price = odds.get("asian_handicap_best_away_handicap", odds.get("away_handicap"))
         if home_price is not None and away_price is not None:
             home_ev = _expected_roi(home_win, home_half_win, away_win, away_half_win,
                                     home_price, ah_odds_format)
@@ -452,6 +453,8 @@ def add_recommendations(
                 "home_expected_roi": home_ev, "away_expected_roi": away_ev,
                 "home_odds": home_price, "away_odds": away_price,
                 "odds_format": ah_odds_format,
+                "home_best_price_company": odds.get("asian_handicap_best_home_handicap_company"),
+                "away_best_price_company": odds.get("asian_handicap_best_away_handicap_company"),
             }
             best_side, best_ev = ("HOME", home_p) if home_p >= away_p else ("AWAY", away_p)
             recommendations["asian_handicap"] = best_side
@@ -489,7 +492,8 @@ def add_recommendations(
         recommendations["total_under_conditional_win_probability"] = under_p
         recommendations["total_push_probability"] = float(total.get("push", 0.0))
         total_odds_format = odds.get("total_odds_format", odds_format)
-        over_price, under_price = odds.get("over"), odds.get("under")
+        over_price = odds.get("total_best_over", odds.get("over"))
+        under_price = odds.get("total_best_under", odds.get("under"))
         if over_price is not None and under_price is not None:
             over_ev = _expected_roi(over_win, over_half_win, under_win, under_half_win,
                                     over_price, total_odds_format)
@@ -499,6 +503,8 @@ def add_recommendations(
                 "over_expected_roi": over_ev, "under_expected_roi": under_ev,
                 "over_odds": over_price, "under_odds": under_price,
                 "odds_format": total_odds_format,
+                "over_best_price_company": odds.get("total_best_over_company"),
+                "under_best_price_company": odds.get("total_best_under_company"),
             }
             best_side, best_ev = ("OVER", over_p) if over_p >= under_p else ("UNDER", under_p)
             recommendations["total_goals"] = best_side
