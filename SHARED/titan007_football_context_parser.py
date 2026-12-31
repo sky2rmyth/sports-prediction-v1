@@ -88,7 +88,26 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     h2h=match_rows('对赛往绩','近期战绩')
     if h2h: result['head_to_head'] = h2h
     recent=match_rows('近期战绩','未来五场')
-    if recent: result['recent_results'] = recent
+    if recent:
+        result['recent_results'] = recent
+        def recent_summary(team):
+            played = wins = draws = losses = gf = ga = 0
+            for match in recent:
+                if match['home_team'] == team:
+                    scored, conceded = match['home_goals'], match['away_goals']
+                elif match['away_team'] == team:
+                    scored, conceded = match['away_goals'], match['home_goals']
+                else:
+                    continue
+                played += 1
+                gf += scored
+                ga += conceded
+                wins += int(scored > conceded)
+                draws += int(scored == conceded)
+                losses += int(scored < conceded)
+            return {'played': played, 'wins': wins, 'draws': draws, 'losses': losses,
+                    'goals_for': gf, 'goals_against': ga, 'points': wins*3 + draws}
+        result['recent_form'] = {home: recent_summary(home), away: recent_summary(away)}
     upcoming=[]
     for row in _rows(raw, '未来五场', '以上资料仅供参考'):
         cells=[_clean(x) for x in row]
@@ -134,6 +153,12 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         'h2h_away_wins': h2h_away_wins if h2h else None,
         'home_absence_count': sum(1 for x in absences if x['team'] == home) if absences else None,
         'away_absence_count': sum(1 for x in absences if x['team'] == away) if absences else None,
+        'home_recent_points': result.get('recent_form', {}).get(home, {}).get('points'),
+        'away_recent_points': result.get('recent_form', {}).get(away, {}).get('points'),
+        'home_recent_goals_for': result.get('recent_form', {}).get(home, {}).get('goals_for'),
+        'home_recent_goals_against': result.get('recent_form', {}).get(home, {}).get('goals_against'),
+        'away_recent_goals_for': result.get('recent_form', {}).get(away, {}).get('goals_for'),
+        'away_recent_goals_against': result.get('recent_form', {}).get(away, {}).get('goals_against'),
     }
     result['feature_policy'] = 'extracted_with_source_provenance; no narrative-generated values; missing fields remain missing'
     return result
