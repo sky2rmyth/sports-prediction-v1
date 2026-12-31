@@ -1,0 +1,96 @@
+"""Extract structured, provenance-preserving context from Titan007 football pages."""
+from __future__ import annotations
+import re
+from typing import Any
+from SHARED.titan007_page_parser import _TableParser
+
+def _rows(raw: str, start: str, end: str | None = None) -> list[list[str]]:
+    pos = raw.find(start)
+    if pos < 0: return []
+    stop = raw.find(end, pos + len(start)) if end else -1
+    fragment = raw[pos + len(start):stop if stop >= 0 else None]
+    parser = _TableParser()
+    parser.feed(fragment)
+    return parser.rows
+
+def _clean(value: str) -> str:
+    return ' '.join(str(value).replace('\xa0', ' ').split())
+
+def _team_label(value: str) -> str:
+    value = _clean(value)
+    return value.split(']', 1)[-1].strip() if ']' in value else value
+
+def _score(value: str) -> tuple[int, int] | None:
+    match = re.search(r'(?<!\d)(\d+)\s*[-:]\s*(\d+)', value)
+    return (int(match.group(1)), int(match.group(2))) if match else None
+
+def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
+    raw = capture.get('raw_excerpt')
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError('TITAN007_CONTEXT_RAW_HTML_REQUIRED')
+    home, away = str(capture.get('home_team') or ''), str(capture.get('away_team') or '')
+    result: dict[str, Any] = {'source': 'Titan007 full_page_capture', 'home_team': home, 'away_team': away}
+    standings = {}
+    current_team, current_period = None, None
+    for row in _rows(raw, '联赛积分排名', '杯赛积分排名'):
+        cells = [_clean(x) for x in row]
+        if not cells: continue
+        if len(cells) == 1 and (']' in cells[0] or cells[0] in {home, away}):
+            current_team = _team_label(cells[0])
+            standings.setdefault(current_team, {})
+        elif cells[0] in {'全场', '半场'}:
+            current_period = cells[0]
+        elif current_team and cells[0] in {'总', '主', '客', '近6'} and len(cells) >= 10:
+            keys = ['games','wins','draws','losses','goals_for','goals_against','goal_difference','points','rank','win_rate']
+            vals = cells[1:11]
+            parsed = {k: (float(v.rstrip('%')) if k == 'win_rate' and v else int(v) if v and re.fullmatch(r'-?\d+',v) else None) for k,v in zip(keys, vals)}
+            standings[current_team].setdefault(current_period or '全场', {})[cells[0]] = parsed
+    if standings: result['standings'] = standings
+    comparison = {}
+    rows = _rows(raw, '数据对比', '阵容情况')
+    header_index = next((i for i,r in enumerate(rows) if len(r)>=3 and _clean(r[0])=='球队' and _clean(r[1])=='全部'), None)
+    if header_index is not None and header_index+2 < len(rows):
+        headers = [_clean(x) for x in rows[header_index+1]]
+        for row in rows[header_index+2:]:
+            cells = [_clean(x) for x in row]
+            if cells and cells[0] in {home, away} and len(cells) >= len(headers):
+                values = {}
+                for key,value in zip(headers,cells):
+                    if key and value:
+                        try: values[key] = float(value.rstrip('%')) if '%' in value or re.fullmatch(r'-?\d+(?:\.\d+)?',value) else value
+                        except ValueError: values[key] = value
+                comparison[cells[0]] = values
+    if comparison: result['team_comparison'] = comparison
+    absences, current_team = [], None
+    for row in _rows(raw, '阵容情况', '球员上一场出场评分'):
+        cells = [_clean(x) for x in row]
+        if len(cells)==1 and cells[0] in {home,away}: current_team = cells[0]
+        elif len(cells)>=2 and current_team and cells[0] not in {'球员','号码'} and cells[1] not in {'缺阵原因','位置'} and cells[0] and cells[1]:
+            if any(token in cells[0] for token in ('(中卫)','(右后卫)','(前锋)','(中锋)','(前腰)','(中前卫)','(守门员)','(左后卫)','(后腰)','(边锋)')) or re.match(r'^\d+\s',cells[0]):
+                absences.append({'team':current_team,'player':cells[0],'status_or_reason':cells[1]})
+    if absences: result['absences'] = absences
+    def match_rows(section_start: str, section_end: str | None) -> list[dict]:
+        matches=[]
+        for row in _rows(raw, section_start, section_end):
+            cells=[_clean(x) for x in row]
+            if len(cells)>=6 and re.fullmatch(r'\d{2}-\d{2}',cells[1] or '') and _score(cells[3]):
+                score=_score(cells[3])
+                matches.append({'competition':cells[0],'date':cells[1],'home_team':cells[2],'home_goals':score[0],'away_goals':score[1],'away_team':cells[5],'half_time':cells[3].split('(')[1].rstrip(')') if '(' in cells[3] else None})
+        return matches
+    h2h=match_rows('对赛往绩','近期战绩')
+    if h2h: result['head_to_head'] = h2h
+    recent=match_rows('近期战绩','未来五场')
+    if recent: result['recent_results'] = recent
+    upcoming=[]
+    for row in _rows(raw, '未来五场', '以上资料仅供参考'):
+        cells=[_clean(x) for x in row]
+        if len(cells)>=3 and re.fullmatch(r'\d{2}-\d{2}',cells[0] or ''):
+            upcoming.append({'date':cells[0],'competition':cells[1],'fixture':cells[2],'days_away':int(re.search(r'\d+',cells[5]).group()) if len(cells)>5 and re.search(r'\d+',cells[5]) else None})
+    if upcoming: result['upcoming_fixtures'] = upcoming
+    result['availability'] = {
+        'standings': bool(standings), 'team_comparison': bool(comparison),
+        'absences': bool(absences), 'head_to_head': bool(h2h),
+        'recent_results': bool(recent), 'upcoming_fixtures': bool(upcoming),
+    }
+    result['feature_policy'] = 'extracted_with_source_provenance; no narrative-generated values; missing fields remain missing'
+    return result
