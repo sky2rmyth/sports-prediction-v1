@@ -1,10 +1,11 @@
-from FOOTBALL.research_goal_mean_calibration import SCALE_GRID, total_pmf, scaled_forecast
+from FOOTBALL.research_goal_mean_calibration import HOME_SCALE_GRID, AWAY_SCALE_GRID, total_pmf, scaled_forecast
 from FOOTBALL.model import FootballPregameModel
 
 
-def test_scale_grid_contains_production_and_is_bounded():
-    assert 1.0 in SCALE_GRID
-    assert min(SCALE_GRID) >= 0.8 and max(SCALE_GRID) <= 1.3
+def test_separate_scale_grids_contain_production_and_are_bounded():
+    assert 1.0 in HOME_SCALE_GRID and 1.0 in AWAY_SCALE_GRID
+    assert min(HOME_SCALE_GRID) >= 0.7 and max(HOME_SCALE_GRID) <= 1.3
+    assert min(AWAY_SCALE_GRID) >= 0.7 and max(AWAY_SCALE_GRID) <= 1.5
 
 
 def test_total_goal_distribution_sums_to_one():
