@@ -58,7 +58,7 @@ def filter_line_matched_bookmaker_odds(page_markets: dict | None, odds: dict) ->
             if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < float(v) < 100 for v in values):
                 continue
             fmt = str(prices.get("odds_format", "auto")).lower()
-            paired.append((float(values[0]), float(values[1]), fmt))
+            paired.append((float(values[0]), float(values[1]), fmt, str(book.get('company') or book.get('source_company') or 'UNKNOWN')))
             formats.add(fmt)
         if not paired:
             out[f"{market}_odds_status"] = "REJECTED_NO_PAIRED_PRICES_AT_SELECTED_LINE"
@@ -68,6 +68,10 @@ def filter_line_matched_bookmaker_odds(page_markets: dict | None, odds: dict) ->
             continue
         out[output_keys[0]] = float(median([p[0] for p in paired]))
         out[output_keys[1]] = float(median([p[1] for p in paired]))
+        out[f'{market}_best_{output_keys[0]}'] = max(paired, key=lambda p: p[0])[0]
+        out[f'{market}_best_{output_keys[1]}'] = max(paired, key=lambda p: p[1])[1]
+        out[f'{market}_best_{output_keys[0]}_company'] = max(paired, key=lambda p: p[0])[3]
+        out[f'{market}_best_{output_keys[1]}_company'] = max(paired, key=lambda p: p[1])[3]
         out[format_key] = next(iter(formats))
         out[f"{market}_odds_status"] = "LINE_MATCHED"
         out[f"{market}_odds_book_count"] = len(paired)
