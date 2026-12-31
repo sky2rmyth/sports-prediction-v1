@@ -133,8 +133,8 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
             cells = [_clean(unescape(re.sub(r'<[^>]+>', ' ', td)))
                      for td in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', tr, flags=re.I|re.S)]
             row_text = ' '.join(cells)
-            if '主场' in row_text or '主\n场' in row_text: scope = '主场'
-            elif '客场' in row_text or '客\n场' in row_text: scope = '客场'
+            if '主场' in row_text or '主 场' in row_text: scope = '主场'
+            elif '客场' in row_text or '客 场' in row_text: scope = '客场'
             elif '近六场' in row_text or '近 六 场' in row_text: scope = '近六场'
             for label, key in (('进球总数','goals_for'), ('失球总数','goals_against'),
                                ('平均进球','avg_goals_for'), ('平均失球','avg_goals_against')):
