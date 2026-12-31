@@ -15,6 +15,7 @@ on:
       - "FOOTBALL/predict.py"
       - "FOOTBALL/model.py"
       - "tests/test_run_prediction_request_page_snapshot.py"
+      - "tests/test_football_page_context_audit.py"
       - "tests/test_football_page_context_model_input.py"
       - "tests/test_market_movement_per_book.py"
       - "tests/test_football_bookmaker_consensus.py"
@@ -39,6 +40,7 @@ jobs:
         run: >-
           python -m pytest -q
           tests/test_run_prediction_request_page_snapshot.py
+          tests/test_football_page_context_audit.py
           tests/test_football_page_context_model_input.py
           tests/test_market_movement_per_book.py
           tests/test_football_bookmaker_consensus.py
