@@ -302,6 +302,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             result, page_markets=page_markets,
             min_expected_roi=float(request.get("min_expected_roi", 0.02)),
         )
+        from FOOTBALL.context_analysis import build_match_context_analysis
+        result["match_context_analysis"] = build_match_context_analysis(page_context)
 
         # Real-fixture live shadow: run the independently tuned temperature
         # candidate beside production on the exact same fixture and market lines.
