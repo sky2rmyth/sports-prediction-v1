@@ -143,6 +143,15 @@ def extract_embedded_football_page_capture(request: dict) -> dict | None:
     }
 
 
+def resolve_page_context_capture(sport: str, request: dict, market_capture: dict | None) -> dict | None:
+    """Prefer full-page context with source-native team labels over odds-only capture."""
+    if str(sport).upper() == "FOOTBALL":
+        embedded = extract_embedded_football_page_capture(request)
+        if isinstance(embedded, dict):
+            return embedded
+    return market_capture
+
+
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
     root = Path(root)
@@ -159,10 +168,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     # Keep the market-table capture and the full-page context capture separate:
     # the former may omit team labels, while the latter carries page-native
     # home/away labels needed to align standings, form, H2H and injury rows.
-    embedded_context_capture = (
-        extract_embedded_football_page_capture(request) if sport == "FOOTBALL" else None
-    )
     capture = request.get("page_capture")
+    embedded_context_capture = resolve_page_context_capture(sport, request, capture)
     if capture is None:
         capture = embedded_context_capture
     market_selection = None
