@@ -22,6 +22,7 @@ ALIASES = {
     "纽卡斯尔喷气机": ("Newcastle United Jets",),
     "布里斯班狮吼": ("Brisbane Roar",),
     "珀斯光荣": ("Perth Glory",),
+    "melbournecity": ("Melbourne City FC",),
 }
 
 
