@@ -301,7 +301,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
             home, away,
             asian_handicap_home=model_handicap_line,
             total_line=model_total_line,
-            simulations=1000, seed=seed + 1,
+            simulations=1000, seed=seed + 1, match_context=page_context,
         )
         result["football_live_shadow"] = {
             "status": "LIVE_EXPERIMENT",
