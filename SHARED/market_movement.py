@@ -229,7 +229,16 @@ def _per_book_market_audit(books, market, threshold):
         ratio = top/sample_size
         return {'direction': leaders[0], 'agreement': round(ratio, 3),
                 'strength': 'STRONG' if sample_size >= 3 and ratio >= 0.70 else 'MODERATE' if ratio >= 0.60 else 'WEAK'}
-    return {'status': 'PER_BOOK_AUDIT_COMPLETE', 'book_count': len(rows), 'priced_book_count': len(shifts), 'line_movement_book_count': len(line_moves), 'price_direction_counts': counts, 'line_direction_counts': line_counts, 'price_consensus': consensus(counts, len(shifts)), 'line_consensus': consensus(line_counts, len(line_moves)), 'median_no_vig_probability_shift': medians, 'companies': rows, 'aggregation_rule': 'same bookmaker opening vs current; no-vig per company; consensus separate'}
+    price_consensus = consensus(counts, len(shifts))
+    line_consensus = consensus(line_counts, len(line_moves))
+    pdirection, ldirection = price_consensus['direction'], line_consensus['direction']
+    if line_key and pdirection in sides and ldirection in sides:
+        combined = 'LINE_AND_PRICE_AGREE' if pdirection == ldirection else 'LINE_PRICE_DISAGREE'
+    elif pdirection in sides or ldirection in sides:
+        combined = 'PARTIAL_MOVEMENT_EVIDENCE'
+    else:
+        combined = 'NO_CLEAR_COMPANY_CONSENSUS'
+    return {'status': 'PER_BOOK_AUDIT_COMPLETE', 'book_count': len(rows), 'priced_book_count': len(shifts), 'line_movement_book_count': len(line_moves), 'price_direction_counts': counts, 'line_direction_counts': line_counts, 'price_consensus': price_consensus, 'line_consensus': line_consensus, 'combined_market_read': combined, 'median_no_vig_probability_shift': medians, 'companies': rows, 'aggregation_rule': 'same bookmaker opening vs current; no-vig per company; consensus separate'}
 def build_market_movement_diagnostics(
     sport: str, markets: dict | None, recommendations: dict | None
 ) -> dict:
@@ -358,6 +367,23 @@ def build_market_movement_diagnostics(
         checks["1x2_company_audit"] = _per_book_market_audit(books, "1x2", 0.015)
         checks["handicap_company_audit"] = _per_book_market_audit(books, "handicap", 0.25 if sport == "FOOTBALL" else 0.5)
         checks["total_company_audit"] = _per_book_market_audit(books, "total", 0.25 if sport == "FOOTBALL" else 0.5)
+        model_audit_map = (
+            ("1x2_company_audit", "1X2", {"HOME_WIN": "HOME", "DRAW": "DRAW", "AWAY_WIN": "AWAY"}),
+            ("handicap_company_audit", "asian_handicap" if sport == "FOOTBALL" else "handicap", {}),
+            ("total_company_audit", "total_goals" if sport == "FOOTBALL" else "total", {}),
+        )
+        for audit_key, recommendation_key, aliases in model_audit_map:
+            audit = checks[audit_key]
+            model_direction = recommendations.get(recommendation_key)
+            if audit_key == "1x2_company_audit":
+                model_direction = aliases.get(str(model_direction).upper(), model_direction)
+            audit["model_direction"] = model_direction
+            market_direction = audit.get("price_consensus", {}).get("direction")
+            audit["model_vs_company_price_consensus"] = (
+                "ALIGNED" if model_direction == market_direction and market_direction in {"HOME", "DRAW", "AWAY", "OVER", "UNDER"}
+                else "OPPOSED" if market_direction in {"HOME", "DRAW", "AWAY", "OVER", "UNDER"} and model_direction in {"HOME", "DRAW", "AWAY", "OVER", "UNDER"}
+                else "INSUFFICIENT_COMPANY_EVIDENCE"
+            )
     for market_key, open_line, now_line, threshold in (
         ("handicap", spread_open, spread_now, threshold),
         ("total", total_open, total_now, threshold),
