@@ -22,7 +22,7 @@ SCALE_PAIRS = tuple((h, a) for h in HOME_SCALE_GRID for a in AWAY_SCALE_GRID)
 
 
 def scaled_forecast(model, home, away, home_scale, away_scale, simulations=1000, run_monte_carlo=False):
-    """Use an isolated copy so candidate scaling never mutates walk-forward state."""
+    """Temporarily scale goal priors and restore them before the next fixture/update."""
     base_home = model.league_home_goals
     base_away = model.league_away_goals
     try:
@@ -167,7 +167,7 @@ def run(input_path, simulations=1000):
       "research_candidate_promising":delta["total_goals_log_loss"]<0 and all(guardrails.values()),
       "market_validation":"NOT_EVALUATED: verified historical Asian handicap and totals lines/prices are not joined to every outer-holdout fixture"},
       "limitations":[
-       "Only the global goal-prior scale is changed; team news, lineups, rest and league-specific effects are not addressed.",
+       "Only separate home/away global goal-prior scales are changed; team news, lineups, rest and league-specific effects are not addressed.",
        "This is research evidence, not production promotion approval.",
        "No historical Asian handicap or totals ROI claim is possible without verified pregame lines and prices joined fixture-by-fixture."
       ]}
