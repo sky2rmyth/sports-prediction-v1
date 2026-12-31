@@ -221,7 +221,15 @@ def _per_book_market_audit(books, market, threshold):
     counts = {side: sum(1 for row in rows if row.get('price_movement_direction') == side) for side in sides}
     line_counts = {side: line_moves.count(side) for side in sides}
     medians = {side: round(float(median(x[i] for x in shifts)), 5) for i, side in enumerate(sides)} if shifts else {}
-    return {'status': 'PER_BOOK_AUDIT_COMPLETE', 'book_count': len(rows), 'priced_book_count': len(shifts), 'line_movement_book_count': len(line_moves), 'price_direction_counts': counts, 'line_direction_counts': line_counts, 'median_no_vig_probability_shift': medians, 'companies': rows, 'aggregation_rule': 'same bookmaker opening vs current; no-vig per company; consensus separate'}
+    def consensus(votes, sample_size):
+        if not votes or sample_size < 2: return {'direction': 'INSUFFICIENT_COMPANY_SAMPLE', 'agreement': None}
+        top = max(votes.values()) if votes else 0
+        leaders = [side for side, count in votes.items() if count == top and top > 0]
+        if len(leaders) != 1: return {'direction': 'MIXED', 'agreement': round(top/sample_size, 3)}
+        ratio = top/sample_size
+        return {'direction': leaders[0], 'agreement': round(ratio, 3),
+                'strength': 'STRONG' if sample_size >= 3 and ratio >= 0.70 else 'MODERATE' if ratio >= 0.60 else 'WEAK'}
+    return {'status': 'PER_BOOK_AUDIT_COMPLETE', 'book_count': len(rows), 'priced_book_count': len(shifts), 'line_movement_book_count': len(line_moves), 'price_direction_counts': counts, 'line_direction_counts': line_counts, 'price_consensus': consensus(counts, len(shifts)), 'line_consensus': consensus(line_counts, len(line_moves)), 'median_no_vig_probability_shift': medians, 'companies': rows, 'aggregation_rule': 'same bookmaker opening vs current; no-vig per company; consensus separate'}
 def build_market_movement_diagnostics(
     sport: str, markets: dict | None, recommendations: dict | None
 ) -> dict:
