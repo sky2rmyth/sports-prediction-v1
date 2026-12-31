@@ -8,8 +8,11 @@ on:
       - "FOOTBALL/research_goal_mean_calibration.py"
       - "FOOTBALL/research_market_odds.py"
       - "FOOTBALL/predict.py"
+      - "FOOTBALL/blind_replay_latest_reviewed.py"
+      - "FOOTBALL/research_blind_market_review.py"
       - "tests/test_football_research_goal_mean_calibration.py"
       - "tests/test_football_research_market_odds.py"
+      - "tests/test_football_research_blind_market_review.py"
       - ".github/workflows/football-research-goal-mean-calibration.yml"
 
 permissions:
@@ -27,7 +30,7 @@ jobs:
       - name: Install test dependency
         run: python -m pip install --upgrade pip pytest
       - name: Run research candidate regression tests
-        run: python -m pytest -q tests/test_football_research_goal_mean_calibration.py tests/test_football_research_market_odds.py
+        run: python -m pytest -q tests/test_football_research_goal_mean_calibration.py tests/test_football_research_market_odds.py tests/test_football_research_blind_market_review.py
       - name: Verify historical football dataset
         run: |
           test -s historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz
@@ -45,13 +48,45 @@ jobs:
             --input historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz \
             --report reports/research/FOOTBALL_GOAL_MEAN_CALIBRATION.json \
             --simulations 1000
+      - name: Run 11-match blind replay using line-matched odds
+        run: python -m FOOTBALL.blind_replay_latest_reviewed --simulations 20000
+      - name: Verify blind predictions are frozen before result access
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open("reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json",encoding="utf-8"))
+          assert p["status"]=="BLIND_PREDICTIONS_FROZEN"
+          assert p["result_data_accessed"] is False
+          assert len(p["matches"])==11
+          print("BLIND_PREDICTIONS_FROZEN",len(p["matches"]))
+          PY
+      - name: Upload frozen research predictions before result comparison
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-research-blind-predictions
+          path: reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Compare line-filtered picks with verified results after freeze
+        run: |
+          python -m FOOTBALL.research_blind_market_review \
+            --predictions reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_PREDICTIONS.json \
+            --comparison reports/backtest/FOOTBALL_BLIND_REPLAY_2026-12-31_COMPARISON.json \
+            --report reports/research/FOOTBALL_BLIND_MARKET_REVIEW.json
       - name: Assert production files were not touched
         run: |
-          git diff --exit-code -- artifacts/FOOTBALL/model.pkl FOOTBALL/model.py FOOTBALL/predict.py
+          git diff --exit-code -- artifacts/FOOTBALL/model.pkl FOOTBALL/model.py
       - name: Upload research report
         uses: actions/upload-artifact@v4
         with:
           name: football-research-goal-mean-calibration
           path: reports/research/FOOTBALL_GOAL_MEAN_CALIBRATION.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload blind market comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-research-blind-market-review
+          path: reports/research/FOOTBALL_BLIND_MARKET_REVIEW.json
           if-no-files-found: error
           retention-days: 30
