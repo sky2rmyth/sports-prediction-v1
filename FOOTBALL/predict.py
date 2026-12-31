@@ -456,22 +456,27 @@ def add_recommendations(
                 "home_best_price_company": odds.get("asian_handicap_best_home_handicap_company"),
                 "away_best_price_company": odds.get("asian_handicap_best_away_handicap_company"),
             }
-            best_side, best_ev = ("HOME", home_p) if home_p >= away_p else ("AWAY", away_p)
-            recommendations["asian_handicap"] = best_side
-            recommendations["asian_handicap_expected_roi"] = (
-                home_ev if best_side == "HOME" else away_ev
+            best_side = "HOME" if home_ev >= away_ev else "AWAY"
+            best_ev = max(home_ev, away_ev)
+            recommendations["asian_handicap_model_lean"] = (
+                "HOME" if home_p >= away_p else "AWAY"
             )
-            recommendations["asian_handicap_ev_side"] = (
-                "HOME" if home_ev >= away_ev else "AWAY"
+            recommendations["asian_handicap"] = (
+                best_side if best_ev >= min_expected_roi else "NO_VALUE"
             )
+            recommendations["asian_handicap_expected_roi"] = best_ev
+            recommendations["asian_handicap_ev_side"] = best_side
             recommendations["asian_handicap_ev_best"] = best_ev
         else:
             recommendations["asian_handicap"] = (
-                "HOME" if home_p is not None and home_p >= away_p else
-                "AWAY" if away_p is not None else "HOME"
+                "UNAVAILABLE" if home_p is None or away_p is None else "NO_ODDS"
             )
+            if home_p is not None and away_p is not None:
+                recommendations["asian_handicap_model_lean"] = (
+                    "HOME" if home_p >= away_p else "AWAY"
+                )
             value_checks["asian_handicap"] = {
-                "status": "NO_DECISIVE_SETTLEMENT_MASS" if home_p is None
+                "status": "NO_DECISIVE_SETTLEMENT_MASS" if home_p is None or away_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
             }
         recommendations["asian_handicap_settlement_probabilities"] = {
@@ -506,22 +511,27 @@ def add_recommendations(
                 "over_best_price_company": odds.get("total_best_over_company"),
                 "under_best_price_company": odds.get("total_best_under_company"),
             }
-            best_side, best_ev = ("OVER", over_p) if over_p >= under_p else ("UNDER", under_p)
-            recommendations["total_goals"] = best_side
-            recommendations["total_goals_expected_roi"] = (
-                over_ev if best_side == "OVER" else under_ev
+            best_side = "OVER" if over_ev >= under_ev else "UNDER"
+            best_ev = max(over_ev, under_ev)
+            recommendations["total_goals_model_lean"] = (
+                "OVER" if over_p >= under_p else "UNDER"
             )
-            recommendations["total_goals_ev_side"] = (
-                "OVER" if over_ev >= under_ev else "UNDER"
+            recommendations["total_goals"] = (
+                best_side if best_ev >= min_expected_roi else "NO_VALUE"
             )
+            recommendations["total_goals_expected_roi"] = best_ev
+            recommendations["total_goals_ev_side"] = best_side
             recommendations["total_goals_ev_best"] = best_ev
         else:
             recommendations["total_goals"] = (
-                "OVER" if over_p is not None and over_p >= under_p else
-                "UNDER" if under_p is not None else "OVER"
+                "UNAVAILABLE" if over_p is None or under_p is None else "NO_ODDS"
             )
+            if over_p is not None and under_p is not None:
+                recommendations["total_goals_model_lean"] = (
+                    "OVER" if over_p >= under_p else "UNDER"
+                )
             value_checks["total_goals"] = {
-                "status": "NO_DECISIVE_SETTLEMENT_MASS" if over_p is None
+                "status": "NO_DECISIVE_SETTLEMENT_MASS" if over_p is None or under_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
             }
         recommendations["total_goals_settlement_probabilities"] = {
@@ -621,20 +631,32 @@ def add_recommendations(
         if move_key:
             market_judgement["opening_current_market_evidence"] = movement.get(
                 "markets", {}).get(move_key, {"status": "UNAVAILABLE"})
+    divergence_threshold = 0.25
     result["market_divergence_diagnostics"] = {
         "status": "REVIEW_REQUIRED" if any(x.get("conflict") for x in divergence.values())
                   else "NO_EXTREME_DIRECTION_CONFLICT",
-        "legacy_extreme_conflict_threshold": 0.25,
+        "threshold": divergence_threshold,
+        "legacy_extreme_conflict_threshold": divergence_threshold,
         "markets": divergence,
-        "policy": "never_suppress_model_direction; report_market_direction_and_explain_conflict; "
+        "policy": "preserve_model_lean_in_diagnostics; PASS_the_market_when_extreme_model_market_direction_conflict; "
                   "do_not_call_bait_without_line_movement_evidence",
     }
+    if divergence.get("1X2", {}).get("conflict"):
+        recommendations["1X2_model_lean"] = recommendations.get("1X2")
+        recommendations["1X2"] = "PASS_MODEL_MARKET_DIVERGENCE"
+    if divergence.get("asian_handicap", {}).get("conflict"):
+        recommendations["asian_handicap_model_lean"] = recommendations.get(
+            "asian_handicap_model_lean",
+            "HOME" if home_p is not None and away_p is not None and home_p >= away_p else "AWAY",
+        )
+        recommendations["asian_handicap"] = "PASS_MODEL_MARKET_DIVERGENCE"
     recommendations["minimum_expected_roi"] = min_expected_roi
     recommendations["value_checks"] = value_checks
     result["recommendations"] = recommendations
     result["recommendation_policy"] = (
-        "always_report_highest_probability_direction_and_all_settlement_probabilities; "
-        "EV_is_secondary_diagnostic_only; never suppress a market direction"
+        "always_report_all_settlement_probabilities_and_model_lean; "
+        "require_paired_current_odds_and_minimum_expected_roi_for_directional_recommendation; "
+        "PASS_extreme_model_market_conflicts"
     )
     return result
 
