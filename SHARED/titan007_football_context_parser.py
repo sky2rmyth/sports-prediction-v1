@@ -1,6 +1,7 @@
 """Extract structured, provenance-preserving context from Titan007 football pages."""
 from __future__ import annotations
 import re
+from datetime import datetime
 from html import unescape
 from typing import Any
 from SHARED.titan007_page_parser import _TableParser
@@ -204,6 +205,24 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     away_goal_total = goal_distribution.get(away, {}).get('总', {})
     home_goal_time = timing.get(home, {}).get('总', {})
     away_goal_time = timing.get(away, {}).get('总', {})
+    kickoff_value = capture.get('event_time') or capture.get('kickoff')
+    try:
+        kickoff_date = datetime.fromisoformat(str(kickoff_value).replace('Z', '+00:00')).date()
+    except (TypeError, ValueError):
+        kickoff_date = None
+    def rest_days(team):
+        if kickoff_date is None: return None
+        dates = []
+        for match in recent:
+            if team not in {match['home_team'], match['away_team']}: continue
+            value = match['date']
+            try:
+                parts = value.split('-')
+                date_text = ('20' + value) if len(parts) == 3 else str(kickoff_date.year) + '-' + value
+                dates.append(datetime.strptime(date_text, '%Y-%m-%d').date())
+            except ValueError:
+                continue
+        return (kickoff_date - max(dates)).days if dates else None
     home_cmp = comparison.get(home, {})
     away_cmp = comparison.get(away, {})
     result['feature_vector'] = {
@@ -237,6 +256,8 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         'home_goal_time_81_90': num(home_goal_time, '81-90+'),
         'away_goal_time_1_10': num(away_goal_time, '1-10'),
         'away_goal_time_81_90': num(away_goal_time, '81-90+'),
+        'home_rest_days': rest_days(home),
+        'away_rest_days': rest_days(away),
         'home_league_points': num(home_full, 'points'),
         'away_league_points': num(away_full, 'points'),
         'league_points_gap': (num(home_full, 'points') - num(away_full, 'points')) if num(home_full, 'points') is not None and num(away_full, 'points') is not None else None,
