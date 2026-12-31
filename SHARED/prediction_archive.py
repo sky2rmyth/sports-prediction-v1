@@ -95,9 +95,20 @@ def complete_bookmaker_market_counts(page_markets: dict, sport: str) -> dict[str
             return False
         return math.isfinite(number)
 
+    def odds_format(snapshot):
+        odds = snapshot.get("odds") if isinstance(snapshot.get("odds"), dict) else snapshot
+        return str(odds.get("odds_format", snapshot.get("odds_format", ""))).lower()
+
     def valid_prices(snapshot, keys):
         odds = snapshot.get("odds") if isinstance(snapshot.get("odds"), dict) else snapshot
-        return all(finite(odds.get(key)) and float(odds[key]) > 1.0 for key in keys)
+        fmt = odds_format(snapshot)
+        if fmt in ("hong_kong", "hongkong", "hk"):
+            minimum = 0.0
+        elif fmt == "decimal":
+            minimum = 1.0
+        else:
+            return False
+        return all(finite(odds.get(key)) and float(odds[key]) > minimum for key in keys)
 
     for book in books:
         if not isinstance(book, dict):
@@ -119,6 +130,7 @@ def complete_bookmaker_market_counts(page_markets: dict, sport: str) -> dict[str
                 and current.get("direction_verified") is True
                 and finite(opening.get("home_signed_line"))
                 and finite(current.get("home_signed_line"))
+                and odds_format(opening) == odds_format(current)
                 and valid_prices(opening, ("home_handicap_odds", "away_handicap_odds"))
                 and valid_prices(current, ("home_handicap_odds", "away_handicap_odds"))
             )
@@ -126,6 +138,7 @@ def complete_bookmaker_market_counts(page_markets: dict, sport: str) -> dict[str
             valid = (
                 finite(opening.get("total_line"))
                 and finite(current.get("total_line"))
+                and odds_format(opening) == odds_format(current)
                 and valid_prices(opening, ("over_odds", "under_odds"))
                 and valid_prices(current, ("over_odds", "under_odds"))
             )
