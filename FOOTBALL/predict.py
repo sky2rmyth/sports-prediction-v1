@@ -224,6 +224,59 @@ def _direction_conflict(model_probs: list[float], market_probs: list[float],
     }
 
 
+def _independent_market_judgement(model_probs: list[float], market_probs: list[float] | None,
+                                      labels: list[str]) -> dict:
+    """Explain model/market disagreement without letting either side erase the other."""
+    if len(model_probs) != len(labels):
+        return {"status": "INSUFFICIENT_MODEL_PROBABILITIES"}
+    model_idx = max(range(len(model_probs)), key=model_probs.__getitem__)
+    model_margin = float(model_probs[model_idx]) - sorted(
+        (float(x) for x in model_probs), reverse=True
+    )[1] if len(model_probs) > 1 else float(model_probs[model_idx])
+    confidence = "HIGH" if model_margin >= 0.20 else "MEDIUM" if model_margin >= 0.08 else "LOW"
+    report = {
+        "model_direction": labels[model_idx],
+        "model_probabilities": {label: float(p) for label, p in zip(labels, model_probs)},
+        "model_top_probability": float(model_probs[model_idx]),
+        "model_probability_margin": model_margin,
+        "model_confidence_heuristic": confidence,
+        "market_direction": None,
+        "market_probabilities": None,
+        "agreement": "MARKET_ODDS_UNAVAILABLE",
+        "independent_view": "MODEL_LEAN_MARKET_UNVERIFIED",
+        "interpretation": "No paired, line-matched market prices; retain model direction and disclose missing market evidence.",
+    }
+    if market_probs is None or len(market_probs) != len(labels):
+        return report
+    market_idx = max(range(len(market_probs)), key=market_probs.__getitem__)
+    gap = abs(float(model_probs[model_idx]) - float(market_probs[model_idx]))
+    report.update({
+        "market_direction": labels[market_idx],
+        "market_probabilities": {label: float(p) for label, p in zip(labels, market_probs)},
+        "model_market_top_side_gap": gap,
+        "agreement": "ALIGNED" if model_idx == market_idx else (
+            "STRONG_CONFLICT" if gap >= 0.25 else
+            "MODERATE_CONFLICT" if gap >= 0.10 else "WEAK_CONFLICT"
+        ),
+    })
+    if model_idx == market_idx:
+        report["independent_view"] = "MODEL_AND_MARKET_ALIGNED"
+        report["interpretation"] = "Both model and no-vig market favour the same direction."
+    elif gap >= 0.25:
+        report["independent_view"] = "MODEL_LEAN_WITH_STRONG_MARKET_WARNING"
+        report["interpretation"] = (
+            "Large disagreement: check team news, source/line mapping, odds format and timing. "
+            "This alone does NOT prove bait or manipulation."
+        )
+    elif gap >= 0.10:
+        report["independent_view"] = "MODEL_LEAN_WITH_MARKET_CAUTION"
+        report["interpretation"] = "Meaningful disagreement; retain model direction but lower confidence pending evidence."
+    else:
+        report["independent_view"] = "MODEL_LEAN"
+        report["interpretation"] = "Small disagreement; model direction remains the primary lean."
+    return report
+
+
 def add_recommendations(
     result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
 ) -> dict:
@@ -377,12 +430,52 @@ def add_recommendations(
             )
             recommendations["asian_handicap_model_market_conflict"] = bool(check["conflict"])
 
+    # Independent judgement is explicit: keep the model's direction, show the
+    # no-vig market direction separately, and explain disagreement. No "bait"
+    # label is allowed without opening/current line movement and supporting evidence.
+    one_market = (
+        _no_vig_probabilities(one_x_two_prices, "decimal")
+        if all(value is not None and value > 1.0 for value in one_x_two_prices) else None
+    )
+    ah_market = (
+        _no_vig_probabilities([float(odds["home_handicap"]), float(odds["away_handicap"])],
+                              odds.get("asian_handicap_odds_format", odds_format))
+        if ah is not None and odds.get("home_handicap") is not None
+        and odds.get("away_handicap") is not None else None
+    )
+    total_market = (
+        _no_vig_probabilities([float(odds["over"]), float(odds["under"])],
+                              odds.get("total_odds_format", odds_format))
+        if total is not None and odds.get("over") is not None
+        and odds.get("under") is not None else None
+    )
+    judgement = {
+        "1X2": _independent_market_judgement(
+            [float(probs["home_win"]), float(probs["draw"]), float(probs["away_win"])],
+            one_market, ["HOME_WIN", "DRAW", "AWAY_WIN"]),
+    }
+    if ah is not None and home_p is not None and away_p is not None:
+        judgement["asian_handicap"] = _independent_market_judgement(
+            [home_p, away_p], ah_market, ["HOME", "AWAY"])
+        judgement["asian_handicap"]["settlement_probabilities"] = {
+            key: float(ah.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
+    if total is not None and over_p is not None and under_p is not None:
+        judgement["total_goals"] = _independent_market_judgement(
+            [over_p, under_p], total_market, ["OVER", "UNDER"])
+        judgement["total_goals"]["settlement_probabilities"] = {
+            key: float(total.get(key, 0.0))
+            for key in ("full_win", "half_win", "push", "half_loss", "full_loss")
+        }
+    result["independent_judgement"] = judgement
     result["market_divergence_diagnostics"] = {
         "status": "REVIEW_REQUIRED" if any(x.get("conflict") for x in divergence.values())
                   else "NO_EXTREME_DIRECTION_CONFLICT",
-        "threshold": 0.25,
+        "legacy_extreme_conflict_threshold": 0.25,
         "markets": divergence,
-        "policy": "preserve_model_probabilities_and_lean; block_only_extreme_favourite_reversals",
+        "policy": "never_suppress_model_direction; report_market_direction_and_explain_conflict; "
+                  "do_not_call_bait_without_line_movement_evidence",
     }
     recommendations["minimum_expected_roi"] = min_expected_roi
     recommendations["value_checks"] = value_checks
