@@ -36,21 +36,21 @@
     "counts": {
       "home_win": 19278,
       "away_win": 722,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 14575,
+      "away_cover": 5425,
       "over": 12372,
       "under": 7628
     },
     "analytic_reference": {
       "home_win": 0.9638770363730857,
-      "home_cover": null,
+      "home_cover": 0.7248294680529588,
       "over": 0.6163545227478864
     },
     "monte_carlo_empirical": {
       "home_win": 0.9639,
       "away_win": 0.03610000000000002,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 0.72875,
+      "away_cover": 0.27125,
       "over": 0.6186,
       "under": 0.38139999999999996
     },
@@ -67,31 +67,39 @@
     "monte_carlo_empirical": {
       "home_win": 0.9639,
       "away_win": 0.03610000000000002,
-      "home_cover": null,
-      "away_cover": null,
+      "home_cover": 0.72875,
+      "away_cover": 0.27125,
       "over": 0.6186,
       "under": 0.38139999999999996
     },
     "analytic_reference": {
       "home_win": 0.9638770363730857,
-      "home_cover": null,
+      "home_cover": 0.7248294680529588,
       "over": 0.6163545227478864
     },
     "final_probabilities": {
       "home_win": 0.9639,
-      "home_cover": null,
+      "home_cover": 0.72875,
       "over": 0.5593
     },
     "absolute_delta_vs_analytic": {
       "home_win": 2.2963626914229707e-05,
+      "home_cover": 0.003920531947041228,
       "over": 0.002245477252113659
     },
     "absolute_delta_vs_final": {
       "home_win": 0.0,
+      "home_cover": 0.0,
       "over": 0.05930000000000002
     }
   },
   "markets": {
+    "home_handicap": {
+      "home_line": -15.5,
+      "home_cover": 0.72875,
+      "away_cover": 0.27125,
+      "raw_home_cover": 0.72875
+    },
     "total": {
       "line": 171.5,
       "over": 0.5593,
@@ -129,6 +137,11 @@
           "tie": 0.0
         },
         "markets": {
+          "home_handicap": {
+            "home_line": -15.5,
+            "home_cover": 0.71,
+            "away_cover": 0.29000000000000004
+          },
           "total": {
             "line": 171.5,
             "over": 0.5615,
@@ -154,6 +167,11 @@
           "tie": 0.0
         },
         "markets": {
+          "home_handicap": {
+            "home_line": -15.5,
+            "home_cover": 0.674,
+            "away_cover": 0.32599999999999996
+          },
           "total": {
             "line": 171.5,
             "over": 0.5409999999999999,
@@ -176,6 +194,11 @@
     "tie": 0.0
   },
   "baseline_markets": {
+    "home_handicap": {
+      "home_line": -15.5,
+      "home_cover": 0.72875,
+      "away_cover": 0.27125
+    },
     "total": {
       "line": 171.5,
       "over": 0.5593,
@@ -194,6 +217,7 @@
     "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
     "temperatures": {
       "winner": 1.0,
+      "handicap": 1.0,
       "total": 1.0
     },
     "sample_count": 88,
@@ -203,10 +227,12 @@
     "forward_validation": true,
     "candidate_sources": {
       "winner": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "handicap": "PRODUCTION_OR_IDENTITY_FALLBACK",
       "total": "PRODUCTION_OR_IDENTITY_FALLBACK"
     },
     "candidate_fit_samples": {
       "winner": 21,
+      "handicap": 20,
       "total": 20
     },
     "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
@@ -220,6 +246,9 @@
   "recommendations": {
     "winner": "HOME",
     "winner_probability": 0.9639,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.72875,
+    "handicap": "NO_PRICE_EVALUATION",
     "total_lean": "OVER",
     "total_lean_probability": 0.5593,
     "total": "NO_PRICE_EVALUATION",
@@ -233,11 +262,32 @@
   "model_status": "CANDIDATE",
   "automatic_market_selection": null,
   "model_input_lines": {
-    "home_handicap": null,
+    "home_handicap": -15.5,
     "total": 171.5,
     "source": "request_parameters"
   },
-  "handicap_line_provenance": null,
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": -15.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed_line": -15.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -15.5,
+        "company_median_home_signed_line": -15.5,
+        "company_count": 11,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
   "page_snapshot": {
     "source": "Titan007",
     "source_match_id": "743818",
@@ -310,7 +360,7 @@
       "home_days_since_last": 4,
       "away_days_since_last": 3
     },
-    "line_direction_note": "Titan007 displayed handicap values are unsigned magnitudes; canonical home-signed direction not independently corroborated. Handicap intentionally withheld from model input.",
+    "line_direction_note": "Verified: Zhejiang (home) is laying points; canonical home-signed line -15.5, Fujian +15.5. Company current lines are -15.5 for nine books and -16.5 for two books.",
     "bookmaker_table": [
       {
         "company": "Crow*",
@@ -320,7 +370,8 @@
           "home_hk": 0.9,
           "away_hk": 0.9,
           "over_hk": 0.88,
-          "under_hk": 0.88
+          "under_hk": 0.88,
+          "home_spread": -18.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -328,7 +379,8 @@
           "home_hk": 0.93,
           "away_hk": 0.87,
           "over_hk": 0.88,
-          "under_hk": 0.88
+          "under_hk": 0.88,
+          "home_spread": -15.5
         }
       },
       {
@@ -339,7 +391,8 @@
           "home_hk": 0.86,
           "away_hk": 0.8,
           "over_hk": 0.9,
-          "under_hk": 0.76
+          "under_hk": 0.76,
+          "home_spread": -16.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -347,7 +400,8 @@
           "home_hk": 0.86,
           "away_hk": 0.8,
           "over_hk": 0.86,
-          "under_hk": 0.8
+          "under_hk": 0.8,
+          "home_spread": -15.5
         }
       },
       {
@@ -358,7 +412,8 @@
           "home_hk": 0.89,
           "away_hk": 0.82,
           "over_hk": 0.89,
-          "under_hk": 0.9
+          "under_hk": 0.9,
+          "home_spread": -20
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -366,7 +421,8 @@
           "home_hk": 0.88,
           "away_hk": 0.9,
           "over_hk": 0.92,
-          "under_hk": 0.87
+          "under_hk": 0.87,
+          "home_spread": -15.5
         }
       },
       {
@@ -377,7 +433,8 @@
           "home_hk": 0.83,
           "away_hk": 0.83,
           "over_hk": 0.83,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -13.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -385,7 +442,8 @@
           "home_hk": 0.83,
           "away_hk": 0.83,
           "over_hk": 0.83,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -15.5
         }
       },
       {
@@ -396,7 +454,8 @@
           "home_hk": 0.8,
           "away_hk": 0.91,
           "over_hk": 0.88,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -15.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -404,7 +463,8 @@
           "home_hk": 0.83,
           "away_hk": 0.85,
           "over_hk": 0.88,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -15.5
         }
       },
       {
@@ -415,7 +475,8 @@
           "home_hk": 0.8,
           "away_hk": 0.91,
           "over_hk": 0.85,
-          "under_hk": 0.85
+          "under_hk": 0.85,
+          "home_spread": -12.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -423,7 +484,8 @@
           "home_hk": 0.85,
           "away_hk": 0.85,
           "over_hk": 0.85,
-          "under_hk": 0.85
+          "under_hk": 0.85,
+          "home_spread": -15.5
         }
       },
       {
@@ -434,7 +496,8 @@
           "home_hk": 0.8,
           "away_hk": 0.9,
           "over_hk": 0.85,
-          "under_hk": 0.85
+          "under_hk": 0.85,
+          "home_spread": -12.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -442,7 +505,8 @@
           "home_hk": 0.85,
           "away_hk": 0.85,
           "over_hk": 0.85,
-          "under_hk": 0.85
+          "under_hk": 0.85,
+          "home_spread": -15.5
         }
       },
       {
@@ -453,7 +517,8 @@
           "home_hk": 0.83,
           "away_hk": 0.83,
           "over_hk": 0.83,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -13.5
         },
         "current": {
           "home_spread_magnitude": 16.5,
@@ -461,7 +526,8 @@
           "home_hk": 0.8,
           "away_hk": 0.85,
           "over_hk": 0.85,
-          "under_hk": 0.8
+          "under_hk": 0.8,
+          "home_spread": -16.5
         }
       },
       {
@@ -472,7 +538,8 @@
           "home_hk": 0.91,
           "away_hk": 0.91,
           "over_hk": 0.9,
-          "under_hk": 0.9
+          "under_hk": 0.9,
+          "home_spread": -13.5
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -480,7 +547,8 @@
           "home_hk": 0.9,
           "away_hk": 0.94,
           "over_hk": 1.02,
-          "under_hk": 0.8
+          "under_hk": 0.8,
+          "home_spread": -15.5
         }
       },
       {
@@ -491,7 +559,8 @@
           "home_hk": 0.94,
           "away_hk": 0.88,
           "over_hk": 0.89,
-          "under_hk": 0.93
+          "under_hk": 0.93,
+          "home_spread": -20
         },
         "current": {
           "home_spread_magnitude": 15.5,
@@ -499,7 +568,8 @@
           "home_hk": 0.94,
           "away_hk": 0.88,
           "over_hk": 0.89,
-          "under_hk": 0.93
+          "under_hk": 0.93,
+          "home_spread": -15.5
         }
       },
       {
@@ -510,7 +580,8 @@
           "home_hk": 0.87,
           "away_hk": 0.87,
           "over_hk": 0.87,
-          "under_hk": 0.87
+          "under_hk": 0.87,
+          "home_spread": -13.5
         },
         "current": {
           "home_spread_magnitude": 16.5,
@@ -518,7 +589,8 @@
           "home_hk": 0.83,
           "away_hk": 0.91,
           "over_hk": 0.91,
-          "under_hk": 0.83
+          "under_hk": 0.83,
+          "home_spread": -16.5
         }
       }
     ],
@@ -530,27 +602,34 @@
   "page_context": null,
   "page_markets": {
     "opening": {
-      "total": 171.5
+      "total": 171.5,
+      "home_spread": -13.5
     },
     "current": {
-      "total": 171.5
+      "total": 171.5,
+      "home_spread": -15.5
     },
     "odds": {
       "over": 1.88,
       "under": 1.88
     },
-    "note": "Total market consensus approximately 171.5; company-specific quotes retained in page_snapshot. Handicap sign not verified."
+    "note": "Verified home-side signed handicap: Zhejiang -15.5, Fujian +15.5; total consensus 171.5."
   },
   "market_movement_diagnostics": {
     "status": "NO_DIRECTIONAL_CONFLICT",
-    "comparable_markets": 1,
+    "comparable_markets": 2,
     "conflict_markets": 0,
     "markets": {
       "handicap": {
-        "status": "NOT_COMPARABLE",
+        "opening_home_signed_line": -13.5,
+        "current_home_signed_line": -15.5,
+        "line_change": -2.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "conflict": false,
         "move_quality": {
-          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
-          "line_direction": null,
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "HOME",
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 0,
@@ -586,10 +665,15 @@
     "probabilities_adjusted": false,
     "move_quality_summary": {
       "handicap": {
-        "status": "NOT_COMPARABLE",
+        "opening_home_signed_line": -13.5,
+        "current_home_signed_line": -15.5,
+        "line_change": -2.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "conflict": false,
         "move_quality": {
-          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
-          "line_direction": null,
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "HOME",
           "odds_direction": null,
           "no_vig_first_side_probability_shift": null,
           "book_line_sample_size": 0,
@@ -625,9 +709,10 @@
   },
   "archive": {
     "canonical_id": "CBA-0062",
+    "revision_id": "forecast-001",
     "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/CBA/records/CBA-0062.json",
-    "sha256": "5722aa29c28de8576ea95f479b206d20bda6d5487dedde1aa663e4d23a628946"
+    "sha256": "e004ad6fa79643a8f40b00db00fb2831f435b5d2e44ee68b86f872786a09103f"
   },
-  "request_file": "requests/predictions/cba-743818.json",
-  "prediction_generated_at": "2026-12-31T10:00:12+00:00"
+  "request_file": "requests/predictions/cba-743818-corrected-home-favorite.json",
+  "prediction_generated_at": "2026-12-31T10:02:55+00:00"
 }
