@@ -1,3 +1,6 @@
+from pathlib import Path
+import json
+
 from SHARED.run_prediction_request import extract_embedded_football_page_capture
 from SHARED.titan007_page_parser import parse_titan007_page_capture
 from SHARED.page_capture_adapter import build_bookmaker_market_snapshots
@@ -53,3 +56,17 @@ def test_embedded_page_snapshot_is_promoted_to_live_capture_and_parsed():
 def test_embedded_capture_is_not_guessed_for_other_sports_or_missing_html():
     assert extract_embedded_football_page_capture({"sport": "NBA", "page_snapshot": {}}) is None
     assert extract_embedded_football_page_capture({"sport": "FOOTBALL", "page_snapshot": {}}) is None
+
+
+
+def test_real_archived_newcastle_forest_request_embeds_parseable_titan007_market_table():
+    root = Path(__file__).resolve().parents[1]
+    request = json.loads((root / "requests/predictions/FOOTBALL-3004027-20261230-currentpage.json").read_text(encoding="utf-8"))
+    capture = extract_embedded_football_page_capture(request)
+    assert capture is not None
+    parsed = parse_titan007_page_capture(capture)
+    adapted = build_bookmaker_market_snapshots(parsed)
+    assert parsed["parser_provenance"]["home_perspective_ah_columns_verified"] is True
+    assert adapted["paired_company_counts"]["1x2"] >= 10
+    assert adapted["paired_company_counts"]["asian_handicap"] >= 10
+    assert adapted["paired_company_counts"]["total"] >= 10
