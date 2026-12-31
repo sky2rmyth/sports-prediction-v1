@@ -104,9 +104,8 @@ class NBAPregameModel:
         away_mean = max(70.0, away_mean - elo_adjustment / 2.0)
         margin_mean = home_mean - away_mean
         total_mean = home_mean + away_mean
-        # Use exact normal marginals as authoritative market probabilities.
-        # Monte Carlo remains mandatory for scoreline summaries and is retained as
-        # an empirical diagnostic, but finite-sample noise must not move a pick.
+        # Analytic marginals are retained as a reference; production market
+        # probabilities are replaced by empirical Monte Carlo frequencies below.
         home_win_prob = 1.0 - _normal_cdf(0.0, margin_mean, self.margin_sigma)
         home_cover_prob = (1.0 - _normal_cdf(-home_spread, margin_mean, self.margin_sigma)
                            if home_spread is not None else None)
@@ -114,8 +113,8 @@ class NBAPregameModel:
                      if total_line is not None else None)
         if exact_probabilities:
             simulation_info = {"iterations": 0, "seed": seed,
-                               "method": "analytic_normal_marginals",
-                               "probability_source": "analytic_normal_marginals"}
+                               "method": "analytic_normal_marginals_exact_backtest",
+                               "probability_source": "analytic_normal_marginals_exact_backtest"}
         else:
             rng = random.Random(seed)
             simulated_home_sum = simulated_away_sum = 0.0
@@ -135,10 +134,10 @@ class NBAPregameModel:
             simulation_info = {
                 "iterations": simulations,
                 "seed": seed,
-                "method": "monte_carlo_scoreline_with_analytic_market_probabilities",
+                "method": "monte_carlo_scoreline_and_empirical_market_probabilities",
                 "mean_home_score": simulated_home_sum / simulations,
                 "mean_away_score": simulated_away_sum / simulations,
-                "probability_source": "analytic_normal_marginals",
+                "probability_source": "monte_carlo_empirical",
                 "counts": {
                     "home_win": home_win_count,
                     "away_win": simulations - home_win_count,
@@ -158,13 +157,18 @@ class NBAPregameModel:
             }
 
         mc = simulation_info.get("monte_carlo_empirical")
+        if mc is not None:
+            home_win_prob = mc["home_win"]
+            home_cover_prob = mc["home_cover"]
+            over_prob = mc["over"]
+        probability_source = simulation_info["probability_source"]
         analytic_reference = {
             "home_win": home_win_prob,
             "home_cover": home_cover_prob,
             "over": over_prob,
         }
         probability_diagnostics = {
-            "final_probability_source": "analytic_normal_marginals",
+            "final_probability_source": probability_source,
             "monte_carlo_empirical": mc,
             "analytic_reference": analytic_reference,
             "absolute_delta": ({

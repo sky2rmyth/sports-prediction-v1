@@ -42,7 +42,7 @@ def apply_score_residual_candidate(result: dict, candidate: dict) -> dict:
         "over": selected.get("markets", {}).get("total", {}).get("over"),
     }
     out["probability_diagnostics"] = {
-        "final_probability_source": "candidate_adjusted_analytic_normal_marginals",
+        "final_probability_source": "candidate_adjusted_monte_carlo_empirical",
         "monte_carlo_empirical": empirical,
         "analytic_reference": analytic,
         "absolute_delta": {

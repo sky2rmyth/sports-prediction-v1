@@ -50,9 +50,15 @@ class NBACaptureToModelEndToEndTests(unittest.TestCase):
             self.assertEqual(result["simulation"]["iterations"], 1000)
             self.assertEqual(result["simulation"]["seed"], 20261229)
             diagnostics = result["probability_diagnostics"]
-            self.assertEqual(diagnostics["final_probability_source"], "analytic_normal_marginals")
+            self.assertEqual(diagnostics["final_probability_source"], "monte_carlo_empirical")
             self.assertEqual(diagnostics["monte_carlo_empirical"]["home_win"],
                              result["simulation"]["monte_carlo_empirical"]["home_win"])
+            self.assertEqual(result["probabilities"]["home_win"],
+                             result["simulation"]["monte_carlo_empirical"]["home_win"])
+            self.assertEqual(result["markets"]["home_handicap"]["home_cover"],
+                             result["simulation"]["monte_carlo_empirical"]["home_cover"])
+            self.assertEqual(result["markets"]["total"]["over"],
+                             result["simulation"]["monte_carlo_empirical"]["over"])
             self.assertAlmostEqual(
                 diagnostics["monte_carlo_empirical"]["home_win"]
                 + diagnostics["monte_carlo_empirical"]["away_win"], 1.0

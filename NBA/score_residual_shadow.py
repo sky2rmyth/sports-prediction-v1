@@ -49,17 +49,6 @@ def forecast_pair(model: NBAPregameModel, home: str, away: str, *,
         mh, ma = max(70.0, base_h + dh), max(70.0, base_a + da)
         margin_mean, total_mean = mh - ma, mh + ma
         margin_sd, total_sd = model.margin_sigma, model.total_sigma
-        home_win = 1.0 - cdf(0.0, margin_mean, margin_sd)
-        probs = {"home_win": home_win, "away_win": 1.0 - home_win, "tie": 0.0}
-        markets = {}
-        if home_spread is not None:
-            cover = 1.0 - cdf(-home_spread, margin_mean, margin_sd)
-            markets["home_handicap"] = {
-                "home_line": home_spread, "home_cover": cover, "away_cover": 1.0-cover}
-        if total_line is not None:
-            over = 1.0 - cdf(total_line, total_mean, total_sd)
-            markets["total"] = {"line": total_line, "over": over, "under": 1.0-over}
-
         home_sum = away_sum = 0.0
         home_wins = home_covers = overs = 0
         for z1, z2 in draws:
@@ -75,6 +64,17 @@ def forecast_pair(model: NBAPregameModel, home: str, away: str, *,
             if total_line is not None:
                 overs += int(total > total_line)
 
+        home_win = home_wins / simulations
+        probs = {"home_win": home_win, "away_win": 1.0 - home_win, "tie": 0.0}
+        markets = {}
+        if home_spread is not None:
+            cover = home_covers / simulations
+            markets["home_handicap"] = {
+                "home_line": home_spread, "home_cover": cover, "away_cover": 1.0 - cover}
+        if total_line is not None:
+            over = overs / simulations
+            markets["total"] = {"line": total_line, "over": over, "under": 1.0 - over}
+
         forecasts[label] = {
             "projected_home_score": round(mh, 3),
             "projected_away_score": round(ma, 3),
@@ -84,7 +84,8 @@ def forecast_pair(model: NBAPregameModel, home: str, away: str, *,
             "markets": markets,
             "simulation": {
                 "iterations": simulations, "seed": seed,
-                "method": "paired_monte_carlo_with_analytic_market_probabilities",
+                "method": "paired_monte_carlo_with_empirical_market_probabilities",
+                "probability_source": "monte_carlo_empirical",
                 "mean_home_score": home_sum / simulations,
                 "mean_away_score": away_sum / simulations,
                 "empirical": {
@@ -101,6 +102,11 @@ def validate_pair(pair: dict, simulations: int) -> None:
     for name, result in pair.items():
         if result["simulation"]["iterations"] != simulations:
             raise ValueError(f"{name}: Monte Carlo iteration mismatch")
+        empirical = result["simulation"].get("empirical", {})
+        if result["simulation"].get("probability_source") != "monte_carlo_empirical":
+            raise ValueError(f"{name}: market probabilities are not Monte Carlo empirical")
+        if abs(result["probabilities"]["home_win"] - empirical.get("home_win", -1)) > 1e-12:
+            raise ValueError(f"{name}: winner probability does not match Monte Carlo count")
         for key in ("home_win", "away_win"):
             value = result["probabilities"][key]
             if not 0.0 <= value <= 1.0:
@@ -111,6 +117,9 @@ def validate_pair(pair: dict, simulations: int) -> None:
                              ("total", ("over", "under"))):
             if market in result["markets"]:
                 values = [result["markets"][market][key] for key in keys]
+                empirical_key = "home_cover" if market == "home_handicap" else "over"
+                if abs(values[0] - empirical.get(empirical_key, -1)) > 1e-12:
+                    raise ValueError(f"{name}: {market} probability does not match Monte Carlo count")
                 if any(not 0.0 <= value <= 1.0 for value in values) or abs(sum(values)-1.0)>1e-9:
                     raise ValueError(f"{name}: invalid {market} probability pair")
         if min(result["projected_home_score"], result["projected_away_score"]) < 70.0:
