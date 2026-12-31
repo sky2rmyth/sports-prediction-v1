@@ -212,7 +212,7 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         'team_technical_stats': bool(comparison),
         'injury_status': bool(absences),
         'confirmed_starting_lineups': ('首发阵容' in raw or '预计首发' in raw),
-        'rest_days': (rest_days(home) is not None and rest_days(away) is not None),
+        'rest_days': False,
     }
     home_table = standings.get(home, {})
     away_table = standings.get(away, {})
@@ -257,6 +257,7 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
             except ValueError:
                 continue
         return (kickoff_date - max(dates)).days if dates else None
+    result['availability']['rest_days'] = (rest_days(home) is not None and rest_days(away) is not None)
     home_cmp = comparison.get(home, {})
     away_cmp = comparison.get(away, {})
     result['feature_vector'] = {
