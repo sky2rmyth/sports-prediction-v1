@@ -156,9 +156,15 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     seed = int(request.get("seed", 20261220))
     handicap_provenance = None if request.get("page_capture") is not None else _validate_request_handicap_provenance(request)
     page_markets = request.get("markets", {})
+    # Keep the market-table capture and the full-page context capture separate:
+    # the former may omit team labels, while the latter carries page-native
+    # home/away labels needed to align standings, form, H2H and injury rows.
+    embedded_context_capture = (
+        extract_embedded_football_page_capture(request) if sport == "FOOTBALL" else None
+    )
     capture = request.get("page_capture")
     if capture is None:
-        capture = extract_embedded_football_page_capture(request)
+        capture = embedded_context_capture
     market_selection = None
     normalized_capture = None
     page_context = None
@@ -166,7 +172,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         if not isinstance(capture, dict):
             raise ValueError("PAGE_CAPTURE_INVALID: page_capture must be an object")
         if sport == "FOOTBALL":
-            page_context = parse_titan007_football_context(capture)
+            page_context = parse_titan007_football_context(embedded_context_capture or capture)
         normalized_capture = normalize_page_capture_for_sport(sport, capture)
         capture_markets = build_bookmaker_market_snapshots(normalized_capture)
         page_markets = dict(page_markets) if isinstance(page_markets, dict) else {}
