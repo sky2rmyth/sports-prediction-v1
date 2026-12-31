@@ -39,11 +39,7 @@ def test_recommendation_judgement_uses_company_consensus_and_best_line_matched_p
         simulations=1000, seed=11)
     result = add_recommendations(forecast, page_markets=page)
     consensus = result['bookmaker_consensus']['markets']
-    assert result['independent_judgement']['1X2']['market_probabilities'] == [
-        consensus['1X2']['mean_no_vig_probabilities']['HOME_WIN'],
-        consensus['1X2']['mean_no_vig_probabilities']['DRAW'],
-        consensus['1X2']['mean_no_vig_probabilities']['AWAY_WIN'],
-    ]
+    assert result['independent_judgement']['1X2']['market_probabilities'] == consensus['1X2']['mean_no_vig_probabilities']
     assert result['market_odds_validation']['asian_handicap_best_home_handicap'] == 1.02
     assert result['market_odds_validation']['asian_handicap_best_home_handicap_company'] == 'B'
     assert result['market_odds_validation']['total_best_over'] == 1.0
