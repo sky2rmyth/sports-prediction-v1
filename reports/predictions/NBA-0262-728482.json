@@ -1,0 +1,4688 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40522,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.6490133253546357,
+  "home_team": "1610612766",
+  "away_team": "1610612759",
+  "home_elo": 1542.78,
+  "away_elo": 1831.65,
+  "projected_home_score": 105.58,
+  "projected_away_score": 112.51,
+  "projected_total": 218.08,
+  "projected_home_margin": -6.93,
+  "probabilities": {
+    "home_win": 0.3107914983399296,
+    "away_win": 0.6892085016600704,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 13.594320016403362,
+    "total_sd": 15.911276343125243
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20261231,
+    "method": "monte_carlo_scoreline_and_empirical_market_probabilities",
+    "mean_home_score": 105.76153949638437,
+    "mean_away_score": 112.48450330168957,
+    "probability_source": "monte_carlo_empirical",
+    "counts": {
+      "home_win": 6250,
+      "away_win": 13750,
+      "home_cover": 11073,
+      "away_cover": 8927,
+      "over": null,
+      "under": null
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.3125,
+      "away_win": 0.6875,
+      "home_cover": 0.55365,
+      "away_cover": 0.44635,
+      "over": null,
+      "under": null
+    }
+  },
+  "probability_diagnostics": {
+    "final_probability_source": "monte_carlo_empirical",
+    "monte_carlo_empirical": {
+      "home_win": 0.3125,
+      "away_win": 0.6875,
+      "home_cover": 0.55365,
+      "away_cover": 0.44635,
+      "over": null,
+      "under": null
+    },
+    "analytic_reference": {
+      "home_win": 0.3107914983399296,
+      "home_cover": 0.5533205722112181,
+      "over": null
+    },
+    "absolute_delta": {
+      "home_win": 0.0017085016600704162,
+      "home_cover": 0.0003294277887818664
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.5533205722112181,
+      "away_cover": 0.4466794277887819,
+      "raw_home_cover": 0.55365
+    }
+  },
+  "score_residual_shadow": {
+    "status": "SHADOW_ONLY",
+    "candidate_published": false,
+    "official_forecast_source": "baseline_only",
+    "production_artifact_modified": false,
+    "candidate_offsets": {
+      "home": -0.5037217040584814,
+      "away": -1.0391630955381896
+    },
+    "monte_carlo_iterations": 1000,
+    "forecasts": {
+      "baseline": {
+        "projected_home_score": 105.577,
+        "projected_away_score": 112.506,
+        "projected_total": 218.083,
+        "projected_home_margin": -6.929,
+        "probabilities": {
+          "home_win": 0.306,
+          "away_win": 0.694,
+          "tie": 0.0
+        },
+        "markets": {
+          "home_handicap": {
+            "home_line": 8.5,
+            "home_cover": 0.54,
+            "away_cover": 0.45999999999999996
+          }
+        },
+        "simulation": {
+          "iterations": 1000,
+          "seed": 20261232,
+          "method": "paired_monte_carlo_with_empirical_market_probabilities",
+          "probability_source": "monte_carlo_empirical",
+          "mean_home_score": 105.38698015389544,
+          "mean_away_score": 112.68731757690655,
+          "empirical": {
+            "home_win": 0.306,
+            "home_cover": 0.54,
+            "over": null
+          }
+        }
+      },
+      "candidate": {
+        "projected_home_score": 105.073,
+        "projected_away_score": 111.467,
+        "projected_total": 216.54,
+        "projected_home_margin": -6.394,
+        "probabilities": {
+          "home_win": 0.315,
+          "away_win": 0.685,
+          "tie": 0.0
+        },
+        "markets": {
+          "home_handicap": {
+            "home_line": 8.5,
+            "home_cover": 0.554,
+            "away_cover": 0.44599999999999995
+          }
+        },
+        "simulation": {
+          "iterations": 1000,
+          "seed": 20261232,
+          "method": "paired_monte_carlo_with_empirical_market_probabilities",
+          "probability_source": "monte_carlo_empirical",
+          "mean_home_score": 104.88325844983702,
+          "mean_away_score": 111.64815448136838,
+          "empirical": {
+            "home_win": 0.315,
+            "home_cover": 0.554,
+            "over": null
+          }
+        }
+      }
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.3125,
+    "away_win": 0.6875,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": 8.5,
+      "home_cover": 0.55365,
+      "away_cover": 0.44635
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.3125,
+    "away_win": 0.6875,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 0.99,
+      "handicap": 1.006226
+    },
+    "sample_count": 88,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 34,
+      "handicap": 33
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "NBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "AWAY",
+    "winner_probability": 0.6892085016600704,
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5533205722112181,
+    "handicap": "NO_PRICE_EVALUATION",
+    "total": "PASS_BOOKMAKER_DIVERGENCE",
+    "market_movement_gate": {
+      "status": "CLEAR",
+      "blocked_markets": [],
+      "directional_leans_preserved": true
+    }
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "automatic_market_selection": {
+    "asian_handicap": {
+      "status": "SELECTED_MEDIAN",
+      "line": 8.5,
+      "company_count": 11,
+      "median_line": 8.5,
+      "max_gap_from_median": 1.0,
+      "publish_blocked": false,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "12*",
+          "opening_line": 5.5,
+          "current_line": 9.0,
+          "opening_raw_line": -5.5,
+          "current_raw_line": -9
+        },
+        {
+          "company": "36*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "BWi*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "Crow*",
+          "opening_line": 9.5,
+          "current_line": 9.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "Interwet*",
+          "opening_line": 8.5,
+          "current_line": 9.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "伟*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "利*",
+          "opening_line": 9.0,
+          "current_line": 8.5,
+          "opening_raw_line": -9,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "威*",
+          "opening_line": 8.5,
+          "current_line": 9.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "易*",
+          "opening_line": 9.5,
+          "current_line": 9.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -9.5
+        },
+        {
+          "company": "澳*",
+          "opening_line": 9.5,
+          "current_line": 8.5,
+          "opening_raw_line": -9.5,
+          "current_raw_line": -8.5
+        },
+        {
+          "company": "立*",
+          "opening_line": 8.5,
+          "current_line": 8.5,
+          "opening_raw_line": -8.5,
+          "current_raw_line": -8.5
+        }
+      ]
+    },
+    "total": {
+      "status": "PASS_BOOKMAKER_DIVERGENCE",
+      "line": null,
+      "company_count": 11,
+      "median_line": 207.5,
+      "max_gap_from_median": 2.0,
+      "publish_blocked": true,
+      "selection_method": "median_of_distinct_paired_bookmakers",
+      "evidence": [
+        {
+          "company": "12*",
+          "opening_line": 216.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "36*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "BWi*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "Crow*",
+          "opening_line": 208.0,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "Interwet*",
+          "opening_line": 211.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "伟*",
+          "opening_line": 209.5,
+          "current_line": 206.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "利*",
+          "opening_line": 208.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "威*",
+          "opening_line": 210.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "易*",
+          "opening_line": 208.0,
+          "current_line": 208.0,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "澳*",
+          "opening_line": 209.5,
+          "current_line": 205.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        },
+        {
+          "company": "立*",
+          "opening_line": 209.5,
+          "current_line": 207.5,
+          "opening_raw_line": null,
+          "current_raw_line": null
+        }
+      ]
+    }
+  },
+  "model_input_lines": {
+    "home_handicap": 8.5,
+    "total": null,
+    "source": "verified_page_capture_selection"
+  },
+  "handicap_line_provenance": null,
+  "page_snapshot": "Titan007 NBA 728482 full-page extraction. Home: Charlotte Hornets; away: San Antonio Spurs. Standings: Hornets 14-18, 105.7 scored/108.1 allowed; home 9-9, away 5-9; last 6: 5-1, 114.3 scored/106.3 allowed. Spurs 29-6, 115.6 scored/104.9 allowed; away 16-2; last 6: 6-0, 111.5 scored/96.7 allowed. H2H last 10 Hornets 6 wins. Recent: Hornets Dec 30 beat Magic 102-79; Dec 28 lost Heat 123-129; Dec 27 beat Hawks 111-107. Spurs Dec 30 beat Grizzlies 123-104; Dec 28 beat Hawks 132-96; Dec 26 beat Knicks 93-91. Team recent 10 shooting: Hornets FG 48.3%, 3P 42.0%, rebounds 44.4, assists 25, turnovers 13.5; Spurs FG 44.4%, 3P 34.1%, rebounds 47.5, assists 26.7, turnovers 12.2. Schedule/rest: both last played Dec 30 (2 days before kickoff). Injury list: Hornets Kylan Boswell injured, Kobe White groin, Kon Knueppel hamstring; Spurs De'Aaron Fox hamstring, Keldon Johnson hamstring, Jaden Quintans knee surgery. Starting lineup listing is page-provided, not final confirmation. Page updated 2026-12-31 20:00.",
+  "page_capture_raw": {
+    "sport": "nba",
+    "source_url": "https://nba.titan007.com/analysis/728482.htm",
+    "captured_at": "2026-12-31T20:00:00+08:00",
+    "snapshot_id": "titan007-nba-728482-20261231T200000+0800",
+    "home_team": "夏洛特黄蜂",
+    "away_team": "圣安东尼奥马刺",
+    "direction_audit": {
+      "convention": "home_spread added to home score; negative means home team gives points",
+      "page_header": "公司 / 主队 / 让分 / 客队",
+      "verified_live_home_underdog": "夏洛特黄蜂",
+      "verified_live_away_favorite": "圣安东尼奥马刺",
+      "evidence": "All listed current Titan007 rows show negative raw handicap values; canonical NBA home-signed line is -raw handicap, therefore Charlotte is receiving points and San Antonio is laying points. Opening/current rows are separately retained; the sign is not inferred from odds or favorite label."
+    },
+    "markets": [
+      {
+        "market": "spread",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8900000000000001,
+        "away_odds": 1.97,
+        "source_row": [
+          "Crow*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.91,
+          208,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "Crow*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.91,
+          208,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Crow*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.83,
+        "away_odds": 2.0300000000000002,
+        "source_row": [
+          "Crow*",
+          "即时",
+          0.83,
+          -9.5,
+          1.03,
+          0.92,
+          207.5,
+          0.92
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.92,
+        "odds_under": 1.92,
+        "source_row": [
+          "Crow*",
+          "即时",
+          0.83,
+          -9.5,
+          1.03,
+          0.92,
+          207.5,
+          0.92
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "澳*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8,
+        "away_odds": 1.92,
+        "source_row": [
+          "澳*",
+          "初",
+          0.8,
+          -9.5,
+          0.92,
+          0.85,
+          209.5,
+          0.87
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.85,
+        "odds_under": 1.87,
+        "source_row": [
+          "澳*",
+          "初",
+          0.8,
+          -9.5,
+          0.92,
+          0.85,
+          209.5,
+          0.87
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "澳*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.81,
+        "source_row": [
+          "澳*",
+          "即时",
+          0.91,
+          -8.5,
+          0.81,
+          0.81,
+          205.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "live",
+        "raw_line": 205.5,
+        "line": 205.5,
+        "odds_over": 1.81,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "澳*",
+          "即时",
+          0.91,
+          -8.5,
+          0.81,
+          0.81,
+          205.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "易*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8900000000000001,
+        "away_odds": 1.97,
+        "source_row": [
+          "易*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.93,
+          208,
+          0.97
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "opening",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.97,
+        "source_row": [
+          "易*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.93,
+          208,
+          0.97
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "易*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.81,
+        "away_odds": 2.0700000000000003,
+        "source_row": [
+          "易*",
+          "即时",
+          0.81,
+          -9.5,
+          1.07,
+          1.01,
+          208,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "live",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 2.01,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "易*",
+          "即时",
+          0.81,
+          -9.5,
+          1.07,
+          1.01,
+          208,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "36*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.8599999999999999,
+        "away_odds": 1.97,
+        "source_row": [
+          "36*",
+          "初",
+          0.86,
+          -8.5,
+          0.97,
+          0.91,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "36*",
+          "初",
+          0.86,
+          -8.5,
+          0.97,
+          0.91,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "36*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.87,
+        "source_row": [
+          "36*",
+          "即时",
+          0.95,
+          -8.5,
+          0.87,
+          0.88,
+          206.5,
+          0.94
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.88,
+        "odds_under": 1.94,
+        "source_row": [
+          "36*",
+          "即时",
+          0.95,
+          -8.5,
+          0.87,
+          0.88,
+          206.5,
+          0.94
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "伟*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9,
+        "away_odds": 1.9,
+        "source_row": [
+          "伟*",
+          "初",
+          0.9,
+          -8.5,
+          0.9,
+          0.8,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.8,
+        "odds_under": 1.95,
+        "source_row": [
+          "伟*",
+          "初",
+          0.9,
+          -8.5,
+          0.9,
+          0.8,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "伟*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.8,
+        "source_row": [
+          "伟*",
+          "即时",
+          0.95,
+          -8.5,
+          0.8,
+          0.9,
+          206.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "伟*",
+          "即时",
+          0.95,
+          -8.5,
+          0.8,
+          0.9,
+          206.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "威*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "初",
+          0.91,
+          -8.5,
+          0.91,
+          0.91,
+          210.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "威*",
+        "timing": "opening",
+        "raw_line": 210.5,
+        "line": 210.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "初",
+          0.91,
+          -8.5,
+          0.91,
+          0.91,
+          210.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "威*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.73,
+        "away_odds": 2,
+        "source_row": [
+          "威*",
+          "即时",
+          0.73,
+          -9.5,
+          1,
+          0.91,
+          207.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "威*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "即时",
+          0.73,
+          -9.5,
+          1,
+          0.91,
+          207.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Interwet*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.85,
+        "away_odds": 1.85,
+        "source_row": [
+          "Interwet*",
+          "初",
+          0.85,
+          -8.5,
+          0.85,
+          0.85,
+          211.5,
+          0.85
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Interwet*",
+        "timing": "opening",
+        "raw_line": 211.5,
+        "line": 211.5,
+        "odds_over": 1.85,
+        "odds_under": 1.85,
+        "source_row": [
+          "Interwet*",
+          "初",
+          0.85,
+          -8.5,
+          0.85,
+          0.85,
+          211.5,
+          0.85
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Interwet*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.85,
+        "away_odds": 1.95,
+        "source_row": [
+          "Interwet*",
+          "即时",
+          0.85,
+          -9.5,
+          0.95,
+          0.9,
+          207.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Interwet*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "Interwet*",
+          "即时",
+          0.85,
+          -9.5,
+          0.95,
+          0.9,
+          207.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "立*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.85,
+        "source_row": [
+          "立*",
+          "初",
+          0.91,
+          -8.5,
+          0.85,
+          0.85,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "立*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.85,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "立*",
+          "初",
+          0.91,
+          -8.5,
+          0.85,
+          0.85,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "立*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.85,
+        "source_row": [
+          "立*",
+          "即时",
+          0.91,
+          -8.5,
+          0.85,
+          0.91,
+          207.5,
+          0.85
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "立*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.85,
+        "source_row": [
+          "立*",
+          "即时",
+          0.91,
+          -8.5,
+          0.85,
+          0.91,
+          207.5,
+          0.85
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "12*",
+        "timing": "opening",
+        "raw_line": -5.5,
+        "line": 5.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.9100000000000001,
+        "source_row": [
+          "12*",
+          "初",
+          0.91,
+          -5.5,
+          0.91,
+          0.9,
+          216.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "12*",
+        "timing": "opening",
+        "raw_line": 216.5,
+        "line": 216.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "12*",
+          "初",
+          0.91,
+          -5.5,
+          0.91,
+          0.9,
+          216.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "12*",
+        "timing": "live",
+        "raw_line": -9,
+        "line": 9,
+        "direction_verified": true,
+        "home_odds": 1.9,
+        "away_odds": 1.98,
+        "source_row": [
+          "12*",
+          "即时",
+          0.9,
+          -9,
+          0.98,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "12*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "12*",
+          "即时",
+          0.9,
+          -9,
+          0.98,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "利*",
+        "timing": "opening",
+        "raw_line": -9,
+        "line": 9,
+        "direction_verified": true,
+        "home_odds": 1.96,
+        "away_odds": 1.9,
+        "source_row": [
+          "利*",
+          "初",
+          0.96,
+          -9,
+          0.9,
+          0.94,
+          208.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "利*",
+        "timing": "opening",
+        "raw_line": 208.5,
+        "line": 208.5,
+        "odds_over": 1.94,
+        "odds_under": 1.9,
+        "source_row": [
+          "利*",
+          "初",
+          0.96,
+          -9,
+          0.9,
+          0.94,
+          208.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "利*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.96,
+        "away_odds": 1.92,
+        "source_row": [
+          "利*",
+          "即时",
+          0.96,
+          -8.5,
+          0.92,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "利*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "利*",
+          "即时",
+          0.96,
+          -8.5,
+          0.92,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "BWi*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.88,
+        "source_row": [
+          "BWi*",
+          "初",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "BWi*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.88,
+        "odds_under": 1.95,
+        "source_row": [
+          "BWi*",
+          "初",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "BWi*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.88,
+        "source_row": [
+          "BWi*",
+          "即时",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          206.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "BWi*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.88,
+        "odds_under": 1.95,
+        "source_row": [
+          "BWi*",
+          "即时",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          206.5,
+          0.95
+        ]
+      }
+    ]
+  },
+  "page_capture": {
+    "sport": "nba",
+    "source_url": "https://nba.titan007.com/analysis/728482.htm",
+    "captured_at": "2026-12-31T20:00:00+08:00",
+    "snapshot_id": "titan007-nba-728482-20261231T200000+0800",
+    "home_team": "夏洛特黄蜂",
+    "away_team": "圣安东尼奥马刺",
+    "direction_audit": {
+      "convention": "home_spread added to home score; negative means home team gives points",
+      "page_header": "公司 / 主队 / 让分 / 客队",
+      "verified_live_home_underdog": "夏洛特黄蜂",
+      "verified_live_away_favorite": "圣安东尼奥马刺",
+      "evidence": "All listed current Titan007 rows show negative raw handicap values; canonical NBA home-signed line is -raw handicap, therefore Charlotte is receiving points and San Antonio is laying points. Opening/current rows are separately retained; the sign is not inferred from odds or favorite label."
+    },
+    "markets": [
+      {
+        "market": "spread",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8900000000000001,
+        "away_odds": 1.97,
+        "source_row": [
+          "Crow*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.91,
+          208,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "opening",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "Crow*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.91,
+          208,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Crow*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.83,
+        "away_odds": 2.0300000000000002,
+        "source_row": [
+          "Crow*",
+          "即时",
+          0.83,
+          -9.5,
+          1.03,
+          0.92,
+          207.5,
+          0.92
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Crow*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.92,
+        "odds_under": 1.92,
+        "source_row": [
+          "Crow*",
+          "即时",
+          0.83,
+          -9.5,
+          1.03,
+          0.92,
+          207.5,
+          0.92
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "澳*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8,
+        "away_odds": 1.92,
+        "source_row": [
+          "澳*",
+          "初",
+          0.8,
+          -9.5,
+          0.92,
+          0.85,
+          209.5,
+          0.87
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.85,
+        "odds_under": 1.87,
+        "source_row": [
+          "澳*",
+          "初",
+          0.8,
+          -9.5,
+          0.92,
+          0.85,
+          209.5,
+          0.87
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "澳*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.81,
+        "source_row": [
+          "澳*",
+          "即时",
+          0.91,
+          -8.5,
+          0.81,
+          0.81,
+          205.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "澳*",
+        "timing": "live",
+        "raw_line": 205.5,
+        "line": 205.5,
+        "odds_over": 1.81,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "澳*",
+          "即时",
+          0.91,
+          -8.5,
+          0.81,
+          0.81,
+          205.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "易*",
+        "timing": "opening",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.8900000000000001,
+        "away_odds": 1.97,
+        "source_row": [
+          "易*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.93,
+          208,
+          0.97
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "opening",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.97,
+        "source_row": [
+          "易*",
+          "初",
+          0.89,
+          -9.5,
+          0.97,
+          0.93,
+          208,
+          0.97
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "易*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.81,
+        "away_odds": 2.0700000000000003,
+        "source_row": [
+          "易*",
+          "即时",
+          0.81,
+          -9.5,
+          1.07,
+          1.01,
+          208,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "易*",
+        "timing": "live",
+        "raw_line": 208,
+        "line": 208,
+        "odds_over": 2.01,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "易*",
+          "即时",
+          0.81,
+          -9.5,
+          1.07,
+          1.01,
+          208,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "36*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.8599999999999999,
+        "away_odds": 1.97,
+        "source_row": [
+          "36*",
+          "初",
+          0.86,
+          -8.5,
+          0.97,
+          0.91,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "36*",
+          "初",
+          0.86,
+          -8.5,
+          0.97,
+          0.91,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "36*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.87,
+        "source_row": [
+          "36*",
+          "即时",
+          0.95,
+          -8.5,
+          0.87,
+          0.88,
+          206.5,
+          0.94
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "36*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.88,
+        "odds_under": 1.94,
+        "source_row": [
+          "36*",
+          "即时",
+          0.95,
+          -8.5,
+          0.87,
+          0.88,
+          206.5,
+          0.94
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "伟*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9,
+        "away_odds": 1.9,
+        "source_row": [
+          "伟*",
+          "初",
+          0.9,
+          -8.5,
+          0.9,
+          0.8,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.8,
+        "odds_under": 1.95,
+        "source_row": [
+          "伟*",
+          "初",
+          0.9,
+          -8.5,
+          0.9,
+          0.8,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "伟*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.8,
+        "source_row": [
+          "伟*",
+          "即时",
+          0.95,
+          -8.5,
+          0.8,
+          0.9,
+          206.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "伟*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "伟*",
+          "即时",
+          0.95,
+          -8.5,
+          0.8,
+          0.9,
+          206.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "威*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "初",
+          0.91,
+          -8.5,
+          0.91,
+          0.91,
+          210.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "威*",
+        "timing": "opening",
+        "raw_line": 210.5,
+        "line": 210.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "初",
+          0.91,
+          -8.5,
+          0.91,
+          0.91,
+          210.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "威*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.73,
+        "away_odds": 2,
+        "source_row": [
+          "威*",
+          "即时",
+          0.73,
+          -9.5,
+          1,
+          0.91,
+          207.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "威*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "威*",
+          "即时",
+          0.73,
+          -9.5,
+          1,
+          0.91,
+          207.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Interwet*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.85,
+        "away_odds": 1.85,
+        "source_row": [
+          "Interwet*",
+          "初",
+          0.85,
+          -8.5,
+          0.85,
+          0.85,
+          211.5,
+          0.85
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Interwet*",
+        "timing": "opening",
+        "raw_line": 211.5,
+        "line": 211.5,
+        "odds_over": 1.85,
+        "odds_under": 1.85,
+        "source_row": [
+          "Interwet*",
+          "初",
+          0.85,
+          -8.5,
+          0.85,
+          0.85,
+          211.5,
+          0.85
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "Interwet*",
+        "timing": "live",
+        "raw_line": -9.5,
+        "line": 9.5,
+        "direction_verified": true,
+        "home_odds": 1.85,
+        "away_odds": 1.95,
+        "source_row": [
+          "Interwet*",
+          "即时",
+          0.85,
+          -9.5,
+          0.95,
+          0.9,
+          207.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "Interwet*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "Interwet*",
+          "即时",
+          0.85,
+          -9.5,
+          0.95,
+          0.9,
+          207.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "立*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.85,
+        "source_row": [
+          "立*",
+          "初",
+          0.91,
+          -8.5,
+          0.85,
+          0.85,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "立*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.85,
+        "odds_under": 1.9100000000000001,
+        "source_row": [
+          "立*",
+          "初",
+          0.91,
+          -8.5,
+          0.85,
+          0.85,
+          209.5,
+          0.91
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "立*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.85,
+        "source_row": [
+          "立*",
+          "即时",
+          0.91,
+          -8.5,
+          0.85,
+          0.91,
+          207.5,
+          0.85
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "立*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9100000000000001,
+        "odds_under": 1.85,
+        "source_row": [
+          "立*",
+          "即时",
+          0.91,
+          -8.5,
+          0.85,
+          0.91,
+          207.5,
+          0.85
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "12*",
+        "timing": "opening",
+        "raw_line": -5.5,
+        "line": 5.5,
+        "direction_verified": true,
+        "home_odds": 1.9100000000000001,
+        "away_odds": 1.9100000000000001,
+        "source_row": [
+          "12*",
+          "初",
+          0.91,
+          -5.5,
+          0.91,
+          0.9,
+          216.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "12*",
+        "timing": "opening",
+        "raw_line": 216.5,
+        "line": 216.5,
+        "odds_over": 1.9,
+        "odds_under": 1.9,
+        "source_row": [
+          "12*",
+          "初",
+          0.91,
+          -5.5,
+          0.91,
+          0.9,
+          216.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "12*",
+        "timing": "live",
+        "raw_line": -9,
+        "line": 9,
+        "direction_verified": true,
+        "home_odds": 1.9,
+        "away_odds": 1.98,
+        "source_row": [
+          "12*",
+          "即时",
+          0.9,
+          -9,
+          0.98,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "12*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "12*",
+          "即时",
+          0.9,
+          -9,
+          0.98,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "利*",
+        "timing": "opening",
+        "raw_line": -9,
+        "line": 9,
+        "direction_verified": true,
+        "home_odds": 1.96,
+        "away_odds": 1.9,
+        "source_row": [
+          "利*",
+          "初",
+          0.96,
+          -9,
+          0.9,
+          0.94,
+          208.5,
+          0.9
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "利*",
+        "timing": "opening",
+        "raw_line": 208.5,
+        "line": 208.5,
+        "odds_over": 1.94,
+        "odds_under": 1.9,
+        "source_row": [
+          "利*",
+          "初",
+          0.96,
+          -9,
+          0.9,
+          0.94,
+          208.5,
+          0.9
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "利*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.96,
+        "away_odds": 1.92,
+        "source_row": [
+          "利*",
+          "即时",
+          0.96,
+          -8.5,
+          0.92,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "利*",
+        "timing": "live",
+        "raw_line": 207.5,
+        "line": 207.5,
+        "odds_over": 1.9300000000000002,
+        "odds_under": 1.9300000000000002,
+        "source_row": [
+          "利*",
+          "即时",
+          0.96,
+          -8.5,
+          0.92,
+          0.93,
+          207.5,
+          0.93
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "BWi*",
+        "timing": "opening",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.88,
+        "source_row": [
+          "BWi*",
+          "初",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "BWi*",
+        "timing": "opening",
+        "raw_line": 209.5,
+        "line": 209.5,
+        "odds_over": 1.88,
+        "odds_under": 1.95,
+        "source_row": [
+          "BWi*",
+          "初",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          209.5,
+          0.95
+        ]
+      },
+      {
+        "market": "spread",
+        "source_company": "BWi*",
+        "timing": "live",
+        "raw_line": -8.5,
+        "line": 8.5,
+        "direction_verified": true,
+        "home_odds": 1.95,
+        "away_odds": 1.88,
+        "source_row": [
+          "BWi*",
+          "即时",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          206.5,
+          0.95
+        ]
+      },
+      {
+        "market": "total",
+        "source_company": "BWi*",
+        "timing": "live",
+        "raw_line": 206.5,
+        "line": 206.5,
+        "odds_over": 1.88,
+        "odds_under": 1.95,
+        "source_row": [
+          "BWi*",
+          "即时",
+          0.95,
+          -8.5,
+          0.88,
+          0.88,
+          206.5,
+          0.95
+        ]
+      }
+    ]
+  },
+  "page_context": null,
+  "page_markets": {
+    "bookmakers": [
+      {
+        "company": "12*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "12*",
+            "初",
+            0.91,
+            -5.5,
+            0.91,
+            0.9,
+            216.5,
+            0.9
+          ],
+          "raw_line": -5.5,
+          "home_signed_line": 5.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9100000000000001,
+            "away_handicap_odds": 1.9100000000000001
+          }
+        },
+        "current": {
+          "source_row": [
+            "12*",
+            "即时",
+            0.9,
+            -9,
+            0.98,
+            0.93,
+            207.5,
+            0.93
+          ],
+          "raw_line": -9,
+          "home_signed_line": 9.0,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9,
+            "away_handicap_odds": 1.98
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "12*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "12*",
+            "初",
+            0.91,
+            -5.5,
+            0.91,
+            0.9,
+            216.5,
+            0.9
+          ],
+          "total_line": 216.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9,
+            "under_odds": 1.9
+          }
+        },
+        "current": {
+          "source_row": [
+            "12*",
+            "即时",
+            0.9,
+            -9,
+            0.98,
+            0.93,
+            207.5,
+            0.93
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9300000000000002,
+            "under_odds": 1.9300000000000002
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "36*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "36*",
+            "初",
+            0.86,
+            -8.5,
+            0.97,
+            0.91,
+            209.5,
+            0.91
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.8599999999999999,
+            "away_handicap_odds": 1.97
+          }
+        },
+        "current": {
+          "source_row": [
+            "36*",
+            "即时",
+            0.95,
+            -8.5,
+            0.87,
+            0.88,
+            206.5,
+            0.94
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.95,
+            "away_handicap_odds": 1.87
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "36*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "36*",
+            "初",
+            0.86,
+            -8.5,
+            0.97,
+            0.91,
+            209.5,
+            0.91
+          ],
+          "total_line": 209.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9100000000000001,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "current": {
+          "source_row": [
+            "36*",
+            "即时",
+            0.95,
+            -8.5,
+            0.87,
+            0.88,
+            206.5,
+            0.94
+          ],
+          "total_line": 206.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.88,
+            "under_odds": 1.94
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "BWi*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "BWi*",
+            "初",
+            0.95,
+            -8.5,
+            0.88,
+            0.88,
+            209.5,
+            0.95
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.95,
+            "away_handicap_odds": 1.88
+          }
+        },
+        "current": {
+          "source_row": [
+            "BWi*",
+            "即时",
+            0.95,
+            -8.5,
+            0.88,
+            0.88,
+            206.5,
+            0.95
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.95,
+            "away_handicap_odds": 1.88
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "BWi*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "BWi*",
+            "初",
+            0.95,
+            -8.5,
+            0.88,
+            0.88,
+            209.5,
+            0.95
+          ],
+          "total_line": 209.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.88,
+            "under_odds": 1.95
+          }
+        },
+        "current": {
+          "source_row": [
+            "BWi*",
+            "即时",
+            0.95,
+            -8.5,
+            0.88,
+            0.88,
+            206.5,
+            0.95
+          ],
+          "total_line": 206.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.88,
+            "under_odds": 1.95
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "Crow*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "Crow*",
+            "初",
+            0.89,
+            -9.5,
+            0.97,
+            0.91,
+            208,
+            0.93
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.8900000000000001,
+            "away_handicap_odds": 1.97
+          }
+        },
+        "current": {
+          "source_row": [
+            "Crow*",
+            "即时",
+            0.83,
+            -9.5,
+            1.03,
+            0.92,
+            207.5,
+            0.92
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.83,
+            "away_handicap_odds": 2.0300000000000002
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "Crow*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "Crow*",
+            "初",
+            0.89,
+            -9.5,
+            0.97,
+            0.91,
+            208,
+            0.93
+          ],
+          "total_line": 208.0,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9100000000000001,
+            "under_odds": 1.9300000000000002
+          }
+        },
+        "current": {
+          "source_row": [
+            "Crow*",
+            "即时",
+            0.83,
+            -9.5,
+            1.03,
+            0.92,
+            207.5,
+            0.92
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.92,
+            "under_odds": 1.92
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "Interwet*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "Interwet*",
+            "初",
+            0.85,
+            -8.5,
+            0.85,
+            0.85,
+            211.5,
+            0.85
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.85,
+            "away_handicap_odds": 1.85
+          }
+        },
+        "current": {
+          "source_row": [
+            "Interwet*",
+            "即时",
+            0.85,
+            -9.5,
+            0.95,
+            0.9,
+            207.5,
+            0.9
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.85,
+            "away_handicap_odds": 1.95
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "Interwet*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "Interwet*",
+            "初",
+            0.85,
+            -8.5,
+            0.85,
+            0.85,
+            211.5,
+            0.85
+          ],
+          "total_line": 211.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.85,
+            "under_odds": 1.85
+          }
+        },
+        "current": {
+          "source_row": [
+            "Interwet*",
+            "即时",
+            0.85,
+            -9.5,
+            0.95,
+            0.9,
+            207.5,
+            0.9
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9,
+            "under_odds": 1.9
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "伟*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "伟*",
+            "初",
+            0.9,
+            -8.5,
+            0.9,
+            0.8,
+            209.5,
+            0.95
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9,
+            "away_handicap_odds": 1.9
+          }
+        },
+        "current": {
+          "source_row": [
+            "伟*",
+            "即时",
+            0.95,
+            -8.5,
+            0.8,
+            0.9,
+            206.5,
+            0.9
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.95,
+            "away_handicap_odds": 1.8
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "伟*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "伟*",
+            "初",
+            0.9,
+            -8.5,
+            0.9,
+            0.8,
+            209.5,
+            0.95
+          ],
+          "total_line": 209.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.8,
+            "under_odds": 1.95
+          }
+        },
+        "current": {
+          "source_row": [
+            "伟*",
+            "即时",
+            0.95,
+            -8.5,
+            0.8,
+            0.9,
+            206.5,
+            0.9
+          ],
+          "total_line": 206.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9,
+            "under_odds": 1.9
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "利*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "利*",
+            "初",
+            0.96,
+            -9,
+            0.9,
+            0.94,
+            208.5,
+            0.9
+          ],
+          "raw_line": -9,
+          "home_signed_line": 9.0,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.96,
+            "away_handicap_odds": 1.9
+          }
+        },
+        "current": {
+          "source_row": [
+            "利*",
+            "即时",
+            0.96,
+            -8.5,
+            0.92,
+            0.93,
+            207.5,
+            0.93
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.96,
+            "away_handicap_odds": 1.92
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "利*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "利*",
+            "初",
+            0.96,
+            -9,
+            0.9,
+            0.94,
+            208.5,
+            0.9
+          ],
+          "total_line": 208.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.94,
+            "under_odds": 1.9
+          }
+        },
+        "current": {
+          "source_row": [
+            "利*",
+            "即时",
+            0.96,
+            -8.5,
+            0.92,
+            0.93,
+            207.5,
+            0.93
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9300000000000002,
+            "under_odds": 1.9300000000000002
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "威*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "威*",
+            "初",
+            0.91,
+            -8.5,
+            0.91,
+            0.91,
+            210.5,
+            0.91
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9100000000000001,
+            "away_handicap_odds": 1.9100000000000001
+          }
+        },
+        "current": {
+          "source_row": [
+            "威*",
+            "即时",
+            0.73,
+            -9.5,
+            1,
+            0.91,
+            207.5,
+            0.91
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.73,
+            "away_handicap_odds": 2.0
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "威*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "威*",
+            "初",
+            0.91,
+            -8.5,
+            0.91,
+            0.91,
+            210.5,
+            0.91
+          ],
+          "total_line": 210.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9100000000000001,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "current": {
+          "source_row": [
+            "威*",
+            "即时",
+            0.73,
+            -9.5,
+            1,
+            0.91,
+            207.5,
+            0.91
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9100000000000001,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "易*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "易*",
+            "初",
+            0.89,
+            -9.5,
+            0.97,
+            0.93,
+            208,
+            0.97
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.8900000000000001,
+            "away_handicap_odds": 1.97
+          }
+        },
+        "current": {
+          "source_row": [
+            "易*",
+            "即时",
+            0.81,
+            -9.5,
+            1.07,
+            1.01,
+            208,
+            0.91
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.81,
+            "away_handicap_odds": 2.0700000000000003
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "易*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "易*",
+            "初",
+            0.89,
+            -9.5,
+            0.97,
+            0.93,
+            208,
+            0.97
+          ],
+          "total_line": 208.0,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9300000000000002,
+            "under_odds": 1.97
+          }
+        },
+        "current": {
+          "source_row": [
+            "易*",
+            "即时",
+            0.81,
+            -9.5,
+            1.07,
+            1.01,
+            208,
+            0.91
+          ],
+          "total_line": 208.0,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 2.01,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "澳*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "澳*",
+            "初",
+            0.8,
+            -9.5,
+            0.92,
+            0.85,
+            209.5,
+            0.87
+          ],
+          "raw_line": -9.5,
+          "home_signed_line": 9.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.8,
+            "away_handicap_odds": 1.92
+          }
+        },
+        "current": {
+          "source_row": [
+            "澳*",
+            "即时",
+            0.91,
+            -8.5,
+            0.81,
+            0.81,
+            205.5,
+            0.91
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9100000000000001,
+            "away_handicap_odds": 1.81
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "澳*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "澳*",
+            "初",
+            0.8,
+            -9.5,
+            0.92,
+            0.85,
+            209.5,
+            0.87
+          ],
+          "total_line": 209.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.85,
+            "under_odds": 1.87
+          }
+        },
+        "current": {
+          "source_row": [
+            "澳*",
+            "即时",
+            0.91,
+            -8.5,
+            0.81,
+            0.81,
+            205.5,
+            0.91
+          ],
+          "total_line": 205.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.81,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "立*",
+        "market": "asian_handicap",
+        "opening": {
+          "source_row": [
+            "立*",
+            "初",
+            0.91,
+            -8.5,
+            0.85,
+            0.85,
+            209.5,
+            0.91
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9100000000000001,
+            "away_handicap_odds": 1.85
+          }
+        },
+        "current": {
+          "source_row": [
+            "立*",
+            "即时",
+            0.91,
+            -8.5,
+            0.85,
+            0.91,
+            207.5,
+            0.85
+          ],
+          "raw_line": -8.5,
+          "home_signed_line": 8.5,
+          "direction_verified": true,
+          "odds": {
+            "odds_format": "decimal",
+            "home_handicap_odds": 1.9100000000000001,
+            "away_handicap_odds": 1.85
+          }
+        },
+        "closing": null
+      },
+      {
+        "company": "立*",
+        "market": "total",
+        "opening": {
+          "source_row": [
+            "立*",
+            "初",
+            0.91,
+            -8.5,
+            0.85,
+            0.85,
+            209.5,
+            0.91
+          ],
+          "total_line": 209.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.85,
+            "under_odds": 1.9100000000000001
+          }
+        },
+        "current": {
+          "source_row": [
+            "立*",
+            "即时",
+            0.91,
+            -8.5,
+            0.85,
+            0.91,
+            207.5,
+            0.85
+          ],
+          "total_line": 207.5,
+          "odds": {
+            "odds_format": "decimal",
+            "over_odds": 1.9100000000000001,
+            "under_odds": 1.85
+          }
+        },
+        "closing": null
+      }
+    ],
+    "company_lines": [
+      9.0,
+      8.5,
+      8.5,
+      9.5,
+      9.5,
+      8.5,
+      8.5,
+      9.5,
+      9.5,
+      8.5,
+      8.5
+    ],
+    "page_capture_metadata": {
+      "capture_id": "titan007-nba-728482-20261231T200000+0800",
+      "source_url": "https://nba.titan007.com/analysis/728482.htm",
+      "captured_at": "2026-12-31T20:00:00+08:00",
+      "company_count": 11,
+      "paired_company_counts": {
+        "asian_handicap": 11,
+        "total": 11,
+        "1x2": 0
+      },
+      "parser_provenance": null
+    },
+    "automatic_line_selection": {
+      "asian_handicap": {
+        "status": "SELECTED_MEDIAN",
+        "line": 8.5,
+        "company_count": 11,
+        "median_line": 8.5,
+        "max_gap_from_median": 1.0,
+        "publish_blocked": false,
+        "selection_method": "median_of_distinct_paired_bookmakers",
+        "evidence": [
+          {
+            "company": "12*",
+            "opening_line": 5.5,
+            "current_line": 9.0,
+            "opening_raw_line": -5.5,
+            "current_raw_line": -9
+          },
+          {
+            "company": "36*",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -8.5
+          },
+          {
+            "company": "BWi*",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -8.5
+          },
+          {
+            "company": "Crow*",
+            "opening_line": 9.5,
+            "current_line": 9.5,
+            "opening_raw_line": -9.5,
+            "current_raw_line": -9.5
+          },
+          {
+            "company": "Interwet*",
+            "opening_line": 8.5,
+            "current_line": 9.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -9.5
+          },
+          {
+            "company": "伟*",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -8.5
+          },
+          {
+            "company": "利*",
+            "opening_line": 9.0,
+            "current_line": 8.5,
+            "opening_raw_line": -9,
+            "current_raw_line": -8.5
+          },
+          {
+            "company": "威*",
+            "opening_line": 8.5,
+            "current_line": 9.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -9.5
+          },
+          {
+            "company": "易*",
+            "opening_line": 9.5,
+            "current_line": 9.5,
+            "opening_raw_line": -9.5,
+            "current_raw_line": -9.5
+          },
+          {
+            "company": "澳*",
+            "opening_line": 9.5,
+            "current_line": 8.5,
+            "opening_raw_line": -9.5,
+            "current_raw_line": -8.5
+          },
+          {
+            "company": "立*",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "opening_raw_line": -8.5,
+            "current_raw_line": -8.5
+          }
+        ]
+      },
+      "total": {
+        "status": "PASS_BOOKMAKER_DIVERGENCE",
+        "line": null,
+        "company_count": 11,
+        "median_line": 207.5,
+        "max_gap_from_median": 2.0,
+        "publish_blocked": true,
+        "selection_method": "median_of_distinct_paired_bookmakers",
+        "evidence": [
+          {
+            "company": "12*",
+            "opening_line": 216.5,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "36*",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "BWi*",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "Crow*",
+            "opening_line": 208.0,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "Interwet*",
+            "opening_line": 211.5,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "伟*",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "利*",
+            "opening_line": 208.5,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "威*",
+            "opening_line": 210.5,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "易*",
+            "opening_line": 208.0,
+            "current_line": 208.0,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "澳*",
+            "opening_line": 209.5,
+            "current_line": 205.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          },
+          {
+            "company": "立*",
+            "opening_line": 209.5,
+            "current_line": 207.5,
+            "opening_raw_line": null,
+            "current_raw_line": null
+          }
+        ]
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "NO_COMPARABLE_OPENING_LINES",
+    "comparable_markets": 0,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "status": "NOT_COMPARABLE",
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 5,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 11,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9,
+                1.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0103,
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "opening_prices": [
+                1.8599999999999999,
+                1.97
+              ],
+              "current_prices": [
+                1.95,
+                1.87
+              ],
+              "no_vig_first_side_probability_shift": -0.0248,
+              "price_direction": null
+            },
+            {
+              "company": "BWi*",
+              "opening_prices": [
+                1.95,
+                1.88
+              ],
+              "current_prices": [
+                1.95,
+                1.88
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "opening_prices": [
+                1.8900000000000001,
+                1.97
+              ],
+              "current_prices": [
+                1.83,
+                2.0300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0155,
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "opening_prices": [
+                1.85,
+                1.85
+              ],
+              "current_prices": [
+                1.85,
+                1.95
+              ],
+              "no_vig_first_side_probability_shift": 0.0132,
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "opening_prices": [
+                1.9,
+                1.9
+              ],
+              "current_prices": [
+                1.95,
+                1.8
+              ],
+              "no_vig_first_side_probability_shift": -0.02,
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "opening_prices": [
+                1.96,
+                1.9
+              ],
+              "current_prices": [
+                1.96,
+                1.92
+              ],
+              "no_vig_first_side_probability_shift": 0.0026,
+              "price_direction": null
+            },
+            {
+              "company": "威*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.73,
+                2.0
+              ],
+              "no_vig_first_side_probability_shift": 0.0362,
+              "price_direction": "HOME"
+            },
+            {
+              "company": "易*",
+              "opening_prices": [
+                1.8900000000000001,
+                1.97
+              ],
+              "current_prices": [
+                1.81,
+                2.0700000000000003
+              ],
+              "no_vig_first_side_probability_shift": 0.0231,
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "opening_prices": [
+                1.8,
+                1.92
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.81
+              ],
+              "no_vig_first_side_probability_shift": -0.0296,
+              "price_direction": "AWAY"
+            },
+            {
+              "company": "立*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            }
+          ],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "status": "NOT_COMPARABLE",
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 10,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 11,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "opening_prices": [
+                1.9,
+                1.9
+              ],
+              "current_prices": [
+                1.9300000000000002,
+                1.9300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.88,
+                1.94
+              ],
+              "no_vig_first_side_probability_shift": 0.0079,
+              "price_direction": null
+            },
+            {
+              "company": "BWi*",
+              "opening_prices": [
+                1.88,
+                1.95
+              ],
+              "current_prices": [
+                1.88,
+                1.95
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9300000000000002
+              ],
+              "current_prices": [
+                1.92,
+                1.92
+              ],
+              "no_vig_first_side_probability_shift": -0.0026,
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "opening_prices": [
+                1.85,
+                1.85
+              ],
+              "current_prices": [
+                1.9,
+                1.9
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "opening_prices": [
+                1.8,
+                1.95
+              ],
+              "current_prices": [
+                1.9,
+                1.9
+              ],
+              "no_vig_first_side_probability_shift": -0.02,
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "opening_prices": [
+                1.94,
+                1.9
+              ],
+              "current_prices": [
+                1.9300000000000002,
+                1.9300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0052,
+              "price_direction": null
+            },
+            {
+              "company": "威*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "opening_prices": [
+                1.9300000000000002,
+                1.97
+              ],
+              "current_prices": [
+                2.01,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": -0.0179,
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "opening_prices": [
+                1.85,
+                1.87
+              ],
+              "current_prices": [
+                1.81,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": 0.0108,
+              "price_direction": null
+            },
+            {
+              "company": "立*",
+              "opening_prices": [
+                1.85,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "no_vig_first_side_probability_shift": -0.016,
+              "price_direction": null
+            }
+          ],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "1x2_company_audit": {
+        "status": "NO_BOOK_ROWS",
+        "companies": [],
+        "model_direction": null,
+        "model_vs_company_price_consensus": "INSUFFICIENT_COMPANY_EVIDENCE"
+      },
+      "handicap_company_audit": {
+        "status": "PER_BOOK_AUDIT_COMPLETE",
+        "book_count": 11,
+        "priced_book_count": 11,
+        "line_movement_book_count": 5,
+        "price_direction_counts": {
+          "HOME": 3,
+          "AWAY": 3
+        },
+        "line_direction_counts": {
+          "HOME": 2,
+          "AWAY": 3
+        },
+        "price_consensus": {
+          "direction": "MIXED",
+          "agreement": 0.273
+        },
+        "line_consensus": {
+          "direction": "AWAY",
+          "agreement": 0.6,
+          "strength": "MODERATE"
+        },
+        "combined_market_read": "PARTIAL_MOVEMENT_EVIDENCE",
+        "median_no_vig_probability_shift": {
+          "HOME": 0.00262,
+          "AWAY": -0.00262
+        },
+        "companies": [
+          {
+            "company": "12*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.9100000000000001,
+              1.9100000000000001
+            ],
+            "current_prices": [
+              1.9,
+              1.98
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.5,
+              "AWAY": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.51031,
+              "AWAY": 0.48969
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.01031,
+              "AWAY": -0.01031
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 5.5,
+            "current_line": 9.0,
+            "line_change": 3.5,
+            "line_movement_direction": "AWAY"
+          },
+          {
+            "company": "36*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.8599999999999999,
+              1.97
+            ],
+            "current_prices": [
+              1.95,
+              1.87
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.51436,
+              "AWAY": 0.48564
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.48953,
+              "AWAY": 0.51047
+            },
+            "no_vig_probability_shift": {
+              "HOME": -0.02483,
+              "AWAY": 0.02483
+            },
+            "price_movement_direction": "AWAY",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "BWi*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.95,
+              1.88
+            ],
+            "current_prices": [
+              1.95,
+              1.88
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.49086,
+              "AWAY": 0.50914
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.49086,
+              "AWAY": 0.50914
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.0,
+              "AWAY": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "Crow*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.8900000000000001,
+              1.97
+            ],
+            "current_prices": [
+              1.83,
+              2.0300000000000002
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.51036,
+              "AWAY": 0.48964
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.52591,
+              "AWAY": 0.47409
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.01554,
+              "AWAY": -0.01554
+            },
+            "price_movement_direction": "HOME",
+            "opening_line": 9.5,
+            "current_line": 9.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "Interwet*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.85,
+              1.85
+            ],
+            "current_prices": [
+              1.85,
+              1.95
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.5,
+              "AWAY": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.51316,
+              "AWAY": 0.48684
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.01316,
+              "AWAY": -0.01316
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 8.5,
+            "current_line": 9.5,
+            "line_change": 1.0,
+            "line_movement_direction": "AWAY"
+          },
+          {
+            "company": "伟*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.9,
+              1.9
+            ],
+            "current_prices": [
+              1.95,
+              1.8
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.5,
+              "AWAY": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.48,
+              "AWAY": 0.52
+            },
+            "no_vig_probability_shift": {
+              "HOME": -0.02,
+              "AWAY": 0.02
+            },
+            "price_movement_direction": "AWAY",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "利*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.96,
+              1.9
+            ],
+            "current_prices": [
+              1.96,
+              1.92
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.49223,
+              "AWAY": 0.50777
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.49485,
+              "AWAY": 0.50515
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.00262,
+              "AWAY": -0.00262
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 9.0,
+            "current_line": 8.5,
+            "line_change": -0.5,
+            "line_movement_direction": "HOME"
+          },
+          {
+            "company": "威*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.9100000000000001,
+              1.9100000000000001
+            ],
+            "current_prices": [
+              1.73,
+              2.0
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.5,
+              "AWAY": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.53619,
+              "AWAY": 0.46381
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.03619,
+              "AWAY": -0.03619
+            },
+            "price_movement_direction": "HOME",
+            "opening_line": 8.5,
+            "current_line": 9.5,
+            "line_change": 1.0,
+            "line_movement_direction": "AWAY"
+          },
+          {
+            "company": "易*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.8900000000000001,
+              1.97
+            ],
+            "current_prices": [
+              1.81,
+              2.0700000000000003
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.51036,
+              "AWAY": 0.48964
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.53351,
+              "AWAY": 0.46649
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.02314,
+              "AWAY": -0.02314
+            },
+            "price_movement_direction": "HOME",
+            "opening_line": 9.5,
+            "current_line": 9.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "澳*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.8,
+              1.92
+            ],
+            "current_prices": [
+              1.9100000000000001,
+              1.81
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.51613,
+              "AWAY": 0.48387
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.48656,
+              "AWAY": 0.51344
+            },
+            "no_vig_probability_shift": {
+              "HOME": -0.02957,
+              "AWAY": 0.02957
+            },
+            "price_movement_direction": "AWAY",
+            "opening_line": 9.5,
+            "current_line": 8.5,
+            "line_change": -1.0,
+            "line_movement_direction": "HOME"
+          },
+          {
+            "company": "立*",
+            "market": "asian_handicap",
+            "opening_prices": [
+              1.9100000000000001,
+              1.85
+            ],
+            "current_prices": [
+              1.9100000000000001,
+              1.85
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "HOME": 0.49202,
+              "AWAY": 0.50798
+            },
+            "current_no_vig_probabilities": {
+              "HOME": 0.49202,
+              "AWAY": 0.50798
+            },
+            "no_vig_probability_shift": {
+              "HOME": 0.0,
+              "AWAY": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 8.5,
+            "current_line": 8.5,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          }
+        ],
+        "aggregation_rule": "same bookmaker opening vs current; no-vig per company; consensus separate",
+        "model_direction": "NO_PRICE_EVALUATION",
+        "model_vs_company_price_consensus": "INSUFFICIENT_COMPANY_EVIDENCE"
+      },
+      "total_company_audit": {
+        "status": "PER_BOOK_AUDIT_COMPLETE",
+        "book_count": 11,
+        "priced_book_count": 11,
+        "line_movement_book_count": 10,
+        "price_direction_counts": {
+          "OVER": 0,
+          "UNDER": 3
+        },
+        "line_direction_counts": {
+          "OVER": 0,
+          "UNDER": 10
+        },
+        "price_consensus": {
+          "direction": "UNDER",
+          "agreement": 0.273,
+          "strength": "WEAK"
+        },
+        "line_consensus": {
+          "direction": "UNDER",
+          "agreement": 1.0,
+          "strength": "STRONG"
+        },
+        "combined_market_read": "LINE_AND_PRICE_AGREE",
+        "median_no_vig_probability_shift": {
+          "OVER": 0.0,
+          "UNDER": 0.0
+        },
+        "companies": [
+          {
+            "company": "12*",
+            "market": "total",
+            "opening_prices": [
+              1.9,
+              1.9
+            ],
+            "current_prices": [
+              1.9300000000000002,
+              1.9300000000000002
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.0,
+              "UNDER": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 216.5,
+            "current_line": 207.5,
+            "line_change": -9.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "36*",
+            "market": "total",
+            "opening_prices": [
+              1.9100000000000001,
+              1.9100000000000001
+            ],
+            "current_prices": [
+              1.88,
+              1.94
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.50785,
+              "UNDER": 0.49215
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.00785,
+              "UNDER": -0.00785
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "line_change": -3.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "BWi*",
+            "market": "total",
+            "opening_prices": [
+              1.88,
+              1.95
+            ],
+            "current_prices": [
+              1.88,
+              1.95
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.50914,
+              "UNDER": 0.49086
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.50914,
+              "UNDER": 0.49086
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.0,
+              "UNDER": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "line_change": -3.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "Crow*",
+            "market": "total",
+            "opening_prices": [
+              1.9100000000000001,
+              1.9300000000000002
+            ],
+            "current_prices": [
+              1.92,
+              1.92
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.5026,
+              "UNDER": 0.4974
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": -0.0026,
+              "UNDER": 0.0026
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 208.0,
+            "current_line": 207.5,
+            "line_change": -0.5,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "Interwet*",
+            "market": "total",
+            "opening_prices": [
+              1.85,
+              1.85
+            ],
+            "current_prices": [
+              1.9,
+              1.9
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.0,
+              "UNDER": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 211.5,
+            "current_line": 207.5,
+            "line_change": -4.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "伟*",
+            "market": "total",
+            "opening_prices": [
+              1.8,
+              1.95
+            ],
+            "current_prices": [
+              1.9,
+              1.9
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.52,
+              "UNDER": 0.48
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": -0.02,
+              "UNDER": 0.02
+            },
+            "price_movement_direction": "UNDER",
+            "opening_line": 209.5,
+            "current_line": 206.5,
+            "line_change": -3.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "利*",
+            "market": "total",
+            "opening_prices": [
+              1.94,
+              1.9
+            ],
+            "current_prices": [
+              1.9300000000000002,
+              1.9300000000000002
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.49479,
+              "UNDER": 0.50521
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.00521,
+              "UNDER": -0.00521
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 208.5,
+            "current_line": 207.5,
+            "line_change": -1.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "威*",
+            "market": "total",
+            "opening_prices": [
+              1.9100000000000001,
+              1.9100000000000001
+            ],
+            "current_prices": [
+              1.9100000000000001,
+              1.9100000000000001
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.5,
+              "UNDER": 0.5
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.0,
+              "UNDER": 0.0
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 210.5,
+            "current_line": 207.5,
+            "line_change": -3.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "易*",
+            "market": "total",
+            "opening_prices": [
+              1.9300000000000002,
+              1.97
+            ],
+            "current_prices": [
+              2.01,
+              1.9100000000000001
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.50513,
+              "UNDER": 0.49487
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.48724,
+              "UNDER": 0.51276
+            },
+            "no_vig_probability_shift": {
+              "OVER": -0.01788,
+              "UNDER": 0.01788
+            },
+            "price_movement_direction": "UNDER",
+            "opening_line": 208.0,
+            "current_line": 208.0,
+            "line_change": 0.0,
+            "line_movement_direction": "NO_MATERIAL_LINE_MOVE"
+          },
+          {
+            "company": "澳*",
+            "market": "total",
+            "opening_prices": [
+              1.85,
+              1.87
+            ],
+            "current_prices": [
+              1.81,
+              1.9100000000000001
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.50269,
+              "UNDER": 0.49731
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.51344,
+              "UNDER": 0.48656
+            },
+            "no_vig_probability_shift": {
+              "OVER": 0.01075,
+              "UNDER": -0.01075
+            },
+            "price_movement_direction": "NO_MATERIAL_PRICE_SHIFT",
+            "opening_line": 209.5,
+            "current_line": 205.5,
+            "line_change": -4.0,
+            "line_movement_direction": "UNDER"
+          },
+          {
+            "company": "立*",
+            "market": "total",
+            "opening_prices": [
+              1.85,
+              1.9100000000000001
+            ],
+            "current_prices": [
+              1.9100000000000001,
+              1.85
+            ],
+            "odds_format": "decimal",
+            "opening_no_vig_probabilities": {
+              "OVER": 0.50798,
+              "UNDER": 0.49202
+            },
+            "current_no_vig_probabilities": {
+              "OVER": 0.49202,
+              "UNDER": 0.50798
+            },
+            "no_vig_probability_shift": {
+              "OVER": -0.01596,
+              "UNDER": 0.01596
+            },
+            "price_movement_direction": "UNDER",
+            "opening_line": 209.5,
+            "current_line": 207.5,
+            "line_change": -2.0,
+            "line_movement_direction": "UNDER"
+          }
+        ],
+        "aggregation_rule": "same bookmaker opening vs current; no-vig per company; consensus separate",
+        "model_direction": "PASS_BOOKMAKER_DIVERGENCE",
+        "model_vs_company_price_consensus": "INSUFFICIENT_COMPANY_EVIDENCE"
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "move_quality_summary": {
+      "handicap": {
+        "status": "NOT_COMPARABLE",
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 5,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 11,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9,
+                1.98
+              ],
+              "no_vig_first_side_probability_shift": 0.0103,
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "opening_prices": [
+                1.8599999999999999,
+                1.97
+              ],
+              "current_prices": [
+                1.95,
+                1.87
+              ],
+              "no_vig_first_side_probability_shift": -0.0248,
+              "price_direction": null
+            },
+            {
+              "company": "BWi*",
+              "opening_prices": [
+                1.95,
+                1.88
+              ],
+              "current_prices": [
+                1.95,
+                1.88
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "opening_prices": [
+                1.8900000000000001,
+                1.97
+              ],
+              "current_prices": [
+                1.83,
+                2.0300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0155,
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "opening_prices": [
+                1.85,
+                1.85
+              ],
+              "current_prices": [
+                1.85,
+                1.95
+              ],
+              "no_vig_first_side_probability_shift": 0.0132,
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "opening_prices": [
+                1.9,
+                1.9
+              ],
+              "current_prices": [
+                1.95,
+                1.8
+              ],
+              "no_vig_first_side_probability_shift": -0.02,
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "opening_prices": [
+                1.96,
+                1.9
+              ],
+              "current_prices": [
+                1.96,
+                1.92
+              ],
+              "no_vig_first_side_probability_shift": 0.0026,
+              "price_direction": null
+            },
+            {
+              "company": "威*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.73,
+                2.0
+              ],
+              "no_vig_first_side_probability_shift": 0.0362,
+              "price_direction": "HOME"
+            },
+            {
+              "company": "易*",
+              "opening_prices": [
+                1.8900000000000001,
+                1.97
+              ],
+              "current_prices": [
+                1.81,
+                2.0700000000000003
+              ],
+              "no_vig_first_side_probability_shift": 0.0231,
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "opening_prices": [
+                1.8,
+                1.92
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.81
+              ],
+              "no_vig_first_side_probability_shift": -0.0296,
+              "price_direction": "AWAY"
+            },
+            {
+              "company": "立*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            }
+          ],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "status": "NOT_COMPARABLE",
+        "move_quality": {
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA",
+          "line_direction": null,
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 10,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 11,
+          "book_paired_price_evidence": [
+            {
+              "company": "12*",
+              "opening_prices": [
+                1.9,
+                1.9
+              ],
+              "current_prices": [
+                1.9300000000000002,
+                1.9300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "36*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.88,
+                1.94
+              ],
+              "no_vig_first_side_probability_shift": 0.0079,
+              "price_direction": null
+            },
+            {
+              "company": "BWi*",
+              "opening_prices": [
+                1.88,
+                1.95
+              ],
+              "current_prices": [
+                1.88,
+                1.95
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "Crow*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9300000000000002
+              ],
+              "current_prices": [
+                1.92,
+                1.92
+              ],
+              "no_vig_first_side_probability_shift": -0.0026,
+              "price_direction": null
+            },
+            {
+              "company": "Interwet*",
+              "opening_prices": [
+                1.85,
+                1.85
+              ],
+              "current_prices": [
+                1.9,
+                1.9
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "伟*",
+              "opening_prices": [
+                1.8,
+                1.95
+              ],
+              "current_prices": [
+                1.9,
+                1.9
+              ],
+              "no_vig_first_side_probability_shift": -0.02,
+              "price_direction": null
+            },
+            {
+              "company": "利*",
+              "opening_prices": [
+                1.94,
+                1.9
+              ],
+              "current_prices": [
+                1.9300000000000002,
+                1.9300000000000002
+              ],
+              "no_vig_first_side_probability_shift": 0.0052,
+              "price_direction": null
+            },
+            {
+              "company": "威*",
+              "opening_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": 0.0,
+              "price_direction": null
+            },
+            {
+              "company": "易*",
+              "opening_prices": [
+                1.9300000000000002,
+                1.97
+              ],
+              "current_prices": [
+                2.01,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": -0.0179,
+              "price_direction": null
+            },
+            {
+              "company": "澳*",
+              "opening_prices": [
+                1.85,
+                1.87
+              ],
+              "current_prices": [
+                1.81,
+                1.9100000000000001
+              ],
+              "no_vig_first_side_probability_shift": 0.0108,
+              "price_direction": null
+            },
+            {
+              "company": "立*",
+              "opening_prices": [
+                1.85,
+                1.9100000000000001
+              ],
+              "current_prices": [
+                1.9100000000000001,
+                1.85
+              ],
+              "no_vig_first_side_probability_shift": -0.016,
+              "price_direction": null
+            }
+          ],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      }
+    },
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "archive": {
+    "canonical_id": "NBA-0262",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0262.json",
+    "sha256": "cfd092af7139da42fa1a49ce459a34408b0dec3c0debd36aa9de447e0c056ddf"
+  },
+  "request_file": "requests/predictions/NBA-728482-20261231.json",
+  "prediction_generated_at": "2026-12-31T13:54:24+00:00"
+}
