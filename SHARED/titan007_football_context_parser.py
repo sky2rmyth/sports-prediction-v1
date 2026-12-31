@@ -1,6 +1,7 @@
 """Extract structured, provenance-preserving context from Titan007 football pages."""
 from __future__ import annotations
 import re
+from html import unescape
 from typing import Any
 from SHARED.titan007_page_parser import _TableParser
 
@@ -71,9 +72,16 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
     if absences: result['absences'] = absences
     def match_rows(section_start: str, section_end: str | None) -> list[dict]:
         matches=[]
-        for row in _rows(raw, section_start, section_end):
-            cells=[_clean(x) for x in row]
-            if len(cells)>=6 and re.fullmatch(r'\d{2}-\d{2}',cells[1] or '') and _score(cells[3]):
+        pos = raw.find(section_start)
+        if pos < 0: return matches
+        stop = raw.find(section_end, pos + len(section_start)) if section_end else -1
+        section = raw[pos + len(section_start):stop if stop >= 0 else None]
+        for tr in re.findall(r'<tr\\b[^>]*>(.*?)</tr>', section, flags=re.I|re.S):
+            cells = []
+            for td in re.findall(r'<t[dh]\\b[^>]*>(.*?)</t[dh]>', tr, flags=re.I|re.S):
+                value = re.sub(r'<[^>]+>', ' ', td)
+                cells.append(_clean(unescape(value)))
+            if len(cells)>=6 and re.fullmatch(r'\\d{2}-\\d{2}',cells[1] or '') and _score(cells[3]):
                 score=_score(cells[3])
                 matches.append({'competition':cells[0],'date':cells[1],'home_team':cells[2],'home_goals':score[0],'away_goals':score[1],'away_team':cells[5],'half_time':cells[3].split('(')[1].rstrip(')') if '(' in cells[3] else None})
         return matches
