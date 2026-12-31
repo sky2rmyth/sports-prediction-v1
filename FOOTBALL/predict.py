@@ -242,6 +242,10 @@ def add_recommendations(
         "1X2_probability": max(probs.values()),
     }
     odds = filter_line_matched_bookmaker_odds(page_markets, _current_market_odds(page_markets))
+    result["market_odds_validation"] = {
+        key: value for key, value in odds.items()
+        if key.endswith("_odds_status") or key.endswith("_odds_book_count")
+    }
     odds_format = odds.get("odds_format", "auto")
     value_checks = {}
 
