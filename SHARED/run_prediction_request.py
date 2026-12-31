@@ -95,6 +95,53 @@ def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
     return capture
 
 
+def extract_embedded_football_page_capture(request: dict) -> dict | None:
+    """Recover the raw Titan007 page capture embedded in page_snapshot.
+
+    Newer request records may carry the rendered page as
+    page_snapshot.full_page_capture without a separate page_capture object.
+    Preserve the source timestamp and kickoff; never synthesize either value.
+    """
+    if str(request.get("sport", "")).upper() != "FOOTBALL":
+        return None
+    snapshot = request.get("page_snapshot")
+    if isinstance(snapshot, str):
+        try:
+            snapshot = json.loads(snapshot)
+        except (TypeError, ValueError):
+            return None
+    if not isinstance(snapshot, dict):
+        return None
+    raw_html = snapshot.get("full_page_capture")
+    if not isinstance(raw_html, str) or not raw_html.strip():
+        return None
+    source_url = str(snapshot.get("source_url") or request.get("source_url") or "")
+    if "titan007" not in source_url.lower():
+        raise ValueError("PAGE_SNAPSHOT_PROVIDER_UNSUPPORTED: embedded football capture must be Titan007")
+    event_id = str(snapshot.get("event_id") or request.get("event_id") or "")
+    home = str(snapshot.get("home_team") or request.get("home_team") or "")
+    away = str(snapshot.get("away_team") or request.get("away_team") or "")
+    kickoff = snapshot.get("kickoff") or request.get("kickoff")
+    captured_at = (snapshot.get("page_capture_at") or snapshot.get("captured_at")
+                   or request.get("source_captured_at"))
+    if not all((event_id, home, away, kickoff, captured_at)):
+        raise ValueError("PAGE_SNAPSHOT_METADATA_INCOMPLETE: event_id, teams, kickoff and capture time are required")
+    return {
+        "snapshot_id": f"embedded-titan007-{event_id}-{captured_at}",
+        "event_id": event_id,
+        "sport": "football",
+        "competition": snapshot.get("competition") or request.get("competition"),
+        "home_team": home,
+        "away_team": away,
+        "event_time": kickoff,
+        "captured_at": captured_at,
+        "source_url": source_url,
+        "source_page_title": snapshot.get("page_title"),
+        "raw_excerpt": raw_html,
+        "capture_origin": "page_snapshot.full_page_capture",
+    }
+
+
 def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     request_path = Path(request_path)
     root = Path(root)
@@ -109,6 +156,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
     handicap_provenance = None if request.get("page_capture") is not None else _validate_request_handicap_provenance(request)
     page_markets = request.get("markets", {})
     capture = request.get("page_capture")
+    if capture is None:
+        capture = extract_embedded_football_page_capture(request)
     market_selection = None
     normalized_capture = None
     if capture is not None:
