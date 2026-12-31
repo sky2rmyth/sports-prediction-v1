@@ -87,5 +87,8 @@ def test_real_page_context_extracts_standings_comparison_h2h_and_absences():
     assert context["availability"]["recent_results"] is True
     assert context["availability"]["upcoming_fixtures"] is True
     assert context["feature_vector"]["home_recent_points"] is not None
+    assert context["availability"]["goal_count_and_half_distribution"] is True
+    assert context["availability"]["half_full_result_distribution"] is True
+    assert context["availability"]["goal_timing_distribution"] is True
     assert len(context["head_to_head"]) >= 3
     assert len(context["absences"]) >= 3
