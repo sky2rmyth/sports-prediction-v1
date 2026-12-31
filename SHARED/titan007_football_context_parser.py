@@ -125,7 +125,8 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         team = home if index == 0 else away
         header = [_clean(x) for x in distribution_rows[header_i]]
         values = {}
-        for row in distribution_rows[header_i+1:]:
+        next_header = dist_headers[index+1] if index+1 < len(dist_headers) else len(distribution_rows)
+        for row in distribution_rows[header_i+1:next_header]:
             cells = [_clean(x) for x in row]
             if cells and cells[0] in {'总','主','客'} and len(cells) >= len(header):
                 values[cells[0]] = {key: int(value) if value.isdigit() else None
@@ -160,7 +161,8 @@ def parse_titan007_football_context(capture: dict[str, Any]) -> dict[str, Any]:
         team = home if index == 0 else away
         header = [_clean(x) for x in timing_rows[header_i]]
         records = {}
-        for row in timing_rows[header_i+1:]:
+        next_header = timing_headers[index+1] if index+1 < len(timing_headers) else len(timing_rows)
+        for row in timing_rows[header_i+1:next_header]:
             cells = [_clean(x) for x in row]
             if cells and cells[0] in {'总','主','客'} and len(cells) >= len(header):
                 records[cells[0]] = {key: int(value) if value.isdigit() else None
