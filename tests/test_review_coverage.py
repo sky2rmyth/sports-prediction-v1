@@ -79,3 +79,20 @@ def test_coverage_rejects_duplicate_ids(tmp_path):
 
     with pytest.raises(ValueError, match="duplicate canonical IDs"):
         audit_review_coverage(tmp_path, ledger, "2026-12-31")
+
+
+def test_dec_31_production_ledger_covers_all_archived_forecasts():
+    repo_root = Path(__file__).resolve().parents[1]
+    ledger = json.loads(
+        (repo_root / "historical_archive/reviews/verified_results_2026-12-31.json")
+        .read_text(encoding="utf-8")
+    )
+
+    report = audit_review_coverage(
+        repo_root / "historical_archive/predictions", ledger, "2026-12-31"
+    )
+
+    assert report["status"] == "COMPLETE", report
+    assert report["by_sport"]["NBA"]["expected_forecasts"] == 6
+    assert report["by_sport"]["CBA"]["expected_forecasts"] == 2
+    assert report["by_sport"]["FOOTBALL"]["expected_forecasts"] == 8
