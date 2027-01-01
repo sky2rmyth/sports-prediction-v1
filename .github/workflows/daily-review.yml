@@ -15,6 +15,8 @@ on:
       - ".github/workflows/daily-review.yml"
       - "SHARED/build_cross_date_market_audit.py"
       - "SHARED/build_review_dataset.py"
+      - "SHARED/validate_review_coverage.py"
+      - "tests/test_review_coverage.py"
       - "SHARED/update_candidate_models_with_reviews.py"
       - "SHARED/append_verified_post_match.py"
       - "CBA/ingest_current_season.py"
@@ -109,6 +111,14 @@ jobs:
           python -m FOOTBALL.ingest_current_season \
             --min-new-games 250 \
             --max-date 2026-12-29
+      - name: Fail closed when any archived pre-game forecast lacks a verified result
+        env:
+          REVIEW_DATE: ${{ steps.date.outputs.date }}
+        run: |
+          python -m SHARED.validate_review_coverage \
+            --review-date "$REVIEW_DATE" \
+            --results "historical_archive/reviews/verified_results_$REVIEW_DATE.json" \
+            --output "reports/review_coverage_audit_$REVIEW_DATE.json"
       - name: Build review samples for new verified results
         env:
           REVIEW_DATE: ${{ steps.date.outputs.date }}
