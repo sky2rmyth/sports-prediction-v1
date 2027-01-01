@@ -23,3 +23,5 @@ def test_fixture_join_key_preserves_home_away_order():
 
 def test_pre_kickoff_comparison_normalizes_utc_offsets():
     assert capture_is_pre_kickoff("2026-12-31T16:30:00+08:00", "2026-12-31T09:00:00Z")
+
+# Research workflow trigger after the workflow was installed on the default branch.
