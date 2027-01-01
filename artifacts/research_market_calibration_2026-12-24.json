@@ -13,7 +13,7 @@
   ],
   "holdout_report": "review_samples_2026-12-31.json",
   "fit_unique_fixtures": 82,
-  "holdout_unique_fixtures": 6,
+  "holdout_unique_fixtures": 16,
   "markets": {
     "NBA": {
       "handicap": {
@@ -131,7 +131,7 @@
     "CBA": {
       "handicap": {
         "samples": 20,
-        "validation_samples": 0,
+        "validation_samples": 2,
         "temperature": 1.0,
         "status": "IDENTITY_FALLBACK",
         "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
@@ -161,11 +161,14 @@
           "CBA-0053",
           "CBA-0054"
         ],
-        "validation_canonical_ids": []
+        "validation_canonical_ids": [
+          "CBA-0062",
+          "CBA-0063"
+        ]
       },
       "total": {
         "samples": 20,
-        "validation_samples": 0,
+        "validation_samples": 2,
         "temperature": 1.0,
         "status": "IDENTITY_FALLBACK",
         "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
@@ -195,20 +198,24 @@
           "CBA-0053",
           "CBA-0055"
         ],
-        "validation_canonical_ids": []
+        "validation_canonical_ids": [
+          "CBA-0062",
+          "CBA-0063"
+        ]
       }
     },
     "FOOTBALL": {
       "handicap": {
         "samples": 12,
-        "validation_samples": 0,
-        "temperature": 1.0,
-        "status": "IDENTITY_FALLBACK",
-        "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
-        "baseline_brier": null,
-        "candidate_brier": null,
-        "baseline_log_loss": null,
-        "candidate_log_loss": null,
+        "validation_samples": 5,
+        "temperature": 1.08,
+        "status": "FORWARD_VALIDATED_CANDIDATE",
+        "validation_status": "PASSED",
+        "baseline_brier": 0.439535,
+        "candidate_brier": 0.424966,
+        "baseline_log_loss": 1.094456,
+        "candidate_log_loss": 1.060647,
+        "fit_objective": 0.904815,
         "fit_canonical_ids": [
           "FOOTBALL-0381",
           "FOOTBALL-0382",
@@ -223,18 +230,25 @@
           "FOOTBALL-0408",
           "FOOTBALL-0411"
         ],
-        "validation_canonical_ids": []
+        "validation_canonical_ids": [
+          "FOOTBALL-0414",
+          "FOOTBALL-0416",
+          "FOOTBALL-0418",
+          "FOOTBALL-0419",
+          "FOOTBALL-0420"
+        ]
       },
       "total": {
         "samples": 12,
-        "validation_samples": 0,
-        "temperature": 1.0,
-        "status": "IDENTITY_FALLBACK",
-        "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
-        "baseline_brier": null,
-        "candidate_brier": null,
-        "baseline_log_loss": null,
-        "candidate_log_loss": null,
+        "validation_samples": 8,
+        "temperature": 1.04,
+        "status": "FORWARD_VALIDATED_CANDIDATE",
+        "validation_status": "PASSED",
+        "baseline_brier": 0.366337,
+        "candidate_brier": 0.361718,
+        "baseline_log_loss": 0.945761,
+        "candidate_log_loss": 0.93429,
+        "fit_objective": 0.751729,
         "fit_canonical_ids": [
           "FOOTBALL-0381",
           "FOOTBALL-0382",
@@ -249,7 +263,16 @@
           "FOOTBALL-0408",
           "FOOTBALL-0411"
         ],
-        "validation_canonical_ids": []
+        "validation_canonical_ids": [
+          "FOOTBALL-0413",
+          "FOOTBALL-0414",
+          "FOOTBALL-0415",
+          "FOOTBALL-0416",
+          "FOOTBALL-0417",
+          "FOOTBALL-0418",
+          "FOOTBALL-0419",
+          "FOOTBALL-0420"
+        ]
       }
     }
   },
@@ -312,7 +335,7 @@
     },
     "CBA": {
       "samples": 21,
-      "validation_samples": 0,
+      "validation_samples": 2,
       "temperature": 1.0,
       "status": "IDENTITY_FALLBACK",
       "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
@@ -343,19 +366,23 @@
         "CBA-0054",
         "CBA-0055"
       ],
-      "validation_canonical_ids": []
+      "validation_canonical_ids": [
+        "CBA-0062",
+        "CBA-0063"
+      ]
     }
   },
   "football_1x2": {
     "samples": 15,
-    "validation_samples": 0,
+    "validation_samples": 8,
     "temperature": 1.0,
     "status": "IDENTITY_FALLBACK",
-    "validation_status": "INSUFFICIENT_VALIDATION_SAMPLES",
-    "baseline_brier": null,
-    "candidate_brier": null,
-    "baseline_log_loss": null,
-    "candidate_log_loss": null,
+    "validation_status": "NO_HOLDOUT_IMPROVEMENT",
+    "baseline_brier": 0.646894,
+    "candidate_brier": 0.646894,
+    "baseline_log_loss": 1.066672,
+    "candidate_log_loss": 1.066672,
+    "fit_objective": 1.082288,
     "fit_canonical_ids": [
       "FOOTBALL-0381",
       "FOOTBALL-0382",
@@ -373,7 +400,16 @@
       "FOOTBALL-0410",
       "FOOTBALL-0411"
     ],
-    "validation_canonical_ids": []
+    "validation_canonical_ids": [
+      "FOOTBALL-0413",
+      "FOOTBALL-0414",
+      "FOOTBALL-0415",
+      "FOOTBALL-0416",
+      "FOOTBALL-0417",
+      "FOOTBALL-0418",
+      "FOOTBALL-0419",
+      "FOOTBALL-0420"
+    ]
   },
   "guardrails": {
     "date_separated_holdout": true,

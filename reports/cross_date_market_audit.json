@@ -45,7 +45,7 @@
       {
         "report": "review_samples_2026-12-31.json",
         "review_date": "2026-12-31",
-        "sample_count": 6
+        "sample_count": 16
       },
       {
         "report": "review_samples_rebuild_all.json",
@@ -53,8 +53,8 @@
         "sample_count": 63
       }
     ],
-    "source_report_entries": 187,
-    "unique_canonical_ids": 88
+    "source_report_entries": 197,
+    "unique_canonical_ids": 98
   },
   "guardrails": {
     "production_parameters_modified": false,
@@ -1647,15 +1647,15 @@
     "CBA": {
       "score_projection": {
         "all_evaluable": {
-          "samples": 22,
-          "pregame_verified_samples": 21,
-          "mean_actual_minus_predicted_total": -5.5775,
-          "mean_predicted_minus_actual_total": 5.5775,
-          "model_total_mae": 18.0441,
-          "model_per_team_mae": 11.1245,
-          "market_line_samples": 21,
-          "market_line_mae": 15.8333,
-          "market_line_bias": 3.6429,
+          "samples": 24,
+          "pregame_verified_samples": 23,
+          "mean_actual_minus_predicted_total": -7.1731,
+          "mean_predicted_minus_actual_total": 7.1731,
+          "model_total_mae": 18.6008,
+          "model_per_team_mae": 11.3249,
+          "market_line_samples": 23,
+          "market_line_mae": 16.1087,
+          "market_line_bias": 4.9783,
           "games": [
             {
               "canonical_id": "CBA-0007",
@@ -1810,19 +1810,33 @@
               "predicted_total": 185.73726922552862,
               "actual_minus_predicted": -13.7373,
               "market_total": 166.5
+            },
+            {
+              "canonical_id": "CBA-0062",
+              "actual_total": 156.0,
+              "predicted_total": 177.67369258462583,
+              "actual_minus_predicted": -21.6737,
+              "market_total": 171.5
+            },
+            {
+              "canonical_id": "CBA-0063",
+              "actual_total": 167.0,
+              "predicted_total": 194.775527022512,
+              "actual_minus_predicted": -27.7755,
+              "market_total": 189.5
             }
           ]
         },
         "pregame_verified": {
-          "samples": 21,
-          "pregame_verified_samples": 21,
-          "mean_actual_minus_predicted_total": -5.7984,
-          "mean_predicted_minus_actual_total": 5.7984,
-          "model_total_mae": 18.8585,
-          "model_per_team_mae": 11.3089,
-          "market_line_samples": 20,
-          "market_line_mae": 16.3,
-          "market_line_bias": 4.15,
+          "samples": 23,
+          "pregame_verified_samples": 23,
+          "mean_actual_minus_predicted_total": -7.4441,
+          "mean_predicted_minus_actual_total": 7.4441,
+          "model_total_mae": 19.3686,
+          "model_per_team_mae": 11.5019,
+          "market_line_samples": 22,
+          "market_line_mae": 16.5455,
+          "market_line_bias": 5.5,
           "games": [
             {
               "canonical_id": "CBA-0007",
@@ -1970,34 +1984,49 @@
               "predicted_total": 185.73726922552862,
               "actual_minus_predicted": -13.7373,
               "market_total": 166.5
+            },
+            {
+              "canonical_id": "CBA-0062",
+              "actual_total": 156.0,
+              "predicted_total": 177.67369258462583,
+              "actual_minus_predicted": -21.6737,
+              "market_total": 171.5
+            },
+            {
+              "canonical_id": "CBA-0063",
+              "actual_total": 167.0,
+              "predicted_total": 194.775527022512,
+              "actual_minus_predicted": -27.7755,
+              "market_total": 189.5
             }
           ]
         }
       },
       "handicap": {
-        "settled_forecasts": 23,
+        "settled_forecasts": 25,
         "movement_groups": {
           "ALIGNED": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
-            "wins_including_half": 4,
+            "settled_samples": 6,
+            "decisive_samples": 6,
+            "wins_including_half": 5,
             "losses_including_half": 1,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.8,
+            "decisive_win_rate": 0.8333,
             "canonical_ids": [
               "CBA-0007",
               "CBA-0033",
               "CBA-0035",
               "CBA-0036",
-              "CBA-0038"
+              "CBA-0038",
+              "CBA-0062"
             ],
-            "probability_samples": 5,
-            "brier": 0.170761,
-            "log_loss": 0.512617,
-            "mean_predicted_probability": 0.640741,
-            "observed_win_rate": 0.8
+            "probability_samples": 6,
+            "brier": 0.154564,
+            "log_loss": 0.479918,
+            "mean_predicted_probability": 0.655409,
+            "observed_win_rate": 0.833333
           },
           "CONFLICT": {
             "settled_samples": 6,
@@ -2045,14 +2074,14 @@
             "observed_win_rate": 0.4
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 7,
-            "decisive_samples": 7,
+            "settled_samples": 8,
+            "decisive_samples": 8,
             "wins_including_half": 4,
-            "losses_including_half": 3,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5714,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "CBA-0011",
               "CBA-0012",
@@ -2060,13 +2089,14 @@
               "CBA-0014",
               "CBA-0015",
               "CBA-0016",
-              "CBA-0054"
+              "CBA-0054",
+              "CBA-0063"
             ],
-            "probability_samples": 7,
-            "brier": 0.223413,
-            "log_loss": 0.617818,
-            "mean_predicted_probability": 0.753483,
-            "observed_win_rate": 0.571429
+            "probability_samples": 8,
+            "brier": 0.262235,
+            "log_loss": 0.704605,
+            "mean_predicted_probability": 0.750641,
+            "observed_win_rate": 0.5
           }
         },
         "confidence_bands": {
@@ -2119,24 +2149,26 @@
             "observed_win_rate": 0.428571
           },
           "70-80%": {
-            "settled_samples": 3,
-            "decisive_samples": 3,
-            "wins_including_half": 2,
-            "losses_including_half": 1,
+            "settled_samples": 5,
+            "decisive_samples": 5,
+            "wins_including_half": 3,
+            "losses_including_half": 2,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.6667,
+            "decisive_win_rate": 0.6,
             "canonical_ids": [
               "CBA-0018",
               "CBA-0034",
-              "CBA-0053"
+              "CBA-0053",
+              "CBA-0062",
+              "CBA-0063"
             ],
-            "probability_samples": 3,
-            "brier": 0.251249,
-            "log_loss": 0.715594,
-            "mean_predicted_probability": 0.759258,
-            "observed_win_rate": 0.666667
+            "probability_samples": 5,
+            "brier": 0.272264,
+            "log_loss": 0.755064,
+            "mean_predicted_probability": 0.747455,
+            "observed_win_rate": 0.6
           },
           "80-90%": {
             "settled_samples": 4,
@@ -2179,12 +2211,12 @@
             "observed_win_rate": 1.0
           }
         },
-        "pregame_verified_settled_forecasts": 20,
+        "pregame_verified_settled_forecasts": 22,
         "pregame_verified_scores": {
-          "settled_samples": 20,
-          "decisive_samples": 20,
-          "wins_including_half": 10,
-          "losses_including_half": 10,
+          "settled_samples": 22,
+          "decisive_samples": 22,
+          "wins_including_half": 11,
+          "losses_including_half": 11,
           "half_wins": 0,
           "half_losses": 0,
           "pushes": 0,
@@ -2209,36 +2241,39 @@
             "CBA-0051",
             "CBA-0052",
             "CBA-0053",
-            "CBA-0054"
+            "CBA-0054",
+            "CBA-0062",
+            "CBA-0063"
           ],
-          "probability_samples": 20,
-          "brier": 0.256662,
-          "log_loss": 0.693917,
-          "mean_predicted_probability": 0.701679,
+          "probability_samples": 22,
+          "brier": 0.260946,
+          "log_loss": 0.704858,
+          "mean_predicted_probability": 0.704231,
           "observed_win_rate": 0.5
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
-            "wins_including_half": 4,
+            "settled_samples": 6,
+            "decisive_samples": 6,
+            "wins_including_half": 5,
             "losses_including_half": 1,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.8,
+            "decisive_win_rate": 0.8333,
             "canonical_ids": [
               "CBA-0007",
               "CBA-0033",
               "CBA-0035",
               "CBA-0036",
-              "CBA-0038"
+              "CBA-0038",
+              "CBA-0062"
             ],
-            "probability_samples": 5,
-            "brier": 0.170761,
-            "log_loss": 0.512617,
-            "mean_predicted_probability": 0.640741,
-            "observed_win_rate": 0.8
+            "probability_samples": 6,
+            "brier": 0.154564,
+            "log_loss": 0.479918,
+            "mean_predicted_probability": 0.655409,
+            "observed_win_rate": 0.833333
           },
           "CONFLICT": {
             "settled_samples": 4,
@@ -2284,27 +2319,28 @@
             "observed_win_rate": 0.4
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 6,
-            "decisive_samples": 6,
+            "settled_samples": 7,
+            "decisive_samples": 7,
             "wins_including_half": 3,
-            "losses_including_half": 3,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.4286,
             "canonical_ids": [
               "CBA-0012",
               "CBA-0013",
               "CBA-0014",
               "CBA-0015",
               "CBA-0016",
-              "CBA-0054"
+              "CBA-0054",
+              "CBA-0063"
             ],
-            "probability_samples": 6,
-            "brier": 0.25661,
-            "log_loss": 0.692587,
-            "mean_predicted_probability": 0.73834,
-            "observed_win_rate": 0.5
+            "probability_samples": 7,
+            "brier": 0.296236,
+            "log_loss": 0.781091,
+            "mean_predicted_probability": 0.737255,
+            "observed_win_rate": 0.428571
           }
         },
         "pregame_verified_confidence_bands": {
@@ -2355,24 +2391,26 @@
             "observed_win_rate": 0.428571
           },
           "70-80%": {
-            "settled_samples": 3,
-            "decisive_samples": 3,
-            "wins_including_half": 2,
-            "losses_including_half": 1,
+            "settled_samples": 5,
+            "decisive_samples": 5,
+            "wins_including_half": 3,
+            "losses_including_half": 2,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.6667,
+            "decisive_win_rate": 0.6,
             "canonical_ids": [
               "CBA-0018",
               "CBA-0034",
-              "CBA-0053"
+              "CBA-0053",
+              "CBA-0062",
+              "CBA-0063"
             ],
-            "probability_samples": 3,
-            "brier": 0.251249,
-            "log_loss": 0.715594,
-            "mean_predicted_probability": 0.759258,
-            "observed_win_rate": 0.666667
+            "probability_samples": 5,
+            "brier": 0.272264,
+            "log_loss": 0.755064,
+            "mean_predicted_probability": 0.747455,
+            "observed_win_rate": 0.6
           },
           "80-90%": {
             "settled_samples": 3,
@@ -2416,17 +2454,17 @@
         }
       },
       "total": {
-        "settled_forecasts": 23,
+        "settled_forecasts": 25,
         "movement_groups": {
           "ALIGNED": {
-            "settled_samples": 8,
-            "decisive_samples": 8,
+            "settled_samples": 9,
+            "decisive_samples": 9,
             "wins_including_half": 2,
-            "losses_including_half": 6,
+            "losses_including_half": 7,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.25,
+            "decisive_win_rate": 0.2222,
             "canonical_ids": [
               "CBA-0010",
               "CBA-0018",
@@ -2435,13 +2473,14 @@
               "CBA-0035",
               "CBA-0037",
               "CBA-0038",
-              "CBA-0052"
+              "CBA-0052",
+              "CBA-0063"
             ],
-            "probability_samples": 8,
-            "brier": 0.335123,
-            "log_loss": 0.888581,
-            "mean_predicted_probability": 0.658265,
-            "observed_win_rate": 0.25
+            "probability_samples": 9,
+            "brier": 0.3314,
+            "log_loss": 0.878375,
+            "mean_predicted_probability": 0.646147,
+            "observed_win_rate": 0.222222
           },
           "CONFLICT": {
             "settled_samples": 6,
@@ -2467,26 +2506,27 @@
             "observed_win_rate": 0.666667
           },
           "NEUTRAL": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
+            "settled_samples": 6,
+            "decisive_samples": 6,
             "wins_including_half": 2,
-            "losses_including_half": 3,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4,
+            "decisive_win_rate": 0.3333,
             "canonical_ids": [
               "CBA-0012",
               "CBA-0013",
               "CBA-0014",
               "CBA-0039",
-              "CBA-0050"
+              "CBA-0050",
+              "CBA-0062"
             ],
-            "probability_samples": 5,
-            "brier": 0.312952,
-            "log_loss": 0.839102,
-            "mean_predicted_probability": 0.619101,
-            "observed_win_rate": 0.4
+            "probability_samples": 6,
+            "brier": 0.312929,
+            "log_loss": 0.835817,
+            "mean_predicted_probability": 0.609135,
+            "observed_win_rate": 0.333333
           },
           "NOT_COMPARABLE": {
             "settled_samples": 4,
@@ -2512,14 +2552,14 @@
         },
         "confidence_bands": {
           "50-60%": {
-            "settled_samples": 8,
-            "decisive_samples": 8,
+            "settled_samples": 10,
+            "decisive_samples": 10,
             "wins_including_half": 2,
-            "losses_including_half": 6,
+            "losses_including_half": 8,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.25,
+            "decisive_win_rate": 0.2,
             "canonical_ids": [
               "CBA-0011",
               "CBA-0013",
@@ -2528,13 +2568,15 @@
               "CBA-0039",
               "CBA-0050",
               "CBA-0052",
-              "CBA-0053"
+              "CBA-0053",
+              "CBA-0062",
+              "CBA-0063"
             ],
-            "probability_samples": 8,
-            "brier": 0.29419,
-            "log_loss": 0.782526,
-            "mean_predicted_probability": 0.547132,
-            "observed_win_rate": 0.25
+            "probability_samples": 10,
+            "brier": 0.296796,
+            "log_loss": 0.787633,
+            "mean_predicted_probability": 0.548556,
+            "observed_win_rate": 0.2
           },
           "60-70%": {
             "settled_samples": 9,
@@ -2619,16 +2661,16 @@
             "observed_win_rate": null
           }
         },
-        "pregame_verified_settled_forecasts": 20,
+        "pregame_verified_settled_forecasts": 22,
         "pregame_verified_scores": {
-          "settled_samples": 20,
-          "decisive_samples": 20,
+          "settled_samples": 22,
+          "decisive_samples": 22,
           "wins_including_half": 8,
-          "losses_including_half": 12,
+          "losses_including_half": 14,
           "half_wins": 0,
           "half_losses": 0,
           "pushes": 0,
-          "decisive_win_rate": 0.4,
+          "decisive_win_rate": 0.3636,
           "canonical_ids": [
             "CBA-0007",
             "CBA-0008",
@@ -2649,24 +2691,26 @@
             "CBA-0051",
             "CBA-0052",
             "CBA-0053",
-            "CBA-0055"
+            "CBA-0055",
+            "CBA-0062",
+            "CBA-0063"
           ],
-          "probability_samples": 20,
-          "brier": 0.331207,
-          "log_loss": 0.889798,
-          "mean_predicted_probability": 0.657379,
-          "observed_win_rate": 0.4
+          "probability_samples": 22,
+          "brier": 0.329026,
+          "log_loss": 0.882368,
+          "mean_predicted_probability": 0.648003,
+          "observed_win_rate": 0.363636
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
-            "settled_samples": 7,
-            "decisive_samples": 7,
+            "settled_samples": 8,
+            "decisive_samples": 8,
             "wins_including_half": 1,
-            "losses_including_half": 6,
+            "losses_including_half": 7,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.1429,
+            "decisive_win_rate": 0.125,
             "canonical_ids": [
               "CBA-0018",
               "CBA-0033",
@@ -2674,13 +2718,14 @@
               "CBA-0035",
               "CBA-0037",
               "CBA-0038",
-              "CBA-0052"
+              "CBA-0052",
+              "CBA-0063"
             ],
-            "probability_samples": 7,
-            "brier": 0.364646,
-            "log_loss": 0.952118,
-            "mean_predicted_probability": 0.660649,
-            "observed_win_rate": 0.142857
+            "probability_samples": 8,
+            "brier": 0.356767,
+            "log_loss": 0.932694,
+            "mean_predicted_probability": 0.646718,
+            "observed_win_rate": 0.125
           },
           "CONFLICT": {
             "settled_samples": 5,
@@ -2705,26 +2750,27 @@
             "observed_win_rate": 0.6
           },
           "NEUTRAL": {
-            "settled_samples": 5,
-            "decisive_samples": 5,
+            "settled_samples": 6,
+            "decisive_samples": 6,
             "wins_including_half": 2,
-            "losses_including_half": 3,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.4,
+            "decisive_win_rate": 0.3333,
             "canonical_ids": [
               "CBA-0012",
               "CBA-0013",
               "CBA-0014",
               "CBA-0039",
-              "CBA-0050"
+              "CBA-0050",
+              "CBA-0062"
             ],
-            "probability_samples": 5,
-            "brier": 0.312952,
-            "log_loss": 0.839102,
-            "mean_predicted_probability": 0.619101,
-            "observed_win_rate": 0.4
+            "probability_samples": 6,
+            "brier": 0.312929,
+            "log_loss": 0.835817,
+            "mean_predicted_probability": 0.609135,
+            "observed_win_rate": 0.333333
           },
           "NOT_COMPARABLE": {
             "settled_samples": 3,
@@ -2749,14 +2795,14 @@
         },
         "pregame_verified_confidence_bands": {
           "50-60%": {
-            "settled_samples": 7,
-            "decisive_samples": 7,
+            "settled_samples": 9,
+            "decisive_samples": 9,
             "wins_including_half": 2,
-            "losses_including_half": 5,
+            "losses_including_half": 7,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.2857,
+            "decisive_win_rate": 0.2222,
             "canonical_ids": [
               "CBA-0013",
               "CBA-0018",
@@ -2764,13 +2810,15 @@
               "CBA-0039",
               "CBA-0050",
               "CBA-0052",
-              "CBA-0053"
+              "CBA-0053",
+              "CBA-0062",
+              "CBA-0063"
             ],
-            "probability_samples": 7,
-            "brier": 0.292226,
-            "log_loss": 0.778672,
-            "mean_predicted_probability": 0.546019,
-            "observed_win_rate": 0.285714
+            "probability_samples": 9,
+            "brier": 0.295558,
+            "log_loss": 0.785203,
+            "mean_predicted_probability": 0.547848,
+            "observed_win_rate": 0.222222
           },
           "60-70%": {
             "settled_samples": 8,
@@ -2858,15 +2906,15 @@
     "FOOTBALL": {
       "score_projection": {
         "all_evaluable": {
-          "samples": 4,
-          "pregame_verified_samples": 4,
-          "mean_actual_minus_predicted_total": 0.5725,
-          "mean_predicted_minus_actual_total": -0.5725,
-          "model_total_mae": 1.8995,
-          "model_per_team_mae": 1.1333,
-          "market_line_samples": 4,
-          "market_line_mae": 1.625,
-          "market_line_bias": 0.25,
+          "samples": 6,
+          "pregame_verified_samples": 6,
+          "mean_actual_minus_predicted_total": 1.1182,
+          "mean_predicted_minus_actual_total": -1.1182,
+          "model_total_mae": 2.0975,
+          "model_per_team_mae": 1.2913,
+          "market_line_samples": 6,
+          "market_line_mae": 1.9167,
+          "market_line_bias": -0.4167,
           "games": [
             {
               "canonical_id": "FOOTBALL-0381",
@@ -2895,19 +2943,33 @@
               "predicted_total": 2.4610000000000003,
               "actual_minus_predicted": -2.461,
               "market_total": 3.0
+            },
+            {
+              "canonical_id": "FOOTBALL-0416",
+              "actual_total": 2.0,
+              "predicted_total": 2.284,
+              "actual_minus_predicted": -0.284,
+              "market_total": 2.75
+            },
+            {
+              "canonical_id": "FOOTBALL-0420",
+              "actual_total": 7.0,
+              "predicted_total": 2.297,
+              "actual_minus_predicted": 4.703,
+              "market_total": 2.75
             }
           ]
         },
         "pregame_verified": {
-          "samples": 4,
-          "pregame_verified_samples": 4,
-          "mean_actual_minus_predicted_total": 0.5725,
-          "mean_predicted_minus_actual_total": -0.5725,
-          "model_total_mae": 1.8995,
-          "model_per_team_mae": 1.1333,
-          "market_line_samples": 4,
-          "market_line_mae": 1.625,
-          "market_line_bias": 0.25,
+          "samples": 6,
+          "pregame_verified_samples": 6,
+          "mean_actual_minus_predicted_total": 1.1182,
+          "mean_predicted_minus_actual_total": -1.1182,
+          "model_total_mae": 2.0975,
+          "model_per_team_mae": 1.2913,
+          "market_line_samples": 6,
+          "market_line_mae": 1.9167,
+          "market_line_bias": -0.4167,
           "games": [
             {
               "canonical_id": "FOOTBALL-0381",
@@ -2936,12 +2998,26 @@
               "predicted_total": 2.4610000000000003,
               "actual_minus_predicted": -2.461,
               "market_total": 3.0
+            },
+            {
+              "canonical_id": "FOOTBALL-0416",
+              "actual_total": 2.0,
+              "predicted_total": 2.284,
+              "actual_minus_predicted": -0.284,
+              "market_total": 2.75
+            },
+            {
+              "canonical_id": "FOOTBALL-0420",
+              "actual_total": 7.0,
+              "predicted_total": 2.297,
+              "actual_minus_predicted": 4.703,
+              "market_total": 2.75
             }
           ]
         }
       },
       "handicap": {
-        "settled_forecasts": 13,
+        "settled_forecasts": 18,
         "movement_groups": {
           "ALIGNED": {
             "settled_samples": 1,
@@ -3004,88 +3080,98 @@
             "observed_win_rate": 0.75
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 4,
-            "decisive_samples": 3,
+            "settled_samples": 9,
+            "decisive_samples": 8,
             "wins_including_half": 2,
-            "losses_including_half": 1,
+            "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.6667,
+            "decisive_win_rate": 0.25,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0385",
-              "FOOTBALL-0386"
+              "FOOTBALL-0386",
+              "FOOTBALL-0414",
+              "FOOTBALL-0416",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 3,
-            "brier": 0.263882,
-            "log_loss": 0.722164,
-            "mean_predicted_probability": 0.58146,
-            "observed_win_rate": 0.666667
+            "probability_samples": 8,
+            "brier": 0.373665,
+            "log_loss": 0.954846,
+            "mean_predicted_probability": 0.631055,
+            "observed_win_rate": 0.25
           }
         },
         "confidence_bands": {
           "50-60%": {
-            "settled_samples": 4,
-            "decisive_samples": 4,
+            "settled_samples": 5,
+            "decisive_samples": 5,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0386",
               "FOOTBALL-0390",
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 4,
-            "brier": 0.24196,
-            "log_loss": 0.676908,
-            "mean_predicted_probability": 0.525272,
-            "observed_win_rate": 0.5
+            "probability_samples": 5,
+            "brier": 0.264847,
+            "log_loss": 0.723285,
+            "mean_predicted_probability": 0.539616,
+            "observed_win_rate": 0.4
           },
           "60-70%": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
+            "settled_samples": 8,
+            "decisive_samples": 7,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.2857,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0385",
               "FOOTBALL-0387",
-              "FOOTBALL-0411"
+              "FOOTBALL-0411",
+              "FOOTBALL-0414",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419"
             ],
-            "probability_samples": 4,
-            "brier": 0.279583,
-            "log_loss": 0.755304,
-            "mean_predicted_probability": 0.624035,
-            "observed_win_rate": 0.5
+            "probability_samples": 7,
+            "brier": 0.343785,
+            "log_loss": 0.88903,
+            "mean_predicted_probability": 0.637069,
+            "observed_win_rate": 0.285714
           },
           "70-80%": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
+            "settled_samples": 2,
+            "decisive_samples": 2,
             "wins_including_half": 1,
-            "losses_including_half": 0,
+            "losses_including_half": 1,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
-              "FOOTBALL-0388"
+              "FOOTBALL-0388",
+              "FOOTBALL-0416"
             ],
-            "probability_samples": 1,
-            "brier": 0.051929,
-            "log_loss": 0.258615,
-            "mean_predicted_probability": 0.77212,
-            "observed_win_rate": 1.0
+            "probability_samples": 2,
+            "brier": 0.302525,
+            "log_loss": 0.810052,
+            "mean_predicted_probability": 0.757921,
+            "observed_win_rate": 0.5
           },
           "80-90%": {
             "settled_samples": 2,
@@ -3125,16 +3211,16 @@
             "observed_win_rate": 0.0
           }
         },
-        "pregame_verified_settled_forecasts": 13,
+        "pregame_verified_settled_forecasts": 18,
         "pregame_verified_scores": {
-          "settled_samples": 13,
-          "decisive_samples": 12,
+          "settled_samples": 18,
+          "decisive_samples": 17,
           "wins_including_half": 6,
-          "losses_including_half": 6,
+          "losses_including_half": 11,
           "half_wins": 0,
           "half_losses": 0,
           "pushes": 1,
-          "decisive_win_rate": 0.5,
+          "decisive_win_rate": 0.3529,
           "canonical_ids": [
             "FOOTBALL-0381",
             "FOOTBALL-0382",
@@ -3148,13 +3234,18 @@
             "FOOTBALL-0390",
             "FOOTBALL-0391",
             "FOOTBALL-0408",
-            "FOOTBALL-0411"
+            "FOOTBALL-0411",
+            "FOOTBALL-0414",
+            "FOOTBALL-0416",
+            "FOOTBALL-0418",
+            "FOOTBALL-0419",
+            "FOOTBALL-0420"
           ],
-          "probability_samples": 12,
-          "brier": 0.314555,
-          "log_loss": 0.91674,
-          "mean_predicted_probability": 0.663059,
-          "observed_win_rate": 0.5
+          "probability_samples": 17,
+          "brier": 0.351314,
+          "log_loss": 0.969009,
+          "mean_predicted_probability": 0.662398,
+          "observed_win_rate": 0.352941
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
@@ -3218,88 +3309,98 @@
             "observed_win_rate": 0.75
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 4,
-            "decisive_samples": 3,
+            "settled_samples": 9,
+            "decisive_samples": 8,
             "wins_including_half": 2,
-            "losses_including_half": 1,
+            "losses_including_half": 6,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.6667,
+            "decisive_win_rate": 0.25,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0385",
-              "FOOTBALL-0386"
+              "FOOTBALL-0386",
+              "FOOTBALL-0414",
+              "FOOTBALL-0416",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 3,
-            "brier": 0.263882,
-            "log_loss": 0.722164,
-            "mean_predicted_probability": 0.58146,
-            "observed_win_rate": 0.666667
+            "probability_samples": 8,
+            "brier": 0.373665,
+            "log_loss": 0.954846,
+            "mean_predicted_probability": 0.631055,
+            "observed_win_rate": 0.25
           }
         },
         "pregame_verified_confidence_bands": {
           "50-60%": {
-            "settled_samples": 4,
-            "decisive_samples": 4,
+            "settled_samples": 5,
+            "decisive_samples": 5,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0386",
               "FOOTBALL-0390",
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 4,
-            "brier": 0.24196,
-            "log_loss": 0.676908,
-            "mean_predicted_probability": 0.525272,
-            "observed_win_rate": 0.5
+            "probability_samples": 5,
+            "brier": 0.264847,
+            "log_loss": 0.723285,
+            "mean_predicted_probability": 0.539616,
+            "observed_win_rate": 0.4
           },
           "60-70%": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
+            "settled_samples": 8,
+            "decisive_samples": 7,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.2857,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0385",
               "FOOTBALL-0387",
-              "FOOTBALL-0411"
+              "FOOTBALL-0411",
+              "FOOTBALL-0414",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419"
             ],
-            "probability_samples": 4,
-            "brier": 0.279583,
-            "log_loss": 0.755304,
-            "mean_predicted_probability": 0.624035,
-            "observed_win_rate": 0.5
+            "probability_samples": 7,
+            "brier": 0.343785,
+            "log_loss": 0.88903,
+            "mean_predicted_probability": 0.637069,
+            "observed_win_rate": 0.285714
           },
           "70-80%": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
+            "settled_samples": 2,
+            "decisive_samples": 2,
             "wins_including_half": 1,
-            "losses_including_half": 0,
+            "losses_including_half": 1,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
-              "FOOTBALL-0388"
+              "FOOTBALL-0388",
+              "FOOTBALL-0416"
             ],
-            "probability_samples": 1,
-            "brier": 0.051929,
-            "log_loss": 0.258615,
-            "mean_predicted_probability": 0.77212,
-            "observed_win_rate": 1.0
+            "probability_samples": 2,
+            "brier": 0.302525,
+            "log_loss": 0.810052,
+            "mean_predicted_probability": 0.757921,
+            "observed_win_rate": 0.5
           },
           "80-90%": {
             "settled_samples": 2,
@@ -3341,29 +3442,30 @@
         }
       },
       "total": {
-        "settled_forecasts": 13,
+        "settled_forecasts": 21,
         "movement_groups": {
           "ALIGNED": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
+            "settled_samples": 6,
+            "decisive_samples": 5,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 1,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0386",
-              "FOOTBALL-0387"
+              "FOOTBALL-0387",
+              "FOOTBALL-0415"
             ],
-            "probability_samples": 4,
-            "brier": 0.240824,
-            "log_loss": 0.67412,
-            "mean_predicted_probability": 0.599795,
-            "observed_win_rate": 0.5
+            "probability_samples": 5,
+            "brier": 0.264328,
+            "log_loss": 0.721865,
+            "mean_predicted_probability": 0.59956,
+            "observed_win_rate": 0.4
           },
           "CONFLICT": {
             "settled_samples": 1,
@@ -3407,30 +3509,37 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
-            "wins_including_half": 1,
-            "losses_including_half": 0,
+            "settled_samples": 8,
+            "decisive_samples": 8,
+            "wins_including_half": 3,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.375,
             "canonical_ids": [
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0413",
+              "FOOTBALL-0414",
+              "FOOTBALL-0416",
+              "FOOTBALL-0417",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 1,
-            "brier": 0.143876,
-            "log_loss": 0.476922,
-            "mean_predicted_probability": 0.620691,
-            "observed_win_rate": 1.0
+            "probability_samples": 8,
+            "brier": 0.339528,
+            "log_loss": 0.89127,
+            "mean_predicted_probability": 0.633484,
+            "observed_win_rate": 0.375
           }
         },
         "confidence_bands": {
           "50-60%": {
-            "settled_samples": 3,
-            "decisive_samples": 3,
-            "wins_including_half": 1,
-            "losses_including_half": 2,
+            "settled_samples": 6,
+            "decisive_samples": 6,
+            "wins_including_half": 2,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 1,
             "pushes": 0,
@@ -3438,54 +3547,62 @@
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0385",
-              "FOOTBALL-0390"
+              "FOOTBALL-0390",
+              "FOOTBALL-0414",
+              "FOOTBALL-0415",
+              "FOOTBALL-0417"
             ],
-            "probability_samples": 3,
-            "brier": 0.252901,
-            "log_loss": 0.698964,
-            "mean_predicted_probability": 0.52997,
+            "probability_samples": 6,
+            "brier": 0.276493,
+            "log_loss": 0.746844,
+            "mean_predicted_probability": 0.551744,
             "observed_win_rate": 0.333333
           },
           "60-70%": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
-            "wins_including_half": 3,
-            "losses_including_half": 1,
+            "settled_samples": 8,
+            "decisive_samples": 7,
+            "wins_including_half": 4,
+            "losses_including_half": 3,
             "half_wins": 1,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.75,
+            "decisive_win_rate": 0.5714,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0386",
               "FOOTBALL-0387",
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0416",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 4,
-            "brier": 0.202874,
-            "log_loss": 0.597167,
-            "mean_predicted_probability": 0.619028,
-            "observed_win_rate": 0.75
+            "probability_samples": 7,
+            "brier": 0.242252,
+            "log_loss": 0.677284,
+            "mean_predicted_probability": 0.612473,
+            "observed_win_rate": 0.571429
           },
           "70-80%": {
-            "settled_samples": 2,
-            "decisive_samples": 2,
+            "settled_samples": 4,
+            "decisive_samples": 4,
             "wins_including_half": 2,
-            "losses_including_half": 0,
+            "losses_including_half": 2,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "FOOTBALL-0408",
-              "FOOTBALL-0411"
+              "FOOTBALL-0411",
+              "FOOTBALL-0413",
+              "FOOTBALL-0418"
             ],
-            "probability_samples": 2,
-            "brier": 0.077127,
-            "log_loss": 0.324624,
-            "mean_predicted_probability": 0.723121,
-            "observed_win_rate": 1.0
+            "probability_samples": 4,
+            "brier": 0.325106,
+            "log_loss": 0.869709,
+            "mean_predicted_probability": 0.740072,
+            "observed_win_rate": 0.5
           },
           "80-90%": {
             "settled_samples": 3,
@@ -3524,16 +3641,16 @@
             "observed_win_rate": null
           }
         },
-        "pregame_verified_settled_forecasts": 13,
+        "pregame_verified_settled_forecasts": 21,
         "pregame_verified_scores": {
-          "settled_samples": 13,
-          "decisive_samples": 12,
-          "wins_including_half": 7,
-          "losses_including_half": 5,
+          "settled_samples": 21,
+          "decisive_samples": 20,
+          "wins_including_half": 9,
+          "losses_including_half": 11,
           "half_wins": 1,
           "half_losses": 1,
           "pushes": 1,
-          "decisive_win_rate": 0.5833,
+          "decisive_win_rate": 0.45,
           "canonical_ids": [
             "FOOTBALL-0381",
             "FOOTBALL-0382",
@@ -3547,36 +3664,45 @@
             "FOOTBALL-0390",
             "FOOTBALL-0391",
             "FOOTBALL-0408",
-            "FOOTBALL-0411"
+            "FOOTBALL-0411",
+            "FOOTBALL-0413",
+            "FOOTBALL-0414",
+            "FOOTBALL-0415",
+            "FOOTBALL-0416",
+            "FOOTBALL-0417",
+            "FOOTBALL-0418",
+            "FOOTBALL-0419",
+            "FOOTBALL-0420"
           ],
-          "probability_samples": 12,
-          "brier": 0.264244,
-          "log_loss": 0.754271,
-          "mean_predicted_probability": 0.666711,
-          "observed_win_rate": 0.583333
+          "probability_samples": 20,
+          "brier": 0.305081,
+          "log_loss": 0.830867,
+          "mean_predicted_probability": 0.652317,
+          "observed_win_rate": 0.45
         },
         "pregame_verified_movement_groups": {
           "ALIGNED": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
+            "settled_samples": 6,
+            "decisive_samples": 5,
             "wins_including_half": 2,
-            "losses_including_half": 2,
+            "losses_including_half": 3,
             "half_wins": 1,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.5,
+            "decisive_win_rate": 0.4,
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0386",
-              "FOOTBALL-0387"
+              "FOOTBALL-0387",
+              "FOOTBALL-0415"
             ],
-            "probability_samples": 4,
-            "brier": 0.240824,
-            "log_loss": 0.67412,
-            "mean_predicted_probability": 0.599795,
-            "observed_win_rate": 0.5
+            "probability_samples": 5,
+            "brier": 0.264328,
+            "log_loss": 0.721865,
+            "mean_predicted_probability": 0.59956,
+            "observed_win_rate": 0.4
           },
           "CONFLICT": {
             "settled_samples": 1,
@@ -3620,30 +3746,37 @@
             "observed_win_rate": 0.666667
           },
           "NOT_COMPARABLE": {
-            "settled_samples": 1,
-            "decisive_samples": 1,
-            "wins_including_half": 1,
-            "losses_including_half": 0,
+            "settled_samples": 8,
+            "decisive_samples": 8,
+            "wins_including_half": 3,
+            "losses_including_half": 5,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.375,
             "canonical_ids": [
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0413",
+              "FOOTBALL-0414",
+              "FOOTBALL-0416",
+              "FOOTBALL-0417",
+              "FOOTBALL-0418",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 1,
-            "brier": 0.143876,
-            "log_loss": 0.476922,
-            "mean_predicted_probability": 0.620691,
-            "observed_win_rate": 1.0
+            "probability_samples": 8,
+            "brier": 0.339528,
+            "log_loss": 0.89127,
+            "mean_predicted_probability": 0.633484,
+            "observed_win_rate": 0.375
           }
         },
         "pregame_verified_confidence_bands": {
           "50-60%": {
-            "settled_samples": 3,
-            "decisive_samples": 3,
-            "wins_including_half": 1,
-            "losses_including_half": 2,
+            "settled_samples": 6,
+            "decisive_samples": 6,
+            "wins_including_half": 2,
+            "losses_including_half": 4,
             "half_wins": 0,
             "half_losses": 1,
             "pushes": 0,
@@ -3651,54 +3784,62 @@
             "canonical_ids": [
               "FOOTBALL-0382",
               "FOOTBALL-0385",
-              "FOOTBALL-0390"
+              "FOOTBALL-0390",
+              "FOOTBALL-0414",
+              "FOOTBALL-0415",
+              "FOOTBALL-0417"
             ],
-            "probability_samples": 3,
-            "brier": 0.252901,
-            "log_loss": 0.698964,
-            "mean_predicted_probability": 0.52997,
+            "probability_samples": 6,
+            "brier": 0.276493,
+            "log_loss": 0.746844,
+            "mean_predicted_probability": 0.551744,
             "observed_win_rate": 0.333333
           },
           "60-70%": {
-            "settled_samples": 5,
-            "decisive_samples": 4,
-            "wins_including_half": 3,
-            "losses_including_half": 1,
+            "settled_samples": 8,
+            "decisive_samples": 7,
+            "wins_including_half": 4,
+            "losses_including_half": 3,
             "half_wins": 1,
             "half_losses": 0,
             "pushes": 1,
-            "decisive_win_rate": 0.75,
+            "decisive_win_rate": 0.5714,
             "canonical_ids": [
               "FOOTBALL-0383",
               "FOOTBALL-0384",
               "FOOTBALL-0386",
               "FOOTBALL-0387",
-              "FOOTBALL-0391"
+              "FOOTBALL-0391",
+              "FOOTBALL-0416",
+              "FOOTBALL-0419",
+              "FOOTBALL-0420"
             ],
-            "probability_samples": 4,
-            "brier": 0.202874,
-            "log_loss": 0.597167,
-            "mean_predicted_probability": 0.619028,
-            "observed_win_rate": 0.75
+            "probability_samples": 7,
+            "brier": 0.242252,
+            "log_loss": 0.677284,
+            "mean_predicted_probability": 0.612473,
+            "observed_win_rate": 0.571429
           },
           "70-80%": {
-            "settled_samples": 2,
-            "decisive_samples": 2,
+            "settled_samples": 4,
+            "decisive_samples": 4,
             "wins_including_half": 2,
-            "losses_including_half": 0,
+            "losses_including_half": 2,
             "half_wins": 0,
             "half_losses": 0,
             "pushes": 0,
-            "decisive_win_rate": 1.0,
+            "decisive_win_rate": 0.5,
             "canonical_ids": [
               "FOOTBALL-0408",
-              "FOOTBALL-0411"
+              "FOOTBALL-0411",
+              "FOOTBALL-0413",
+              "FOOTBALL-0418"
             ],
-            "probability_samples": 2,
-            "brier": 0.077127,
-            "log_loss": 0.324624,
-            "mean_predicted_probability": 0.723121,
-            "observed_win_rate": 1.0
+            "probability_samples": 4,
+            "brier": 0.325106,
+            "log_loss": 0.869709,
+            "mean_predicted_probability": 0.740072,
+            "observed_win_rate": 0.5
           },
           "80-90%": {
             "settled_samples": 3,
