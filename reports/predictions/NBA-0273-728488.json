@@ -1,0 +1,394 @@
+{
+  "sport": "NBA",
+  "model": "nba-rolling-elo-score-v2",
+  "trained_games": 40522,
+  "elo_margin_factor": 0.015,
+  "score_bias": -2.6490133253546357,
+  "home_team": "1610612761",
+  "away_team": "1610612746",
+  "home_elo": 1572.53,
+  "away_elo": 1470.39,
+  "projected_home_score": 114.63,
+  "projected_away_score": 107.7,
+  "projected_total": 222.33,
+  "projected_home_margin": 6.93,
+  "probabilities": {
+    "home_win": 0.6958544473191426,
+    "away_win": 0.3041455526808574,
+    "tie": 0.0
+  },
+  "uncertainty": {
+    "margin_sd": 13.594320016403362,
+    "total_sd": 15.911276343125243
+  },
+  "simulation": {
+    "iterations": 20000,
+    "seed": 20270101,
+    "method": "monte_carlo_scoreline_and_empirical_market_probabilities",
+    "mean_home_score": 114.64593215077196,
+    "mean_away_score": 107.66829403581896,
+    "probability_source": "monte_carlo_empirical",
+    "counts": {
+      "home_win": 13882,
+      "away_win": 6118,
+      "home_cover": 8486,
+      "away_cover": 11514,
+      "over": 11475,
+      "under": 8525
+    },
+    "monte_carlo_empirical": {
+      "home_win": 0.6941,
+      "away_win": 0.30589999999999995,
+      "home_cover": 0.4243,
+      "away_cover": 0.5757,
+      "over": 0.57375,
+      "under": 0.42625
+    }
+  },
+  "probability_diagnostics": {
+    "final_probability_source": "monte_carlo_empirical",
+    "monte_carlo_empirical": {
+      "home_win": 0.6941,
+      "away_win": 0.30589999999999995,
+      "home_cover": 0.4243,
+      "away_cover": 0.5757,
+      "over": 0.57375,
+      "under": 0.42625
+    },
+    "analytic_reference": {
+      "home_win": 0.6958544473191426,
+      "home_cover": 0.42476126700075034,
+      "over": 0.5732952348834861
+    },
+    "absolute_delta": {
+      "home_win": 0.001754447319142538,
+      "home_cover": 0.00046126700075033167,
+      "over": 0.00045476511651387774
+    }
+  },
+  "markets": {
+    "home_handicap": {
+      "home_line": -9.5,
+      "home_cover": 0.42476126700075034,
+      "away_cover": 0.5752387329992497,
+      "raw_home_cover": 0.4243
+    },
+    "total": {
+      "line": 219.5,
+      "over": 0.5732952348834861,
+      "under": 0.4267047651165139,
+      "raw_over": 0.57375
+    }
+  },
+  "score_residual_shadow": {
+    "status": "SHADOW_ONLY",
+    "candidate_published": false,
+    "official_forecast_source": "baseline_only",
+    "production_artifact_modified": false,
+    "candidate_offsets": {
+      "home": -0.5037217040584814,
+      "away": -1.0391630955381896
+    },
+    "monte_carlo_iterations": 1000,
+    "forecasts": {
+      "baseline": {
+        "projected_home_score": 114.628,
+        "projected_away_score": 107.7,
+        "projected_total": 222.328,
+        "projected_home_margin": 6.928,
+        "probabilities": {
+          "home_win": 0.688,
+          "away_win": 0.31200000000000006,
+          "tie": 0.0
+        },
+        "markets": {
+          "home_handicap": {
+            "home_line": -9.5,
+            "home_cover": 0.43,
+            "away_cover": 0.5700000000000001
+          },
+          "total": {
+            "line": 219.5,
+            "over": 0.574,
+            "under": 0.42600000000000005
+          }
+        },
+        "simulation": {
+          "iterations": 1000,
+          "seed": 20270102,
+          "method": "paired_monte_carlo_with_empirical_market_probabilities",
+          "probability_source": "monte_carlo_empirical",
+          "mean_home_score": 114.53512723017447,
+          "mean_away_score": 107.74747529223416,
+          "empirical": {
+            "home_win": 0.688,
+            "home_cover": 0.43,
+            "over": 0.574
+          }
+        }
+      },
+      "candidate": {
+        "projected_home_score": 114.124,
+        "projected_away_score": 106.661,
+        "projected_total": 220.785,
+        "projected_home_margin": 7.464,
+        "probabilities": {
+          "home_win": 0.703,
+          "away_win": 0.29700000000000004,
+          "tie": 0.0
+        },
+        "markets": {
+          "home_handicap": {
+            "home_line": -9.5,
+            "home_cover": 0.444,
+            "away_cover": 0.556
+          },
+          "total": {
+            "line": 219.5,
+            "over": 0.537,
+            "under": 0.46299999999999997
+          }
+        },
+        "simulation": {
+          "iterations": 1000,
+          "seed": 20270102,
+          "method": "paired_monte_carlo_with_empirical_market_probabilities",
+          "probability_source": "monte_carlo_empirical",
+          "mean_home_score": 114.03140552611595,
+          "mean_away_score": 106.70831219669607,
+          "empirical": {
+            "home_win": 0.703,
+            "home_cover": 0.444,
+            "over": 0.537
+          }
+        }
+      }
+    }
+  },
+  "baseline_probabilities": {
+    "home_win": 0.6941,
+    "away_win": 0.30589999999999995,
+    "tie": 0.0
+  },
+  "baseline_markets": {
+    "home_handicap": {
+      "home_line": -9.5,
+      "home_cover": 0.4243,
+      "away_cover": 0.5757
+    },
+    "total": {
+      "line": 219.5,
+      "over": 0.57375,
+      "under": 0.42625
+    }
+  },
+  "probabilities_raw_market_calibration": {
+    "home_win": 0.6941,
+    "away_win": 0.30589999999999995,
+    "tie": 0.0
+  },
+  "market_calibration": {
+    "status": "APPLIED",
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "temperatures": {
+      "winner": 0.99,
+      "handicap": 1.006226,
+      "total": 1.006296
+    },
+    "sample_count": 98,
+    "minimum_samples_per_market": 30,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "forward_validation": true,
+    "candidate_sources": {
+      "winner": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "handicap": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION",
+      "total": "PROVISIONAL_SHRUNK_FORWARD_VALIDATION"
+    },
+    "candidate_fit_samples": {
+      "winner": 34,
+      "handicap": 33,
+      "total": 34
+    },
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "baseline_preserved": true
+  },
+  "market_integrity": {
+    "status": "VALID",
+    "sport": "NBA",
+    "simulation_iterations": 20000
+  },
+  "recommendations": {
+    "winner": "HOME",
+    "winner_probability": 0.6958544473191426,
+    "handicap_lean": "AWAY",
+    "handicap_lean_probability": 0.5752387329992497,
+    "handicap": "PASS_MARKET_MOVEMENT_CONFLICT",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5732952348834861,
+    "total": "NO_PRICE_EVALUATION",
+    "market_movement_gate": {
+      "status": "PARTIAL_PASS",
+      "blocked_markets": [
+        "handicap"
+      ],
+      "directional_leans_preserved": true
+    }
+  },
+  "recommendation_policy": "model_direction_is_reported_as_lean; spread_and_total_are_not_playable until paired current prices are evaluated with price-adjusted expected-value checks",
+  "model_status": "CANDIDATE",
+  "automatic_market_selection": null,
+  "model_input_lines": {
+    "home_handicap": -9.5,
+    "total": 219.5,
+    "source": "request_parameters"
+  },
+  "handicap_line_provenance": {
+    "fixture_identity_valid": true,
+    "market_checks": [
+      {
+        "raw_source_line": -9.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed_line": -9.5,
+        "home_is_favorite": true,
+        "away_is_favorite": false,
+        "validated": true
+      },
+      {
+        "status": "VALID",
+        "selected_home_signed_line": -9.5,
+        "company_median_home_signed_line": -9.5,
+        "company_count": 3,
+        "absolute_gap": 0.0,
+        "publish_blocked": false
+      }
+    ],
+    "publish_blocked": false
+  },
+  "page_snapshot": "Titan007 NBA分析页728488。赛事NBA；主队多伦多猛龙，客队洛杉矶快船；开赛2027-01-02 08:30北京时间。页面更新2027-01-01 23:00。盘口表明确列主队让分：皇冠初盘主让8.5，即时主让9.5；大小分初盘217.5，即时219.5。其他公司多数初盘主让8.5、即时主让9.5，大小分即时约219至220。猛龙33场14胜19负，场均110.4得、110.9失；主场17场9胜8负，111.1得、106.2失；近6场3胜3负，103.2得、107.5失。快船33场6胜27负，场均109.1得、116.8失；客场17场1胜16负，106.1得、116.4失；近6场1胜5负，110.0得、121.8失。近10场猛龙投篮42.1%、三分28.7%、篮板42.2、助攻25.0、失误13.0；快船投篮43.5%、三分36.1%、篮板42.1、助攻24.1、失误14.0。赛程：猛龙最近比赛2026-12-31，休息约2天；快船最近比赛2027-01-01，休息约1天，背靠背。伤停页面记录猛龙斯科蒂·巴恩斯膝伤、特雷斯-杰克逊-戴维斯脚踝伤、科怀·伦纳德长期伤停；快船布拉德利·比尔和乔丹·米勒长期伤停。预计阵容为页面所列阵容，需注意伤停与阵容列表可能存在冲突。",
+  "page_capture_raw": null,
+  "page_capture": null,
+  "page_context": null,
+  "page_markets": {
+    "opening": {
+      "home_spread": -8.5,
+      "total": 217.5
+    },
+    "current": {
+      "home_spread": -9.5,
+      "total": 219.5
+    },
+    "odds": {
+      "home_spread": 1.86,
+      "away_spread": 2,
+      "over": 1.86,
+      "under": 1.98
+    },
+    "line_provenance": {
+      "home_spread": {
+        "raw": -9.5,
+        "source_convention": "home_signed",
+        "normalized_home_signed": -9.5
+      }
+    }
+  },
+  "market_movement_diagnostics": {
+    "status": "MARKET_MOVEMENT_CONFLICT",
+    "comparable_markets": 2,
+    "conflict_markets": 1,
+    "markets": {
+      "handicap": {
+        "opening_home_signed_line": -8.5,
+        "current_home_signed_line": -9.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "HOME",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "opening_line": 217.5,
+        "current_line": 219.5,
+        "line_change": 2.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "OVER",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "move_quality_summary": {
+      "handicap": {
+        "opening_home_signed_line": -8.5,
+        "current_home_signed_line": -9.5,
+        "line_change": -1.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "AWAY",
+        "conflict": true,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "HOME",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      },
+      "total": {
+        "opening_line": 217.5,
+        "current_line": 219.5,
+        "line_change": 2.0,
+        "market_movement_direction": "OVER",
+        "model_direction": "OVER",
+        "conflict": false,
+        "move_quality": {
+          "status": "LINE_MOVE_UNCONFIRMED",
+          "line_direction": "OVER",
+          "odds_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "book_line_sample_size": 0,
+          "book_consensus_with_line_direction": null,
+          "book_paired_price_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "possible_trap_warning": false,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。"
+        }
+      }
+    },
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "archive": {
+    "canonical_id": "NBA-0273",
+    "path": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/historical_archive/predictions/NBA/records/NBA-0273.json",
+    "sha256": "2f4808d687eb06c30d6b867a4e9e2507148541807ee321c7e9c463cfad8ee66a"
+  },
+  "request_file": "requests/predictions/NBA-728488-20270101.json",
+  "prediction_generated_at": "2027-01-01T15:10:52+00:00"
+}
