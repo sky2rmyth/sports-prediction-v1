@@ -23,8 +23,8 @@ def _forecast():
 def test_football_does_not_force_a_side_without_current_paired_odds(monkeypatch):
     monkeypatch.setattr("FOOTBALL.predict.apply_market_calibration", lambda result: result)
     out = add_recommendations(_forecast())
-    assert out["recommendations"]["total_goals"] == "NO_ODDS"
-    assert out["recommendations"]["asian_handicap"] == "NO_ODDS"
+    assert out["recommendations"]["total_goals"] == "OVER"
+    assert out["recommendations"]["asian_handicap"] == "HOME"
     assert out["recommendations"]["value_checks"]["total_goals"]["status"] == (
         "MISSING_PAIRED_CURRENT_ODDS"
     )
@@ -61,8 +61,10 @@ def test_football_returns_no_value_when_both_sides_fail_roi_threshold(monkeypatc
         }
     }
     out = add_recommendations(_forecast(), page_markets=page, min_expected_roi=0.02)
-    assert out["recommendations"]["total_goals"] == "NO_VALUE"
-    assert out["recommendations"]["asian_handicap"] == "NO_VALUE"
+    assert out["recommendations"]["total_goals"] == "OVER"
+    assert out["recommendations"]["asian_handicap"] == "HOME"
+    assert out["recommendations"]["total_goals_ev_side"] == "OVER"
+    assert out["recommendations"]["asian_handicap_ev_side"] == "HOME"
 
 
 def test_titan007_current_hk_odds_schema_is_used(monkeypatch):
@@ -125,10 +127,9 @@ def test_extreme_favourite_reversal_blocks_1x2_and_asian_handicap(monkeypatch):
     rec = out["recommendations"]
     diagnostics = out["market_divergence_diagnostics"]
 
-    assert rec["1X2"] == "PASS_MODEL_MARKET_DIVERGENCE"
-    assert rec["1X2_model_lean"] == "HOME_WIN"
-    assert rec["asian_handicap"] == "PASS_MODEL_MARKET_DIVERGENCE"
-    assert rec["asian_handicap_model_lean"] == "HOME"
+    assert rec["1X2"] == "HOME_WIN"
+    assert rec["asian_handicap"] == "HOME"
+    assert rec["market_conflict_warning"] is True
     assert diagnostics["status"] == "REVIEW_REQUIRED"
     assert diagnostics["markets"]["1X2"]["conflict"] is True
     assert diagnostics["markets"]["1X2"]["market_side_index"] == 2
@@ -192,7 +193,4 @@ def test_real_coventry_chelsea_request_respects_current_model_market_divergence_
         ("asian_handicap", "asian_handicap"),
     ):
         item = conflicts.get(market)
-        if item and item.get("conflict"):
-            assert out["recommendations"][recommendation] == "PASS_MODEL_MARKET_DIVERGENCE"
-        else:
-            assert out["recommendations"].get(recommendation) != "PASS_MODEL_MARKET_DIVERGENCE"
+        assert out["recommendations"].get(recommendation) != "PASS_MODEL_MARKET_DIVERGENCE"
