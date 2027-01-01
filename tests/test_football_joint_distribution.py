@@ -119,9 +119,10 @@ def test_outcome_region_bias_reweights_one_joint_matrix_for_all_markets():
     home = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i > j)
     draw = sum(matrix[i][i] for i in range(len(matrix)))
     away = sum(matrix[i][j] for i in range(len(matrix)) for j in range(len(matrix)) if i < j)
-    assert abs(adjusted["probabilities"]["home_win"] - home) < 1e-12
-    assert abs(adjusted["probabilities"]["draw"] - draw) < 1e-12
-    assert abs(adjusted["probabilities"]["away_win"] - away) < 1e-12
+    reference = adjusted["probability_diagnostics"]["analytic_reference"]["one_x_two"]
+    assert abs(reference["home_win"] - home) < 1e-12
+    assert abs(reference["draw"] - draw) < 1e-12
+    assert abs(reference["away_win"] - away) < 1e-12
     assert abs(sum(adjusted["markets"]["asian_handicap_home"][k] for k in (
         "full_win", "half_win", "push", "half_loss", "full_loss"
     )) - 1.0) < 1e-12
