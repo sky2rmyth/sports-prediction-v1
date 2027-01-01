@@ -78,21 +78,25 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
 
 
 def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
-    """Route raw page captures only to the parser for their actual sport."""
+    """Route raw and structured captures through the sport-specific validator."""
     raw_excerpt = capture.get("raw_excerpt")
-    if not isinstance(raw_excerpt, str):
-        return capture
     source_name = str(capture.get("source_url", "")).lower()
-    if sport == "CBA":
-        if "titan007" not in source_name:
-            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
-        return parse_titan007_cba_page_capture(capture)
     if sport == "NBA":
         if "nba.titan007.com" not in source_name:
             raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA structured parser currently supports Titan007 only")
         if not isinstance(capture.get("markets"), list):
-            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA raw HTML parser is not implemented")
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: NBA structured bookmaker rows are required")
+        # Structured captures must not bypass direction validation merely
+        # because they lack raw HTML text. The parser validates event identity,
+        # timing-specific favorite audit, raw magnitude, normalized line and odds.
         return parse_titan007_nba_page_capture(capture)
+    if sport == "CBA":
+        if not isinstance(raw_excerpt, str):
+            return capture
+
+        if "titan007" not in source_name:
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+        return parse_titan007_cba_page_capture(capture)
     if sport == "FOOTBALL":
         if "titan007" not in source_name:
             raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: football raw parser currently supports Titan007 only")
