@@ -185,7 +185,7 @@ def main() -> None:
     summary = {key: value for key, value in report.items() if key != "samples"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if report["status"] != "READY_FOR_TEMPORAL_SHADOW_FIT":
-        raise SystemExit("Insufficient real pregame context coverage; shadow model fitting is blocked.")
+        print("SHADOW_FIT_BLOCKED: insufficient real pregame context; audit completed without fitting.")
 
 
 if __name__ == "__main__":
