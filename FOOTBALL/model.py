@@ -176,6 +176,8 @@ class FootballPregameModel:
             for hg, row in enumerate(matrix):
                 for ag, probability in enumerate(row):
                     ou[_settlement_bucket(hg+ag, -total_line)] += probability
+        analytic_ah = dict(ah)
+        analytic_ou = dict(ou)
         one_x_two_counts = {"home_win": 0, "draw": 0, "away_win": 0}
         ah_counts = {k: 0 for k in buckets}
         ou_counts = {k: 0 for k in buckets}
@@ -199,8 +201,17 @@ class FootballPregameModel:
             simulation_method = "monte_carlo_scoreline_sampling"
         if self.probability_temperature <= 0:
             raise ValueError("probability_temperature must be positive")
-        # Empirical Monte Carlo estimates are diagnostics; exact score-matrix
-        # marginals remain authoritative until a separate validation gate promotes them.
+        # Production probabilities are the empirical outcomes of the actual
+        # Monte Carlo scoreline draws. The exact score matrix is retained only
+        # as an independent analytic diagnostic/reference.
+        if not exact_only:
+            home_prob = one_x_two_counts["home_win"] / simulations
+            draw_prob = one_x_two_counts["draw"] / simulations
+            away_prob = one_x_two_counts["away_win"] / simulations
+            if asian_handicap_home is not None:
+                ah = {key: ah_counts[key] / simulations for key in buckets}
+            if total_line is not None:
+                ou = {key: ou_counts[key] / simulations for key in buckets}
         monte_carlo_empirical = None
         if not exact_only:
             monte_carlo_empirical = {
@@ -229,9 +240,14 @@ class FootballPregameModel:
             "total_over": dict(ou) if total_line is not None else None,
         }
         probability_diagnostics = {
-            "final_probability_source": "calibrated_exact_score_matrix",
+            "final_probability_source": ("exact_score_matrix_for_temporal_tuning" if exact_only
+                                         else "monte_carlo_empirical"),
             "monte_carlo_empirical": monte_carlo_empirical,
-            "analytic_reference": analytic_reference,
+            "analytic_reference": {
+                "one_x_two": exact_probs,
+                "asian_handicap_home": analytic_ah if asian_handicap_home is not None else None,
+                "total_over": analytic_ou if total_line is not None else None,
+            },
             "absolute_delta": ({
                 "one_x_two": {
                     key: abs(monte_carlo_empirical["one_x_two"][key] - exact_probs[key])
