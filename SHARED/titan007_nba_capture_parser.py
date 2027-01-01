@@ -2,8 +2,9 @@
 
 This is a structured-capture adapter, not an HTML parser: the archived NBA
 samples contain browser text plus normalized source_row arrays, not raw HTML.
-It derives a signed home spread only when the page convention and row evidence
-agree exactly with the canonical NBA rule (home_spread = -raw handicap).
+It derives the sign from the audited favorite identity for each timing bucket.
+The source's raw sign is not a reliable home/away indicator; only its magnitude
+is used. Opening direction requires its own explicit audit.
 """
 from __future__ import annotations
 
@@ -64,6 +65,14 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         str(audit.get("verified_live_home_underdog") or "").strip() == home
         and str(audit.get("verified_live_away_favorite") or "").strip() == away
     ) if isinstance(audit, dict) else False
+    audit_opening_home_favorite = (
+        str(audit.get("verified_opening_home_favorite") or "").strip() == home
+        and str(audit.get("verified_opening_away_underdog") or "").strip() == away
+    ) if isinstance(audit, dict) else False
+    audit_opening_home_underdog = (
+        str(audit.get("verified_opening_home_underdog") or "").strip() == home
+        and str(audit.get("verified_opening_away_favorite") or "").strip() == away
+    ) if isinstance(audit, dict) else False
     audit_valid = (
         isinstance(audit, dict)
         and audit.get("convention") == _EXPECTED_CONVENTION
@@ -103,20 +112,20 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         under_odds = _decimal_from_hk(source_row[7])
 
         if raw_handicap is not None and home_odds is not None and away_odds is not None:
-            # The direction audit identifies the LIVE favorite. Opening rows
-            # can legitimately show the opposite favorite after a market move;
-            # applying the live favorite to opening rows incorrectly discards
-            # those paired bookmakers. Keep each row's own raw sign and validate
-            # its normalized home line against that same row.
-            orientation_matches_raw = (
-                timing == "opening"
-                or (raw_handicap > 0 and audit_home_favorite)
-                or (raw_handicap < 0 and audit_home_underdog)
-                or (raw_handicap == 0 and audit_valid)
-            )
-            signed_line = -raw_handicap if (
-                audit_valid and orientation_matches_raw and row.get("direction_verified") is True
-            ) else None
+            # The raw sign is NOT a favorite indicator. The audited team-side
+            # identity determines the canonical sign: home favorite => negative;
+            # home underdog => positive. Opening and live are audited separately;
+            # never project today's live favorite backward onto opening quotes.
+            if timing == "live":
+                home_favorite = audit_home_favorite
+                home_underdog = audit_home_underdog
+            else:
+                home_favorite = audit_opening_home_favorite
+                home_underdog = audit_opening_home_underdog
+            signed_line = (
+                -abs(raw_handicap) if home_favorite else
+                abs(raw_handicap) if home_underdog else None
+            ) if audit_valid and row.get("direction_verified") is True else None
             source_line = _number(row.get("line"))
             source_raw = _number(row.get("raw_line"))
             evidence_valid = (
@@ -172,7 +181,7 @@ def parse_titan007_nba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         "company_count": len(companies),
         "verified_spread_rows": verified_spreads,
         "rejected_spread_rows": rejected_spreads,
-        "direction_rule": "home_spread = -raw handicap",
+        "direction_rule": "signed magnitude from event-and-timing-specific audited favorite identity; raw sign ignored",
         "direction_audit_valid": audit_valid,
     }
     return result
