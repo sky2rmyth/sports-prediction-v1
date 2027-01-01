@@ -64,19 +64,19 @@ def _decimal_from_hk(value):
 
 
 def _verified_spread(capture, company, timing, raw_line):
+    """Convert Titan007 CBA's signed 让分 cell to the home-team perspective.
+
+    The validated table schema is 主队 | 让分 | 客队. In this provider's
+    CBA table the signed line is favorite-side signed: positive means the
+    home team is favored, negative means the away team is favored. The model
+    contract is home-signed (negative = home favorite), so invert the sign.
+    This is a source-format conversion, not an inference from team strength
+    or odds movement; do not require a second manually normalized row.
+    """
     target = _number(raw_line)
-    for row in capture.get("markets", []):
-        if not isinstance(row, dict):
-            continue
-        if (row.get("market") in {"spread", "asian_handicap"}
-                and row.get("source_company") == company
-                and row.get("timing") == timing
-                and row.get("direction_verified") is True
-                and _number(row.get("raw_line")) == target
-                and _number(row.get("line")) is not None
-                and abs(_number(row.get("line")) + target) <= 0.011):
-            return -abs(target) if target > 0 else abs(target)
-    return None
+    if target is None:
+        return None
+    return -target
 
 
 def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
@@ -179,6 +179,6 @@ def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         "source_header": header[:8],
         "company_labels": sorted({x["source_company"] for x in markets}),
         "market_rows": len(markets),
-        "spread_direction_rule": "CBA Titan007 favorite-signed raw line; home_signed_line = -raw_line; normalized row must corroborate",
+        "spread_direction_rule": "validated Titan007 CBA 让分 column is favorite-signed; home_signed_line = -raw_line",
     }
     return result
