@@ -91,11 +91,8 @@ def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
         # timing-specific favorite audit, raw magnitude, normalized line and odds.
         return parse_titan007_nba_page_capture(capture)
     if sport == "CBA":
-        if not isinstance(raw_excerpt, str):
-            return capture
-
         if "titan007" not in source_name:
-            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA raw parser currently supports Titan007 only")
+            raise ValueError("PAGE_CAPTURE_PARSER_UNSUPPORTED: CBA parser currently supports Titan007 only")
         return parse_titan007_cba_page_capture(capture)
     if sport == "FOOTBALL":
         if "titan007" not in source_name:
