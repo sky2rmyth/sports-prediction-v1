@@ -21,9 +21,12 @@ def test_all_football_markets_share_the_calibrated_joint_score_matrix():
     matrix = result["score_matrix"]
     assert abs(sum(map(sum, matrix)) - 1.0) < 1e-12
     marginal = _marginals(matrix)
+    diagnostics = result["probability_diagnostics"]
+    empirical = diagnostics["monte_carlo_empirical"]
     for key, value in marginal.items():
-        assert abs(result["probabilities"][key] - value) < 1e-12
+        assert abs(result["probabilities"][key] - empirical["one_x_two"][key]) < 1e-12
         assert abs(result["probabilities_exact_score_matrix"][key] - value) < 1e-12
+        assert abs(diagnostics["analytic_reference"]["one_x_two"][key] - value) < 1e-12
     assert result["score_matrix_calibration"]["applied_before_all_market_marginals"] is True
     assert abs(sum(result["markets"]["asian_handicap_home"][k] for k in (
         "full_win", "half_win", "push", "half_loss", "full_loss"
@@ -37,9 +40,11 @@ def test_all_football_markets_share_the_calibrated_joint_score_matrix():
     assert under["push"] == over["push"]
     assert under["half_loss"] == over["half_win"]
     assert under["full_loss"] == over["full_win"]
-    diagnostics = result["probability_diagnostics"]
-    empirical = diagnostics["monte_carlo_empirical"]
-    assert diagnostics["final_probability_source"] == "calibrated_exact_score_matrix"
+    assert diagnostics["final_probability_source"] == "monte_carlo_empirical"
+    for key, value in empirical["asian_handicap_home"].items():
+        assert result["markets"]["asian_handicap_home"][key] == value
+    for key, value in empirical["total_over"].items():
+        assert result["markets"]["total"][key] == value
     assert abs(sum(empirical["one_x_two"].values()) - 1.0) < 1e-12
     assert abs(sum(empirical["asian_handicap_home"].values()) - 1.0) < 1e-12
     assert abs(sum(empirical["total_over"].values()) - 1.0) < 1e-12
@@ -58,7 +63,7 @@ def test_identity_temperature_preserves_score_matrix_probabilities():
     assert result["probability_diagnostics"]["monte_carlo_empirical"] is not None
     assert abs(sum(map(sum, result["score_matrix"])) - 1.0) < 1e-12
     for key, value in _marginals(result["score_matrix"]).items():
-        assert abs(result["probabilities"][key] - value) < 1e-12
+        assert abs(result["probability_diagnostics"]["analytic_reference"]["one_x_two"][key] - value) < 1e-12
 
 
 def test_predict_loader_uses_eligible_1x2_temperature_for_joint_matrix(tmp_path, monkeypatch):
