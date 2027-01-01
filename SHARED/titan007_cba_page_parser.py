@@ -1,8 +1,9 @@
 """Titan007 CBA visible handicap/total table parser.
 
-The source table labels columns as home / handicap / away. The raw handicap
-magnitude is not assigned a signed home line by assumption: a matching,
-direction-verified normalized source row must corroborate it.
+The source table labels columns as home / handicap / away. Titan007 CBA's
+favorite-signed raw line is normalized to the home perspective by sign inversion.
+A normalized source row is accepted only when its explicit line equals -raw_line;
+a generic direction_verified flag alone is insufficient.
 """
 from __future__ import annotations
 
@@ -72,8 +73,9 @@ def _verified_spread(capture, company, timing, raw_line):
                 and row.get("timing") == timing
                 and row.get("direction_verified") is True
                 and _number(row.get("raw_line")) == target
-                and _number(row.get("line")) is not None):
-            return _number(row["line"])
+                and _number(row.get("line")) is not None
+                and abs(_number(row.get("line")) + target) <= 0.011):
+            return -abs(target) if target > 0 else abs(target)
     return None
 
 
@@ -137,6 +139,6 @@ def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
         "source_header": header[:8],
         "company_labels": sorted({x["source_company"] for x in markets}),
         "market_rows": len(markets),
-        "spread_direction_requires_normalized_row_corroboration": True,
+        "spread_direction_rule": "CBA Titan007 favorite-signed raw line; home_signed_line = -raw_line; normalized row must corroborate",
     }
     return result
