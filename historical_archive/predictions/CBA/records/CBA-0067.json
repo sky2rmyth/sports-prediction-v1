@@ -1,0 +1,464 @@
+{
+  "analysis": {
+    "model_status": "CANDIDATE",
+    "note": "Model forecast archived as a first-party validation sample; market settlement must be appended after the event.",
+    "recommendations": {
+      "handicap": "NO_PRICE_EVALUATION",
+      "handicap_lean": "HOME",
+      "handicap_lean_probability": 0.5007,
+      "market_movement_gate": {
+        "blocked_markets": [],
+        "directional_leans_preserved": true,
+        "status": "CLEAR"
+      },
+      "total": "NO_PRICE_EVALUATION",
+      "total_lean": "OVER",
+      "total_lean_probability": 0.5286,
+      "winner": "HOME",
+      "winner_probability": 0.63345
+    }
+  },
+  "archive": {
+    "created_at": "2027-01-01T11:06:57+00:00",
+    "record_sha256": null,
+    "source_url": "https://nba.titan007.com/analysis/743823.htm"
+  },
+  "canonical_id": "CBA-0067",
+  "competition": "CBA",
+  "context": {},
+  "decision": {
+    "handicap": "NO_PRICE_EVALUATION",
+    "handicap_lean": "HOME",
+    "handicap_lean_probability": 0.5007,
+    "market_movement_gate": {
+      "blocked_markets": [],
+      "directional_leans_preserved": true,
+      "status": "CLEAR"
+    },
+    "total": "NO_PRICE_EVALUATION",
+    "total_lean": "OVER",
+    "total_lean_probability": 0.5286,
+    "winner": "HOME",
+    "winner_probability": 0.63345
+  },
+  "decision_at": "2027-01-01T11:06:57+00:00",
+  "event_id": "743823",
+  "forward_validation": {
+    "artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/market_calibration.json",
+    "baseline_preserved": true,
+    "candidate_fit_samples": {
+      "handicap": 20,
+      "total": 20,
+      "winner": 21
+    },
+    "candidate_sources": {
+      "handicap": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "total": "PRODUCTION_OR_IDENTITY_FALLBACK",
+      "winner": "PRODUCTION_OR_IDENTITY_FALLBACK"
+    },
+    "forward_validation": true,
+    "insufficient_sample_policy": "identity_temperature_no_adjustment",
+    "method": "regularized_temperature_scaling_with_multiclass_1x2",
+    "minimum_samples_per_market": 30,
+    "research_artifact": "/home/runner/work/sports-prediction-v1/sports-prediction-v1/artifacts/research_market_calibration_2026-12-24.json",
+    "sample_count": 98,
+    "status": "APPLIED",
+    "temperatures": {
+      "handicap": 1.0,
+      "total": 1.0,
+      "winner": 1.0
+    }
+  },
+  "identity": {
+    "away_team": "江苏肯帝亚",
+    "canonical_id": "CBA-0067",
+    "competition": "CBA",
+    "home_team": "广州龙狮",
+    "kickoff": "2027-01-01T19:35:00+08:00",
+    "sport": "CBA"
+  },
+  "market_calibration_eligibility": {
+    "football_1x2": false,
+    "handicap": true,
+    "total": true,
+    "winner": true
+  },
+  "market_movement_diagnostics": {
+    "comparable_markets": 2,
+    "conflict_markets": 0,
+    "markets": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -4.5,
+        "line_change": -2.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "HOME",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": -2.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 176.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "opening_line": 176.5
+      }
+    },
+    "move_quality_summary": {
+      "handicap": {
+        "conflict": false,
+        "current_home_signed_line": -4.5,
+        "line_change": -2.0,
+        "market_movement_direction": "HOME",
+        "model_direction": "HOME",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": "HOME",
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "LINE_MOVE_UNCONFIRMED"
+        },
+        "opening_home_signed_line": -2.5
+      },
+      "total": {
+        "conflict": false,
+        "current_line": 176.5,
+        "line_change": 0.0,
+        "market_movement_direction": "NO_MATERIAL_MOVE",
+        "model_direction": "OVER",
+        "move_quality": {
+          "book_consensus_with_line_direction": null,
+          "book_line_sample_size": 0,
+          "book_paired_price_evidence": [],
+          "book_paired_price_sample_size": 0,
+          "interpretation": "证据不足以确认是真实调整还是诱盘。",
+          "line_direction": null,
+          "no_vig_first_side_probability_shift": null,
+          "odds_direction": null,
+          "possible_trap_warning": false,
+          "status": "NO_MATERIAL_MOVE_OR_INSUFFICIENT_DATA"
+        },
+        "opening_line": 176.5
+      }
+    },
+    "policy": "diagnostic_only_no_probability_or_recommendation_adjustment",
+    "probabilities_adjusted": false,
+    "status": "NO_DIRECTIONAL_CONFLICT",
+    "trap_assessment_policy": "possible_trap_is_a_warning_not_a_fact; require paired_prices_and_multi_book_confirmation"
+  },
+  "markets": {
+    "model": {
+      "home_handicap": {
+        "away_cover": 0.49929999999999997,
+        "home_cover": 0.5007,
+        "home_line": -4.5,
+        "raw_home_cover": 0.5007
+      },
+      "total": {
+        "analytic_over": 0.5540223290830053,
+        "line": 176.5,
+        "over": 0.5286,
+        "raw_over": 0.5572,
+        "under": 0.47140000000000004
+      }
+    },
+    "page": {
+      "current": {
+        "home_spread": -4.5,
+        "total": 176.5
+      },
+      "line_provenance": {
+        "home_spread": {
+          "normalized_home_signed": -4.5,
+          "raw": 4.5,
+          "source_convention": "favorite_signed"
+        },
+        "total": {
+          "source": "bookmaker consensus, current range 175.5-177.5"
+        }
+      },
+      "odds": {
+        "away_spread": 0.9,
+        "home_spread": 0.9,
+        "over": 0.88,
+        "under": 0.88
+      },
+      "opening": {
+        "home_spread": -2.5,
+        "total": 176.5
+      }
+    }
+  },
+  "model": {
+    "baseline_markets": {
+      "home_handicap": {
+        "away_cover": 0.49929999999999997,
+        "home_cover": 0.5007,
+        "home_line": -4.5
+      },
+      "total": {
+        "analytic_over": 0.5540223290830053,
+        "line": 176.5,
+        "over": 0.5286,
+        "raw_over": 0.5572,
+        "under": 0.47140000000000004
+      }
+    },
+    "baseline_probabilities": {
+      "away_win": 0.36655000000000004,
+      "home_win": 0.63345,
+      "tie": 0.0
+    },
+    "expected_away_goals": null,
+    "expected_home_goals": null,
+    "model_name": "cba-ewma-elo-score-v2",
+    "probabilities": {
+      "away_win": 0.36655000000000004,
+      "home_win": 0.63345,
+      "tie": 0.0
+    },
+    "projected_away_score": 87.38,
+    "projected_home_margin": 4.5,
+    "projected_home_score": 91.88,
+    "projected_total": 179.26,
+    "trained_games": 4541,
+    "uncertainty": {
+      "margin_sd": 13.442205833776889,
+      "score_bias_per_team": -2.858367474577291,
+      "total_sd": 20.333521177049025
+    }
+  },
+  "model_version": "cba-ewma-elo-score-v2",
+  "page_extraction": {
+    "conflicts": [],
+    "extraction_status": "VERIFIED_PAGE_INPUT",
+    "missing_fields": [],
+    "page_snapshot": {
+      "canonical_away": "江苏肯帝亚",
+      "canonical_home": "广州龙狮",
+      "captured_at": "2027-01-01T16:00:00+08:00",
+      "head_to_head_last10": "Guangzhou 7 wins, 3 losses; latest meeting 2026-12-27 Jiangsu 81-84 Guangzhou.",
+      "lineup_and_injuries": "Page reports no lineup or injury data.",
+      "recent10": {
+        "away": {
+          "away_points_against_avg": 94,
+          "away_points_for_avg": 86,
+          "points_against_avg": 90,
+          "points_for_avg": 86
+        },
+        "home": {
+          "home_points_against_avg": 93,
+          "home_points_for_avg": 90,
+          "points_against_avg": 92,
+          "points_for_avg": 88
+        }
+      },
+      "recent_form": {
+        "away": "WLLLLW",
+        "home": "LWLLWL"
+      },
+      "rest": {
+        "away": "Last played 2026-12-29; 3 days rest",
+        "home": "Last played 2026-12-30; 2 days rest"
+      },
+      "source_display_away": "江苏肯帝亚",
+      "source_display_home": "广州智都集团",
+      "standings": {
+        "away": {
+          "away_points_against_avg": 91.1,
+          "away_points_for_avg": 82.6,
+          "away_record": "2-8",
+          "last6": "2-4",
+          "losses": 13,
+          "played": 20,
+          "points_against_avg": 87.3,
+          "points_for_avg": 84.8,
+          "rank": 14,
+          "wins": 7
+        },
+        "home": {
+          "home_points_against_avg": 93.2,
+          "home_points_for_avg": 90.3,
+          "home_record": "4-5",
+          "last6": "2-4",
+          "losses": 12,
+          "played": 20,
+          "points_against_avg": 94,
+          "points_for_avg": 89.5,
+          "rank": 13,
+          "wins": 8
+        }
+      },
+      "technical_stats": {
+        "away": {
+          "assists": 18,
+          "fg_pct": 46,
+          "rebounds": 34,
+          "steals": 5.8,
+          "three_pct": 34.2,
+          "turnovers": 11.8
+        },
+        "home": {
+          "assists": 19.3,
+          "fg_pct": 42.5,
+          "rebounds": 39.6,
+          "steals": 5.3,
+          "three_pct": 35.2,
+          "turnovers": 13.1
+        }
+      },
+      "title": "广州智都集团 VS 江苏肯帝亚 (2026-2027赛季CBA)"
+    },
+    "source_url": "https://nba.titan007.com/analysis/743823.htm"
+  },
+  "post_match": null,
+  "production_calibration_eligible": true,
+  "score_projection_shadow": {
+    "candidate_artifact": "artifacts/CBA/candidates/season_2026_27/score_candidate_model.json",
+    "candidate_parameters": {
+      "elo_margin_factor": 0.023,
+      "ewma_alpha": 0.22,
+      "home_advantage": 1.0,
+      "residual_alpha": 0.02,
+      "score_bias_alpha": 0.03
+    },
+    "candidate_published": false,
+    "candidate_trained_games": 4539,
+    "forecasts": {
+      "baseline": {
+        "markets": {
+          "home_handicap": {
+            "away_cover": 0.487,
+            "home_cover": 0.513,
+            "home_line": -4.5
+          },
+          "total": {
+            "analytic_over": 0.5540223290830053,
+            "line": 176.5,
+            "over": 0.5225,
+            "raw_over": 0.545,
+            "under": 0.47750000000000004
+          }
+        },
+        "probabilities": {
+          "away_win": 0.357,
+          "home_win": 0.643,
+          "tie": 0.0
+        },
+        "projected_away_score": 87.38,
+        "projected_home_margin": 4.5,
+        "projected_home_score": 91.88,
+        "projected_total": 179.26,
+        "simulation": {
+          "iterations": 1000,
+          "method": "monte_carlo_joint_normal_margin_total",
+          "seed": 20261221
+        }
+      },
+      "candidate": {
+        "markets": {
+          "home_handicap": {
+            "away_cover": 0.5369999999999999,
+            "home_cover": 0.463,
+            "home_line": -4.5
+          },
+          "total": {
+            "analytic_over": 0.5897590054436329,
+            "line": 176.5,
+            "over": 0.5349999999999999,
+            "raw_over": 0.57,
+            "under": 0.4650000000000001
+          }
+        },
+        "probabilities": {
+          "away_win": 0.40900000000000003,
+          "home_win": 0.591,
+          "tie": 0.0
+        },
+        "projected_away_score": 89.11,
+        "projected_home_margin": 2.7,
+        "projected_home_score": 91.82,
+        "projected_total": 180.93,
+        "simulation": {
+          "iterations": 1000,
+          "method": "monte_carlo_joint_normal_margin_total",
+          "seed": 20261221
+        }
+      }
+    },
+    "market_probabilities_are_diagnostic_only": true,
+    "monte_carlo_iterations": 1000,
+    "official_forecast_source": "production_baseline_only",
+    "production_artifact_modified": false,
+    "scope": "score_projection_research",
+    "status": "SHADOW_ONLY"
+  },
+  "score_residual_shadow": null,
+  "simulation": {
+    "analytic_reference": {
+      "home_cover": 0.5001311924321659,
+      "home_win": 0.6312234144328055,
+      "over": 0.5540223290830053
+    },
+    "counts": {
+      "away_cover": 9986,
+      "away_win": 7331,
+      "home_cover": 10014,
+      "home_win": 12669,
+      "over": 11144,
+      "under": 8856
+    },
+    "iterations": 20000,
+    "mean_away_score": 87.4762397151931,
+    "mean_home_score": 92.03300917160956,
+    "method": "monte_carlo_joint_normal_margin_total",
+    "monte_carlo_empirical": {
+      "away_cover": 0.49929999999999997,
+      "away_win": 0.36655000000000004,
+      "home_cover": 0.5007,
+      "home_win": 0.63345,
+      "over": 0.5572,
+      "under": 0.44279999999999997
+    },
+    "probability_source": "monte_carlo_empirical",
+    "seed": 20261220,
+    "total_probability_calibration": {
+      "calibrated_over": 0.5286,
+      "method": "shrinkage_toward_0.5",
+      "raw_over": 0.5572,
+      "shrinkage": 0.5,
+      "source": "monte_carlo_empirical"
+    }
+  },
+  "source_captured_at": "2027-01-01T16:00:00+08:00",
+  "sport": "CBA"
+}
