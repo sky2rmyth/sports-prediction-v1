@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -32,13 +33,33 @@ class PageToModelLineIntegrationTests(unittest.TestCase):
         parsed = parse_titan007_cba_page_capture(capture)
         adapted = build_bookmaker_market_snapshots(parsed)
         selection = select_market_lines(adapted)
-        self.assertEqual(selection["asian_handicap"]["status"], "SELECTED_MEDIAN")
-        self.assertEqual(selection["asian_handicap"]["line"], -15.5)
+        # All provider rows now have a deterministic home-perspective sign.
+        # This historical page has a wide cross-book line spread, so the
+        # selector must block publication rather than force a median.
+        spread_rows = [row for row in parsed["markets"] if row["market"] == "asian_handicap"]
+        self.assertTrue(spread_rows)
+        self.assertTrue(all(row["direction_verified"] for row in spread_rows))
+        self.assertTrue(all(row["line"] < 0 for row in spread_rows))
+        self.assertEqual(selection["asian_handicap"]["status"], "PASS_BOOKMAKER_DIVERGENCE")
         resolved = resolve_model_input_lines(
             "CBA", {"home_spread": 99.5, "total_line": 250.5}, capture, selection
         )
-        self.assertEqual(resolved["handicap"], -15.5)
+        self.assertIsNone(resolved["handicap"])
         self.assertNotEqual(resolved["handicap"], 99.5)
+        self.assertEqual(resolved["source"], "verified_page_capture_selection")
+
+    def test_real_743820_page_selects_xinjiang_as_away_favorite(self):
+        request_path = Path(__file__).parents[1] / "requests" / "predictions" / "CBA-743820.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        capture = request["page_capture"]
+        parsed = parse_titan007_cba_page_capture(capture)
+        adapted = build_bookmaker_market_snapshots(parsed)
+        selection = select_market_lines(adapted)
+        resolved = resolve_model_input_lines("CBA", request, capture, selection)
+        self.assertEqual(selection["asian_handicap"]["status"], "SELECTED_MEDIAN")
+        self.assertEqual(selection["asian_handicap"]["company_count"], 11)
+        self.assertEqual(selection["asian_handicap"]["line"], 5.5)
+        self.assertEqual(resolved["handicap"], 5.5)
         self.assertEqual(resolved["source"], "verified_page_capture_selection")
 
     def test_failed_page_selection_never_falls_back_to_request_handicap(self):
