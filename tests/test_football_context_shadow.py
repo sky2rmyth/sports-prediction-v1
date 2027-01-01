@@ -19,3 +19,7 @@ def test_fixture_join_key_preserves_home_away_order():
     assert fixture_key("2026-12-31", "Chelsea", "Arsenal") != fixture_key(
         "2026-12-31", "Arsenal", "Chelsea"
     )
+
+
+def test_timestamp_offsets_are_compared_as_absolute_instants():
+    assert capture_is_pre_kickoff("2027-01-01T16:30:00+08:00", "2027-01-01T09:00:00Z")
