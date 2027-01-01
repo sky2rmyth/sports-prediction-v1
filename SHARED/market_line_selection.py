@@ -1,8 +1,9 @@
 """Fail-closed market-line selection from paired bookmaker page snapshots.
 
 The selector never guesses handicap orientation. It requires at least three
-distinct bookmakers with both opening and current quotes, and only accepts
-Asian-handicap rows explicitly marked direction_verified by the source parser.
+distinct bookmakers with verified current quotes. Opening quotes are retained
+for movement analysis when their direction is independently verified, but an
+unverified opening row cannot invalidate a correctly audited current line.
 """
 from __future__ import annotations
 
@@ -56,38 +57,39 @@ def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int
             if not isinstance(book, dict) or book.get("market") != market:
                 continue
             company = str(book.get("company") or "").strip()
-            opening, current = book.get("opening"), book.get("current")
-            if not company or company in seen or not isinstance(opening, dict) or not isinstance(current, dict):
-                continue
-            if not opening or not current:
+            opening = book.get("opening") if isinstance(book.get("opening"), dict) else {}
+            current = book.get("current")
+            if not company or company in seen or not isinstance(current, dict) or not current:
                 continue
             if market == "asian_handicap":
-                if opening.get("direction_verified") is not True or current.get("direction_verified") is not True:
+                if current.get("direction_verified") is not True:
                     continue
-                opening_line = _number(opening.get("home_signed_line"))
                 current_line = _number(current.get("home_signed_line"))
-                if opening_line is None or current_line is None:
-                    continue
-                if not _valid_price_pair(opening.get("odds"), "home_handicap_odds", "away_handicap_odds"):
+                if current_line is None:
                     continue
                 if not _valid_price_pair(current.get("odds"), "home_handicap_odds", "away_handicap_odds"):
                     continue
-                line = current_line
+                opening_line = (
+                    _number(opening.get("home_signed_line"))
+                    if opening.get("direction_verified") is True else None
+                )
             else:
-                opening_line = _number(opening.get("total_line"))
                 current_line = _number(current.get("total_line"))
-                if opening_line is None or current_line is None:
-                    continue
-                if not _valid_price_pair(opening.get("odds"), "over_odds", "under_odds"):
+                if current_line is None:
                     continue
                 if not _valid_price_pair(current.get("odds"), "over_odds", "under_odds"):
                     continue
-                line = current_line
+                opening_line = _number(opening.get("total_line"))
+            line = current_line
             seen.add(company)
             candidates.append({
                 "company": company, "opening_line": opening_line, "current_line": line,
                 "opening_raw_line": opening.get("raw_line"),
                 "current_raw_line": current.get("raw_line"),
+                "opening_direction_verified": (
+                    opening.get("direction_verified") is True
+                    if market == "asian_handicap" else opening_line is not None
+                ),
             })
 
         if len(candidates) < minimum_bookmakers:
@@ -113,7 +115,10 @@ def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int
             "median_line": center,
             "max_gap_from_median": round(gap, 4),
             "publish_blocked": blocked,
-            "selection_method": "median_of_distinct_paired_bookmakers",
+            "selection_method": "median_of_distinct_verified_current_bookmakers",
+            "opening_direction_verified_company_count": sum(
+                1 for item in candidates if item.get("opening_direction_verified")
+            ),
             "evidence": candidates,
         }
     return result
