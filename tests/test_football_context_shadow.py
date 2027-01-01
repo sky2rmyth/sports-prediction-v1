@@ -23,3 +23,7 @@ def test_fixture_join_key_preserves_home_away_order():
 
 def test_timestamp_offsets_are_compared_as_absolute_instants():
     assert capture_is_pre_kickoff("2027-01-01T16:30:00+08:00", "2027-01-01T09:00:00Z")
+
+
+def test_future_context_timestamp_is_rejected():
+    assert not capture_is_pre_kickoff("2027-01-02T00:00:00Z", "2027-01-01T23:00:00Z")
