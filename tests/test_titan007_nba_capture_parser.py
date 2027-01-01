@@ -41,7 +41,8 @@ class Titan007NBACaptureParserTests(unittest.TestCase):
         crow_live = next(row for row in spreads
                          if row["source_company"] == "Crow*" and row["timing"] == "live")
         self.assertEqual(crow_open["raw_line"], 2.0)
-        self.assertEqual(crow_open["line"], -2.0)
+        self.assertIsNone(crow_open["line"])
+        self.assertFalse(crow_open["direction_verified"])
         self.assertEqual(crow_live["raw_line"], 2.5)
         self.assertEqual(crow_live["line"], -2.5)
         self.assertAlmostEqual(crow_live["odds_home"], 1.96)
