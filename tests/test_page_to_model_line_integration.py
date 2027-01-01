@@ -62,6 +62,25 @@ class PageToModelLineIntegrationTests(unittest.TestCase):
         self.assertEqual(resolved["handicap"], 5.5)
         self.assertEqual(resolved["source"], "verified_page_capture_selection")
 
+    def test_explicit_diagnostic_simulation_uses_divergent_verified_medians(self):
+        resolved = resolve_model_input_lines(
+            "CBA",
+            {"allow_divergent_market_medians_for_diagnostic_simulation": True},
+            {"snapshot_id": "capture"},
+            {
+                "asian_handicap": {"line": None, "median_line": -6.5,
+                                   "status": "PASS_BOOKMAKER_DIVERGENCE",
+                                   "publish_blocked": True},
+                "total": {"line": None, "median_line": 181.5,
+                          "status": "PASS_BOOKMAKER_DIVERGENCE",
+                          "publish_blocked": True},
+            },
+        )
+        self.assertEqual(resolved["handicap"], -6.5)
+        self.assertEqual(resolved["total"], 181.5)
+        self.assertEqual(resolved["handicap_source"], "observed_bookmaker_median_diagnostic")
+        self.assertEqual(resolved["total_source"], "observed_bookmaker_median_diagnostic")
+
     def test_failed_page_selection_never_falls_back_to_request_handicap(self):
         resolved = resolve_model_input_lines(
             "NBA", {"home_spread": -6.5, "total_line": 221.5},
