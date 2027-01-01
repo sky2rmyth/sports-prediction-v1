@@ -236,8 +236,8 @@ class FootballPregameModel:
             }
         analytic_reference = {
             "one_x_two": exact_probs,
-            "asian_handicap_home": dict(ah) if asian_handicap_home is not None else None,
-            "total_over": dict(ou) if total_line is not None else None,
+            "asian_handicap_home": analytic_ah if asian_handicap_home is not None else None,
+            "total_over": analytic_ou if total_line is not None else None,
         }
         probability_diagnostics = {
             "final_probability_source": ("exact_score_matrix_for_temporal_tuning" if exact_only
@@ -254,12 +254,12 @@ class FootballPregameModel:
                     for key in exact_probs
                 },
                 "asian_handicap_home": ({
-                    key: abs(monte_carlo_empirical["asian_handicap_home"][key] - ah[key])
-                    for key in ah
+                    key: abs(monte_carlo_empirical["asian_handicap_home"][key] - analytic_ah[key])
+                    for key in analytic_ah
                 } if asian_handicap_home is not None else None),
                 "total_over": ({
-                    key: abs(monte_carlo_empirical["total_over"][key] - ou[key])
-                    for key in ou
+                    key: abs(monte_carlo_empirical["total_over"][key] - analytic_ou[key])
+                    for key in analytic_ou
                 } if total_line is not None else None),
             } if monte_carlo_empirical is not None else None),
         }
