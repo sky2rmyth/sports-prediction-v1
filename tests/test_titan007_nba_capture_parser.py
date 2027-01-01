@@ -26,8 +26,15 @@ class Titan007NBACaptureParserTests(unittest.TestCase):
         self.assertEqual(parsed["parser_provenance"]["source_row_count"], 22)
         self.assertEqual(len(spreads), 22)
         self.assertEqual(len(totals), 22)
-        self.assertEqual(parsed["parser_provenance"]["verified_spread_rows"], 22)
-        self.assertTrue(all(row["direction_verified"] for row in spreads))
+        # Only live rows have an event-specific favorite audit in this fixture.
+        # Opening favorite identity is not independently captured, so fail closed.
+        self.assertEqual(parsed["parser_provenance"]["verified_spread_rows"], 11)
+        self.assertEqual(parsed["parser_provenance"]["rejected_spread_rows"], 11)
+        self.assertEqual(sum(row["direction_verified"] for row in spreads), 11)
+        self.assertTrue(all(row["direction_verified"] for row in spreads
+                            if row["timing"] == "live"))
+        self.assertTrue(all(not row["direction_verified"] and row["line"] is None
+                            for row in spreads if row["timing"] == "opening"))
 
         crow_open = next(row for row in spreads
                          if row["source_company"] == "Crow*" and row["timing"] == "opening")
