@@ -72,8 +72,18 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
     if total_line is None and total.get("median_line") is not None:
         total_line = total.get("median_line")
         total_line_source = "observed_bookmaker_median_diagnostic"
-    return {"handicap": ah.get("line"), "total": total_line,
+    handicap_line = ah.get("line")
+    handicap_line_source = "verified_page_capture_selection"
+    if handicap_line is None and ah.get("median_line") is not None:
+        # Keep a model-derived handicap probability even when bookmaker
+        # dispersion blocks price qualification. Use the observed verified
+        # home-signed median as the simulation reference and retain the
+        # divergence block independently in market_data_quality.
+        handicap_line = ah.get("median_line")
+        handicap_line_source = "observed_bookmaker_median_diagnostic"
+    return {"handicap": handicap_line, "total": total_line,
             "source": "verified_page_capture_selection",
+            "handicap_source": handicap_line_source,
             "total_source": total_line_source}
 
 
