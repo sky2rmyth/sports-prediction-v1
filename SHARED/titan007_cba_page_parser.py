@@ -83,7 +83,47 @@ def parse_titan007_cba_page_capture(capture: dict[str, Any]) -> dict[str, Any]:
     """Parse the first Titan007 CBA odds table and corroborate home-line signs."""
     raw = capture.get("raw_excerpt")
     if not isinstance(raw, str) or not raw.strip():
-        raise ValueError("TITAN007_CBA_RAW_HTML_REQUIRED")
+        rows = capture.get("markets")
+        if not isinstance(rows, list):
+            raise ValueError("TITAN007_CBA_RAW_HTML_OR_STRUCTURED_MARKETS_REQUIRED")
+        normalized = []
+        verified = rejected = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            market = row.get("market")
+            if market in {"spread", "asian_handicap"}:
+                raw_line = _number(row.get("raw_line"))
+                supplied_line = _number(row.get("line"))
+                valid = (
+                    row.get("direction_verified") is True
+                    and raw_line is not None
+                    and supplied_line is not None
+                    and abs(supplied_line + raw_line) <= 0.011
+                )
+                signed_line = (-raw_line if raw_line > 0 else abs(raw_line)) if valid else None
+                item = dict(row)
+                item["market"] = "asian_handicap"
+                item["line"] = signed_line
+                item["direction_verified"] = valid
+                normalized.append(item)
+                if valid:
+                    verified += 1
+                else:
+                    rejected += 1
+            elif market == "total":
+                normalized.append(dict(row))
+        if not normalized:
+            raise ValueError("TITAN007_CBA_NO_VALID_STRUCTURED_MARKET_ROWS")
+        result = {key: value for key, value in capture.items() if key != "raw_excerpt"}
+        result["markets"] = normalized
+        result["parser_provenance"] = {
+            "parser": "titan007_cba_structured_capture_v1",
+            "spread_direction_rule": "home_signed_line = -raw_line; normalized row must corroborate",
+            "verified_spread_rows": verified,
+            "rejected_spread_rows": rejected,
+        }
+        return result
     parser = _Rows()
     parser.feed(raw)
     rows = parser.rows
