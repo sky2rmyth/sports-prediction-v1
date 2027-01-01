@@ -62,14 +62,25 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
     selection = market_selection or {}
     ah = selection.get("asian_handicap") or {}
     total = selection.get("total") or {}
-    # A blocked selection is not a valid model input. Keep bookmaker medians
-    # in market diagnostics only; never bypass the dispersion/verification gate.
+    # A blocked selection remains blocked for market-quality purposes. An
+    # explicitly requested diagnostic simulation may nevertheless use the
+    # verified bookmaker median as a reference line; it must remain labelled
+    # diagnostic and must not clear publish_blocked in market metadata.
+    diagnostic_medians = request.get("allow_divergent_market_medians_for_diagnostic_simulation") is True
     total_line = total.get("line")
+    total_source = "verified_page_capture_selection"
+    if total_line is None and diagnostic_medians and total.get("median_line") is not None:
+        total_line = total.get("median_line")
+        total_source = "observed_bookmaker_median_diagnostic"
     handicap_line = ah.get("line")
+    handicap_source = "verified_page_capture_selection"
+    if handicap_line is None and diagnostic_medians and ah.get("median_line") is not None:
+        handicap_line = ah.get("median_line")
+        handicap_source = "observed_bookmaker_median_diagnostic"
     return {"handicap": handicap_line, "total": total_line,
             "source": "verified_page_capture_selection",
-            "handicap_source": "verified_page_capture_selection",
-            "total_source": "verified_page_capture_selection"}
+            "handicap_source": handicap_source,
+            "total_source": total_source}
 
 
 def normalize_page_capture_for_sport(sport: str, capture: dict) -> dict:
