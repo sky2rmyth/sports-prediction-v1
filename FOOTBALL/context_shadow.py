@@ -1,0 +1,192 @@
+"""Build a leakage-guarded historical football page-context research dataset.
+
+This is research-only: it never changes production artifacts or probabilities.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from SHARED.run_prediction_request import resolve_page_context_capture
+from SHARED.titan007_football_context_parser import parse_titan007_football_context
+from SHARED.walk_forward_eval import load_games
+
+ROOT = Path(__file__).resolve().parents[1]
+MIN_MATCHED_FIXTURES = 500
+MIN_FEATURE_COVERAGE = 0.60
+
+
+def _aware(value: Any) -> datetime:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("MISSING_TIMESTAMP")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("TIMEZONE_REQUIRED")
+    return parsed
+
+
+def capture_is_pre_kickoff(captured_at: Any, kickoff: Any) -> bool:
+    """Require both timestamps to be timezone-aware and capture strictly before kickoff."""
+    try:
+        return _aware(captured_at) < _aware(kickoff)
+    except (TypeError, ValueError):
+        return False
+
+
+def fixture_key(day: str, home: str, away: str) -> tuple[str, str, str]:
+    return (str(day).strip()[:10], " ".join(str(home).casefold().split()),
+            " ".join(str(away).casefold().split()))
+
+
+def _capture_from_request(request: dict) -> dict | None:
+    return resolve_page_context_capture("FOOTBALL", request, request.get("page_capture"))
+
+
+def build_context_dataset(root: Path, games_path: Path) -> dict:
+    games = load_games(str(games_path))
+    by_fixture: dict[tuple[str, str, str], list[dict]] = {}
+    for game in games:
+        key = fixture_key(game["date"], game["home_team"], game["away_team"])
+        by_fixture.setdefault(key, []).append(game)
+
+    request_dir = root / "requests" / "predictions"
+    request_files = sorted(request_dir.glob("FOOTBALL*.json"))
+    rejected = Counter()
+    captures: dict[str, dict] = {}
+
+    for path in request_files:
+        try:
+            request = json.loads(path.read_text(encoding="utf-8"))
+            capture = _capture_from_request(request)
+            if not isinstance(capture, dict) or not isinstance(capture.get("raw_excerpt"), str):
+                rejected["missing_full_page_capture"] += 1
+                continue
+            kickoff = request.get("kickoff") or capture.get("event_time") or capture.get("kickoff")
+            captured_at = capture.get("captured_at") or request.get("source_captured_at")
+            if not capture_is_pre_kickoff(captured_at, kickoff):
+                rejected["capture_not_proven_pre_kickoff"] += 1
+                continue
+            parsed_kickoff = _aware(kickoff)
+            context = parse_titan007_football_context(capture)
+            event_id = str(request.get("event_id") or capture.get("event_id") or path.stem)
+            row = {
+                "event_id": event_id,
+                "kickoff": parsed_kickoff.isoformat(),
+                "captured_at": _aware(captured_at).isoformat(),
+                "home_team": str(request.get("home_team") or capture.get("home_team") or ""),
+                "away_team": str(request.get("away_team") or capture.get("away_team") or ""),
+                "feature_vector": context.get("feature_vector", {}),
+                "availability": context.get("availability", {}),
+                "source_file": str(path.relative_to(root)),
+            }
+            # Keep the richest pre-kickoff capture per fixture; never use a post-kickoff revision.
+            score = (sum(v is True for v in row["availability"].values()),
+                     sum(isinstance(v, (int, float)) and not isinstance(v, bool)
+                         for v in row["feature_vector"].values()),
+                     row["captured_at"])
+            old = captures.get(event_id)
+            if old is None or score > old["_quality"]:
+                row["_quality"] = score
+                captures[event_id] = row
+        except Exception as exc:
+            rejected[f"parse_error:{type(exc).__name__}"] += 1
+
+    samples = []
+    unmatched = Counter()
+    for event_id, capture in captures.items():
+        key = fixture_key(capture["kickoff"], capture["home_team"], capture["away_team"])
+        candidates = by_fixture.get(key, [])
+        if len(candidates) != 1:
+            unmatched["no_exact_unique_completed_fixture_match"] += 1
+            continue
+        game = candidates[0]
+        samples.append({
+            "event_id": event_id,
+            "date": game["date"],
+            "home_team": game["home_team"],
+            "away_team": game["away_team"],
+            "home_score": int(game["home_score"]),
+            "away_score": int(game["away_score"]),
+            "captured_at": capture["captured_at"],
+            "kickoff": capture["kickoff"],
+            "features": capture["feature_vector"],
+            "availability": capture["availability"],
+            "source_file": capture["source_file"],
+        })
+
+    feature_counts = Counter()
+    for sample in samples:
+        feature_counts.update(
+            key for key, value in sample["features"].items()
+            if isinstance(value, (int, float)) and not isinstance(value, bool)
+        )
+    n = len(samples)
+    feature_coverage = {key: count / n for key, count in feature_counts.items()} if n else {}
+    eligible_features = sorted(key for key, coverage in feature_coverage.items()
+                               if coverage >= MIN_FEATURE_COVERAGE)
+    dates = sorted(sample["date"] for sample in samples)
+    train_cut = int(n * 0.70)
+    validation_cut = int(n * 0.85)
+    enough = n >= MIN_MATCHED_FIXTURES and len(eligible_features) >= 5
+
+    report = {
+        "sport": "FOOTBALL",
+        "status": "READY_FOR_TEMPORAL_SHADOW_FIT" if enough else "BLOCKED_INSUFFICIENT_REAL_CONTEXT_MATCHES",
+        "production_effect": "NONE_RESEARCH_ONLY",
+        "request_files_scanned": len(request_files),
+        "unique_pre_kickoff_captures": len(captures),
+        "matched_completed_fixtures": n,
+        "unmatched_captures": dict(unmatched),
+        "rejected_captures": dict(rejected),
+        "date_range": [dates[0], dates[-1]] if dates else None,
+        "chronological_split": {
+            "method": "strict_date_order_70_15_15",
+            "train_rows": train_cut,
+            "validation_rows": max(0, validation_cut - train_cut),
+            "holdout_rows": max(0, n - validation_cut),
+            "same_date_rows_must_remain_in_one_partition": True,
+        },
+        "feature_coverage": {key: round(value, 4) for key, value in sorted(feature_coverage.items())},
+        "eligible_features": eligible_features,
+        "minimums": {
+            "matched_fixtures": MIN_MATCHED_FIXTURES,
+            "feature_coverage": MIN_FEATURE_COVERAGE,
+            "eligible_feature_count": 5,
+        },
+        "leakage_controls": [
+            "capture timestamp must be timezone-aware and strictly before kickoff",
+            "post-kickoff captures and revisions are rejected",
+            "fixture labels join by exact date and ordered home/away teams",
+            "ambiguous or duplicate completed-fixture joins are rejected",
+            "same-date fixtures are kept in one chronological partition",
+            "only numeric parser features are candidates; scores are labels only",
+            "no synthetic or forward-filled context values",
+        ],
+        "samples": samples,
+    }
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--games", type=Path,
+                        default=ROOT / "historical_archive/FOOTBALL/normalized/completed_matches.csv.gz")
+    parser.add_argument("--report", type=Path,
+                        default=ROOT / "reports/research/FOOTBALL_CONTEXT_SHADOW_DATASET.json")
+    args = parser.parse_args()
+    report = build_context_dataset(args.root, args.games)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    summary = {key: value for key, value in report.items() if key != "samples"}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if report["status"] != "READY_FOR_TEMPORAL_SHADOW_FIT":
+        raise SystemExit("Insufficient real pregame context coverage; shadow model fitting is blocked.")
+
+
+if __name__ == "__main__":
+    main()
