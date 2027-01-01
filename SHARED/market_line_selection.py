@@ -75,10 +75,6 @@ def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int
                     _number(opening.get("home_signed_line"))
                     if opening.get("direction_verified") is True else None
                 )
-                if (opening_line is None or
-                        not _valid_price_pair(opening.get("odds"),
-                                              "home_handicap_odds", "away_handicap_odds")):
-                    continue
             else:
                 current_line = _number(current.get("total_line"))
                 if current_line is None:
@@ -86,9 +82,6 @@ def select_market_lines(page_markets: dict[str, Any], *, minimum_bookmakers: int
                 if not _valid_price_pair(current.get("odds"), "over_odds", "under_odds"):
                     continue
                 opening_line = _number(opening.get("total_line"))
-                if (opening_line is None or
-                        not _valid_price_pair(opening.get("odds"), "over_odds", "under_odds")):
-                    continue
             line = current_line
             seen.add(company)
             candidates.append({
