@@ -405,11 +405,11 @@ def _independent_market_judgement(model_probs: list[float], market_probs: list[f
 def add_recommendations(
     result: dict, page_markets: dict | None = None, min_expected_roi: float = 0.02
 ) -> dict:
-    """Recommend only a side with positive, price-adjusted expected value.
+    """Report the model's simulated direction independently of bookmaker prices.
 
-    Without paired current odds, retain probabilities for analysis but do not
-    manufacture a directional bet. EV is computed from Asian settlement buckets,
-    so quarter-lines, half-wins, half-losses and pushes are handled explicitly.
+    Market odds and EV remain separate diagnostics; they never choose or reverse
+    the model's directional prediction. Quarter-line settlement probabilities
+    are taken from the same Monte Carlo scoreline sample as 1X2 and totals.
     """
     if "score_matrix" in result:
         result["cross_market_integrity"] = validate_football_score_matrix_consistency(result)
@@ -441,6 +441,9 @@ def add_recommendations(
         recommendations["asian_handicap_home_conditional_win_probability"] = home_p
         recommendations["asian_handicap_away_conditional_win_probability"] = away_p
         recommendations["asian_handicap_push_probability"] = float(ah.get("push", 0.0))
+        if home_p is not None and away_p is not None:
+            recommendations["asian_handicap_model_lean"] = "HOME" if home_p >= away_p else "AWAY"
+            recommendations["asian_handicap"] = recommendations["asian_handicap_model_lean"]
         ah_odds_format = odds.get("asian_handicap_odds_format", odds_format)
         home_price = odds.get("asian_handicap_best_home_handicap", odds.get("home_handicap"))
         away_price = odds.get("asian_handicap_best_away_handicap", odds.get("away_handicap"))
@@ -461,20 +464,14 @@ def add_recommendations(
             recommendations["asian_handicap_model_lean"] = (
                 "HOME" if home_p >= away_p else "AWAY"
             )
-            recommendations["asian_handicap"] = (
-                best_side if best_ev >= min_expected_roi else "NO_VALUE"
-            )
+            recommendations["asian_handicap"] = recommendations["asian_handicap_model_lean"]
             recommendations["asian_handicap_expected_roi"] = best_ev
             recommendations["asian_handicap_ev_side"] = best_side
             recommendations["asian_handicap_ev_best"] = best_ev
         else:
             recommendations["asian_handicap"] = (
-                "UNAVAILABLE" if home_p is None or away_p is None else "NO_ODDS"
+                recommendations.get("asian_handicap_model_lean", "UNAVAILABLE")
             )
-            if home_p is not None and away_p is not None:
-                recommendations["asian_handicap_model_lean"] = (
-                    "HOME" if home_p >= away_p else "AWAY"
-                )
             value_checks["asian_handicap"] = {
                 "status": "NO_DECISIVE_SETTLEMENT_MASS" if home_p is None or away_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
@@ -496,6 +493,9 @@ def add_recommendations(
         recommendations["total_over_conditional_win_probability"] = over_p
         recommendations["total_under_conditional_win_probability"] = under_p
         recommendations["total_push_probability"] = float(total.get("push", 0.0))
+        if over_p is not None and under_p is not None:
+            recommendations["total_goals_model_lean"] = "OVER" if over_p >= under_p else "UNDER"
+            recommendations["total_goals"] = recommendations["total_goals_model_lean"]
         total_odds_format = odds.get("total_odds_format", odds_format)
         over_price = odds.get("total_best_over", odds.get("over"))
         under_price = odds.get("total_best_under", odds.get("under"))
@@ -516,20 +516,14 @@ def add_recommendations(
             recommendations["total_goals_model_lean"] = (
                 "OVER" if over_p >= under_p else "UNDER"
             )
-            recommendations["total_goals"] = (
-                best_side if best_ev >= min_expected_roi else "NO_VALUE"
-            )
+            recommendations["total_goals"] = recommendations["total_goals_model_lean"]
             recommendations["total_goals_expected_roi"] = best_ev
             recommendations["total_goals_ev_side"] = best_side
             recommendations["total_goals_ev_best"] = best_ev
         else:
             recommendations["total_goals"] = (
-                "UNAVAILABLE" if over_p is None or under_p is None else "NO_ODDS"
+                recommendations.get("total_goals_model_lean", "UNAVAILABLE")
             )
-            if over_p is not None and under_p is not None:
-                recommendations["total_goals_model_lean"] = (
-                    "OVER" if over_p >= under_p else "UNDER"
-                )
             value_checks["total_goals"] = {
                 "status": "NO_DECISIVE_SETTLEMENT_MASS" if over_p is None or under_p is None
                           else "MISSING_PAIRED_CURRENT_ODDS"
@@ -641,22 +635,18 @@ def add_recommendations(
         "policy": "preserve_model_lean_in_diagnostics; PASS_the_market_when_extreme_model_market_direction_conflict; "
                   "do_not_call_bait_without_line_movement_evidence",
     }
-    if divergence.get("1X2", {}).get("conflict"):
-        recommendations["1X2_model_lean"] = recommendations.get("1X2")
-        recommendations["1X2"] = "PASS_MODEL_MARKET_DIVERGENCE"
-    if divergence.get("asian_handicap", {}).get("conflict"):
-        recommendations["asian_handicap_model_lean"] = recommendations.get(
-            "asian_handicap_model_lean",
-            "HOME" if home_p is not None and away_p is not None and home_p >= away_p else "AWAY",
-        )
-        recommendations["asian_handicap"] = "PASS_MODEL_MARKET_DIVERGENCE"
-    recommendations["minimum_expected_roi"] = min_expected_roi
+    # Market disagreement is a separately reported warning. It must not
+    # overwrite the model's simulation-derived direction.
+    recommendations["market_conflict_warning"] = bool(
+        any(item.get("conflict") for item in divergence.values())
+    )
+    recommendations["minimum_expected_roi_diagnostic_only"] = min_expected_roi
     recommendations["value_checks"] = value_checks
     result["recommendations"] = recommendations
     result["recommendation_policy"] = (
-        "always_report_all_settlement_probabilities_and_model_lean; "
-        "require_paired_current_odds_and_minimum_expected_roi_for_directional_recommendation; "
-        "PASS_extreme_model_market_conflicts"
+        "all_directions_come_from_model_monte_carlo_probabilities; "
+        "bookmaker_odds_and_expected_roi_are_independent_diagnostics_only; "
+        "market_disagreement_never_overwrites_model_direction"
     )
     return result
 

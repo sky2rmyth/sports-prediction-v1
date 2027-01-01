@@ -200,44 +200,79 @@ def validate_football_score_matrix_consistency(result: dict, *, tolerance: float
     if abs(mass - 1.0) > tolerance:
         raise ValueError(f"FOOTBALL_SCORE_MATRIX_MASS_INVALID: {mass:.12f}")
 
-    expected = {
-        "home_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i > j),
-        "draw": sum(matrix[i][i] for i in range(size)),
-        "away_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i < j),
-    }
-    probabilities = result.get("probabilities", {})
-    for key, value in expected.items():
-        if key not in probabilities or abs(_finite(probabilities[key], f"probabilities.{key}") - value) > tolerance:
-            raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: probabilities.{key} is not the score-matrix marginal")
-
+    diagnostics = result.get("probability_diagnostics", {})
+    probability_source = diagnostics.get("final_probability_source")
     markets = result.get("markets", {})
     buckets = ("full_win", "half_win", "push", "half_loss", "full_loss")
-    ah = markets.get("asian_handicap_home")
-    if ah is not None:
-        line = _finite(ah.get("home_line"), "asian_handicap_home.home_line")
-        expected_ah = {key: 0.0 for key in buckets}
-        for hg, row in enumerate(matrix):
-            for ag, probability in enumerate(row):
-                expected_ah[_score_matrix_settlement_bucket(hg - ag, line)] += probability
-        for key, value in expected_ah.items():
-            if key not in ah or abs(_finite(ah[key], f"asian_handicap_home.{key}") - value) > tolerance:
-                raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: asian_handicap_home.{key} is not score-matrix-derived")
-
-    total = markets.get("total")
-    if total is not None:
-        line = _finite(total.get("line"), "total.line")
-        expected_over = {key: 0.0 for key in buckets}
-        for hg, row in enumerate(matrix):
-            for ag, probability in enumerate(row):
-                expected_over[_score_matrix_settlement_bucket(hg + ag, -line)] += probability
-        nested_over = total.get("over")
-        for key, value in expected_over.items():
-            candidates = [total.get(key)]
-            if isinstance(nested_over, dict):
-                candidates.append(nested_over.get(key))
-            for actual in candidates:
-                if actual is None or abs(_finite(actual, f"total.over.{key}") - value) > tolerance:
-                    raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: total.over.{key} is not score-matrix-derived")
+    if probability_source == "monte_carlo_empirical":
+        simulation = result.get("simulation", {})
+        empirical = simulation.get("monte_carlo_empirical", {})
+        mc_1x2 = empirical.get("one_x_two", {})
+        probabilities = result.get("probabilities", {})
+        for key in ("home_win", "draw", "away_win"):
+            if key not in mc_1x2 or key not in probabilities or abs(
+                _finite(probabilities[key], f"probabilities.{key}") -
+                _finite(mc_1x2[key], f"simulation.monte_carlo_empirical.one_x_two.{key}")
+            ) > tolerance:
+                raise ValueError(f"FOOTBALL_MONTE_CARLO_MISMATCH: probabilities.{key} is not simulation-derived")
+        ah = markets.get("asian_handicap_home")
+        if ah is not None:
+            mc_ah = empirical.get("asian_handicap_home") or {}
+            for key in buckets:
+                if key not in mc_ah or key not in ah or abs(
+                    _finite(ah[key], f"asian_handicap_home.{key}") -
+                    _finite(mc_ah[key], f"simulation.monte_carlo_empirical.asian_handicap_home.{key}")
+                ) > tolerance:
+                    raise ValueError(f"FOOTBALL_MONTE_CARLO_MISMATCH: asian_handicap_home.{key} is not simulation-derived")
+        total = markets.get("total")
+        if total is not None:
+            mc_total = empirical.get("total_over") or {}
+            nested_over = total.get("over")
+            for key in buckets:
+                candidates = [total.get(key)]
+                if isinstance(nested_over, dict):
+                    candidates.append(nested_over.get(key))
+                for actual in candidates:
+                    if actual is None or key not in mc_total or abs(
+                        _finite(actual, f"total.over.{key}") -
+                        _finite(mc_total[key], f"simulation.monte_carlo_empirical.total_over.{key}")
+                    ) > tolerance:
+                        raise ValueError(f"FOOTBALL_MONTE_CARLO_MISMATCH: total.over.{key} is not simulation-derived")
+    else:
+        expected = {
+            "home_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i > j),
+            "draw": sum(matrix[i][i] for i in range(size)),
+            "away_win": sum(matrix[i][j] for i in range(size) for j in range(size) if i < j),
+        }
+        probabilities = result.get("probabilities", {})
+        for key, value in expected.items():
+            if key not in probabilities or abs(_finite(probabilities[key], f"probabilities.{key}") - value) > tolerance:
+                raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: probabilities.{key} is not the score-matrix marginal")
+        ah = markets.get("asian_handicap_home")
+        if ah is not None:
+            line = _finite(ah.get("home_line"), "asian_handicap_home.home_line")
+            expected_ah = {key: 0.0 for key in buckets}
+            for hg, row in enumerate(matrix):
+                for ag, probability in enumerate(row):
+                    expected_ah[_score_matrix_settlement_bucket(hg - ag, line)] += probability
+            for key, value in expected_ah.items():
+                if key not in ah or abs(_finite(ah[key], f"asian_handicap_home.{key}") - value) > tolerance:
+                    raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: asian_handicap_home.{key} is not score-matrix-derived")
+        total = markets.get("total")
+        if total is not None:
+            line = _finite(total.get("line"), "total.line")
+            expected_over = {key: 0.0 for key in buckets}
+            for hg, row in enumerate(matrix):
+                for ag, probability in enumerate(row):
+                    expected_over[_score_matrix_settlement_bucket(hg + ag, -line)] += probability
+            nested_over = total.get("over")
+            for key, value in expected_over.items():
+                candidates = [total.get(key)]
+                if isinstance(nested_over, dict):
+                    candidates.append(nested_over.get(key))
+                for actual in candidates:
+                    if actual is None or abs(_finite(actual, f"total.over.{key}") - value) > tolerance:
+                        raise ValueError(f"FOOTBALL_CROSS_MARKET_MISMATCH: total.over.{key} is not score-matrix-derived")
 
     simulation = result.get("simulation", {})
     if int(simulation.get("iterations", 0)) < 1000:
@@ -246,6 +281,7 @@ def validate_football_score_matrix_consistency(result: dict, *, tolerance: float
     if calibration and calibration.get("applied_before_all_market_marginals") is not True:
         raise ValueError("FOOTBALL_CALIBRATION_ORDER_INVALID")
     return {"status": "VALID", "score_matrix_mass": mass,
+            "probability_source": probability_source or "score_matrix_exact",
             "markets_checked": ["1X2", "asian_handicap", "totals"]}
 
 

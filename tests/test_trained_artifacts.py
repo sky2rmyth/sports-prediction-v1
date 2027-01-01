@@ -61,8 +61,8 @@ def test_real_football_artifact_loads_and_returns_all_market_directions():
         simulations=1000, seed=12
     ))
     assert result["recommendations"]["1X2"] in ("HOME_WIN", "DRAW", "AWAY_WIN")
-    assert result["recommendations"]["asian_handicap"] == "NO_ODDS"
-    assert result["recommendations"]["total_goals"] == "NO_ODDS"
+    assert result["recommendations"]["asian_handicap"] == result["recommendations"]["asian_handicap_model_lean"]
+    assert result["recommendations"]["total_goals"] == result["recommendations"]["total_goals_model_lean"]
 
 
 def test_cba_production_artifact_uses_clean_verified_residual_candidate():

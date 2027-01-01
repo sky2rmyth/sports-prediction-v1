@@ -114,13 +114,14 @@ def test_football_exact_only_computes_market_settlements_without_sampling():
     assert out["simulation"]["iterations"] == 0
     assert abs(sum(out["markets"]["asian_handicap_home"][k] for k in buckets) - 1.0) < 1e-9
     assert abs(sum(out["markets"]["total"][k] for k in buckets) - 1.0) < 1e-9
+    assert out["probability_diagnostics"]["final_probability_source"] == "exact_score_matrix_for_temporal_tuning"
     assert out["markets"]["asian_handicap_home"] == model.predict(
         "Home", "Away", asian_handicap_home=-0.75, total_line=2.25,
-        simulations=3000, seed=123
+        simulations=3000, seed=123, exact_only=True
     )["markets"]["asian_handicap_home"]
     assert out["markets"]["total"] == model.predict(
         "Home", "Away", asian_handicap_home=-0.75, total_line=2.25,
-        simulations=3000, seed=456
+        simulations=3000, seed=456, exact_only=True
     )["markets"]["total"]
 
 
