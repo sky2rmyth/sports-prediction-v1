@@ -77,8 +77,13 @@ def resolve_model_input_lines(sport: str, request: dict, capture: dict | None,
     if handicap_line is None and diagnostic_medians and ah.get("median_line") is not None:
         handicap_line = ah.get("median_line")
         handicap_source = "observed_bookmaker_median_diagnostic"
+    overall_source = (
+        "observed_bookmaker_median_diagnostic"
+        if "observed_bookmaker_median_diagnostic" in (handicap_source, total_source)
+        else "verified_page_capture_selection"
+    )
     return {"handicap": handicap_line, "total": total_line,
-            "source": "verified_page_capture_selection",
+            "source": overall_source,
             "handicap_source": handicap_source,
             "total_source": total_source}
 
@@ -372,6 +377,8 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         "home_handicap": model_handicap_line,
         "total": model_total_line,
         "source": resolved_lines["source"],
+        "handicap_source": resolved_lines.get("handicap_source", resolved_lines["source"]),
+        "total_source": resolved_lines.get("total_source", resolved_lines["source"]),
     }
     if capture is not None:
         # Keep model direction/probabilities for every market even when the
@@ -380,6 +387,7 @@ def run_request(request_path: str | Path, root: str | Path = ROOT) -> dict:
         result["market_data_quality"] = {
             "handicap": (market_selection or {}).get("asian_handicap"),
             "total": (market_selection or {}).get("total"),
+            "handicap_simulation_line_source": resolved_lines.get("handicap_source", resolved_lines["source"]),
             "total_simulation_line_source": resolved_lines.get("total_source", resolved_lines["source"]),
         }
     result["handicap_line_provenance"] = handicap_provenance
