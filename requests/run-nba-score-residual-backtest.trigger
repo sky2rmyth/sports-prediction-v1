@@ -1,1 +1,1 @@
-Rerun NBA score residual rolling audit with fixed persistence rebase handling; preserve production artifact unless production smoke test passes.
+Rerun NBA rolling score-residual candidate audit for Jan 1 review follow-up; preserve production artifact unless every independent promotion gate passes.
