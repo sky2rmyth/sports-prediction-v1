@@ -238,7 +238,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--games", type=Path,
-                        default=ROOT / "historical_archive/FOOTBALL/normalized/completed_matches.csv.gz")
+                        default=ROOT / "historical_archive/FOOTBALL/normalized/completed_matches_with_2026_27.csv.gz")
     parser.add_argument("--report", type=Path,
                         default=ROOT / "reports/research/FOOTBALL_CONTEXT_SHADOW_DATASET.json")
     args = parser.parse_args()
