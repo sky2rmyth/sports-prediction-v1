@@ -46,6 +46,51 @@ def _capture_from_request(request: dict) -> dict | None:
     return resolve_page_context_capture("FOOTBALL", request, request.get("page_capture"))
 
 
+def chronological_group_split(samples: list[dict]) -> dict:
+    """Split strictly ordered samples by date groups; never split a calendar date."""
+    ordered = sorted(samples, key=lambda row: (
+        str(row["date"]), str(row.get("kickoff", "")), str(row.get("event_id", ""))
+    ))
+    dates = sorted({str(row["date"]) for row in ordered})
+    if len(dates) < 3:
+        return {
+            "method": "strict_date_group_70_15_15",
+            "train_rows": 0, "validation_rows": 0, "holdout_rows": len(ordered),
+            "distinct_dates": len(dates),
+            "train_date_range": None, "validation_date_range": None,
+            "holdout_date_range": [dates[0], dates[-1]] if dates else None,
+            "same_date_rows_must_remain_in_one_partition": True,
+            "status": "BLOCKED_INSUFFICIENT_DISTINCT_DATES",
+        }
+
+    # Boundaries are selected over distinct dates, not individual rows.
+    train_end = max(1, min(len(dates) - 2, round(len(dates) * 0.70)))
+    validation_end = max(train_end + 1, min(len(dates) - 1, round(len(dates) * 0.85)))
+    train_dates = set(dates[:train_end])
+    validation_dates = set(dates[train_end:validation_end])
+    holdout_dates = set(dates[validation_end:])
+
+    train = [row for row in ordered if str(row["date"]) in train_dates]
+    validation = [row for row in ordered if str(row["date"]) in validation_dates]
+    holdout = [row for row in ordered if str(row["date"]) in holdout_dates]
+
+    def date_range(rows: list[dict]) -> list[str] | None:
+        return [str(rows[0]["date"]), str(rows[-1]["date"])] if rows else None
+
+    return {
+        "method": "strict_date_group_70_15_15",
+        "train_rows": len(train),
+        "validation_rows": len(validation),
+        "holdout_rows": len(holdout),
+        "distinct_dates": len(dates),
+        "train_date_range": date_range(train),
+        "validation_date_range": date_range(validation),
+        "holdout_date_range": date_range(holdout),
+        "same_date_rows_must_remain_in_one_partition": True,
+        "status": "READY",
+    }
+
+
 def build_context_dataset(root: Path, games_path: Path) -> dict:
     games = load_games(str(games_path))
     by_fixture: dict[tuple[str, str, str], list[dict]] = {}
@@ -118,6 +163,11 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
             "source_file": capture["source_file"],
         })
 
+    # Enforce chronological ordering and keep every calendar date in one partition.
+    split = chronological_group_split(samples)
+    samples = sorted(samples, key=lambda row: (
+        str(row["date"]), str(row.get("kickoff", "")), str(row.get("event_id", ""))
+    ))
     feature_counts = Counter()
     for sample in samples:
         feature_counts.update(
@@ -128,10 +178,9 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
     feature_coverage = {key: count / n for key, count in feature_counts.items()} if n else {}
     eligible_features = sorted(key for key, coverage in feature_coverage.items()
                                if coverage >= MIN_FEATURE_COVERAGE)
-    dates = sorted(sample["date"] for sample in samples)
-    train_cut = int(n * 0.70)
-    validation_cut = int(n * 0.85)
-    enough = n >= MIN_MATCHED_FIXTURES and len(eligible_features) >= 5
+    dates = sorted({sample["date"] for sample in samples})
+    enough = (n >= MIN_MATCHED_FIXTURES and len(eligible_features) >= 5
+              and split["status"] == "READY")
 
     report = {
         "sport": "FOOTBALL",
@@ -143,13 +192,7 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
         "unmatched_captures": dict(unmatched),
         "rejected_captures": dict(rejected),
         "date_range": [dates[0], dates[-1]] if dates else None,
-        "chronological_split": {
-            "method": "strict_date_order_70_15_15",
-            "train_rows": train_cut,
-            "validation_rows": max(0, validation_cut - train_cut),
-            "holdout_rows": max(0, n - validation_cut),
-            "same_date_rows_must_remain_in_one_partition": True,
-        },
+        "chronological_split": split,
         "feature_coverage": {key: round(value, 4) for key, value in sorted(feature_coverage.items())},
         "eligible_features": eligible_features,
         "minimums": {
