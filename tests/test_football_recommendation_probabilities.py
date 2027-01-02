@@ -88,3 +88,77 @@ def test_football_recommendation_reports_modal_score_handicap_settlement():
     assert audit["modal_score_home_handicap_settlement"] == expected_home
     assert audit["modal_score_away_handicap_settlement"] == expected_away
     assert audit["scoreline_is_modal_not_a_certain_result"] is True
+
+
+def test_football_recommendation_integrity_blocks_unified_pick_but_keeps_distinct_market_leans():
+    from FOOTBALL.predict import _validate_recommendation_market_integrity
+
+    result = {
+        "markets": {
+            "asian_handicap_home": {
+                "full_win": 0.40, "half_win": 0.0, "push": 0.0,
+                "half_loss": 0.0, "full_loss": 0.60,
+            },
+            "total": {
+                "full_win": 0.60, "half_win": 0.0, "push": 0.0,
+                "half_loss": 0.0, "full_loss": 0.40,
+            },
+        },
+        "cross_market_direction_diagnostics": {
+            "status": "CROSS_MARKET_DIRECTION_DIVERGENCE",
+        },
+    }
+    recommendations = {
+        "asian_handicap": "AWAY",
+        "asian_handicap_model_lean": "AWAY",
+        "total_goals": "OVER",
+        "total_goals_model_lean": "OVER",
+    }
+
+    gate = _validate_recommendation_market_integrity(result, recommendations)
+    assert gate["status"] == "PASS"
+    assert gate["markets"]["asian_handicap"]["direction"] == "AWAY"
+    assert gate["markets"]["total_goals"]["direction"] == "OVER"
+    assert gate["unified_recommendation_status"] == "BLOCKED_NOT_UNIFIED"
+
+
+def test_football_recommendation_integrity_rejects_direction_not_supported_by_buckets():
+    import pytest
+    from FOOTBALL.predict import _validate_recommendation_market_integrity
+
+    result = {
+        "markets": {
+            "total": {
+                "full_win": 0.20, "half_win": 0.0, "push": 0.0,
+                "half_loss": 0.0, "full_loss": 0.80,
+            },
+        },
+    }
+    recommendations = {
+        "total_goals": "OVER",
+        "total_goals_model_lean": "OVER",
+    }
+    with pytest.raises(ValueError, match="FOOTBALL_TOTAL_GOALS_RECOMMENDATION_BUCKET_MISMATCH"):
+        _validate_recommendation_market_integrity(result, recommendations)
+
+
+def test_football_modal_score_audits_both_handicap_and_total_settlement():
+    from FOOTBALL.model import FootballPregameModel
+
+    result = FootballPregameModel().predict(
+        "Home", "Away", asian_handicap_home=-0.5,
+        total_line=2.5, simulations=2000, seed=20270102,
+    )
+    output = add_recommendations(result)
+    audit = output["scoreline_handicap_consistency"]
+    assert audit["total_goals_line"] == 2.5
+    assert audit["most_likely_score_total_goals"] == sum(
+        audit["most_likely_score_home_away"]
+    )
+    assert audit["modal_score_over_settlement"] in {
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    }
+    assert audit["modal_score_under_settlement"] in {
+        "full_win", "half_win", "push", "half_loss", "full_loss"
+    }
+    assert output["recommendation_integrity_gate"]["status"] == "PASS"
