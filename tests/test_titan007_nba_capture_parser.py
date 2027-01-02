@@ -110,5 +110,39 @@ class Titan007NBACaptureParserTests(unittest.TestCase):
         self.assertFalse(matching["direction_verified"])
 
 
+    def test_away_favorite_is_positive_from_home_team_perspective_even_if_raw_sign_is_negative(self):
+        capture = load_capture("titan007_nba_729031_capture.json")
+        altered = json.loads(json.dumps(capture))
+        audit = altered["direction_audit"]
+        audit.pop("verified_live_home_favorite", None)
+        audit.pop("verified_live_away_underdog", None)
+        audit["verified_live_home_underdog"] = altered["home_team"]
+        audit["verified_live_away_favorite"] = altered["away_team"]
+
+        spread = next(
+            row for row in altered["markets"]
+            if row["market"] == "spread"
+            and row["timing"] == "live"
+            and row["source_company"] == "Crow*"
+        )
+        # Provider raw sign is deliberately negative; audited favorite identity
+        # is authoritative for the canonical home-team signed line.
+        spread["raw_line"] = -2.5
+        spread["line"] = 2.5
+        spread["source_row"][3] = "-2.5"
+
+        parsed = parse_titan007_nba_page_capture(altered)
+        matching = next(
+            row for row in parsed["markets"]
+            if row["market"] == "spread"
+            and row["timing"] == "live"
+            and row["source_company"] == "Crow*"
+        )
+
+        self.assertTrue(parsed["parser_provenance"]["direction_audit_valid"])
+        self.assertTrue(matching["direction_verified"])
+        self.assertEqual(matching["line"], 2.5)
+
+
 if __name__ == "__main__":
     unittest.main()
