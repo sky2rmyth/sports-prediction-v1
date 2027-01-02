@@ -56,5 +56,5 @@ def test_over_under_settlement_are_mirrors(total_line):
     }
     for total_goals in range(10):
         over = _settlement_bucket(total_goals, -total_line)
-        under = _settlement_bucket(total_goals, total_line)
+        under = _settlement_bucket(-total_goals, total_line)
         assert under == mirror[over]
