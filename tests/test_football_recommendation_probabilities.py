@@ -162,3 +162,53 @@ def test_football_modal_score_audits_both_handicap_and_total_settlement():
         "full_win", "half_win", "push", "half_loss", "full_loss"
     }
     assert output["recommendation_integrity_gate"]["status"] == "PASS"
+
+
+def test_market_movement_reports_each_1x2_outcome_no_vig_probability_change():
+    from FOOTBALL.predict import _market_movement_diagnostics
+
+    page = {"bookmakers": [{
+        "market": "1x2", "source_company": "Book A",
+        "opening": {"odds": {"home": 2.0, "draw": 3.5, "away": 4.0, "odds_format": "decimal"}},
+        "current": {"odds": {"home": 1.8, "draw": 3.6, "away": 4.5, "odds_format": "decimal"}},
+    }]}
+    report = _market_movement_diagnostics(page)["markets"]["1x2"]
+    assert report["status"] == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE"
+    assert report["sides"]["HOME_WIN"]["median_odds_change"] < 0
+    assert report["sides"]["HOME_WIN"]["median_no_vig_probability_change_pp"] > 0
+    assert report["sides"]["DRAW"]["median_odds_change"] > 0
+    assert report["sides"]["DRAW"]["median_no_vig_probability_change_pp"] < 0
+    assert report["sides"]["AWAY_WIN"]["median_odds_change"] > 0
+    assert report["price_sentiment"]["most_strengthened_side"] == "HOME_WIN"
+
+
+def test_market_movement_identifies_handicap_line_and_price_support_separately():
+    from FOOTBALL.predict import _market_movement_diagnostics
+
+    page = {"bookmakers": [{
+        "market": "asian_handicap", "source_company": "Book A",
+        "opening": {"home_signed_line": -0.5, "odds": {
+            "home_handicap_odds": 1.95, "away_handicap_odds": 1.95, "odds_format": "decimal"}},
+        "current": {"home_signed_line": -0.75, "odds": {
+            "home_handicap_odds": 1.85, "away_handicap_odds": 2.05, "odds_format": "decimal"}},
+    }]}
+    report = _market_movement_diagnostics(page)["markets"]["asian_handicap"]
+    assert report["line_sentiment"]["direction"] == "HOME"
+    assert report["price_sentiment"]["most_strengthened_side"] == "HOME"
+    assert report["combined_market_sentiment"] == "LINE_AND_PRICE_ALIGNED"
+
+
+def test_market_movement_identifies_total_line_rise_and_over_price_support():
+    from FOOTBALL.predict import _market_movement_diagnostics
+
+    page = {"bookmakers": [{
+        "market": "total", "source_company": "Book A",
+        "opening": {"total_line": 2.5, "odds": {
+            "over_odds": 1.95, "under_odds": 1.95, "odds_format": "decimal"}},
+        "current": {"total_line": 2.75, "odds": {
+            "over_odds": 1.85, "under_odds": 2.05, "odds_format": "decimal"}},
+    }]}
+    report = _market_movement_diagnostics(page)["markets"]["total"]
+    assert report["line_sentiment"]["direction"] == "OVER"
+    assert report["price_sentiment"]["most_strengthened_side"] == "OVER"
+    assert report["combined_market_sentiment"] == "LINE_AND_PRICE_ALIGNED"
