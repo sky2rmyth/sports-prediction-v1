@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from SHARED.run_prediction_request import run_request
+from SHARED.run_prediction_request import resolve_model_input_lines, run_request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +70,29 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
             self.assertTrue((temp_root / "reports" / "predictions").exists())
             self.assertTrue((temp_root / "historical_archive" / "predictions").exists())
 
+
+    def test_diagnostic_medians_are_explicitly_labelled_in_line_provenance(self):
+        request = {"allow_divergent_market_medians_for_diagnostic_simulation": True}
+        selection = {
+            "asian_handicap": {"line": None, "median_line": -6.5},
+            "total": {"line": None, "median_line": 181.5},
+        }
+        resolved = resolve_model_input_lines("CBA", request, {"markets": []}, selection)
+        self.assertEqual(resolved["handicap"], -6.5)
+        self.assertEqual(resolved["total"], 181.5)
+        self.assertEqual(resolved["source"], "observed_bookmaker_median_diagnostic")
+        self.assertEqual(resolved["handicap_source"], "observed_bookmaker_median_diagnostic")
+        self.assertEqual(resolved["total_source"], "observed_bookmaker_median_diagnostic")
+
+    def test_verified_lines_keep_verified_provenance(self):
+        selection = {
+            "asian_handicap": {"line": -4.5, "median_line": -4.5},
+            "total": {"line": 182.5, "median_line": 182.5},
+        }
+        resolved = resolve_model_input_lines("CBA", {}, {"markets": []}, selection)
+        self.assertEqual(resolved["source"], "verified_page_capture_selection")
+        self.assertEqual(resolved["handicap_source"], "verified_page_capture_selection")
+        self.assertEqual(resolved["total_source"], "verified_page_capture_selection")
 
     def test_actual_743821_divergent_capture_never_feeds_blocked_medians_to_model(self):
         request_path = ROOT / "requests" / "predictions" / "CBA-743821.json"
