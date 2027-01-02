@@ -101,6 +101,58 @@ def _cross_market_direction_diagnostics(probabilities: dict, asian: dict | None,
     return audit
 
 
+
+def _validate_recommendation_market_integrity(result: dict, recommendations: dict) -> dict:
+    """Fail closed if published market directions disagree with settlement masses.
+
+    1X2 and AH are different targets: HOME can be the most likely winner while
+    AWAY +0.5 has the larger cover probability because draws also cover it.
+    """
+    import math
+    checks = {}
+    specs = (
+        ("asian_handicap_home", "asian_handicap", "HOME", "asian_handicap"),
+        ("total", "total_goals", "OVER", "total_goals"),
+    )
+    markets = result.get("markets", {})
+    for market_key, label, positive_name, rec_key in specs:
+        market = markets.get(market_key)
+        if market is None:
+            continue
+        values = {key: float(market.get(key, 0.0)) for key in
+                  ("full_win", "half_win", "push", "half_loss", "full_loss")}
+        if any(not math.isfinite(v) or v < -1e-9 for v in values.values()):
+            raise ValueError(f"FOOTBALL_{label.upper()}_INVALID_SETTLEMENT_MASS")
+        mass = sum(values.values())
+        if abs(mass - 1.0) > 1e-6:
+            raise ValueError(f"FOOTBALL_{label.upper()}_SETTLEMENT_MASS_INVALID: {mass:.8f}")
+        positive = values["full_win"] + values["half_win"]
+        negative = values["full_loss"] + values["half_loss"]
+        expected = (positive_name if positive >= negative else
+                    ("AWAY" if label == "asian_handicap" else "UNDER"))
+        actual = recommendations.get(rec_key)
+        if positive + negative <= 1e-12:
+            if actual != "UNAVAILABLE":
+                raise ValueError(f"FOOTBALL_{label.upper()}_DIRECTION_WITHOUT_DECISIVE_MASS")
+        elif actual != expected or recommendations.get(rec_key + "_model_lean") != expected:
+            raise ValueError(f"FOOTBALL_{label.upper()}_RECOMMENDATION_BUCKET_MISMATCH")
+        checks[label] = {
+            "status": "VALID", "direction": expected,
+            "positive_settlement_mass": positive,
+            "negative_settlement_mass": negative,
+            "push_mass": values["push"], "total_mass": mass,
+        }
+    cross = result.get("cross_market_direction_diagnostics", {})
+    unified = cross.get("status") != "CROSS_MARKET_DIRECTION_DIVERGENCE"
+    return {
+        "status": "PASS" if checks else "NO_MARKET_LINES_TO_CHECK",
+        "markets": checks,
+        "unified_recommendation_status": "PASS" if unified else "BLOCKED_NOT_UNIFIED",
+        "policy": "Each market must match its own settlement masses; a conflicting 1X2/AH pair cannot be published as one unified pick.",
+    }
+
+
+
 def _current_market_odds(page_markets: dict | None) -> dict:
     """Read paired current prices from normalized request or Titan007 odds shape."""
     page = page_markets if isinstance(page_markets, dict) else {}
@@ -691,6 +743,9 @@ def add_recommendations(
     result["cross_market_direction_diagnostics"] = _cross_market_direction_diagnostics(
         probs, ah, home_p if ah is not None else None, away_p if ah is not None else None
     )
+    result["recommendation_integrity_gate"] = _validate_recommendation_market_integrity(
+        result, recommendations
+    )
     # Audit the actual scoreline distribution against the selected handicap.
     # A match-winner lean and an AH lean can differ legitimately on quarter/whole
     # lines (draw/push/half-settlement regions), so never infer consistency from
@@ -719,6 +774,17 @@ def add_recommendations(
                     "push": "push", "half_loss": "half_win",
                     "full_loss": "full_win",
                 }[bucket],
+            })
+        if total is not None and isinstance(total.get("line"), (int, float)):
+            from FOOTBALL.model import _settlement_bucket
+            over_bucket = _settlement_bucket(modal_home + modal_away, -float(total["line"]))
+            inverse = {"full_win": "full_loss", "half_win": "half_loss",
+                       "push": "push", "half_loss": "half_win", "full_loss": "full_win"}
+            score_audit.update({
+                "total_goals_line": float(total["line"]),
+                "most_likely_score_total_goals": modal_home + modal_away,
+                "modal_score_over_settlement": over_bucket,
+                "modal_score_under_settlement": inverse[over_bucket],
             })
         result["scoreline_handicap_consistency"] = score_audit
     else:
