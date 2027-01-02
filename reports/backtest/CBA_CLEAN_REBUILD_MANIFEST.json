@@ -3,7 +3,7 @@
   "base_source": "historical_archive/CBA/normalized/completed_games.csv.gz",
   "base_games": 4347,
   "frozen_cutoff": "2025-12-31",
-  "unique_verified_cba_result_ids": 25,
+  "unique_verified_cba_result_ids": 27,
   "duplicate_ledger_entries_deduplicated": [
     {
       "canonical_id": "CBA-0039",
@@ -150,8 +150,8 @@
       "ledger": "verified_results_rebuild_all.json"
     }
   ],
-  "verified_post_cutoff_games_added": 25,
-  "final_training_games": 4372,
+  "verified_post_cutoff_games_added": 27,
+  "final_training_games": 4374,
   "included_canonical_ids": [
     "CBA-0007",
     "CBA-0008",
@@ -177,18 +177,20 @@
     "CBA-0052",
     "CBA-0053",
     "CBA-0054",
-    "CBA-0055"
+    "CBA-0055",
+    "CBA-0062",
+    "CBA-0063"
   ],
   "included_training_roles": {
     "score_training_only_no_pregame_forecast": 6,
     "verified_pregame_forecast_review_and_score_training": 11,
-    "verified_result": 8
+    "verified_result": 10
   },
   "excluded": [],
   "output": {
     "path": "historical_archive/CBA/normalized/clean_completed_games.csv.gz",
-    "sha256": "84382ab44ea32aa4110c6f7ab76d976b47b4725c7f734580699e75accc1623c5",
-    "bytes": 56476
+    "sha256": "798528dbfcc54d8c603a90ac63fe460c4ccf826542974b500759da67da992d85",
+    "bytes": 56500
   },
   "policy": "Rebuild only from the frozen 2015-2025 base plus one row per unique verified post-cutoff result. Duplicate ledger appearances are deduplicated by canonical ID; archive score conflicts, duplicate fixtures, missing archives, and unknown teams fail closed. Score-only legacy verified results may train score state; diagnostic-only and pending samples do not."
 }
