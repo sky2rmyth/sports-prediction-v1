@@ -56,6 +56,51 @@ def _conditional_directional_probabilities(positive: float, negative: float) -> 
     return float(positive) / decisive_mass, float(negative) / decisive_mass
 
 
+def _cross_market_direction_diagnostics(probabilities: dict, asian: dict | None,
+                                               home_p: float | None, away_p: float | None) -> dict:
+    """Keep match-outcome and handicap-settlement forecasts distinct and auditable."""
+    valid = all(key in probabilities for key in ("home_win", "draw", "away_win"))
+    if not valid:
+        return {"status": "INSUFFICIENT_1X2_PROBABILITIES"}
+    result_side = max(
+        ("HOME", "DRAW", "AWAY"),
+        key=lambda side: float(probabilities[{
+            "HOME": "home_win", "DRAW": "draw", "AWAY": "away_win"
+        }[side]])
+    )
+    if asian is None or home_p is None or away_p is None:
+        return {"status": "ASIAN_HANDICAP_NOT_EVALUATED",
+                "most_likely_match_outcome": result_side}
+    handicap_side = "HOME" if home_p >= away_p else "AWAY"
+    line = asian.get("home_line")
+    divergence = result_side != handicap_side
+    audit = {
+        "status": "CROSS_MARKET_DIRECTION_DIVERGENCE" if divergence else "DIRECTIONS_ALIGNED",
+        "most_likely_match_outcome": result_side,
+        "match_outcome_probability": float(probabilities[{
+            "HOME": "home_win", "DRAW": "draw", "AWAY": "away_win"
+        }[result_side]]),
+        "asian_handicap_settlement_direction": handicap_side,
+        "asian_handicap_home_signed_line": float(line) if isinstance(line, (int, float)) else None,
+        "asian_handicap_home_conditional_win_probability": float(home_p),
+        "asian_handicap_away_conditional_win_probability": float(away_p),
+        "is_single_unified_direction": not divergence,
+        "interpretation": (
+            "These are different prediction targets. Do not present opposing sides as one unified match recommendation."
+            if divergence else
+            "The most likely match outcome and handicap settlement direction point to the same side."
+        ),
+    }
+    # At a home -0.5 line, home cover is exactly a home win. The same score
+    # distribution must therefore produce identical probabilities.
+    if isinstance(line, (int, float)) and abs(float(line) + 0.5) <= 1e-9:
+        expected_home = float(probabilities["home_win"])
+        if abs(float(home_p) - expected_home) > 1e-6:
+            raise ValueError("FOOTBALL_AH_MINUS_HALF_1X2_DIRECTION_MISMATCH")
+        audit["minus_half_identity_check"] = "PASSED"
+    return audit
+
+
 def _current_market_odds(page_markets: dict | None) -> dict:
     """Read paired current prices from normalized request or Titan007 odds shape."""
     page = page_markets if isinstance(page_markets, dict) else {}
@@ -643,6 +688,17 @@ def add_recommendations(
     recommendations["minimum_expected_roi_diagnostic_only"] = min_expected_roi
     recommendations["value_checks"] = value_checks
     result["recommendations"] = recommendations
+    result["cross_market_direction_diagnostics"] = _cross_market_direction_diagnostics(
+        probs, ah, home_p if ah is not None else None, away_p if ah is not None else None
+    )
+    recommendations["cross_market_direction_status"] = result[
+        "cross_market_direction_diagnostics"
+    ]["status"]
+    recommendations["unified_direction_recommendation"] = (
+        "NOT_UNIFIED" if result["cross_market_direction_diagnostics"]["status"]
+        == "CROSS_MARKET_DIRECTION_DIVERGENCE" else
+        result["cross_market_direction_diagnostics"]["most_likely_match_outcome"]
+    )
     result["recommendation_policy"] = (
         "all_directions_come_from_model_monte_carlo_probabilities; "
         "bookmaker_odds_and_expected_roi_are_independent_diagnostics_only; "
