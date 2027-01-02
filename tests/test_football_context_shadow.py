@@ -1,4 +1,4 @@
-from FOOTBALL.context_shadow import capture_is_pre_kickoff, chronological_group_split, fixture_key
+from FOOTBALL.context_shadow import capture_is_pre_kickoff, chronological_group_split, fixture_key, match_completed_fixture
 
 
 def test_capture_must_be_strictly_before_kickoff():
@@ -62,3 +62,47 @@ def test_chronological_split_blocks_when_fewer_than_three_distinct_dates():
     assert split["train_rows"] == 0
     assert split["validation_rows"] == 0
     assert split["holdout_rows"] == 3
+
+
+def test_fixture_join_accepts_unique_one_day_utc_local_offset():
+    by_fixture = {
+        ("2026-12-29", "everton", "manchester city"): [
+            {"date": "2026-12-29", "home_team": "Everton", "away_team": "Manchester City",
+             "home_score": 0, "away_score": 0}
+        ]
+    }
+    game, audit = match_completed_fixture(
+        "2026-12-30T03:30:00+08:00", "Everton", "Manchester City", by_fixture
+    )
+    assert game is not None
+    assert audit["method"] == "unique_ordered_teams_within_one_day"
+    assert audit["source_date_offset_days"] == -1
+
+
+def test_fixture_join_never_reverses_home_and_away():
+    by_fixture = {
+        ("2026-12-29", "manchester city", "everton"): [
+            {"date": "2026-12-29", "home_team": "Manchester City", "away_team": "Everton"}
+        ]
+    }
+    game, audit = match_completed_fixture(
+        "2026-12-30T03:30:00+08:00", "Everton", "Manchester City", by_fixture
+    )
+    assert game is None
+    assert audit["method"] == "NO_UNIQUE_MATCH_WITHIN_ONE_DAY"
+
+
+def test_fixture_join_rejects_ambiguous_matches_inside_offset_window():
+    by_fixture = {
+        ("2026-12-29", "everton", "manchester city"): [
+            {"date": "2026-12-29", "home_team": "Everton", "away_team": "Manchester City"}
+        ],
+        ("2026-12-30", "everton", "manchester city"): [
+            {"date": "2026-12-30", "home_team": "Everton", "away_team": "Manchester City"}
+        ],
+    }
+    game, audit = match_completed_fixture(
+        "2026-12-30T03:30:00+08:00", "Everton", "Manchester City", by_fixture
+    )
+    assert game is None
+    assert audit["candidate_count"] == 2
