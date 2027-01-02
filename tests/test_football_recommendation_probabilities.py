@@ -212,3 +212,18 @@ def test_market_movement_identifies_total_line_rise_and_over_price_support():
     assert report["line_sentiment"]["direction"] == "OVER"
     assert report["price_sentiment"]["most_strengthened_side"] == "OVER"
     assert report["combined_market_sentiment"] == "LINE_AND_PRICE_ALIGNED"
+
+
+def test_market_movement_exposes_market_first_summary_and_current_no_vig_favourite():
+    from FOOTBALL.predict import _market_movement_diagnostics
+
+    page = {"bookmakers": [{
+        "market": "1x2", "source_company": "Book A",
+        "opening": {"odds": {"home": 2.2, "draw": 3.2, "away": 3.4, "odds_format": "decimal"}},
+        "current": {"odds": {"home": 1.9, "draw": 3.4, "away": 4.0, "odds_format": "decimal"}},
+    }]}
+    result = _market_movement_diagnostics(page)
+    assert result["market_first_summary"]["1x2"]["current_market_favourite"] == "HOME_WIN"
+    assert result["markets"]["1x2"]["sides"]["HOME_WIN"]["median_current_no_vig_probability"] > (
+        result["markets"]["1x2"]["sides"]["DRAW"]["median_current_no_vig_probability"]
+    )
