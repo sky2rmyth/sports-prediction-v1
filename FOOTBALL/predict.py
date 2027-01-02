@@ -371,21 +371,41 @@ def _direction_conflict(model_probs: list[float], market_probs: list[float],
 
 
 def _market_movement_diagnostics(page_markets: dict | None) -> dict:
-    """Use captured opening/current bookmaker rows; compare only same-book snapshots."""
+    """Quantify opening-to-current market sentiment from paired, same-book prices.
+
+    Odds are converted to per-book no-vig probabilities before comparing.
+    AH and totals line movement is reported separately from price movement:
+    the two must agree before a strong directional sentiment is declared.
+    """
     page = page_markets if isinstance(page_markets, dict) else {}
     if isinstance(page.get("page"), dict):
         page = page["page"]
     books = page.get("bookmakers")
     if not isinstance(books, list):
         return {"status": "OPENING_CURRENT_BOOKMAKER_ROWS_UNAVAILABLE"}
+
     specs = {
-        "1x2": ("1x2", None, ("home", "draw", "away")),
+        "1x2": ("1x2", None, ("home", "draw", "away"),
+                ("HOME_WIN", "DRAW", "AWAY_WIN")),
         "asian_handicap": ("asian_handicap", "home_signed_line",
-                           ("home_handicap_odds", "away_handicap_odds")),
-        "total": ("total", "total_line", ("over_odds", "under_odds")),
+                           ("home_handicap_odds", "away_handicap_odds"),
+                           ("HOME", "AWAY")),
+        "total": ("total", "total_line", ("over_odds", "under_odds"),
+                  ("OVER", "UNDER")),
     }
+
+    def implied(price, odds_format):
+        value = float(price)
+        if odds_format == "decimal":
+            return 1.0 / value if value > 1.0 else None
+        if odds_format == "hong_kong":
+            return 1.0 / (1.0 + value) if value > 0 else None
+        if value > 1.0:
+            return 1.0 / value
+        return 1.0 / (1.0 + value) if value > 0 else None
+
     output = {}
-    for key, (market_name, line_key, price_keys) in specs.items():
+    for key, (market_name, line_key, price_keys, sides) in specs.items():
         paired = []
         for book in books:
             if not isinstance(book, dict) or str(book.get("market", "")).lower() != market_name:
@@ -397,51 +417,139 @@ def _market_movement_diagnostics(page_markets: dict | None) -> dict:
             op = opening.get("odds") if isinstance(opening.get("odds"), dict) else opening
             cp = current.get("odds") if isinstance(current.get("odds"), dict) else current
             ov, cv = [op.get(k) for k in price_keys], [cp.get(k) for k in price_keys]
-            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in ov+cv):
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in ov + cv):
                 continue
-            row = {"opening_odds": [float(v) for v in ov],
-                   "current_odds": [float(v) for v in cv],
-                   "odds_format": str(cp.get("odds_format", op.get("odds_format", "auto"))).lower()}
+            fmt = str(cp.get("odds_format", op.get("odds_format", "auto"))).lower()
+            if fmt not in ("decimal", "hong_kong", "auto"):
+                continue
+            oi = [implied(v, fmt) for v in ov]
+            ci = [implied(v, fmt) for v in cv]
+            if any(v is None for v in oi + ci):
+                continue
+            osum, csum = sum(oi), sum(ci)
+            if osum <= 0 or csum <= 0:
+                continue
+            opv, cpv = [v / osum for v in oi], [v / csum for v in ci]
+            row = {
+                "bookmaker": book.get("source_company"),
+                "opening_odds": [float(v) for v in ov],
+                "current_odds": [float(v) for v in cv],
+                "odds_change": [float(c) - float(o) for o, c in zip(ov, cv)],
+                "opening_no_vig_probabilities": dict(zip(sides, opv)),
+                "current_no_vig_probabilities": dict(zip(sides, cpv)),
+                "no_vig_probability_change_pp": {
+                    side: (cpv[i] - opv[i]) * 100.0 for i, side in enumerate(sides)
+                },
+                "odds_format": fmt,
+            }
             if line_key:
                 ol, cl = opening.get(line_key), current.get(line_key)
                 if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (ol, cl)):
                     continue
                 row["opening_line"], row["current_line"] = float(ol), float(cl)
-                row["line_change"] = float(cl)-float(ol)
+                row["line_change"] = float(cl) - float(ol)
             paired.append(row)
+
         if not paired:
             output[key] = {"status": "NO_VERIFIABLE_PAIRED_OPENING_CURRENT_ROWS"}
             continue
+
+        probability_changes = {
+            side: float(median(row["no_vig_probability_change_pp"][side] for row in paired))
+            for side in sides
+        }
+        odds_changes = {
+            side: float(median(row["odds_change"][i] for row in paired))
+            for i, side in enumerate(sides)
+        }
+        strongest = max(probability_changes, key=probability_changes.get)
+        weakest = min(probability_changes, key=probability_changes.get)
+        if probability_changes[strongest] >= 1.0:
+            price_direction = strongest
+            price_status = "PRICE_SUPPORTS_" + strongest
+        elif probability_changes[weakest] <= -1.0:
+            price_direction = weakest
+            price_status = "PRICE_MOVES_AWAY_FROM_" + weakest
+        else:
+            price_direction = None
+            price_status = "NO_MATERIAL_NO_VIG_PRICE_SHIFT"
+
         row = {
             "status": "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE",
             "paired_book_count": len(paired),
-            "opening_odds_median": [float(median(x["opening_odds"][i] for x in paired))
-                                    for i in range(len(price_keys))],
-            "current_odds_median": [float(median(x["current_odds"][i] for x in paired))
-                                    for i in range(len(price_keys))],
-            "odds_format": sorted(set(x["odds_format"] for x in paired)),
+            "sides": {
+                side: {
+                    "median_opening_odds": float(median(x["opening_odds"][i] for x in paired)),
+                    "median_current_odds": float(median(x["current_odds"][i] for x in paired)),
+                    "median_odds_change": odds_changes[side],
+                    "median_no_vig_probability_change_pp": probability_changes[side],
+                    "odds_interpretation": (
+                        "SHORTENED_AND_IMPLIED_PROBABILITY_ROSE" if odds_changes[side] < 0
+                        else "DRIFTED_AND_IMPLIED_PROBABILITY_FELL" if odds_changes[side] > 0
+                        else "UNCHANGED"
+                    ),
+                } for i, side in enumerate(sides)
+            },
+            "price_sentiment": {
+                "status": price_status,
+                "most_strengthened_side": strongest if price_direction else None,
+                "probability_change_pp": probability_changes[strongest] if price_direction else 0.0,
+                "interpretation": "Based on median same-book no-vig probability movement, not raw odds alone.",
+            },
+            "same_book_details": paired,
         }
         if line_key:
-            row["opening_line_median"] = float(median(x["opening_line"] for x in paired))
-            row["current_line_median"] = float(median(x["current_line"] for x in paired))
-            row["line_change_median"] = row["current_line_median"]-row["opening_line_median"]
-            row["same_book_line_changes"] = [
-                {"opening":x["opening_line"],"current":x["current_line"],"change":x["line_change"]}
-                for x in paired
-            ]
-        row["same_book_odds_changes"] = [
-            {"opening":x["opening_odds"],"current":x["current_odds"]}
-            for x in paired
-        ]
+            line_changes = [x["line_change"] for x in paired]
+            line_change = float(median(line_changes))
+            if key == "asian_handicap":
+                # home_signed_line: a more negative line means stronger home handicap;
+                # a more positive line means stronger away/receiving side.
+                line_side = "HOME" if line_change < -1e-9 else "AWAY" if line_change > 1e-9 else None
+                line_status = ("LINE_STRENGTHENS_HOME" if line_side == "HOME" else
+                               "LINE_STRENGTHENS_AWAY" if line_side == "AWAY" else "LINE_UNCHANGED")
+            else:
+                line_side = "OVER" if line_change > 1e-9 else "UNDER" if line_change < -1e-9 else None
+                line_status = ("TOTAL_LINE_RISES_SUPPORT_OVER" if line_side == "OVER" else
+                               "TOTAL_LINE_FALLS_SUPPORT_UNDER" if line_side == "UNDER" else "LINE_UNCHANGED")
+            row.update({
+                "opening_line_median": float(median(x["opening_line"] for x in paired)),
+                "current_line_median": float(median(x["current_line"] for x in paired)),
+                "line_change_median": line_change,
+                "line_sentiment": {
+                    "status": line_status, "direction": line_side,
+                    "same_book_line_changes": [
+                        {"bookmaker": x["bookmaker"], "opening": x["opening_line"],
+                         "current": x["current_line"], "change": x["line_change"]}
+                        for x in paired
+                    ],
+                },
+            })
+            if line_side and price_direction:
+                price_side = (price_direction if key == "total" else price_direction)
+                row["combined_market_sentiment"] = (
+                    "LINE_AND_PRICE_ALIGNED" if price_side == line_side
+                    else "LINE_AND_PRICE_CONFLICT"
+                )
+            elif line_side:
+                row["combined_market_sentiment"] = "LINE_MOVE_ONLY_PRICE_SIGNAL_INSUFFICIENT"
+            elif price_direction:
+                row["combined_market_sentiment"] = "PRICE_MOVE_ONLY_LINE_UNCHANGED"
+            else:
+                row["combined_market_sentiment"] = "NO_CLEAR_DIRECTIONAL_SENTIMENT"
+        else:
+            row["combined_market_sentiment"] = price_status
         output[key] = row
+
+    available = [v for v in output.values()
+                 if v.get("status") == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE"]
     return {
-        "status": "OPENING_CURRENT_DATA_USED" if any(
-            v.get("status") == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE" for v in output.values()
-        ) else "NO_PAIRED_MOVEMENT_DATA",
+        "status": "OPENING_CURRENT_DATA_USED" if available else "NO_PAIRED_MOVEMENT_DATA",
         "markets": output,
         "interpretation_rule": (
-            "line_and_price_movements_are_evidence_only; never label_bait_without "
-            "corroborating team_news_timing_and_market_context"
+            "Odds shortening means implied probability rises; odds drifting means it falls. "
+            "All price direction uses same-book no-vig probabilities. AH/total line movement "
+            "is a separate signal and must be checked against price movement. "
+            "These are market-price signals, not proof of actual betting volume or manipulation."
         ),
     }
 
