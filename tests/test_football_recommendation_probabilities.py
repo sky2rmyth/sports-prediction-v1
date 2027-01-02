@@ -67,3 +67,24 @@ def test_football_recommendations_do_not_invent_direction_when_market_has_no_dec
     assert rec["total_goals"] == "UNAVAILABLE"
     assert rec["total_over_conditional_win_probability"] is None
     assert rec["total_under_conditional_win_probability"] is None
+
+
+
+def test_football_recommendation_reports_modal_score_handicap_settlement():
+    from FOOTBALL.model import FootballPregameModel
+
+    model = FootballPregameModel()
+    result = model.predict(
+        "Team A", "Team B", asian_handicap_home=-0.5,
+        total_line=2.5, simulations=2000, seed=17,
+    )
+    output = add_recommendations(result)
+    audit = output["scoreline_handicap_consistency"]
+
+    modal_home, modal_away = audit["most_likely_score_home_away"]
+    assert audit["asian_handicap_home_signed_line"] == -0.5
+    expected_home = "full_win" if modal_home > modal_away else "full_loss"
+    expected_away = "full_loss" if modal_home > modal_away else "full_win"
+    assert audit["modal_score_home_handicap_settlement"] == expected_home
+    assert audit["modal_score_away_handicap_settlement"] == expected_away
+    assert audit["scoreline_is_modal_not_a_certain_result"] is True
