@@ -94,6 +94,22 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
         self.assertEqual(resolved["handicap_source"], "verified_page_capture_selection")
         self.assertEqual(resolved["total_source"], "verified_page_capture_selection")
 
+    def test_actual_743820_xinjiang_away_favorite_is_home_signed_plus_5_5(self):
+        request_path = ROOT / "requests" / "predictions" / "CBA-743820.json"
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_request(request_path, root=Path(directory))
+
+        self.assertEqual(result["home_team"], "Ningbo Rockets")
+        self.assertEqual(result["away_team"], "Xinjiang Flying Tigers")
+        self.assertEqual(
+            result["automatic_market_selection"]["asian_handicap"]["status"],
+            "SELECTED_MEDIAN",
+        )
+        # Xinjiang is the away favorite; on the home-team signed convention,
+        # Ningbo receives +5.5 and Xinjiang gives -5.5.
+        self.assertEqual(result["model_input_lines"]["home_handicap"], 5.5)
+        self.assertEqual(result["simulation"]["iterations"], 20000)
+
     def test_actual_743821_divergent_capture_never_feeds_blocked_medians_to_model(self):
         request_path = ROOT / "requests" / "predictions" / "CBA-743821.json"
         request = json.loads(request_path.read_text(encoding="utf-8"))
