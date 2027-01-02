@@ -71,5 +71,39 @@ class CBACaptureToModelEndToEndTests(unittest.TestCase):
             self.assertTrue((temp_root / "historical_archive" / "predictions").exists())
 
 
+    def test_actual_743821_divergent_capture_never_feeds_blocked_medians_to_model(self):
+        request_path = ROOT / "requests" / "predictions" / "CBA-743821.json"
+        request = json.loads(request_path.read_text(encoding="utf-8"))
+        self.assertIsNot(
+            request.get("allow_divergent_market_medians_for_diagnostic_simulation"),
+            True,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_request(request_path, root=Path(directory))
+
+        # This actual Jan 1 page has conflicting current bookmaker spreads and
+        # totals. A blocked median is evidence for review, not a model input.
+        self.assertEqual(
+            result["automatic_market_selection"]["asian_handicap"]["status"],
+            "PASS_BOOKMAKER_DIVERGENCE",
+        )
+        self.assertEqual(
+            result["automatic_market_selection"]["total"]["status"],
+            "PASS_BOOKMAKER_DIVERGENCE",
+        )
+        self.assertTrue(
+            result["automatic_market_selection"]["asian_handicap"]["publish_blocked"]
+        )
+        self.assertTrue(
+            result["automatic_market_selection"]["total"]["publish_blocked"]
+        )
+        self.assertIsNone(result["model_input_lines"]["home_handicap"])
+        self.assertIsNone(result["model_input_lines"]["total"])
+        self.assertNotIn("home_handicap", result.get("markets", {}))
+        self.assertNotIn("total", result.get("markets", {}))
+        self.assertEqual(result["simulation"]["iterations"], 20000)
+
+
 if __name__ == "__main__":
     unittest.main()
