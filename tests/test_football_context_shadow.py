@@ -1,4 +1,4 @@
-from FOOTBALL.context_shadow import capture_is_pre_kickoff, fixture_key
+from FOOTBALL.context_shadow import capture_is_pre_kickoff, chronological_group_split, fixture_key
 
 
 def test_capture_must_be_strictly_before_kickoff():
@@ -27,3 +27,38 @@ def test_timestamp_offsets_are_compared_as_absolute_instants():
 
 def test_future_context_timestamp_is_rejected():
     assert not capture_is_pre_kickoff("2027-01-02T00:00:00Z", "2027-01-01T23:00:00Z")
+
+
+def test_chronological_split_sorts_samples_and_keeps_same_date_together():
+    samples = [
+        {"date": "2027-01-08", "event_id": "late-a"},
+        {"date": "2027-01-01", "event_id": "early-a"},
+        {"date": "2027-01-08", "event_id": "late-b"},
+        {"date": "2027-01-02", "event_id": "early-b"},
+        {"date": "2027-01-03", "event_id": "mid-a"},
+        {"date": "2027-01-04", "event_id": "mid-b"},
+        {"date": "2027-01-05", "event_id": "mid-c"},
+        {"date": "2027-01-06", "event_id": "mid-d"},
+        {"date": "2027-01-07", "event_id": "mid-e"},
+    ]
+    split = chronological_group_split(samples)
+    assert split["status"] == "READY"
+    assert split["method"] == "strict_date_group_70_15_15"
+    assert split["train_date_range"][1] < split["validation_date_range"][0]
+    assert split["validation_date_range"][1] < split["holdout_date_range"][0]
+    assert split["train_rows"] + split["validation_rows"] + split["holdout_rows"] == len(samples)
+    assert split["same_date_rows_must_remain_in_one_partition"] is True
+    # Both Jan 8 fixtures remain in the same final holdout date group.
+    assert split["holdout_date_range"] == ["2027-01-08", "2027-01-08"]
+
+
+def test_chronological_split_blocks_when_fewer_than_three_distinct_dates():
+    split = chronological_group_split([
+        {"date": "2027-01-01", "event_id": "a"},
+        {"date": "2027-01-01", "event_id": "b"},
+        {"date": "2027-01-02", "event_id": "c"},
+    ])
+    assert split["status"] == "BLOCKED_INSUFFICIENT_DISTINCT_DATES"
+    assert split["train_rows"] == 0
+    assert split["validation_rows"] == 0
+    assert split["holdout_rows"] == 3
