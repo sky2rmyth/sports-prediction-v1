@@ -142,11 +142,30 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
 
     samples = []
     unmatched = Counter()
+    unmatched_examples = []
     for event_id, capture in captures.items():
         key = fixture_key(capture["kickoff"], capture["home_team"], capture["away_team"])
         candidates = by_fixture.get(key, [])
         if len(candidates) != 1:
             unmatched["no_exact_unique_completed_fixture_match"] += 1
+            same_order = [
+                row for rows_for_key in by_fixture.values() for row in rows_for_key
+                if " ".join(str(row["home_team"]).casefold().split()) == key[1]
+                and " ".join(str(row["away_team"]).casefold().split()) == key[2]
+            ]
+            reversed_order = [
+                row for rows_for_key in by_fixture.values() for row in rows_for_key
+                if " ".join(str(row["home_team"]).casefold().split()) == key[2]
+                and " ".join(str(row["away_team"]).casefold().split()) == key[1]
+            ]
+            unmatched_examples.append({
+                "event_id": event_id,
+                "capture_fixture_key": list(key),
+                "same_order_candidate_dates": sorted({str(row["date"]) for row in same_order})[:8],
+                "reversed_order_candidate_dates": sorted({str(row["date"]) for row in reversed_order})[:8],
+                "same_order_candidate_count": len(same_order),
+                "reversed_order_candidate_count": len(reversed_order),
+            })
             continue
         game = candidates[0]
         samples.append({
@@ -190,6 +209,7 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
         "unique_pre_kickoff_captures": len(captures),
         "matched_completed_fixtures": n,
         "unmatched_captures": dict(unmatched),
+        "unmatched_examples": unmatched_examples[:30],
         "rejected_captures": dict(rejected),
         "date_range": [dates[0], dates[-1]] if dates else None,
         "chronological_split": split,
