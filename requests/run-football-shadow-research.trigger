@@ -1,1 +1,1 @@
-Run isolated football shadow candidate research with the corrected total-goals marginal tuning objective merged in main. Rebuild candidate, evaluate on untouched chronological holdout, retain research_only=true, production_promoted=false unless separately authorized and all promotion gates pass.
+Rerun football shadow candidate walk-forward validation for Jan 1 review follow-up; research_only=true and production_promoted=false.
