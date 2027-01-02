@@ -12,6 +12,8 @@ def _norm(value: str) -> str:
 # Resolution remains strict: an alias is accepted only when its target exists
 # in the loaded football model's actual training teams.
 ALIASES = {
+    "布伦特福德": ("Brentford FC", "Brentford"),
+    "水晶宫": ("Crystal Palace FC", "Crystal Palace"),
     "brighton": (
         "Brighton & Hove Albion",
         "Brighton and Hove Albion",
