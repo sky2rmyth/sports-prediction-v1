@@ -76,3 +76,12 @@ NBA/model.py 当前预测均值主要由球队历史 EWMA 攻防状态、Elo、�
 4. 所有修复先影子运行；只有真实时间外准确率和概率校准同时达到门槛才进入生产。
 
 生产模型权重在本次审查中未修改。
+
+
+## 六、743821 归档输入来源的二次核验（2027-01-02 更正）
+
+进一步核对 `reports/predictions/CBA-0065-743821.json` 的 `request_file` 后，确认该归档实际引用的是 `requests/predictions/CBA-743821-live-20270101-1856.json`，而不是 16:00 的 `requests/predictions/CBA-743821.json`。18:56 的 live request 明确设置了 `allow_divergent_market_medians_for_diagnostic_simulation=true`。因此，归档中的 -6.5 与 181.5 是显式允许的诊断模拟中位数，并非在没有授权时绕过市场质量闸门；上一节将其直接定性为未授权回退，表述不准确，现予更正。
+
+真正确认的代码缺陷是来源审计信息丢失：`resolve_model_input_lines` 已分别生成 `handicap_source` / `total_source`，但归档的 `model_input_lines.source` 被硬编码为 `verified_page_capture_selection`，且没有保存两项独立来源，导致诊断中位数看起来像经过验证的正式盘口。已提交修复：归档现在保留总来源、让分来源、大小分来源，并在任一项使用诊断中位数时明确标注 `observed_bookmaker_median_diagnostic`；市场质量区也分别记录两项模拟线来源。
+
+同时新增两项来源测试：诊断中位数必须显式标记为 diagnostic；通过质量闸门的盘口必须保留 verified 来源。此前 16:00 原始请求的回放测试仍要求被阻断中位数不得进入模型输入。此修复改善审计透明度，不改变生产模型权重，也不解除 `publish_blocked`。
