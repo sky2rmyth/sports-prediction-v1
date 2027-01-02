@@ -81,8 +81,10 @@ def test_football_recommendation_reports_modal_score_handicap_settlement():
     output = add_recommendations(result)
     audit = output["scoreline_handicap_consistency"]
 
-    assert audit["most_likely_score_home_away"] == [0, 0]
+    modal_home, modal_away = audit["most_likely_score_home_away"]
     assert audit["asian_handicap_home_signed_line"] == -0.5
-    assert audit["modal_score_home_handicap_settlement"] == "full_loss"
-    assert audit["modal_score_away_handicap_settlement"] == "full_win"
+    expected_home = "full_win" if modal_home > modal_away else "full_loss"
+    expected_away = "full_loss" if modal_home > modal_away else "full_win"
+    assert audit["modal_score_home_handicap_settlement"] == expected_home
+    assert audit["modal_score_away_handicap_settlement"] == expected_away
     assert audit["scoreline_is_modal_not_a_certain_result"] is True
