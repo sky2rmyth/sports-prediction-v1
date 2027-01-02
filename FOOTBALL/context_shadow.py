@@ -50,7 +50,7 @@ _TEAM_SUFFIXES = {"fc", "afc", "cf", "sc", "club"}
 def _team_key(value: str) -> str:
     raw = " ".join(str(value).casefold().replace("&", " and ").split())
     raw = _TEAM_LABEL_ALIASES.get(raw, raw)
-    tokens = raw.split()
+    tokens = [token for token in raw.split() if token not in {"and", "the"}]
     while tokens and tokens[-1] in _TEAM_SUFFIXES:
         tokens.pop()
     return " ".join(tokens)
