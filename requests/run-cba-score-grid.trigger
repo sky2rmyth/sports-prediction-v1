@@ -1,1 +1,1 @@
-Rerun CBA candidate-only validation with count derived from verified review additions; keep production unchanged.
+Rerun CBA chronological score candidate validation for Jan 1 review follow-up; candidate-only, keep production artifact unchanged.
