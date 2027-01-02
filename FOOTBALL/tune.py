@@ -180,6 +180,18 @@ def tune_parameters(path):
                 flush=True,
             )
             continue
+        # Hard guardrail: a candidate that worsens chronological match-total
+        # log-loss versus the baseline is not eligible. This prevents a gain in
+        # 1X2/exact-score fit from silently buying a worse goals distribution,
+        # which can systematically skew O/U recommendations.
+        if total["log_loss"] > baseline_total["log_loss"] + 1e-12:
+            print(
+                f"FOOTBALL candidate {candidate_no}/{total_candidates}: "
+                f"rejected because total-goals log-loss worsened "
+                f"({total['log_loss']:.6f} > {baseline_total['log_loss']:.6f})",
+                flush=True,
+            )
+            continue
         # Equal relative weights give match-total probabilities an explicit objective.
         objective = (
             (one_x_two / baseline_1x2)
