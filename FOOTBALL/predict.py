@@ -691,6 +691,41 @@ def add_recommendations(
     result["cross_market_direction_diagnostics"] = _cross_market_direction_diagnostics(
         probs, ah, home_p if ah is not None else None, away_p if ah is not None else None
     )
+    # Audit the actual scoreline distribution against the selected handicap.
+    # A match-winner lean and an AH lean can differ legitimately on quarter/whole
+    # lines (draw/push/half-settlement regions), so never infer consistency from
+    # team labels alone. Show the modal score's exact settlement explicitly.
+    matrix = result.get("score_matrix")
+    if isinstance(matrix, list) and matrix and all(isinstance(row, list) for row in matrix):
+        modal_home, modal_away = max(
+            ((hg, ag) for hg, row in enumerate(matrix) for ag, _ in enumerate(row)),
+            key=lambda score: float(matrix[score[0]][score[1]])
+        )
+        score_audit = {
+            "most_likely_score_home_away": [modal_home, modal_away],
+            "most_likely_score_probability": float(matrix[modal_home][modal_away]),
+            "scoreline_is_modal_not_a_certain_result": True,
+        }
+        if ah is not None and isinstance(ah.get("home_line"), (int, float)):
+            line = float(ah["home_line"])
+            bucket = __import__("FOOTBALL.model", fromlist=["_settlement_bucket"])._settlement_bucket(
+                modal_home - modal_away, line
+            )
+            score_audit.update({
+                "asian_handicap_home_signed_line": line,
+                "modal_score_home_handicap_settlement": bucket,
+                "modal_score_away_handicap_settlement": {
+                    "full_win": "full_loss", "half_win": "half_loss",
+                    "push": "push", "half_loss": "half_win",
+                    "full_loss": "full_win",
+                }[bucket],
+            })
+        result["scoreline_handicap_consistency"] = score_audit
+    else:
+        result["scoreline_handicap_consistency"] = {
+            "status": "SCORE_MATRIX_UNAVAILABLE",
+            "reason": "Cannot verify a score-specific handicap settlement without the joint score matrix.",
+        }
     recommendations["cross_market_direction_status"] = result[
         "cross_market_direction_diagnostics"
     ]["status"]
