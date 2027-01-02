@@ -62,3 +62,36 @@ def test_football_direction_is_not_reversed_by_ev_or_market_prices(monkeypatch):
     assert output["recommendations"]["asian_handicap_ev_side"] == "AWAY"
     assert output["recommendations"]["total_goals_ev_side"] == "UNDER"
     assert output["recommendations"]["market_conflict_warning"] is False
+
+
+
+def test_cross_market_divergence_is_explicit_not_misreported_as_one_pick():
+    audit = football_predict._cross_market_direction_diagnostics(
+        {"home_win": 0.47855, "draw": 0.28225, "away_win": 0.23920},
+        {"home_line": -0.25},
+        0.47855,
+        0.52145,
+    )
+    assert audit["status"] == "CROSS_MARKET_DIRECTION_DIVERGENCE"
+    assert audit["most_likely_match_outcome"] == "HOME"
+    assert audit["asian_handicap_settlement_direction"] == "AWAY"
+    assert audit["is_single_unified_direction"] is False
+
+
+def test_home_minus_half_handicap_must_match_home_win_probability():
+    audit = football_predict._cross_market_direction_diagnostics(
+        {"home_win": 0.62, "draw": 0.21, "away_win": 0.17},
+        {"home_line": -0.5},
+        0.62,
+        0.38,
+    )
+    assert audit["minus_half_identity_check"] == "PASSED"
+
+    import pytest
+    with pytest.raises(ValueError, match="FOOTBALL_AH_MINUS_HALF_1X2_DIRECTION_MISMATCH"):
+        football_predict._cross_market_direction_diagnostics(
+            {"home_win": 0.62, "draw": 0.21, "away_win": 0.17},
+            {"home_line": -0.5},
+            0.55,
+            0.45,
+        )
