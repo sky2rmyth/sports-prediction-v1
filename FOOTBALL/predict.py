@@ -702,6 +702,8 @@ def add_recommendations(
     result["recommendation_policy"] = (
         "all_directions_come_from_model_monte_carlo_probabilities; "
         "bookmaker_odds_and_expected_roi_are_independent_diagnostics_only; "
+        "1X2_match_outcome_and_asian_handicap_settlement_are_distinct_prediction_targets; "
+        "opposing_directions_are_flagged_and_must_not_be_presented_as_one_unified_recommendation; "
         "market_disagreement_never_overwrites_model_direction"
     )
     return result
