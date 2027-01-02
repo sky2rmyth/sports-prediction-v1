@@ -251,7 +251,7 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
         "leakage_controls": [
             "capture timestamp must be timezone-aware and strictly before kickoff",
             "post-kickoff captures and revisions are rejected",
-            "fixture labels join by exact date and ordered home/away teams",
+            "fixture labels join by ordered home/away teams with a unique maximum one-day calendar offset for UTC/local date boundaries",
             "ambiguous or duplicate completed-fixture joins are rejected",
             "same-date fixtures are kept in one chronological partition",
             "only numeric parser features are candidates; scores are labels only",
