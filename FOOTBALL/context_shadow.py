@@ -37,9 +37,27 @@ def capture_is_pre_kickoff(captured_at: Any, kickoff: Any) -> bool:
         return False
 
 
+_TEAM_LABEL_ALIASES = {
+    "阿斯顿维拉": "aston villa",
+    "利物浦": "liverpool",
+    "布里斯班狮吼": "brisbane roar",
+    "珀斯光荣": "perth glory",
+    "brighton": "brighton hove albion",
+}
+_TEAM_SUFFIXES = {"fc", "afc", "cf", "sc", "club"}
+
+
+def _team_key(value: str) -> str:
+    raw = " ".join(str(value).casefold().replace("&", " and ").split())
+    raw = _TEAM_LABEL_ALIASES.get(raw, raw)
+    tokens = raw.split()
+    while tokens and tokens[-1] in _TEAM_SUFFIXES:
+        tokens.pop()
+    return " ".join(tokens)
+
+
 def fixture_key(day: str, home: str, away: str) -> tuple[str, str, str]:
-    return (str(day).strip()[:10], " ".join(str(home).casefold().split()),
-            " ".join(str(away).casefold().split()))
+    return (str(day).strip()[:10], _team_key(home), _team_key(away))
 
 
 def match_completed_fixture(kickoff: str, home: str, away: str,
@@ -177,13 +195,13 @@ def build_context_dataset(root: Path, games_path: Path) -> dict:
             target_key = fixture_key(capture["kickoff"], capture["home_team"], capture["away_team"])
             same_order = [
                 row for rows_for_key in by_fixture.values() for row in rows_for_key
-                if " ".join(str(row["home_team"]).casefold().split()) == target_key[1]
-                and " ".join(str(row["away_team"]).casefold().split()) == target_key[2]
+                if _team_key(row["home_team"]) == target_key[1]
+                and _team_key(row["away_team"]) == target_key[2]
             ]
             reversed_order = [
                 row for rows_for_key in by_fixture.values() for row in rows_for_key
-                if " ".join(str(row["home_team"]).casefold().split()) == target_key[2]
-                and " ".join(str(row["away_team"]).casefold().split()) == target_key[1]
+                if _team_key(row["home_team"]) == target_key[2]
+                and _team_key(row["away_team"]) == target_key[1]
             ]
             unmatched_examples.append({
                 "event_id": event_id,
