@@ -498,6 +498,22 @@ def _market_movement_diagnostics(page_markets: dict | None) -> dict:
             },
             "same_book_details": paired,
         }
+        row["sides"] = {
+            side: {
+                **row["sides"][side],
+                "median_opening_no_vig_probability": float(median(
+                    x["opening_no_vig_probabilities"][side] for x in paired
+                )),
+                "median_current_no_vig_probability": float(median(
+                    x["current_no_vig_probabilities"][side] for x in paired
+                )),
+            } for side in sides
+        }
+        current_side = max(
+            sides,
+            key=lambda side: row["sides"][side]["median_current_no_vig_probability"]
+        )
+        row["current_market_favourite"] = current_side
         if line_key:
             line_changes = [x["line_change"] for x in paired]
             line_change = float(median(line_changes))
@@ -542,8 +558,23 @@ def _market_movement_diagnostics(page_markets: dict | None) -> dict:
 
     available = [v for v in output.values()
                  if v.get("status") == "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE"]
+    summary = {}
+    for market_key, market_row in output.items():
+        if market_row.get("status") != "PAIRED_BOOKMAKER_MOVEMENT_AVAILABLE":
+            summary[market_key] = {"status": market_row.get("status", "UNAVAILABLE")}
+            continue
+        summary[market_key] = {
+            "current_market_favourite": market_row.get("current_market_favourite"),
+            "price_most_strengthened_side": market_row.get("price_sentiment", {}).get("most_strengthened_side"),
+            "price_sentiment_status": market_row.get("price_sentiment", {}).get("status"),
+            "line_direction": market_row.get("line_sentiment", {}).get("direction"),
+            "line_sentiment_status": market_row.get("line_sentiment", {}).get("status"),
+            "combined_market_sentiment": market_row.get("combined_market_sentiment"),
+            "paired_book_count": market_row.get("paired_book_count", 0),
+        }
     return {
         "status": "OPENING_CURRENT_DATA_USED" if available else "NO_PAIRED_MOVEMENT_DATA",
+        "market_first_summary": summary,
         "markets": output,
         "interpretation_rule": (
             "Odds shortening means implied probability rises; odds drifting means it falls. "
