@@ -106,3 +106,15 @@ def test_fixture_join_rejects_ambiguous_matches_inside_offset_window():
     )
     assert game is None
     assert audit["candidate_count"] == 2
+
+
+def test_fixture_key_normalizes_common_suffixes_and_known_chinese_labels():
+    assert fixture_key("2026-12-30", "阿斯顿维拉", "利物浦") == (
+        "2026-12-30", "aston villa", "liverpool"
+    )
+    assert fixture_key("2026-12-30", "Central Coast Mariners", "Melbourne City FC") == (
+        "2026-12-30", "central coast mariners", "melbourne city"
+    )
+    assert fixture_key("2026-12-30", "Brighton", "Tottenham Hotspur FC") == (
+        "2026-12-30", "brighton hove albion", "tottenham hotspur"
+    )
